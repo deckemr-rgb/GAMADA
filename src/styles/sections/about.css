@@ -52,13 +52,13 @@
   width: 57%;
   z-index: 1;
 }
-.ab-win--farm {
+.ab-win--region {
   right: 0;
   top: 0;
   width: 45%;
   z-index: 2;
 }
-.ab-win--queue {
+.ab-win--tickets {
   left: 20%;
   bottom: 0;
   width: 56%;
@@ -192,47 +192,35 @@
   text-align: center;
 }
 
-/* ---- device farm */
+/* ---- district status (Siaga Wilayah) */
 .mk-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.5em;
 }
-.mk-slot {
+.mk-tile {
   position: relative;
   display: block;
-  aspect-ratio: 4 / 5;
-  padding: 0.28em;
-  border-radius: 0.5em;
+  aspect-ratio: 1 / 1;
+  border-radius: 0.35em;
   border: 1px solid var(--c-line);
-  background: #1f1a45;
+  background: linear-gradient(160deg, rgba(63, 224, 192, 0.4), rgba(79, 209, 255, 0.12));
 }
-.mk-slot-scr {
-  display: block;
-  height: 100%;
-  border-radius: 0.3em;
-  background: linear-gradient(165deg, rgba(63, 224, 192, 0.42), rgba(79, 209, 255, 0.1));
+.mk-tile--a {
+  border-color: rgba(255, 215, 126, 0.45);
+  background: linear-gradient(160deg, rgba(255, 215, 126, 0.55), rgba(245, 154, 98, 0.18));
 }
-.mk-slot--b .mk-slot-scr {
-  background: linear-gradient(165deg, rgba(255, 215, 126, 0.5), rgba(245, 154, 98, 0.14));
-}
-.mk-slot--i .mk-slot-scr {
+.mk-tile--q {
   background: rgba(185, 178, 255, 0.07);
 }
-.mk-slot-dot {
+.mk-tile-dot {
   position: absolute;
-  top: 0.55em;
-  right: 0.55em;
+  top: 0.4em;
+  right: 0.4em;
   width: 0.45em;
   height: 0.45em;
   border-radius: 50%;
-  background: var(--c-teal);
-}
-.mk-slot--b .mk-slot-dot {
   background: var(--c-gold);
-}
-.mk-slot--i .mk-slot-dot {
-  background: rgba(201, 195, 234, 0.45);
 }
 .mk-legend {
   display: flex;
@@ -254,14 +242,14 @@
 .mk-lg--o {
   background: var(--c-teal);
 }
-.mk-lg--b {
+.mk-lg--a {
   background: var(--c-gold);
 }
-.mk-lg--i {
+.mk-lg--q {
   background: rgba(201, 195, 234, 0.45);
 }
 
-/* ---- automation queue */
+/* ---- complaint queue (Sapa Warga) */
 .mk-jobs {
   display: grid;
   gap: 0.45em;
@@ -407,11 +395,11 @@
     top: 0;
     width: 80%;
   }
-  .ab-win--farm {
+  .ab-win--region {
     top: 25%;
     width: 60%;
   }
-  .ab-win--queue {
+  .ab-win--tickets {
     left: 3%;
     bottom: 0;
     width: 76%;

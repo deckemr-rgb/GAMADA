@@ -1,10 +1,10 @@
 /**
  * About — "Sekilas tentang GAMADA": who we are, how we work (lead + one paragraph), three compact
- * facts, and a panel of three mock dashboards (POS, 20-device farm, automation queue) in browser
- * windows. On entering the viewport the windows rise as a stacked pile and fan out into their
- * layout (transform/opacity + a clip wipe of each screen); afterwards they float with a small mouse
- * parallax (flag pointerParallax, off on touch / reduced motion). The running-job bar and the busy
- * device dots loop only while the panel is on screen.
+ * facts, and a panel of three ecosystem mocks (Toko Autopilot POS module, Siaga Wilayah district
+ * status, Sapa Warga complaint queue) in browser windows. On entering the viewport the windows rise
+ * as a stacked pile and fan out into their layout (transform/opacity + a clip wipe of each screen);
+ * afterwards they float with a small mouse parallax (flag pointerParallax, off on touch / reduced
+ * motion). The in-progress ticket bar and the alert-district dots loop only while the panel is on screen.
  */
 import { useRef } from 'react'
 import { gsap } from 'gsap'
@@ -15,7 +15,7 @@ import { SITE } from '../content/site'
 import Section from '../components/ui/Section'
 import SectionHeader from '../components/ui/SectionHeader'
 import { DeviceFrame } from '../components/ui/DeviceFrame'
-import { FarmMock, PosMock, QueueMock } from './about/Mocks'
+import { PosMock, RegionMock, TicketMock } from './about/Mocks'
 import '../styles/sections/about.css'
 
 /* ---- section constants (candidates for motion.ts) */
@@ -34,7 +34,7 @@ const ABOUT_MOTION = {
   /** Pointer parallax amplitude per window (px, x; y uses 70 %) and follow time (s). */
   parallax: [8, 14, 20],
   parallaxFollow: 0.9,
-  /** Running-job progress loop (s) and busy-dot pulse (s). */
+  /** In-progress ticket bar loop (s) and alert-dot pulse (s). */
   progressLoop: 2.6,
   pulse: 0.9,
 } as const
@@ -110,7 +110,7 @@ export default function About() {
         )
     })
 
-    // ---- small live loop (progress bar + busy dots), only while visible
+    // ---- small live loop (ticket progress bar + alert dots), only while visible
     const fill = stage.querySelector('.mk-prog-fill')
     const dots = stage.querySelectorAll('[data-pulse]')
     const loop = gsap.timeline({ paused: true, repeat: -1 })
@@ -169,8 +169,8 @@ export default function About() {
 
   const windows = [
     { key: 'pos', url: c.mock.pos.url, rot: -3, node: <PosMock c={c.mock.pos} /> },
-    { key: 'farm', url: c.mock.farm.url, rot: 2.5, node: <FarmMock c={c.mock.farm} /> },
-    { key: 'queue', url: c.mock.queue.url, rot: -1, node: <QueueMock c={c.mock.queue} /> },
+    { key: 'region', url: c.mock.region.url, rot: 2.5, node: <RegionMock c={c.mock.region} /> },
+    { key: 'tickets', url: c.mock.tickets.url, rot: -1, node: <TicketMock c={c.mock.tickets} /> },
   ]
 
   return (

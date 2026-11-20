@@ -10,8 +10,8 @@ type Mock = Dict['home']['about']['mock']
 
 /* Shapes of the illustrations (not data). */
 const BARS = [0.42, 0.58, 0.5, 0.74, 0.66, 0.9, 0.78] as const
-/** Device-farm slots: o = online, b = busy, i = idle (20 slots, 5 × 4). */
-const SLOTS = 'oobooioooboooboooioo'
+/** District tiles (Siaga Wilayah): o = normal, a = alert, q = no report yet (20 districts, 5 × 4). */
+const TILES = 'ooaooqoooaoooooaooqo'
 
 export function PosMock({ c }: { c: Mock['pos'] }) {
   return (
@@ -46,44 +46,43 @@ export function PosMock({ c }: { c: Mock['pos'] }) {
   )
 }
 
-export function FarmMock({ c }: { c: Mock['farm'] }) {
-  const online = [...SLOTS].filter((s) => s !== 'i').length
+export function RegionMock({ c }: { c: Mock['region'] }) {
+  const ok = [...TILES].filter((s) => s === 'o').length
   return (
-    <div className="mk mk-farm">
+    <div className="mk mk-region">
       <div className="mk-head">
         <span className="mk-title">
-          {c.title} <b>20</b>
+          {c.title} <b>{TILES.length}</b>
         </span>
         <span className="mk-chip mk-chip--live">
-          <i className="mk-dot" /> {online} {c.online}
+          <i className="mk-dot" /> {ok} {c.ok}
         </span>
       </div>
       <div className="mk-grid">
-        {[...SLOTS].map((s, i) => (
-          <span key={i} className={`mk-slot mk-slot--${s}`}>
-            <i className="mk-slot-scr" />
-            <i className="mk-slot-dot" data-pulse={s === 'b' ? '' : undefined} />
+        {[...TILES].map((s, i) => (
+          <span key={i} className={`mk-tile mk-tile--${s}`}>
+            {s === 'a' ? <i className="mk-tile-dot" data-pulse="" /> : null}
           </span>
         ))}
       </div>
       <div className="mk-legend">
         <span>
-          <i className="mk-lg mk-lg--o" /> {c.online}
+          <i className="mk-lg mk-lg--o" /> {c.ok}
         </span>
         <span>
-          <i className="mk-lg mk-lg--b" /> {c.busy}
+          <i className="mk-lg mk-lg--a" /> {c.alert}
         </span>
         <span>
-          <i className="mk-lg mk-lg--i" /> {c.idle}
+          <i className="mk-lg mk-lg--q" /> {c.quiet}
         </span>
       </div>
     </div>
   )
 }
 
-export function QueueMock({ c }: { c: Mock['queue'] }) {
+export function TicketMock({ c }: { c: Mock['tickets'] }) {
   return (
-    <div className="mk mk-queue">
+    <div className="mk mk-tickets">
       <div className="mk-head">
         <span className="mk-title">{c.title}</span>
         <span className="mk-chip">{c.jobs.length}</span>

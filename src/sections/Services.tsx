@@ -3,7 +3,7 @@
  * Tahap 6 (spec §4): three ecosystem Cards (tilt + spotlight + glow) with a line icon that redraws itself on
  * hover / keyboard focus (stroke-dashoffset, CSS — see services.css): audience, name, a 2-line pitch, three example
  * products, "{n} produk" and a link to /ekosistem/:eco. Then a slim GAMADA Inti line, one sentence for the studio's
- * custom work (→ /karya) and the WhatsApp consultation strip. Names, counts and examples come from
+ * custom work (→ a WhatsApp consultation) and the WhatsApp consultation strip. Names, counts and examples come from
  * content/ecoNav.ts only (home never imports products.ts or the registry).
  */
 import { useRef } from 'react'
@@ -92,9 +92,10 @@ export default function Services() {
           ) : null}
           <p>
             <span>{c.custom}</span>{' '}
-            <AppLink to="/karya" className="svc-more-link">
+            <a href={waLink(c.customWa)} className="svc-more-link" target="_blank" rel="noopener noreferrer">
               {c.customCta} <span aria-hidden="true">→</span>
-            </AppLink>
+              <span className="sr-only"> {c.newTab}</span>
+            </a>
           </p>
         </div>
 

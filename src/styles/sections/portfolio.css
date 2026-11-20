@@ -102,8 +102,8 @@
 .pf-art--sapa {
   background: radial-gradient(70% 80% at 85% 20%, rgba(63, 224, 192, 0.14), transparent 70%), linear-gradient(150deg, #2b2152 0%, #161235 100%);
 }
-.pf-art--siaga {
-  background: radial-gradient(70% 70% at 50% 0%, rgba(79, 209, 255, 0.16), transparent 70%), linear-gradient(160deg, #241d4c 0%, #141030 100%);
+.pf-art--katalog {
+  background: radial-gradient(70% 80% at 85% 20%, rgba(185, 178, 255, 0.16), transparent 70%), linear-gradient(160deg, #241d4c 0%, #141030 100%);
 }
 .pf-art--toko {
   background: radial-gradient(70% 80% at 80% 15%, rgba(245, 154, 98, 0.16), transparent 70%), linear-gradient(150deg, #2b2152 0%, #161235 100%);

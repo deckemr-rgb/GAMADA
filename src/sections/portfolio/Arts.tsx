@@ -1,5 +1,5 @@
 /**
- * Static card art for the three featured ecosystem demos on the home (Tahap 6, spec §4). Decorative (the card's
+ * Static card art for the three featured ecosystem demos on the home (one per ecosystem). Decorative (the card's
  * title + text carry the meaning, the card hides the media with aria-hidden). One small inline SVG each, drawn from
  * a short list of rounded bars (data, not markup: the home bundle stays light). Not the mini-demo. The `.pf-art`
  * root is the element that zooms on hover. Colours: site dusk palette + the product's ecosystem accent.
@@ -40,13 +40,21 @@ export const SapaArt = () => (
   </Art>
 )
 
-/** Siaga Wilayah: district dots under a rain band, two raised to warning. */
-export const SiagaArt = () => (
-  <Art name="siaga" bars={[[96, 20, 128, 22, 1, 0.2], [214, 60, 92, 30, 6], [226, 70, 60, 8, 2]]}>
-    {[[60, 120, 4], [96, 96, 3], [132, 132, 2], [168, 104, 2], [204, 140, 3], [240, 112, 4], [270, 150, 4], [84, 158, 4], [150, 170, 3], [222, 178, 4]].map(([x, y, c], i) => (
-      <circle key={i} cx={x} cy={y} r={c === 2 ? 8 : 5} fill={C[c!]} />
+/** Katalog Lokal: one government purchase need matched to three verified local SMEs. */
+export const KatalogArt = () => (
+  <Art
+    name="katalog"
+    bars={[
+      [16, 52, 112, 106, 6], [30, 68, 62, 8, 4], [30, 86, 82, 6, 4, 0.5], [30, 100, 68, 6, 4, 0.35], [30, 124, 56, 20, 4, 0.8],
+      [190, 22, 114, 46, 5], [190, 82, 114, 46, 5], [190, 142, 114, 46, 5],
+      [204, 36, 58, 8, 3, 0.75], [204, 96, 66, 8, 3, 0.75], [204, 156, 50, 8, 3, 0.75],
+      [204, 50, 40, 6, 4, 0.4], [204, 110, 46, 6, 4, 0.4], [204, 170, 36, 6, 4, 0.4],
+    ]}
+  >
+    <path d="M128 105c32 0 32-60 62-60M128 105h62M128 105c32 0 32 60 62 60" stroke={C[4]} opacity=".7" {...LINE} />
+    {[45, 105, 165].map((y) => (
+      <circle key={y} cx={286} cy={y} r={7} fill={C[0]} />
     ))}
-    <path d="M120 50l-6 12M145 50l-6 12M170 50l-6 12M195 50l-6 12" stroke={C[1]} opacity=".6" {...LINE} />
   </Art>
 )
 

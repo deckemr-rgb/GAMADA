@@ -1,22 +1,20 @@
-/** Home section copy: portfolio (ID) — three featured ecosystem demos. Product names come from the slugs' data in
- * the section; the English copy lives in ./portfolio.en.ts (lazy) with this exact shape. */
+/** Home section copy: portfolio (ID) — one featured demo per ecosystem. Product and ecosystem names come from
+ * content/ecoNav.ts in the section; the English copy lives in ./portfolio.en.ts (lazy) with this exact shape. */
 const id = {
   eyebrow: 'Demo unggulan',
-  title: 'Tiga produk yang bisa Anda coba sekarang.',
+  title: 'Satu demo unggulan dari setiap ekosistem.',
   lead: 'Data di setiap demo adalah simulasi, tetapi alurnya sama dengan produk yang kami pasang.',
   tags: {
-    gov: 'Pemerintah daerah',
-    biz: 'Bisnis',
     live: 'Demo interaktif',
   },
   items: {
     'sapa-warga': 'Aduan WhatsApp dikelompokkan otomatis, tiket bergerak sampai selesai, warga diberi kabar.',
-    'siaga-wilayah': 'Prakiraan hujan per kecamatan, peringatan dini terkirim, petugas tahu desa mana didatangi dulu.',
     'toko-autopilot': 'Kasir, stok, dan PO yang membaca peringatan banjir: prediksi berubah sebelum rak kosong.',
+    'katalog-lokal': 'Kebutuhan belanja pemda dicocokkan ke UMKM lokal yang sudah terverifikasi, lengkap dengan pembanding harga.',
   },
   try: 'Coba demo',
   detail: 'Detail',
-  all: 'Portofolio studio lainnya',
+  all: 'Lihat ketiga ekosistem',
 }
 
 export const portfolio = id

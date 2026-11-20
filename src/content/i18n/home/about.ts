@@ -3,18 +3,18 @@
 const id = {
   eyebrow: 'Sekilas tentang GAMADA',
   title: 'Kami membangun alat kerja digital yang benar-benar dipakai.',
-  lead: 'GAMADA adalah studio software dan otomasi untuk usaha di Indonesia. Kami merancang sistem kasir, dasbor, aplikasi mobile, sampai robot kecil yang mengerjakan tugas berulang, supaya tim Anda punya waktu untuk pekerjaan yang benar-benar menghasilkan.',
+  lead: 'GAMADA membangun ekosistem produk AI untuk pemerintah daerah dan bisnis di Indonesia. Dari layanan aduan warga dan pantauan wilayah sampai modul kasir toko, semua produk berbagi data wilayah yang sama, supaya keputusan diambil lebih cepat dan pekerjaan berulang tidak lagi menyita waktu tim Anda.',
   body: 'Cara kerja kami sederhana. Kami dengarkan dulu masalahnya, lalu tunjukkan prototipe yang bisa diklik secepat mungkin. Setelah itu sistemnya dibangun bertahap, dan Anda selalu tahu sampai mana pekerjaannya.',
   facts: [
     { title: 'Coba dulu, baru putuskan', text: 'Demo di situs ini berjalan langsung di browser Anda, bukan sekadar gambar.' },
     { title: 'Dibuat untuk usaha lokal', text: 'Bahasa Indonesia, Rupiah, dan alur WhatsApp sudah dipikirkan sejak awal.' },
     { title: 'Respons maksimal {h} jam', text: 'Ceritakan kebutuhan Anda lewat WhatsApp, lalu kami bantu memetakan langkah pertamanya.' },
   ],
-  figureLabel: 'Ilustrasi tiga antarmuka: dasbor kasir, panel 20 perangkat, dan antrean otomasi.',
+  figureLabel: 'Ilustrasi tiga antarmuka ekosistem: Modul Kasir Toko Autopilot, status 20 kecamatan di Siaga Wilayah, dan antrean aduan Sapa Warga.',
   caption: 'Ilustrasi antarmuka, bukan data asli.',
   mock: {
     pos: {
-      url: 'dasbor-kasir · ilustrasi',
+      url: 'toko-autopilot · modul kasir',
       title: 'Ringkasan hari ini',
       today: 'Hari ini',
       kpis: [
@@ -25,21 +25,21 @@ const id = {
       chart: 'Penjualan 7 hari',
       days: ['S', 'S', 'R', 'K', 'J', 'S', 'M'],
     },
-    farm: {
-      url: 'panel-perangkat · ilustrasi',
-      title: 'Perangkat',
-      online: 'online',
-      busy: 'sibuk',
-      idle: 'diam',
+    region: {
+      url: 'siaga-wilayah · ilustrasi',
+      title: 'Kecamatan',
+      ok: 'aman',
+      alert: 'waspada',
+      quiet: 'belum lapor',
     },
-    queue: {
-      url: 'antrean-otomasi · ilustrasi',
-      title: 'Antrean tugas',
+    tickets: {
+      url: 'sapa-warga · ilustrasi',
+      title: 'Aduan warga',
       jobs: [
-        { name: 'Sinkron stok gudang', status: 'Selesai' },
-        { name: 'Tarik pesanan marketplace', status: 'Berjalan' },
-        { name: 'Kirim laporan harian', status: 'Antre' },
-        { name: 'Balas chat pelanggan', status: 'Antre' },
+        { name: 'Jalan berlubang di jalan utama', status: 'Selesai' },
+        { name: 'Lampu jalan padam', status: 'Diproses' },
+        { name: 'Sampah menumpuk di pasar', status: 'Masuk' },
+        { name: 'Saluran air tersumbat', status: 'Masuk' },
       ],
     },
   },

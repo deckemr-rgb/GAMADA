@@ -4,18 +4,19 @@ import type { about as idCopy } from './about'
 export const about: typeof idCopy = {
   eyebrow: 'GAMADA at a glance',
   title: 'We build digital tools that people actually use.',
-  lead: 'GAMADA is a software and automation studio for Indonesian businesses. We design point-of-sale systems, dashboards, mobile apps and small robots that take over repetitive work, so your team has time for the work that actually pays.',
+  lead: "GAMADA builds an ecosystem of AI products for local governments and businesses in Indonesia. From citizen complaint desks and regional monitoring to a shop till, every product shares the same regional data, so decisions come faster and repetitive work stops eating your team's time.",
   body: 'The way we work is simple. We listen to the problem first, then put a clickable prototype in front of you as early as we can. From there the system grows step by step, and you always know where things stand.',
   facts: [
     { title: 'Try it before you decide', text: 'The demos on this site run right in your browser. They are not just pictures.' },
     { title: 'Made for local business', text: 'Indonesian, rupiah and WhatsApp flows are part of the plan from day one.' },
     { title: 'Replies within {h} hours', text: 'Tell us what you need on WhatsApp and we will help you map out the first step.' },
   ],
-  figureLabel: 'Illustration of three interfaces: a POS dashboard, a 20-device panel and an automation queue.',
+  figureLabel:
+    'Illustration of three ecosystem interfaces: the Toko Autopilot POS module, the status of 20 districts in Siaga Wilayah and the Sapa Warga complaint queue.',
   caption: 'Interface illustrations, not real data.',
   mock: {
     pos: {
-      url: 'pos-dashboard · illustration',
+      url: 'toko-autopilot · pos module',
       title: "Today's summary",
       today: 'Today',
       kpis: [
@@ -26,21 +27,21 @@ export const about: typeof idCopy = {
       chart: 'Sales, last 7 days',
       days: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
     },
-    farm: {
-      url: 'device-panel · illustration',
-      title: 'Devices',
-      online: 'online',
-      busy: 'busy',
-      idle: 'idle',
+    region: {
+      url: 'siaga-wilayah · illustration',
+      title: 'Districts',
+      ok: 'normal',
+      alert: 'alert',
+      quiet: 'no report',
     },
-    queue: {
-      url: 'automation-queue · illustration',
-      title: 'Task queue',
+    tickets: {
+      url: 'sapa-warga · illustration',
+      title: 'Citizen reports',
       jobs: [
-        { name: 'Sync warehouse stock', status: 'Done' },
-        { name: 'Pull marketplace orders', status: 'Running' },
-        { name: 'Send daily report', status: 'Queued' },
-        { name: 'Reply to customer chats', status: 'Queued' },
+        { name: 'Pothole on the main road', status: 'Resolved' },
+        { name: 'Street light out', status: 'In progress' },
+        { name: 'Rubbish piling up at the market', status: 'New' },
+        { name: 'Blocked drain', status: 'New' },
       ],
     },
   },

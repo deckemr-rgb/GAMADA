@@ -3,12 +3,14 @@
  * (4 columns × 3 rows on desktop with a large "ecosystem" tile, 2 columns on tablets, a single column
  * on phones), each a Card (tilt + spotlight + glow) revealed with kit.cards. The ecosystem diagram and
  * the insight sparkline are decorative and drawn by scroll through kit.stroke. Below the bento, a
- * second stat strip (SITE.stats: web demos, mobile demos, case studies, reply time).
+ * second stat strip with ecosystem numbers from content/ecoNav.ts (tour chapters, sample regions, roles; kept equal
+ * to tour.ts, region/loader.ts and products.ts by ecoNav.check.ts) + SITE.stats.responseHours.
  */
 import { useRef } from 'react'
 import { useI18n } from '../lib/i18n'
 import { useReveal } from '../lib/reveal'
 import { SITE } from '../content/site'
+import { SITE_COUNTS, TOUR_NAV } from '../content/ecoNav'
 import Section from '../components/ui/Section'
 import SectionHeader from '../components/ui/SectionHeader'
 import Card from '../components/ui/Card'
@@ -77,9 +79,9 @@ export default function Why() {
         <div className="why-stats-wrap">
           <h3 className="why-stats-title">{c.statsTitle}</h3>
           <div className="stats-grid why-stats">
-            <StatCounter value={SITE.stats.webDemos} label={c.webDemos} />
-            <StatCounter value={SITE.stats.mobileApps} label={c.mobileApps} />
-            <StatCounter value={SITE.stats.caseStudies} label={c.caseStudies} />
+            <StatCounter value={TOUR_NAV.chapters} label={c.tourChapters.replace('{region}', TOUR_NAV.regionName)} />
+            <StatCounter value={SITE_COUNTS.regions} label={c.regions} />
+            <StatCounter value={SITE_COUNTS.roles} label={c.roles} />
             <StatCounter value={SITE.stats.responseHours} suffix={c.hoursSuffix} label={c.responseHours} />
           </div>
         </div>

@@ -1,6 +1,6 @@
 /**
  * Home: "Kenapa GAMADA" (#fondasi). Six principles in a bento grid + the second stat strip
- * (values come from content/site.ts → SITE.stats).
+ * (values come from content/ecoNav.ts → TOUR_NAV.chapters, SITE_COUNTS.regions / .roles, and SITE.stats.responseHours).
  */
 type WhyKey = 'ecosystem' | 'security' | 'ops' | 'insight' | 'scale' | 'local'
 
@@ -12,13 +12,13 @@ interface WhyFeature {
 
 const id = {
   eyebrow: 'Kenapa GAMADA',
-  title: 'Fondasi yang membuat sistem Anda tetap jalan.',
-  lead: 'Tampilan bagus itu awalnya saja. Ini enam prinsip yang kami pegang di setiap proyek, dari demo kecil sampai sistem yang dipakai setiap hari.',
+  title: 'Fondasi yang membuat layanan tetap jalan.',
+  lead: 'Tampilan bagus itu awalnya saja. Ini enam prinsip yang dipegang setiap produk di ekosistem GAMADA, dari kantor kecamatan sampai toko di pasar.',
   features: [
     {
       key: 'ecosystem',
       title: 'Ekosistem yang terhubung',
-      text: 'Website, aplikasi, kasir, dan laporan saling terhubung. Data cukup dimasukkan sekali, lalu muncul di tempat yang membutuhkannya.',
+      text: 'Aduan warga, peringatan dini, kasir toko, dan laporan pimpinan berbagi satu akun dan satu data di GAMADA Inti. Data cukup dimasukkan sekali, lalu muncul di produk yang membutuhkannya.',
     },
     {
       key: 'security',
@@ -28,17 +28,17 @@ const id = {
     {
       key: 'ops',
       title: 'Operasional lebih ringan',
-      text: 'Pekerjaan manual yang berulang dipindah ke sistem, supaya tim bisa fokus melayani pelanggan.',
+      text: 'Pekerjaan manual yang berulang dipindah ke sistem, supaya petugas dan tim usaha bisa fokus melayani warga dan pelanggan.',
     },
     {
       key: 'insight',
       title: 'Keputusan dari data',
-      text: 'Dasbor yang menjawab pertanyaan nyata: produk mana yang laku, kapan ramai, stok mana yang menipis.',
+      text: 'Dasbor yang menjawab pertanyaan nyata: kecamatan mana yang terdampak, harga apa yang naik, stok mana yang menipis.',
     },
     {
       key: 'scale',
-      title: 'Siap tumbuh bersama usaha',
-      text: 'Mulai dari satu outlet, lalu tambah cabang, pengguna, dan fitur tanpa harus membangun ulang dari nol.',
+      title: 'Mulai dari satu produk',
+      text: 'Pasang satu produk dulu, lalu tambah produk, pengguna, dan wilayah tanpa membangun ulang dari nol.',
     },
     {
       key: 'local',
@@ -46,13 +46,13 @@ const id = {
       text: 'Tim di Indonesia, dukungan lewat WhatsApp dalam bahasa sehari-hari, dan pembayaran lokal seperti QRIS sejak hari pertama.',
     },
   ] as WhyFeature[],
-  ecoNodes: ['Web', 'Aplikasi', 'Kasir', 'Laporan'] as [string, string, string, string],
+  ecoNodes: ['Warga', 'Pimpinan', 'Usaha', 'UMKM'] as [string, string, string, string],
   ecoCenter: 'Data',
   localChips: ['Tim Indonesia', 'Dukungan WhatsApp', 'QRIS & transfer bank', 'WIB · WITA · WIT'],
   statsTitle: 'Bukti yang bisa dicoba, bukan sekadar janji.',
-  webDemos: 'Demo website',
-  mobileApps: 'Demo aplikasi',
-  caseStudies: 'Studi kasus proyek asli',
+  tourChapters: 'Bab tur "Satu Hari di {region}"',
+  regions: 'Wilayah contoh di peta nyata',
+  roles: 'Peran yang bisa dicoba',
   responseHours: 'Waktu balas maksimal',
   hoursSuffix: ' jam',
 }

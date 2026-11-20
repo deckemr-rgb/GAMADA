@@ -4,9 +4,9 @@ import type { scenes as idCopy } from './scenes'
 export const scenes: typeof idCopy = {
   hero: {
     name: 'Explore',
-    badge: 'A software & automation studio for Indonesian businesses',
+    badge: 'An AI product ecosystem for local governments and businesses',
     title: 'Ideas, made real.',
-    body: 'GAMADA designs and builds websites, mobile apps, AI and business systems, from the first sketch to the day your customers actually use them.',
+    body: 'GAMADA Inti and 17 AI products in three ecosystems help local governments and businesses work from the same regional data, from the first idea to everyday use.',
     ctaPrimary: 'Consult on WhatsApp',
     ctaSecondary: 'See the ecosystem demos',
     demoNote: 'Interactive demos · try them right in your browser',
@@ -17,13 +17,13 @@ export const scenes: typeof idCopy = {
     eyebrow: 'A calm, transparent process',
     title: 'Tranquility',
     body: 'No drama and no hidden costs. You see progress every week, try the demo yourself, and always know what we are working on.',
-    cta: 'See how we work',
+    cta: 'Read the FAQ',
   },
   biodiversity: {
     name: 'Biodiversity',
     eyebrow: 'A product ecosystem',
     title: 'Biodiversity',
-    body: 'Websites, apps, automation and AI connected like a living forest. One team, one control panel, many devices.',
+    body: 'Local government, business and the local market connected like a living forest. One foundation, three ecosystems, 17 AI products.',
     cta: 'Explore the ecosystem',
   },
 }
