@@ -6,7 +6,8 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button, Segmented, flashNewRow } from '../../demo-kit/ui'
 import type { BrandMention } from '../../demo-kit/world'
-import { BRAND_CHANNEL, BRAND_TOPIC } from '../../demo-kit/world/usaha-pintar'
+import { BRAND_TOPIC } from '../../demo-kit/world/usaha-pintar'
+import { ChannelTag } from './ChannelTag'
 import { ReplyChip } from './ReplyChip'
 import { fill, tm, type Lang, type Strings } from './strings'
 
@@ -28,7 +29,7 @@ export const MentionRow = memo(function MentionRow({ m, t, lang, shopId, highlig
     <li className={`dk-pm-m is-${m.sentiment}${highlight ? ' is-hl' : ''}`} data-id={m.id}>
       <div className="dk-pm-m-top">
         <span className="dk-pm-m-author">@{m.author}</span>
-        <span className="dk-pm-m-ch">{BRAND_CHANNEL[m.channel][lang]}</span>
+        <ChannelTag channel={m.channel} lang={lang} />
         {!own && <span className="dk-pm-m-tag">{m.brand === 'kategori' ? t.category : `${t.competitor} · ${m.brand}`}</span>}
         <time className="dk-pm-m-time dk-num">{tm(m.at, lang)}</time>
       </div>

@@ -236,3 +236,9 @@
 .dk-pm-bulk[data-closing] {
   visibility: hidden;
 }
+
+/* Tahap 11: the social-media sources sheet (shared source UI) and its opener in the channel card */
+.dk-pm-chan > [data-pm='sources-open'] { margin-top: 8px; }
+.dk-pm-src-body { display: grid; gap: 16px; min-width: 0; }
+/* channel tag: the shared own glyph before Instagram / X / TikTok (no logo, monochrome) */
+.dk-pm-chtag-ic { display: inline-block; vertical-align: -2px; margin-right: 4px; color: var(--dk-muted); flex: none; }

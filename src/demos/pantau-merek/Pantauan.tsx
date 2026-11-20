@@ -3,7 +3,7 @@
  * alert slot + channel sentiment. Toolbar: run / pause the world clock and "Lihat 30 menit ke depan". The flood notice
  * appears when the scenario flood is active (Siaga Wilayah link). Owner role: the owner band above the stream.
  */
-import { useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button, flashNewRow, motionMode } from '../../demo-kit/ui'
 import { useShell } from '../../demo-kit/shell'
 import { DEMO_READY } from '../registry'
@@ -19,9 +19,13 @@ import { Topics } from './Topics'
 import { cardAlert, deliveryHourly, floodNotice, shopOf, spikeTarget, useBrand, useRunning } from './model'
 import type { Arrival } from './index'
 import { fill, tm, useStr } from './strings'
+import { loadSources } from './loaders'
 import { useLocation, useNavigate } from 'react-router'
 import { goTo } from '../../components/AppLink'
 import { demoHref } from '../../demo-kit/shell'
+
+/** the social-media sources sheet (shared source UI; its chunk loads on the first open) */
+const SourcesSheet = lazy(loadSources)
 
 export default function Pantauan({
   now,
@@ -95,6 +99,8 @@ export default function Pantauan({
     void goTo(new URLSearchParams(window.location.search).get('controls') === 'all' ? `${h}&controls=all` : h, navigate, pathname)
   }
   const reduced = motionMode() !== 'full'
+  /** the social-media sources sheet (lazy; mounted on the first open, kept for its close animation) */
+  const [src, setSrc] = useState<boolean | null>(null)
 
   return (
     <div className="dk-pm-pantauan">
@@ -165,9 +171,14 @@ export default function Pantauan({
           <Topics rows={topics} t={t} lang={lang} />
         </div>
         <div className="dk-pm-a-chan">
-          <Channels rows={channels} t={t} lang={lang} />
+          <Channels rows={channels} t={t} lang={lang} onSources={() => setSrc(true)} />
         </div>
       </div>
+      {src !== null && (
+        <Suspense fallback={null}>
+          <SourcesSheet open={src} onClose={() => setSrc(false)} now={now} />
+        </Suspense>
+      )}
     </div>
   )
 }

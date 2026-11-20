@@ -20,7 +20,7 @@ const ID = {
   sim: 'simulasi',
 
   title: 'Reputasi {shop}',
-  lead: 'Sebutan di marketplace, medsos, dan ulasan peta (akun fiktif), dibaca per menit dunia demo.',
+  lead: 'Sebutan di marketplace, Instagram, X, TikTok, dan ulasan peta (akun fiktif), dibaca per menit dunia demo.',
   play: 'Jalankan pantauan',
   pause: 'Jeda pantauan',
   ahead30: 'Lihat 30 menit ke depan',
@@ -74,6 +74,7 @@ const ID = {
   chNet: 'net',
   chSummary: 'Paling negatif: {c} (net {n}). Paling positif: {p} (net {q}).',
   chLegend: 'positif · netral · negatif',
+  chSources: 'Lihat sumber media sosial',
 
   preTitle: 'Sinyal awal',
   preBody: '{n} keluhan pengiriman sejak subuh (hujan semalam) · dipantau',
@@ -112,7 +113,7 @@ const EN: Strings = {
   sim: 'simulated',
 
   title: '{shop} reputation',
-  lead: 'Mentions on marketplaces, social media and map reviews (fictional accounts), read every demo-world minute.',
+  lead: 'Mentions on marketplaces, Instagram, X, TikTok and map reviews (fictional accounts), read every demo-world minute.',
   play: 'Run monitoring',
   pause: 'Pause monitoring',
   ahead30: 'See the next 30 minutes',
@@ -166,6 +167,7 @@ const EN: Strings = {
   chNet: 'net',
   chSummary: 'Most negative: {c} (net {n}). Most positive: {p} (net {q}).',
   chLegend: 'positive · neutral · negative',
+  chSources: 'See the social media sources',
 
   preTitle: 'Early signal',
   preBody: '{n} delivery complaints since dawn (rain overnight) · watching',
