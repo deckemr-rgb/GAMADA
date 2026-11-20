@@ -1,20 +1,18 @@
 /**
+ * (Tahap 10: the interim + gutter checks of the tahap-1 placeholder canvas were removed with the placeholder itself.)
  * Browser self-tests for the DemoShell (no framework, headless Chrome over CDP against a running dev/preview server):
- *   node src/demo-kit/shell/__tests__/shell.selftest.mjs [baseUrl=http://127.0.0.1:5173] [only=fit,touch,focus,lang,live,interim,gutter]
+ *   node src/demo-kit/shell/__tests__/shell.selftest.mjs [baseUrl=http://127.0.0.1:5173] [only=fit,touch,focus,lang,live,tour]
  *
  * 1. fit     — the TopBar never overflows at 1280 / 1366 / 1440 / 1600 for the longest product name + role (indeks-ekonomi,
- *              siaga-wilayah?role=kepala-daerah, toko-autopilot, sapa-warga?role=petugas; full bar via the dev-only
- *              ?controls=all), in ID and EN:
+ *              siaga-wilayah?role=kepala-daerah, toko-autopilot, sapa-warga?role=petugas; every product runs the full
+ *              live bar since Tahap 10), in ID and EN:
  *              .dk-topbar-mid scrollWidth <= clientWidth, .dk-topbar scrollWidth <= clientWidth, and the last control
  *              of the middle group ends left of .dk-topbar-end.
  * 2. touch   — 390 px (mobile emulation): every interactive element in the "⋯" sheet is >= 44 px tall (spec §6.3).
  * 3. focus   — closing the guide (Esc or its close button) returns focus to the "?" toggle (desktop) or to "⋯" (mobile).
  * 4. lang    — client-side navigation to /demo/:slug?lang=en switches the language (the URL keeps lang=en).
  * 5. live    — tapping the disabled "Live" pill in the sheet shows its reason (visible helper text / toast).
- * 6. interim — on a placeholder canvas the shell shows no role / clock / AI / reset controls; the "Yang akan bisa Anda
- *              coba" panel shows the ?t time and the ?role chip as current, and holds no button / input.
- * 7. gutter  — placeholder at 390 px: the title and the preview panel start 16 px (± 2) from the viewport edge.
- * 8. tour    — (Tahap 5 K2/K4) /demo/<slug>?world=tour&from=tur-4: "Kembali ke tur" (44 px) → /tur/4?resume=1 with region +
+ * 6. tour    — (Tahap 5 K2/K4) /demo/<slug>?world=tour&from=tur-4: "Kembali ke tur" (44 px) → /tur/4?resume=1 with region +
  *              lang, the shell keeps ?world=tour&from=tur-4 in its URL, the world scope is 'tour', and the bar still fits;
  *              without ?world the button is absent and the scope is the visitor's own ('default').
  */
@@ -24,8 +22,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:5173').replace(/\/$/, '')
-// interim + gutter need a product that is not DEMO_READY: since tahap 4 every product is READY, so they only run when
-// asked for explicitly (e.g. after un-flipping a product locally)
 const ONLY = (process.argv[3] || 'fit,touch,focus,lang,live,tour').split(',')
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -142,8 +138,8 @@ const SMALL = `((root) => {
 
 async function fit(b) {
   console.log('fit: the top bar never overflows')
-  // ?controls=all (dev only, routes/Demo.tsx): the full bar even on a placeholder canvas — the worst case
-  const routes = ['/demo/indeks-ekonomi?controls=all', '/demo/siaga-wilayah?controls=all&role=kepala-daerah', '/demo/toko-autopilot?controls=all', '/demo/sapa-warga?controls=all&role=petugas', '/lab/_kit?only=shell']
+  // every product runs the full live bar (the tahap-1 placeholder and ?controls=all are gone since Tahap 10)
+  const routes = ['/demo/indeks-ekonomi', '/demo/siaga-wilayah?role=kepala-daerah', '/demo/toko-autopilot', '/demo/sapa-warga?role=petugas', '/lab/_kit?only=shell']
   for (const lang of ['id', 'en'])
     for (const w of [1280, 1366, 1440, 1600])
       for (const r of routes) {
@@ -161,7 +157,7 @@ async function fit(b) {
 
 async function touch(b) {
   console.log('touch: the "⋯" sheet at 390 px has 44 px targets')
-  for (const r of ['/demo/sapa-warga?controls=all', '/demo/sapa-warga', '/lab/_kit?only=shell']) {
+  for (const r of ['/demo/sapa-warga', '/demo/sapa-warga?role=petugas', '/lab/_kit?only=shell']) {
     await b.open(r, 390, 844, true, 3000)
     await b.ev(`document.querySelector('[data-dk-more]')?.click()`)
     await sleep(800)
@@ -217,7 +213,7 @@ async function lang(b) {
 
 async function live(b) {
   console.log('live: tapping the disabled Live pill explains why')
-  await b.open('/demo/sapa-warga?controls=all', 390, 844, true, 3000)
+  await b.open('/demo/sapa-warga', 390, 844, true, 3000)
   await b.ev(`document.querySelector('[data-dk-more]').click()`)
   await sleep(800)
   const pos = await b.ev(`(() => { const x = [...document.querySelectorAll('.dk-more .dk-ai-opt')][1]; if (!x) return null; x.scrollIntoView({ block: 'center' }); const r = x.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, dis: x.getAttribute('aria-disabled') } })()`)
@@ -227,30 +223,6 @@ async function live(b) {
   await b.tap(pos.x, pos.y)
   const r = await b.ev(`({ why: document.querySelector('.dk-more .dk-ai-why')?.textContent || '', vis: (() => { const w = document.querySelector('.dk-more .dk-ai-why'); return !!w && w.getBoundingClientRect().height > 0 })(), toast: [...document.querySelectorAll('.dk-toast')].map((t) => t.textContent).join(' | '), checked: [...document.querySelectorAll('.dk-more .dk-ai-opt')][1].getAttribute('aria-checked') })`)
   ok(r.vis && r.why.length > 10 && r.checked === 'false', `helper text visible: "${r.why.slice(0, 70)}" (before tap: ${before ? 'shown' : 'none'}), toast: "${r.toast.slice(0, 60)}"`)
-}
-
-async function interim(b) {
-  console.log('interim: placeholder canvases show only controls that act on them')
-  // a product that is still a placeholder (the Satu Daerah products are live since tahap 2)
-  await b.open('/demo/indeks-ekonomi', 1440, 900, false, 2500)
-  const r = await b.ev(`({ role: !!document.querySelector('.dk-topbar .dk-pick, .dk-topbar .dk-shell-chip .dk-avatar'), clock: !!document.querySelector('.dk-topbar .dk-clock'), ai: !!document.querySelector('.dk-topbar .dk-ai'), reset: [...document.querySelectorAll('.dk-topbar button')].some((x) => /Reset|Ulang/i.test(x.getAttribute('aria-label') || '')) })`)
-  ok(!r.role && !r.clock && !r.ai && !r.reset, `top bar on a placeholder: ${JSON.stringify(r)}`)
-  // the preview panel says what the link asked for (?role, ?t), with no fake controls
-  await b.open('/demo/indeks-ekonomi?role=kepala-daerah&t=09:15', 1440, 900, false, 2500, '.dk-ph-try')
-  const pv = await b.ev(`(() => { const p = document.querySelector('.dk-ph-try'); return p && { text: p.textContent, cur: p.querySelector('[aria-current="true"]')?.textContent || '', digits: p.querySelector('.dk-ph-digits')?.textContent || '', ctl: p.querySelectorAll('button, input, select, [role=button], [role=switch], [role=radio]').length } })()`)
-  ok(!!pv && pv.digits === '09:15' && /pukul 09\.15/.test(pv.text) && /Kepala Daerah/.test(pv.cur) && pv.ctl === 0, `preview: clock ${pv?.digits}, link time in text ${/pukul 09\.15/.test(pv?.text || '')}, current role "${pv?.cur}", controls inside ${pv?.ctl}`)
-  await b.open('/lab/_kit?only=shell', 1440, 900, false, 3000)
-  const s = await b.ev(`({ role: !!document.querySelector('.dk-topbar .dk-pick'), clock: !!document.querySelector('.dk-topbar .dk-clock'), ai: !!document.querySelector('.dk-topbar .dk-ai') })`)
-  ok(s.role && s.clock && s.ai, `a real canvas keeps them: ${JSON.stringify(s)}`)
-}
-
-async function gutter(b) {
-  console.log('gutter: one 16 px gutter on mobile placeholders')
-  await b.open('/demo/indeks-ekonomi', 390, 844, true, 800, '.dk-ph-title')
-  const r = await b.ev(`(() => { const t = document.querySelector('.dk-ph-title'); const c = document.querySelector('.dk-ph-tagline'); return t && { title: Math.round(t.getBoundingClientRect().left), tagline: Math.round(c.getBoundingClientRect().left), sw: document.documentElement.scrollWidth } })()`)
-  ok(!!r && Math.abs(r.title - 16) <= 2 && Math.abs(r.tagline - 16) <= 2 && r.sw <= 390, `title x ${r?.title}, tagline x ${r?.tagline}, scrollWidth ${r?.sw}`)
-  const q = await b.ev(`(() => { const L = (s) => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().left) : null }; const R = (s) => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().right) : null }; return { title: L('.dk-ph-try-title'), chips: L('.dk-ph-chips'), digits: L('.dk-ph-digits'), stages: R('.dk-ph-stages') } })()`)
-  ok(q && [q.title, q.chips, q.digits].every((x) => x !== null && Math.abs(x - 16) <= 2) && q.stages !== null && Math.abs(q.stages - 374) <= 2, `preview panel edges: ${JSON.stringify(q)} (left 16, right 374)`)
 }
 
 async function tour(b) {
@@ -268,7 +240,7 @@ async function tour(b) {
   ok((await b.ev(`window.__gamada ? window.__gamada.world.scope() : null`)) === 'default', 'a plain sandbox runs the visitor world (scope default)')
 }
 
-const TESTS = { fit, touch, focus, lang, live, interim, gutter, tour }
+const TESTS = { fit, touch, focus, lang, live, tour }
 const b = await browser()
 try {
   for (const name of ONLY) if (TESTS[name]) await TESTS[name](b)

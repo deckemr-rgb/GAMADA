@@ -17,7 +17,7 @@
 import { PRODUCT_BY_SLUG, isProductSlug, type Bi, type ProductSlug } from '../../content/products'
 import type { AuditEntry, EventType, WorldEvent, WorldState } from '../world'
 import { DEMO_ID, demoStringsIfLoaded, type DemoDict } from '../i18n'
-import { DEMO_READY, DEMO_STAGE } from '../../demos/registry'
+import { DEMO_READY } from '../../demos/registry'
 import { SHELL } from './constants'
 
 /** Follow-ups whose `source` is the producer but whose consumer is another product. */
@@ -232,8 +232,7 @@ export function createEffectTracker(product: ProductSlug) {
       const title = (l: 'id' | 'en'): string => {
         const d = dict(l)
         if (ready.length) return d.forwardedTo(acc.what[l], joinNames(ready.map((t) => PRODUCT_BY_SLUG[t].name)))
-        const p0 = PRODUCT_BY_SLUG[pending[0]!]
-        return d.recordedFor(acc.what[l], joinNames(pending.map((t) => PRODUCT_BY_SLUG[t].name)), DEMO_STAGE[p0.eco])
+        return d.recordedFor(acc.what[l], joinNames(pending.map((t) => PRODUCT_BY_SLUG[t].name)))
       }
       return {
         key: root.id,

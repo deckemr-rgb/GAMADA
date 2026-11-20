@@ -8,12 +8,11 @@
  *   export const splitTabs: SplitStageProps                   // optional: split products (canvas is then ignored)
  * routes/Demo.tsx loads the module once and hands the named exports to DemoShell (useDemoModule below).
  *
- * A product is shown to visitors only once DEMO_READY[slug] is set (the integrator flips it); until then /demo/:slug
- * keeps the honest tahap-1 placeholder and the interim shell. `?controls=all` (dev server, or a build with
- * VITE_DEMO_CONTROLS=1) opens the real module with the full live shell before the flip.
+ * DEMO_READY marks the products whose sandbox is live (every product since tahap 4); cross-product links check it
+ * before they offer a jump.
  */
 import { lazy, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react'
-import type { EcoOrInti, ProductSlug } from '../content/products'
+import type { ProductSlug } from '../content/products'
 import type { Mission } from '../demo-kit/shell/missions'
 import type { DemoShellProps } from '../demo-kit/shell/DemoShell'
 import type { SplitStageProps } from '../demo-kit/shell/SplitStage'
@@ -31,7 +30,6 @@ export interface DemoModule {
 }
 type DemoLoader = () => Promise<DemoModule>
 
-const placeholder: DemoLoader = () => import('./_placeholder')
 /** tahap 4: Pasar Daerah + Inti through one import() (demos/pd-loaders.ts) */
 const pd = (slug: 'inti' | 'katalog-lokal' | 'rapor-usaha' | 'indeks-ekonomi' | 'sinyal-pasar'): DemoLoader => () => import('./pd-loaders').then((m) => m.PD_LOADERS[slug]())
 
@@ -54,14 +52,6 @@ export const DEMOS: Record<ProductSlug, DemoLoader> = {
   'rapor-usaha': pd('rapor-usaha'),
   'indeks-ekonomi': pd('indeks-ekonomi'),
   'sinyal-pasar': pd('sinyal-pasar'),
-}
-
-/** Build stage in which each ecosystem's full demos arrive (spec §16): honest status on /produk, /lab, /demo. */
-export const DEMO_STAGE: Record<EcoOrInti, 2 | 3 | 4> = {
-  'satu-daerah': 2,
-  'usaha-pintar': 3,
-  'pasar-daerah': 4,
-  inti: 4,
 }
 
 /** true once a product's real sandbox is registered (flip per product when its line above changes). */
@@ -101,18 +91,15 @@ export function demoComponent(slug: ProductSlug): LazyExoticComponent<ComponentT
   return c
 }
 
-/** The tahap-1 placeholder canvas (shown for every product that is not DEMO_READY). */
-export const PlaceholderCanvas: LazyExoticComponent<ComponentType<DemoCanvasProps>> = lazy(placeholder)
-
 /** Start downloading a sandbox chunk (hover / focus on a "Coba demo" link); never rejects. */
 export function preloadDemo(slug: ProductSlug): void {
-  ;(DEMO_READY[slug] ? DEMOS[slug] : placeholder)().catch(() => undefined)
+  DEMOS[slug]().catch(() => undefined)
 }
 
 const loaded = new Map<ProductSlug, DemoModule>()
 /**
  * The product module's named exports (missions, hotspot, splitTabs) for DemoShell. null while loading or when
- * `slug` is null (placeholder). Shares the chunk with demoComponent (same import()).
+ * `slug` is null (unknown product). Shares the chunk with demoComponent (same import()).
  */
 export function useDemoModule(slug: ProductSlug | null): DemoModule | null {
   const [state, setState] = useState<{ slug: ProductSlug; mod: DemoModule } | null>(() => {

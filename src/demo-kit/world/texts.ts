@@ -6,7 +6,7 @@
  */
 import type { Bi, ComplaintCategory } from './types'
 
-export const MEDIA_OUTLETS = ['Warta Senja Raya', 'Kabar Simpang Kota', 'Lensa Kalangan', 'Gema Pelita Daerah', 'Rona Kabar', 'Ruang Warta 24', 'Titik Temu News', 'Jurnal Pinggir Kali']
+export const MEDIA_OUTLETS = ['Warta Senja Raya', 'Kabar Simpang Kota', 'Sorot Kalangan', 'Gema Pelita Daerah', 'Rona Kabar', 'Ruang Warta 24', 'Titik Temu News', 'Jurnal Pinggir Kali']
 export const SOCIAL_HANDLES = ['@infowarga.kini', '@kabar.sekitar.id', '@sobat.lintas', '@jalan.kampung', '@ceritawarga', '@pantau.desa', '@suara.pinggiran', '@warung.diskusi', '@relawan.kali', '@anak.pasar']
 
 /**

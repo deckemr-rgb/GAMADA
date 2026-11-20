@@ -50,7 +50,7 @@ Already written by the integrator (read-only unless you own them):
 | `src/demo-kit/shell/**`, `src/demo-kit/i18n/**` | shell | 2 |
 | `src/demo-kit/map/**` | map | 2 |
 | `src/demo-kit/docs/**`, `src/demo-kit/media/**` | docs-media | 2 |
-| `src/routes/{Ekosistem,EkosistemDetail,Produk,Demo,Tur,Lab}.tsx`, `src/demos/registry.ts`, `src/demos/_placeholder/**` | routes | 2 |
+| `src/routes/{Ekosistem,EkosistemDetail,Produk,Demo,Tur,Lab}.tsx`, `src/demos/registry.ts` | routes | 2 |
 
 Integrator (main session) owns: router.tsx, routeLoaders.ts, motion.ts, products.ts, package.json, the tahap-1
 showcase `/lab/_kit`.
@@ -178,13 +178,12 @@ on data updates, `useCountText(ref, value, fmt, shownRef, from)` counts text. `u
 
 ### shell/ (wave 2) · map/ (wave 2) · docs/ + media/ (wave 2) · routes (wave 2)
 Specified in the wave-2 briefs. Tahap-1 additions:
-- `DemoShell` prop `interim?: boolean` (routes/Demo.tsx passes `!DEMO_READY[slug]`): hides role, clock, AI and
-  reset controls and pauses the clock, so a placeholder canvas shows no control it would ignore. Dev-only
-  `?controls=all` forces the full bar.
+- (Removed in Tahap 10: the `interim` prop and the tahap-1 placeholder canvas. Every product is READY, so every
+  `/demo/:slug` runs the live shell.)
 - `demoHref()` carries `ai=live` when the session is Live; Live survives cross-product jumps and downgrades to
   sim only when `/api/ai/health` is down. `?lang=` from the URL wins on mount.
 - Below 640 px the shell canvas owns the single 16 px side gutter; canvases add no side padding of their own.
-- Browser self-test: `node src/demo-kit/shell/__tests__/shell.selftest.mjs [baseUrl] [fit,touch,focus,lang,live,interim,gutter]`.
+- Browser self-test: `node src/demo-kit/shell/__tests__/shell.selftest.mjs [baseUrl] [fit,touch,focus,lang,live,gutter,tour]`.
 - Background (natural/seeded) events use source `'clock'` plus optional `origin: ProductSlug`; the shell toasts
   only roots whose source is the current product.
 - MapView DOM order: corner controls and the Sources popover come before the canvas (keyboard order).
@@ -259,12 +258,8 @@ which leaves a product ≈ 35–60 KB of its own.
   `fuzzyScore` / `filterItems` live in `shell/fuzzy.ts` (still exported).
 - `Mission.hintSm` is the hint shown on phones, where bar controls sit in the ⋯ sheet. Every mission hint that
   points at the top bar needs one.
-- `ShellApi.link` (the validated query the page opened with) and `ShellApi.interim`.
-- Interim (`!DEMO_READY`): the shell loads NEITHER the region pack NOR the world. The placeholder canvas shows the
-  "Yang akan bisa Anda coba" / "What you will be able to try" preview panel: the roles (the ?role chip marked
-  current), the paused clock and the ?t time ("Tautan ini membuka pukul 09.15"), the AI mode, the tour chapters
-  and the build stage. It has no buttons or inputs. When the product flips `DEMO_READY`, its sandbox replaces the
-  panel and the full bar returns by itself.
+- `ShellApi.link` (the validated query the page opened with). (`ShellApi.interim` and the placeholder preview panel
+  were removed in Tahap 10.)
 - `demo-kit/i18n`: `DEMO_STRINGS`, `DEMO_EN` and `demoStrings()` are removed. Use `useDemoStrings()`,
   `demoStringsIfLoaded(lang)`, `loadDemoStrings(lang)`, `switchLang(lang, setLang, { persist })` and
   `roleInitials(role, lang)` (also importable on its own from `demo-kit/i18n/roles`). Code that changes the language
@@ -300,9 +295,8 @@ Full briefs, the chain list and the do-not-touch list: `docs/build/tahap2-plan.m
 - `src/demos/<slug>/index.tsx` default-exports the canvas (`DemoCanvasProps`) and MAY export `missions`
   (`readonly Mission[]`), `hotspot` (`DemoShellProps['hotspot']`) and `splitTabs` (`SplitStageProps`; the canvas is then
   ignored). `useDemoModule(slug)` loads the module once and Demo.tsx hands the named exports to `DemoShell`.
-- Visitors see a product only once `DEMO_READY[slug]` is set (integrator). Before that `/demo/<slug>` keeps the
-  placeholder + interim shell; `?controls=all` opens the real module with the full live shell on the dev server, or in
-  a build made with `VITE_DEMO_CONTROLS=1`.
+- `DEMO_READY[slug]` marks a live sandbox (every product since Tahap 4); cross-product links check it before they
+  offer a jump. Since Tahap 10 `/demo/<slug>` always opens the product module (the tahap-1 placeholder is gone).
 - `DemoShell` now applies the guide's first-open rule when missions arrive after mount.
 - `?e2e=1` on a live shell exposes `window.__gamada = { world, emit, settled, onEvent, clock }` (tests/e2e/chains.spec.ts).
 
@@ -470,7 +464,8 @@ All seven Satu Daerah products are `DEMO_READY`. API and behaviour changes:
 ### shell/
 - Cross-product toasts (`effects.ts`): the body drops a "… → A, B & C" tail (the title already names the receivers, and
   never this product). A target whose demo is not `DEMO_READY` is never linked: the title reads
-  "<what> dicatat untuk <product> (demo tahap N)" / "<what> recorded for <product> (stage N demo)" and the toast has
+  "<what> dicatat untuk <product>" / "<what> recorded for <product>" (Tahap 10 dropped the stage number and
+  `DEMO_STAGE`) and the toast has
   no `onActivate`. `CrossEffect.target` is `ProductSlug | null` (first READY target). The toast calls
   `preloadDemo(target)` when it appears.
 - `GuidePanel` "Lanjut ke produk terkait" lists only READY products (topped up from the same ecosystem). The phone
@@ -966,7 +961,7 @@ Where this section and the plan differ, **this section is what the code does**.
   stays in the tour world); `demoHref(slug, session, focus)` carries `world=tour` (+ `from`) the same way. Every shell
   link (cross-product toasts, guide "next product", palette) and every product link built with `demoHref(…, session)`
   keeps the tour world. **Not carried:** links products build by hand (`world/inti` `activityRows` / `unifiedInbox`
-  hrefs, Inti `hrefTo`, `?controls=all` helpers): those open the visitor's own world.
+  hrefs, Inti `hrefTo`, the `?controls=all` helpers that are ignored since Tahap 10): those open the visitor's own world.
 - DemoShell (sandbox mode): `scope = query.world ?? 'default'`, `from = query.from ?? null`.
 
 ### K3 · `DemoShell mode="tour"` (+ `tourSlot`)
@@ -1104,3 +1099,12 @@ Tailwind arbitrary variant matched in `tests/e2e/tahap7/inp.spec.ts`, not from t
   region picker overflowed by 1 px (shell self-test fit).
 - **Bojonegoro pack**: `scenario.meetingKecamatanId = 'kalitidu'`, `embankmentDesaId = 'kalitidu-ngujo'` (from
   `build-bojonegoro.mjs`), so `region/anchor.ts` keeps the Tahap 2 story (Kalitidu / Ngujo) on Bojonegoro.
+
+## Tahap 10 (2026-11-20): dev switch and stage wording removed
+- `?controls=all` and `VITE_DEMO_CONTROLS=1` no longer do anything in `routes/Demo.tsx` (the placeholder canvas and the
+  interim shell are gone). The "Measured floors" tables of Tahap 3 and 4 above were taken on builds that still had the
+  switch; they are kept as history. Product code that still forwards `&controls=all` on cross-product links (and
+  `inti/model.ts canLink`, which still reads it) has no visible effect while every product is `DEMO_READY`; removing
+  those helpers is cleanup for Tahap 13.
+- `DEMO_STAGE` (registry.ts) and `SITE_DEMO_STAGE` (routes/eco/ready.ts) are deleted; `recordedFor(what, product)` takes
+  no stage number. `WORLD.version` is 7 (Tahap 10 renamed a media outlet in `world/texts.ts`).
