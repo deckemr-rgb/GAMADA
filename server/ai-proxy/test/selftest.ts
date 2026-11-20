@@ -10,7 +10,7 @@ import path from 'node:path'
 import { createApp, sniffType } from '../src/app.js'
 import { PRODUCT_SLUGS, ROLE_IDS } from '../src/products.js'
 import { PROMPTS } from '../prompts/index.js'
-import { TOOLS, ExtractedSchema, toInputSchema, ChatRequestSchema, STRUCTURED_KINDS } from '../src/schemas.js'
+import { TOOLS, ExtractedSchema, toInputSchema, ChatRequestSchema, STRUCTURED_KINDS, SOURCE_PLATFORMS } from '../src/schemas.js'
 import type { ToolName } from '../src/schemas.js'
 import { MOCK_STRUCTURED, mockExtract } from '../src/mock.js'
 import { buildChatParams } from '../src/claude.js'
@@ -112,6 +112,28 @@ ok(true, `${Object.keys(TOOLS).length} tool schemas convert to JSON Schema and a
 ok(STRUCTURED_KINDS.length === 31 && new Set(STRUCTURED_KINDS).size === 31 && !STRUCTURED_KINDS.includes('followups'), '31 distinct structured kinds (+ followups)')
 for (const k of ['document', 'invoice', 'cv', 'ktp-specimen'] as const) {
   ok(ExtractedSchema.safeParse(mockExtract(k)).success, `mockExtract(${k}) matches Extracted`)
+}
+/* linked quotes (Radar Isu analyze_topic): server schema, site mirror and world Platform type agree */
+{
+  const quoteTool = TOOLS.analyze_topic.schema
+  const base = MOCK_STRUCTURED.analyze_topic
+  const q = (base.quotes as { url: string; platform: string }[])[0]
+  ok(!!q && /^https:\/\/[^/]+\.example\//.test(q.url) && (SOURCE_PLATFORMS as readonly string[]).includes(q.platform), 'analyze_topic mock quote links to a fictional .example post')
+  ok(!quoteTool.safeParse({ ...base, quotes: ['teks lama tanpa sumber'] }).success, 'analyze_topic: a quote without its source (old string shape) is rejected')
+  ok(!quoteTool.safeParse({ ...base, quotes: [{ text: 'x', url: 'https://a.example/1', platform: 'myspace', publisher: 'p' }] }).success, 'analyze_topic: unknown platform rejected')
+  const sitePlatforms = path.resolve(here, '../../../src/demo-kit/sources/platforms.ts')
+  const siteLive = path.resolve(here, '../../../src/demo-kit/ai/live.ts')
+  const siteTypes = path.resolve(here, '../../../src/demo-kit/world/types.ts')
+  if (existsSync(sitePlatforms) && existsSync(siteLive) && existsSync(siteTypes)) {
+    const want = JSON.stringify([...SOURCE_PLATFORMS].sort())
+    const list = (src: string) => JSON.stringify([...src.matchAll(/'([a-z-]+)'/g)].map((m) => m[1]).sort())
+    const p = readFileSync(sitePlatforms, 'utf8').match(/export const PLATFORMS[^=]*=\s*\[([^\]]*)\]/)?.[1] ?? ''
+    const l = readFileSync(siteLive, 'utf8').match(/const SourceQuoteSchema = z\.object\(\{[\s\S]*?platform:\s*z\.enum\(\[([^\]]*)\]\)/)?.[1] ?? ''
+    const t = readFileSync(siteTypes, 'utf8').match(/export type Platform\s*=([^\n]*)/)?.[1] ?? ''
+    ok(list(p) === want && list(l) === want && list(t) === want, 'SourceQuote platforms match site PLATFORMS, live.ts mirror and world Platform', { site: list(p), live: list(l), types: list(t) })
+  } else {
+    console.log('  skip SourceQuote parity (site repo not present)')
+  }
 }
 ok(!ChatRequestSchema.safeParse(JSON.parse(chatBody({ product: 'kasirku' }))).success, 'unknown slug rejected by schema')
 ok(

@@ -344,13 +344,27 @@ export const BriefingSchema = z.object({
   closing: opt(400),
 })
 
+/** channel TYPE of a quoted post (real platform names are only channel types; accounts and outlets may be fictional) */
+export const SOURCE_PLATFORMS = ['web', 'news', 'youtube', 'tiktok', 'instagram', 'threads', 'x', 'facebook', 'forum'] as const
+/**
+ * A quote that links back to its source (mirrors SourceQuote in src/demo-kit/world/types.ts and the site schema in
+ * src/demo-kit/ai/live.ts). The url is copied from the context, never invented; in the simulation it is a fictional
+ * `.example` link the site opens in-demo.
+ */
+export const SourceQuoteSchema = z.object({
+  text: s(240).describe('Kutipan persis dari unggahan di konteks.'),
+  url: s(300).describe('URL unggahan itu persis seperti di konteks (latest[].url); jangan mengarang URL.'),
+  platform: z.enum(SOURCE_PLATFORMS),
+  publisher: s(80).describe('Penerbit/akun seperti tertulis di konteks (handle warga sudah disamarkan).'),
+})
+
 export const TopicAnalysisSchema = z.object({
   keywords: z.array(s(40)).min(1).max(4),
   periodDays: z.number().int().min(1).max(90),
   volumeTrend: z.enum(['naik', 'turun', 'stabil']),
   sentiment: z.object({ negatif: z.number().min(0).max(1), netral: z.number().min(0).max(1), positif: z.number().min(0).max(1) }),
   topics: z.array(z.object({ label: s(80), share: z.number().min(0).max(1) })).max(6),
-  quotes: z.array(s(240)).max(5),
+  quotes: z.array(SourceQuoteSchema).max(5),
   surveyQuestions: z.array(s(200)).max(5),
 })
 

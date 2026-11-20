@@ -103,6 +103,13 @@ export async function* parseSSE(body: ReadableStream<Uint8Array>, signal?: Abort
 const s = (max = 400) => z.string().trim().min(1).max(max)
 const opt = (max = 400) => z.string().trim().max(max).optional()
 const ProductSlugEnum = z.enum(PRODUCTS.map((p) => p.slug) as [ProductSlug, ...ProductSlug[]])
+/** a quote that links back to its source: mirror of SourceQuoteSchema in server/ai-proxy/src/schemas.ts (world type SourceQuote) */
+const SourceQuoteSchema = z.object({
+  text: s(240),
+  url: s(300),
+  platform: z.enum(['web', 'news', 'youtube', 'tiktok', 'instagram', 'threads', 'x', 'facebook', 'forum']),
+  publisher: s(80),
+})
 
 export const STRUCTURED_SCHEMAS = {
   ticket: z.object({
@@ -310,7 +317,7 @@ export const STRUCTURED_SCHEMAS = {
     volumeTrend: z.enum(['naik', 'turun', 'stabil']),
     sentiment: z.object({ negatif: z.number().min(0).max(1), netral: z.number().min(0).max(1), positif: z.number().min(0).max(1) }),
     topics: z.array(z.object({ label: s(80), share: z.number().min(0).max(1) })).max(6),
-    quotes: z.array(s(240)).max(5),
+    quotes: z.array(SourceQuoteSchema).max(5),
     surveyQuestions: z.array(s(200)).max(5),
   }),
   'audit-memo': z.object({

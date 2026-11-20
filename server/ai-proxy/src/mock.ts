@@ -99,7 +99,7 @@ export const MOCK_STRUCTURED: Record<ToolName, Record<string, unknown>> = {
     volumeTrend: 'naik',
     sentiment: { negatif: 0.52, netral: 0.31, positif: 0.17 },
     topics: [{ label: 'Kesiapsiagaan banjir', share: 0.46 }, { label: 'Kabar bendungan', share: 0.28 }],
-    quotes: ['Air mulai masuk rumah sejak subuh.'],
+    quotes: [{ text: 'Air mulai masuk rumah sejak subuh.', url: 'https://facebook.sim.example/@relawan-kali/mn-0142', platform: 'facebook', publisher: '@relawan.kali' }],
     surveyQuestions: ['Dari mana Anda pertama kali mendengar kabar bendungan?'],
   },
   draft_audit_memo: { title: 'Memo audit paket pompa darurat', findings: ['HPS 52% di atas median pasar.', 'Tiga peserta berbagi direktur dan IP.'], hpsCorrected: 562000000, recommendations: ['Koreksi HPS ke median pasar.', 'Undang UMKM lokal sebagai pembanding.'], inviteLocal: true },

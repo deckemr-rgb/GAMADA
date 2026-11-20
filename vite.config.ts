@@ -178,7 +178,13 @@ export default defineConfig({
     host: '127.0.0.1',
     // dev only: same-origin /api/ai/* → the AI proxy (`npm run ai:mock` / `npm run ai:dev`), so the site can use
     // VITE_AI_PROXY_URL="" (see .env.example). Without the proxy running, health fails and the demo stays on Simulation.
-    proxy: { '/api/ai': { target: process.env.AI_PROXY_TARGET ?? 'http://127.0.0.1:8787', changeOrigin: false } },
+    // /api/radar/* → the Radar Isu live collector (search, SSE stream, stories, source health). It runs next to the AI
+    // proxy by default; RADAR_PROXY_TARGET points it at a separate collector service. Without it the radar stays on
+    // the simulated sources.
+    proxy: {
+      '/api/ai': { target: process.env.AI_PROXY_TARGET ?? 'http://127.0.0.1:8787', changeOrigin: false },
+      '/api/radar': { target: process.env.RADAR_PROXY_TARGET ?? process.env.AI_PROXY_TARGET ?? 'http://127.0.0.1:8787', changeOrigin: false },
+    },
   },
   preview: { port: 4173, host: '127.0.0.1' },
   build: {
