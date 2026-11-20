@@ -84,6 +84,8 @@ export const ECO_NAV: readonly EcoNavItem[] = [
 export const TOUR_NAV = {
   to: '/tur',
   regionName: 'Bojonegoro',
+  /** story chapters, without the closing summary (= TOUR_CHAPTERS with a time) */
+  chapters: 19,
   title: { id: 'Tur: Satu Hari di Bojonegoro', en: 'Tour: A Day in Bojonegoro' } satisfies Bi,
 } as const
 
@@ -99,6 +101,10 @@ export const SITE_COUNTS = {
   products: 17,
   /** = ECOSYSTEM_STATS.ecosystems */
   ecosystems: 3,
+  /** = ECOSYSTEM_STATS.roles (roles a visitor can switch to across the demos) */
+  roles: 25,
+  /** region packs a demo can run on = REGIONS in demo-kit/region/loader.ts */
+  regions: 3,
 } as const
 
 /** Interactive demos = number of DEMO_READY entries in src/demos/registry.ts (Inti included). */

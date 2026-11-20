@@ -1,5 +1,5 @@
-/* eco.css — ecosystem pages (/ekosistem, /ekosistem/:eco, /produk/:slug, /tur, /lab) + the merged cards on /karya.
- * Tahap-1 functional layer on the site's dusk tokens (--c-*); the cinematic design arrives in tahap 6.
+/* eco.css — ecosystem pages (/ekosistem, /ekosistem/:eco, /produk/:slug, /tur, /lab).
+ * Functional layer on the site's dusk tokens (--c-*); the cinematic layer lives in eco-site.css.
  * Accent per ecosystem via [data-eco] → --eco-acc (text-safe on ink) / --eco-acc-2. Only transform / opacity /
  * colour transitions. */
 
@@ -722,8 +722,8 @@
   margin-top: 12px;
 }
 /* CTA block: primary link on the first line, "Halaman produk" on the second, on EVERY card (a one-row pair does not
- * fit the 4-column grid, and a pair that wraps only on some cards breaks the row's baseline). Two fixed rows, so a
- * card with one link (Panel PhoneFarm) keeps its CTA on the same line as its neighbours'. */
+ * fit the 4-column grid, and a pair that wraps only on some cards breaks the row's baseline). Two fixed rows keep
+ * every card's CTA on the same line as its neighbours'. */
 .eco-lab-actions {
   display: grid;
   grid-template-rows: repeat(2, minmax(44px, auto));
@@ -765,64 +765,6 @@
   margin: 0;
 }
 
-/* ------------------------------------------------------------------ /karya merged cards */
-.karya-merged-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.karya-merged {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 6px 16px;
-  height: 100%;
-  padding: 18px 20px;
-  border-radius: var(--radius);
-  border: 1px solid color-mix(in srgb, var(--eco-acc) 40%, transparent);
-  background: color-mix(in srgb, var(--eco-acc) 6%, var(--c-surface));
-  color: var(--c-text);
-  text-decoration: none;
-  transition: border-color 0.2s ease;
-}
-.karya-merged:hover {
-  border-color: var(--eco-acc);
-}
-.karya-merged-body {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-}
-.karya-merged-k {
-  color: var(--eco-acc);
-  font: 700 0.75rem/1.3 var(--font-body);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.karya-merged-name {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  line-height: 1.2;
-  color: var(--c-white);
-}
-.karya-merged-old {
-  color: var(--c-muted);
-  text-decoration-thickness: 1px;
-}
-.karya-merged-note {
-  color: var(--c-muted);
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-.karya-merged-go {
-  grid-column: 2;
-  color: var(--c-peach-soft);
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-
 /* ------------------------------------------------------------------ responsive */
 @media (max-width: 960px) {
   .eco-overview ul {
@@ -860,8 +802,7 @@
     padding: 0 14px;
   }
   .eco-grid,
-  .eco-grid.is-dense,
-  .karya-merged-list {
+  .eco-grid.is-dense {
     grid-template-columns: 1fr;
   }
 }

@@ -38,7 +38,7 @@ export const PR = {
     en: 'The chapters of the tour "A Day in {region}" that feature {name}.',
   },
   defaultRole: { id: 'peran awal demo', en: 'starting role in the demo' },
-  mergedCta: {
+  moduleCta: {
     kasir: { id: 'Buka modul Kasir', en: 'Open the Checkout module' },
     analisis: { id: 'Buka tab Analisis', en: 'Open the Analysis tab' },
   },

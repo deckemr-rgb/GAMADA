@@ -832,11 +832,20 @@ footer[id],
 .sfoot-bottom a {
   color: var(--c-text);
 }
+/* brand on its own row, then the three link columns side by side (Tahap 10: four children, no lone Kontak row) */
 @media (max-width: 960px) {
+  .sfoot-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sfoot-brand {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
   .sfoot-grid {
     grid-template-columns: 1fr 1fr;
   }
-  .sfoot-brand {
+  .sfoot-grid > :last-child {
     grid-column: 1 / -1;
   }
 }
@@ -907,54 +916,38 @@ footer[id],
   margin: 0 auto;
   padding: clamp(16px, 2vw, 32px) 0 var(--space-section);
 }
-.page-building {
-  margin: 0 0 32px;
-  padding: 16px 20px;
-  border: 1px dashed var(--c-line-strong);
-  border-radius: var(--radius);
-  color: var(--c-muted);
-}
-.demo-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 28px;
-  color: var(--c-muted);
-  font-size: 0.9rem;
-}
-.demo-bar a {
-  color: var(--c-peach-soft);
-  font-weight: 600;
-  text-decoration: none;
-}
-.stub-group {
-  padding: 28px 0;
-  border-top: 1px solid var(--c-line);
-}
-.stub-group h2 {
-  margin: 0 0 14px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.6rem;
-}
-.stub-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.stub-list a {
-  display: inline-flex;
-  padding: 10px 16px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--c-line-strong);
+/* /faq (Tahap 10): the shared Accordion + the "ask us" card (faq-preview.css) on the night page body */
+.faq-page {
+  --sec-fg: var(--c-text);
+  --sec-muted: var(--c-muted);
+  --sec-line: var(--c-line);
+  --sec-surface: var(--c-surface);
+  --sec-surface-2: var(--c-surface-2);
+  --sec-accent: var(--c-peach-soft);
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
   color: var(--c-text);
-  text-decoration: none;
 }
-.stub-list a:hover {
-  border-color: var(--c-peach);
+.faq-page .acc {
+  gap: 14px;
+}
+.faq-page .acc-icon {
+  color: var(--sec-accent);
+}
+.faq-page .acc-body p:last-child {
+  margin-bottom: 0;
+}
+.faq-page .faq-page-ask {
+  margin-top: 0;
+  background: var(--c-surface);
+  box-shadow: none;
+}
+@media (max-width: 960px) {
+  .faq-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .page-fallback {
   min-height: 100vh;
@@ -1030,38 +1023,17 @@ html[data-motion='reduced'] .firefly-glow {
   align-items: center;
   min-height: 44px;
 }
-/* footer: five columns (Ekosistem column, Tahap 6) + 44 px rows on phones */
+/* footer: four columns (brand · services · ecosystem · contact, Tahap 10) + 44 px rows on phones */
 @media (min-width: 961px) {
   .sfoot-grid {
-    grid-template-columns: 1.4fr 1fr 1.15fr 1fr 1fr;
+    grid-template-columns: 1.6fr 1fr 1.15fr 1fr;
   }
 }
 @media (max-width: 768px) {
-  .sfoot-col a {
+  .sfoot-col a,
+  .sfoot-bottom a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
   }
-}
-/* /karya merged entries on the home Card (Tahap 6, B3): the Card carries surface + glow, the link fills it */
-.karya-merged-card {
-  --sec-surface: var(--c-surface);
-  --sec-line: var(--c-line);
-  --sec-fg: var(--c-text);
-  height: 100%;
-}
-.karya-merged-card > .karya-merged {
-  position: relative;
-  z-index: 1;
-  border: 0;
-  background: transparent;
-  border-radius: inherit;
-}
-.karya-merged-card > .karya-merged:focus-visible {
-  outline: 2px solid var(--c-peach-soft);
-  outline-offset: -4px;
-}
-.stub-list a {
-  min-height: 44px;
-  align-items: center;
 }

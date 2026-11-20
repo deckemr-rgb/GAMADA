@@ -1,5 +1,5 @@
 /**
- * Navbar — sticky site bar: logo, "Layanan & Produk", Karya dropdown, Proses, FAQ, ID/EN toggle and
+ * Navbar — sticky site bar: logo, "Layanan & Produk", the Ekosistem dropdown, FAQ, ID/EN toggle and
  * the "Konsultasi Gratis" CTA (WhatsApp).
  *
  * - After SITE_MOTION.nav.solidAfterPx of scroll the bar gets an opaque background and a
@@ -19,7 +19,6 @@ import { DUR, EASE, SITE_MOTION, UI, prefersReducedMotion } from '../lib/motion'
 import { getLenis } from '../lib/smoothScroll'
 import { useI18n, type Lang } from '../lib/i18n'
 import { waLink } from '../content/site'
-import { workMenuTitle } from '../content/work'
 import { ECO_NAV, LAB_NAV, TOUR_NAV } from '../content/ecoNav'
 import AppLink from './AppLink'
 import '../styles/site.css'
@@ -105,7 +104,7 @@ function Chevron() {
 }
 
 /**
- * NavDrop — one desktop dropdown (disclosure pattern). Without `to` the trigger is a button (Karya); with `to` it is
+ * NavDrop — one desktop dropdown (disclosure pattern). Without `to` the trigger is a button; with `to` it is
  * a link plus a chevron button (Ekosistem: the link goes to the hub; the chevron, a click or ArrowDown opens).
  * Opens on mouse hover or click; Enter / Space on the button or ArrowDown open from the keyboard; Escape closes and
  * returns focus to the trigger; a pointer down outside, focus leaving it, or a route change close it.
@@ -351,8 +350,6 @@ export default function Navbar() {
   const menuLinks = [
     { label: t.nav.services, to: '/#layanan' },
     { label: t.nav.eco, to: '/ekosistem' },
-    { label: t.nav.work, to: '/karya' },
-    { label: t.nav.process, to: '/proses' },
     { label: t.nav.faq, to: '/faq' },
   ]
 
@@ -412,33 +409,6 @@ export default function Navbar() {
               </>
             )}
           />
-          <NavDrop
-            label={t.nav.work}
-            current={location.pathname.startsWith('/karya') ? 'true' : undefined}
-            drop="work"
-            render={(close) => (
-              <>
-                <ul className="gnav-panel-list">
-                  {t.nav.workMenu.map((m) => (
-                    <li key={m.hash}>
-                      <AppLink className="gnav-panel-link" to={`/karya#${m.hash}`} onClick={close}>
-                        <span className="gnav-panel-title">{workMenuTitle(m)}</span>
-                        <span className="gnav-panel-desc">{m.desc}</span>
-                      </AppLink>
-                    </li>
-                  ))}
-                </ul>
-                <AppLink className="gnav-panel-all" to="/karya" onClick={close}>
-                  {t.nav.workAll} <span aria-hidden="true">→</span>
-                </AppLink>
-              </>
-            )}
-          />
-          <li data-nav-item>
-            <AppLink className="gnav-link" to="/proses" aria-current={location.pathname === '/proses' ? 'page' : undefined}>
-              {t.nav.process}
-            </AppLink>
-          </li>
           <li data-nav-item>
             <AppLink className="gnav-link" to="/faq" aria-current={location.pathname === '/faq' ? 'page' : undefined}>
               {t.nav.faq}
@@ -513,17 +483,6 @@ export default function Navbar() {
                       {TOUR_NAV.title[lang]}
                     </AppLink>
                   </li>
-                </ul>
-              ) : null}
-              {l.to === '/karya' ? (
-                <ul className="gnav-menu-sub">
-                  {t.nav.workMenu.map((m) => (
-                    <li key={m.hash}>
-                      <AppLink to={`/karya#${m.hash}`} onClick={onMenuLink}>
-                        {workMenuTitle(m)}
-                      </AppLink>
-                    </li>
-                  ))}
                 </ul>
               ) : null}
             </li>

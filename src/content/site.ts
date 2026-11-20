@@ -24,22 +24,11 @@ export const SITE = {
   /** Tahun berdiri untuk copyright (TODO bila perlu rentang). */
   since: 2026,
   /**
-   * Angka statistik. Hitungan demo/studi kasus diturunkan dari isi portofolio di repo ini.
-   * TODO: konfirmasi `enterpriseProjects` (belum ada data dari GAMADA → sementara = jumlah studi kasus).
+   * Angka yang tidak bisa diturunkan dari isi repo. Hitungan produk, ekosistem, demo, peran dan wilayah
+   * diturunkan dari content/ecoNav.ts (SITE_COUNTS, DEMO_COUNT), bukan ditulis di sini.
    */
   stats: {
-    pagesAndDemos: 13,
-    mobileApps: 4,
-    enterpriseProjects: 3,
     responseHours: 24,
-    webDemos: 6,
-    caseStudies: 3,
-  },
-  /** URL backend asli (opsional). Kosong = UI demo memakai fixture lokal. */
-  backends: {
-    scrappulse: '',
-    phonefarm: '',
-    tools: '',
   },
 } as const
 

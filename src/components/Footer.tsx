@@ -1,13 +1,12 @@
 /**
- * Footer — five columns (brand · services · ecosystem · portfolio · contact) over a mini night scene:
+ * Footer — four columns (brand · services · ecosystem · contact) over a mini night scene:
  * a light SVG hill silhouette with a few low-tier fireflies (Fireflies, paused off-screen).
- * Contact values come from content/site.ts; empty TODO values hide their row.
+ * Contact values come from content/site.ts; empty TODO values hide their row (the GitHub link sits in the bottom row).
  * #info stays the landing point of the scene CTAs until the home content sections exist.
  */
 import { useId } from 'react'
 import { useI18n } from '../lib/i18n'
 import { SITE, waLink } from '../content/site'
-import { CASES } from '../content/work'
 import { ECO_NAV, LAB_NAV, TOUR_NAV } from '../content/ecoNav'
 import AppLink from './AppLink'
 import Fireflies from './Fireflies'
@@ -81,36 +80,6 @@ export default function Footer() {
             </ul>
           </nav>
 
-          <nav className="sfoot-col" aria-labelledby={`${ids}-pf`}>
-            <h2 id={`${ids}-pf`}>{f.portfolioTitle}</h2>
-            <ul>
-              <li>
-                <AppLink to="/karya">{f.allWork}</AppLink>
-              </li>
-              {CASES.map((c) =>
-                c.merged ? (
-                  // folded into an ecosystem product: link its new home and say so (not the retired /karya page)
-                  <li key={c.slug}>
-                    <AppLink to={c.merged.to} aria-label={`${c.name}, ${f.nowPartOf.replace('{name}', c.merged.name)}`}>
-                      {`${c.name} → ${c.merged.name}`}
-                    </AppLink>
-                  </li>
-                ) : (
-                  <li key={c.slug}>
-                    <AppLink to={`/karya/${c.slug}`}>{c.name}</AppLink>
-                  </li>
-                ),
-              )}
-              {SITE.github ? (
-                <li>
-                  <a href={SITE.github} target="_blank" rel="noopener noreferrer">
-                    {f.github}
-                  </a>
-                </li>
-              ) : null}
-            </ul>
-          </nav>
-
           <div className="sfoot-col">
             <h2>{f.contactTitle}</h2>
             <ul>
@@ -143,6 +112,13 @@ export default function Footer() {
               ) : (
                 SITE.ecosystem.name
               )}
+            </p>
+          ) : null}
+          {SITE.github ? (
+            <p>
+              <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+                {f.github}
+              </a>
             </p>
           ) : null}
         </div>

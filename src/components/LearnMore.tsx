@@ -46,7 +46,7 @@ export function goToAnchor(href: string, e?: MouseEvent<HTMLAnchorElement>, focu
 }
 
 export default function LearnMore({ label, href }: { label: string; href: string }) {
-  // routes ("/proses") go through AppLink (curtain transition); "#anchors" scroll in place
+  // routes ("/faq") go through AppLink (curtain transition); "#anchors" scroll in place
   if (href.startsWith('/'))
     return (
       <AppLink className="learn-more" to={href} data-cursor="hover" style={{ '--ui-hover': `${DUR.hover}s` } as CSSProperties}>

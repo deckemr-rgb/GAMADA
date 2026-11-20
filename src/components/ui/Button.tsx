@@ -1,6 +1,6 @@
 /**
  * Buttons. Variants: primary (peach → gold), ghost (outlined), wa (WhatsApp green), text (link with arrow).
- *  <ButtonLink to="/karya">         internal (AppLink: curtain transitions)
+ *  <ButtonLink to="/ekosistem">     internal (AppLink: curtain transitions)
  *  <ButtonLink href="https://…">    external (new tab)
  *  <MagneticLink …>                 same, with the magnetic pull of the hero CTA (useMagnetic)
  */

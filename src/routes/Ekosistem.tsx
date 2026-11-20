@@ -172,7 +172,7 @@ function Flow({ P }: { P: EcoPagesCopy }) {
       body: F.steps[i],
       products: [],
       slug: s.slug,
-      link: { to: productHref(s.slug), label: fill(copy.karya.see, { name: p.name }) },
+      link: { to: productHref(s.slug), label: fill(copy.common.seeProduct, { name: p.name }) },
     }
   })
   const ch = chapterByNumber(HUB_FLOW_CHAPTER) ?? TOUR_CHAPTERS[0]
