@@ -1108,3 +1108,91 @@ Tailwind arbitrary variant matched in `tests/e2e/tahap7/inp.spec.ts`, not from t
   those helpers is cleanup for Tahap 13.
 - `DEMO_STAGE` (registry.ts) and `SITE_DEMO_STAGE` (routes/eco/ready.ts) are deleted; `recordedFor(what, product)` takes
   no stage number. `WORLD.version` is 7 (Tahap 10 renamed a media outlet in `world/texts.ts`).
+
+## Tahap 11 (2026-11-20): source layer of Radar Isu (plan `docs/build/tahap11-plan.md`, lane contract `docs/build/tahap11-contract.md`)
+- **`WORLD.version` is 8.** Worlds saved in IndexedDB at version 7 are regenerated.
+- **World types (`world/types.ts`), all OPTIONAL on the stored world.** The core generator (`seed.ts`, `natural-gen.ts`,
+  `reactions.ts`, reducers) writes none of them, so the 17 other demos carry no extra bytes.
+  - `Platform` = `'web' | 'news' | 'youtube' | 'tiktok' | 'instagram' | 'threads' | 'x' | 'facebook' | 'forum'`
+    (channel TYPES only). `DataOrigin` = `'sim' | 'live'`. `IsoTime` (ISO 8601 with offset). `PostLang`,
+    `PublisherKind` (`media | resmi | terverifikasi | komunitas | warga`; `warga` handles are masked on screen),
+    `Engagement {likes, comments, shares, views}`, `ThumbSpec` (an SVG illustration descriptor, never an image URL).
+  - `Mention` + `url?, platform?, title?, thumbnail?, lang?, engagement?, publishedAt?, collectedAt?, origin?,
+    publisherKind?, matchedKeyword?, storyId?, kecamatanId?`. `kind` stays. When `platform` is set, `kind` is derived
+    from it: `kindOfPlatform` (news | web → berita, forum → forum, the rest → sosmed). `outlet` is the publisher.
+  - `HoaxAlert` + `sourcePosts?: HoaxSourcePost[]`, `factChecks?: FactCheck[]`, `evidenceTrail?: EvidenceStep[]`,
+    `reviewStatus?: 'perlu-verifikasi' | 'ditinjau-humas'`, `storyId?`. "Hoaks" may only be shown with
+    `ditinjau-humas` plus a fact check or official data. Otherwise the UI says "perlu verifikasi".
+  - `Story` is derived, not a world table. Ids are `ST-<rumor>` and `ST-<topic>`; `?focus=` accepts them.
+    Helpers: `PlatformSlice`, `SpreadBucket`, `StoryPoint`.
+  - `SourceStatus {id, platform | 'cek-fakta', label, status: SourceHealth, latencyMs, count, lastUpdated, lastUpdatedMin?, origin, error?, quotaLeft?}`.
+  - `TimeMap {day, offsetMin, origin}`. Helpers are in `world/timemap.ts` and are NOT in the barrel:
+    `timeMapOf(s)`, `minuteToIso`, `isoToMinute`, `nowToMinute`, `WIB_OFFSET_MIN`.
+- **Shared source UI: `src/demo-kit/sources/`.** Radar Isu and Pantau Merek both use it; neither demo imports the other.
+  - The barrel `index.ts` is safe to import on first load. It exports types, the pure helpers (`platforms.ts`,
+    `rows.ts`), `load*()` dynamic imports, `Lazy*` React.lazy wrappers and `prefetchSourcePanels()`.
+  - Panels: `SourceTable`, `PostPreviewCard`, `PostThumb`, `PlatformBreakdown`, `SpreadTimeline`, `FactCheckPanel`,
+    `IssueChoropleth`, `SourceHealthPanel`, `SimSourcePreview`, `PlatformGlyph`. Their props are in `sources/types.ts`.
+    All of them render the single row shape `SourceRow`, built with `rowOfMention`, `rowOfHoaxPost` or `rowOfFactCheck`.
+    Load them on interaction only.
+  - Honesty helpers: `simPostUrl`, `outletHost`, `platformHost` and `factCheckHost` build links under the reserved
+    `.example` TLD. `isSimUrl` tells such a link apart. `SIM_FACT_CHECKERS` lists the fictional fact-check
+    organisations. `maskHandle` and `displayPublisher` apply spec §7.3. `PlatformGlyph` draws its own glyphs and
+    never a brand logo.
+  - Strings: `sources/strings.ts`, ID and EN. Import it from lazy code only.
+- **Radar data modules (radar-specific, not world core):**
+  - `src/demos/radar-isu/sources.ts`: `enrichMention`, `enrichedMentions`, `enrichHoax`, `sourceStatuses`,
+    `storyIdOf`, `isStoryId`, `platformOf`, `FACT_CHECK_DELAY_MIN`.
+  - `src/demos/radar-isu/stories.ts`: `deriveStories`, `storyById`, `storyOfHoax`, `storyMentions`, `STORY_WINDOW_H`,
+    `STORY_MIN_POSTS`.
+  - Both are deterministic from the world seed and the mention id, and memoised per table.
+  - `STORY_MIN_POSTS = 3` and `STORY_MIN_PLATFORMS = 2`: a topic OR a rumour is a Story only with at least 3 posts on
+    at least 2 platforms (final fix: the dam rumour becomes a Story at 10.11, not with its first post at 10.00). The
+    radar selftest checks the rule at every minute 10.00–11.00 and later. `?focus=` on a narrative that is not
+    corroborated yet says how many posts it has (`ri-src-story-pending`).
+  - `src/demos/radar-isu/source-ids.ts` is the LIGHT part: `storyIdOf`, `isStoryId`, `storyIdForFocus`, `platformOf` and
+    two small helpers. `sources.ts` re-exports them. `publisher.ts` holds `publisherKindOf` alone (first load). First-load modules (`Live`, `Stream`, `index`) import only this file
+    or load `sources.ts` through `loadSources()`; `sources.ts`, `stories.ts` and their importers (`Deep`, `Report`, `ctx`,
+    `deep-model`, `export`, `scenario`, `SourceDetail`) must stay in lazy chunks.
+  - Citizen post links never carry the handle: the account part is a stable pseudonym salted with the world seed
+    (`@warga-1vv2qs`), made by the kit helper `pseudonymOf(handle, seed)` (`sources/platforms.ts`; `isPseudonym`,
+    `urlHasPseudonym`). The publisher column shows the masked handle (`@ka***88`); `displayUrl` leaves a pseudonym as it
+    is (already anonymous), so the preview, the report and the exports print the same address, and the preview says
+    the account part is a pseudonym. Pantau Merek's `brandRow` uses the same helper.
+  - `SourceRow.followUp` (add-only): a story post after the clarification (it carries `hoaxId` but no rumour key). The
+    source table marks it "Pascaklarifikasi", the report and the story view explain the split (spreaders = the hoax's
+    `sourcePosts`), and the JSON export carries `afterClarification`.
+  - `SourceStatus.typicalMs` (optional): the source's usual latency; "lambat" = more than 1.5 × it. The health panel
+    prints it beside the measured value with the rule under the table.
+  - Wording (spec §7.3): the topic label of the rumour is "Isu bendungan" / "Dam rumour"; Meja Pimpinan, the tour and
+    the report say "dugaan hoaks" / "suspected hoax" until the Comms Office has reviewed it.
+  - `publisherKindOf(m)` and `COMMUNITY_ACCOUNTS` (`publisher.ts`, re-exported by source-ids.ts and sources.ts) are the ONE rule for who is a citizen: the Stream,
+    the hoax card, the source panels, the evidence trail, the AI context and the exports all mask the same accounts.
+  - `titleOf` (headlines, topic Story claims) does not end a sentence after an abbreviation such as `Kec.` or `Jl.`.
+  - `model.ts`: `sourceStatuses` feeds `SourceHealthPanel`; `summarizeSources(statuses)` gives the counts for the
+    one-line source-health summary; `loadSources()` and `loadSourceStatuses()` are the lazy entry points.
+    `scannedToday` is gone.
+- **AI quotes are `SourceQuote {text, url, platform, publisher}`** in `server/ai-proxy/src/schemas.ts`
+  (`SourceQuoteSchema`, `SOURCE_PLATFORMS`), `demo-kit/ai/live.ts`, `mock.ts` and `prompts/radar-isu.ts`. The
+  ai-proxy selftest checks that the server platform list equals `PLATFORMS`, the `live.ts` mirror and the world type.
+  `radarCtx()` carries url and platform with citizen handles masked. The dev proxy `/api/radar` targets
+  `RADAR_PROXY_TARGET`, then `AI_PROXY_TARGET`, then `http://127.0.0.1:8787`.
+- **Panel additions (add-only):** `SourceTableProps.captionKind?: 'story' | 'plain'`; strings `tableCaptionPlain`,
+  `likes1`/`comments1`/`shares1`/`views1` and the helper `metricUnit(t, k, n)` (singular counts in English).
+  `glyphs.tsx` (bare SVG paths) and `platforms.ts` are the only source-kit parts on a first load.
+- **Radar Live:** `src/demos/radar-isu/SourceDetail.tsx` is ONE lazy module for the "Sumber & kesehatan" overview, every
+  Story (overview list, the topic drawer's "Buka cerita narasi", `?focus=ST-…`) and the hoax card's "Lihat sumber dan
+  sebaran". Each Story and hoax shows the source table, platform breakdown, fact-check panel, spread timeline and
+  choropleth. `Stream.tsx` exports `usePlatformOf()`, `shownPlatform(m, seed, pf)`, `channel(p, t, lang, size?)` and the
+  type `PlatformOf`; until the source layer loads on the first pointer, key, wheel or touch event, a row names its kind
+  (Berita / Medsos / Forum). Copy: "Dugaan hoaks" until a human review ("Ditinjau Humas").
+- **Analisis Mendalam / Laporan / export (lazy):** `DeepResult.sources[].id` is a `Platform` or `'aduan'`; new
+  `platforms: PlatformSlice[]`, `matched`, `unquoted: string[]`; `quotes` are `DeepQuote` (`SourceQuote` plus `keyword`,
+  `sentiment`, `reach`, `at`, `mentionId`, `publisherKind`); `media` are `DeepMedia` (`platform`, `publisherKind`,
+  `sample`); the `template` flag is removed. `deep-model.ts` exports `apportion`. `RadarExport` gains `stories` and
+  `hoaxes[].{storyId, reviewStatus, sources, platformBreakdown, factChecks, evidenceTrail}`; XLSX sheets Sumber,
+  Platform per cerita, Cek fakta, Jejak bukti, Analisis platform.
+- **Pantau Merek:** `ChannelTag.tsx` (first load: glyph + platform name), `social.ts`, `sources.ts` (`brandRow`,
+  `brandRows`, `brandSlices`), lazy `SourcesSheet.tsx` via `loadSources()` in `loaders.ts`.
+- **Overlay fix (`ui/Overlay.tsx` `usePresence`):** a Modal or Drawer reopened while its exit animation runs stays open
+  (a generation counter guards the pending unmount).
