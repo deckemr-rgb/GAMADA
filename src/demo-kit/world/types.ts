@@ -174,11 +174,57 @@ export interface ActionItem {
 }
 
 export type Sentiment = 'negatif' | 'netral' | 'positif'
+
+/* ---------------------------------------------------------------- Radar Isu sources (Tahap 11, WORLD.version 8)
+ * Every type below is OPTIONAL on the stored world: the core generator (seed.ts, natural-gen.ts, reactions.ts) does
+ * not write these fields. Radar Isu derives them in its own modules (src/demos/radar-isu/sources.ts, stories.ts), so
+ * the 17 other demos carry no extra bytes. A live collector fills the same shapes with `origin: 'live'`.
+ */
+
+/** Channel TYPE of a post. Real platform names are only ever channel types; every account and outlet in the simulation is fictional. */
+export type Platform = 'web' | 'news' | 'youtube' | 'tiktok' | 'instagram' | 'threads' | 'x' | 'facebook' | 'forum'
+/** where a record comes from: the simulated world or a live collector */
+export type DataOrigin = 'sim' | 'live'
+/** ISO 8601 date-time with offset, e.g. '2026-11-17T10:04:00+07:00' */
+export type IsoTime = string
+/** language of a post: Indonesian, Javanese, Sundanese, Minangkabau, English */
+export type PostLang = 'id' | 'jv' | 'su' | 'min' | 'en'
+/**
+ * Who published: media and official / verified accounts are shown in full; an ordinary citizen's handle is masked
+ * on screen ('@wa***88', ethics rules spec §7.3). `komunitas` = a public community account (fictional in the simulation).
+ */
+export type PublisherKind = 'media' | 'resmi' | 'terverifikasi' | 'komunitas' | 'warga'
+export interface Engagement {
+  likes: number
+  comments: number
+  shares: number
+  /** views / plays; for an article the estimated readers */
+  views: number
+}
+/**
+ * Thumbnail DESCRIPTOR, never an image URL: the UI draws an SVG/CSS illustration from it (no photos, no third-party
+ * media is downloaded). `durationSec` is set for video platforms (YouTube, TikTok) and shown on the card.
+ */
+export interface ThumbSpec {
+  kind: 'video' | 'photo' | 'article' | 'text'
+  motif: 'banjir' | 'bendungan' | 'jalan' | 'kerumunan' | 'dokumen' | 'pasar' | 'peta' | 'umum'
+  /** 0..359, the illustration's base hue */
+  hue: number
+  /** deterministic variation of the illustration */
+  seed: number
+  durationSec?: number
+}
+
 export interface Mention {
   id: string
   at: Minutes
-  /** fictional outlet / account */
+  /** fictional outlet / account; the PUBLISHER shown in the source table */
   outlet: string
+  /**
+   * Coarse kind, kept for the existing stream / filters. When `platform` is set it is derived from it (see
+   * `kindOfPlatform` in src/demo-kit/sources/platforms.ts): news | web → 'berita', forum → 'forum', every social /
+   * video platform → 'sosmed'. Invariant: `m.platform ? kindOfPlatform(m.platform) === m.kind : true`.
+   */
   kind: 'berita' | 'sosmed' | 'forum'
   author: string
   text: Bi
@@ -190,7 +236,73 @@ export interface Mention {
   hoaxId?: string
   /** scenario key of a false narrative (e.g. 'waduk-jebol'); the hoax-burst reaction counts these */
   rumor?: string
+  /* ---- Tahap 11 (all optional; filled by the radar enrichment or a live collector) ---- */
+  /** link to the post. Simulation: always a fictional host under the reserved `.example` TLD, opened in-demo only */
+  url?: string
+  platform?: Platform
+  title?: Bi
+  thumbnail?: ThumbSpec
+  lang?: PostLang
+  engagement?: Engagement
+  /** real-time publication moment (sim: mapped from `at` with the world TimeMap) */
+  publishedAt?: IsoTime
+  /** when the collector picked it up (≥ publishedAt) */
+  collectedAt?: IsoTime
+  origin?: DataOrigin
+  publisherKind?: PublisherKind
+  /** keyword of the monitoring query that matched this post */
+  matchedKeyword?: string
+  /** Story this post belongs to (Story.id) */
+  storyId?: string
+  /** kecamatan the post is about (region pack id), for the choropleth */
+  kecamatanId?: string
 }
+
+/** One source post of a hoax alert (the "Siapa yang memberitakan" rows of the hoax card). */
+export interface HoaxSourcePost {
+  /** the Mention behind the row, when there is one */
+  mentionId?: string
+  url: string
+  platform: Platform
+  /** world minute */
+  at: Minutes
+  publishedAt?: IsoTime
+  reach: number
+  /** outlet / account as published (citizen handles masked by the UI) */
+  publisher: string
+  publisherKind?: PublisherKind
+  /** true on the earliest post of the narrative ("Unggahan pertama") */
+  firstPost?: boolean
+}
+/** Verdict keys of a fact-check organisation (labels in src/demo-kit/sources/strings.ts). */
+export type FactVerdict = 'salah' | 'menyesatkan' | 'sebagian-benar' | 'benar' | 'belum-terbukti'
+export interface FactCheck {
+  id: string
+  /** fact-check organisation; FICTIONAL in the simulation (labelled simulasi), never a real organisation's name */
+  publisher: string
+  url: string
+  verdict: FactVerdict
+  /** world minute the check was published (the UI shows only `at ≤ now`) */
+  at: Minutes
+  title?: Bi
+  origin?: DataOrigin
+}
+/** Step of a hoax's evidence trail and of the spread timeline (claim → spread → evidence → fact check → clarification → recovery). */
+export type EvidenceStepKind = 'klaim' | 'sebaran' | 'bukti' | 'cek-fakta' | 'klarifikasi' | 'pemulihan'
+export interface EvidenceStep {
+  kind: EvidenceStepKind
+  at: Minutes
+  label: Bi
+  /** entity behind the step ('gauges:TMA-0001', 'mentions:MN-0042', 'hoaxAlerts:HX-0001') */
+  ref?: EntityRef
+  url?: string
+}
+/**
+ * Human review state. The UI may call a narrative "hoaks" ONLY when `reviewStatus === 'ditinjau-humas'` AND a fact
+ * check or official comparison data supports it; otherwise it says "perlu verifikasi" with the score and the reason
+ * (spec §7.3: the AI never rules on its own).
+ */
+export type ReviewStatus = 'perlu-verifikasi' | 'ditinjau-humas'
 
 export interface HoaxAlert {
   id: string
@@ -206,6 +318,111 @@ export interface HoaxAlert {
   rumor?: string
   status: 'aktif' | 'diklarifikasi'
   clarification: { at: Minutes; tone: 'tegas' | 'menenangkan' | 'informatif'; channels: string[] } | null
+  /* ---- Tahap 11 (optional; derived by radar-isu/sources.ts enrichHoax, never written by the core reducers) ---- */
+  sourcePosts?: HoaxSourcePost[]
+  factChecks?: FactCheck[]
+  evidenceTrail?: EvidenceStep[]
+  reviewStatus?: ReviewStatus
+  /** Story.id of the narrative */
+  storyId?: string
+}
+
+/** Volume and sentiment of one platform inside a Story (or the whole stream). */
+export interface PlatformSlice {
+  platform: Platform
+  count: number
+  reach: number
+  neg: number
+  neu: number
+  pos: number
+}
+/** One hour bucket of a Story's spread. `hour` = world minute of the bucket start (multiple of 60). */
+export interface SpreadBucket {
+  hour: Minutes
+  total: number
+  byPlatform: Partial<Record<Platform, number>>
+}
+/** A point of the Story's sentiment line (−100…100, same scale as the radar sentiment index). */
+export interface StoryPoint {
+  at: Minutes
+  value: number
+}
+/**
+ * Story: one narrative / issue and every post that carries it. DERIVED, not a world table (radar-isu/stories.ts
+ * `deriveStories(s, now)`; a live collector delivers the same shape). Ids: 'ST-<rumor key>' for a narrative,
+ * 'ST-<topic key>' for a topic cluster, so `?focus=ST-…` is stable across reloads and machines.
+ */
+export interface Story {
+  id: string
+  claim: Bi
+  topic: string
+  /** scenario key of the narrative, when the story is a rumor */
+  rumor?: string
+  /** linked HoaxAlert id, if any */
+  hoaxId?: string
+  /** Mention ids, oldest first (sources[0] is the first post) */
+  sources: string[]
+  /** world minute of the first post */
+  firstSeen: Minutes
+  firstSeenAt?: IsoTime
+  lastSeen: Minutes
+  /** sorted by count, biggest first; only platforms with ≥ 1 post */
+  platformBreakdown: PlatformSlice[]
+  /** hour buckets, oldest first, contiguous from firstSeen's hour to lastSeen's hour */
+  timeline: SpreadBucket[]
+  /** kecamatan ids, most posts first */
+  kecamatanIds: string[]
+  /** posts per kecamatan id (choropleth values) */
+  kecamatanCounts: Record<string, number>
+  /** sentiment of the story's posts over time (recovery after a clarification shows here) */
+  sentiment: StoryPoint[]
+  reach: number
+  origin: DataOrigin
+}
+
+/**
+ * A quote that links back to its source (AI topic analysis `quotes[]`, Analisis Mendalam, report, exports). Mirrors
+ * the AI schema `analysis.quotes` item in server/ai-proxy/src/schemas.ts and src/demo-kit/ai/live.ts (kept in sync).
+ */
+export interface SourceQuote {
+  text: string
+  url: string
+  platform: Platform
+  publisher: string
+}
+
+/** Health of one collection source (the panel that replaced the "dipindai N unggahan" counter). */
+export type SourceHealth = 'ok' | 'lambat' | 'gangguan' | 'mati'
+export interface SourceStatus {
+  /** 'src-<platform>' or 'src-cek-fakta' */
+  id: string
+  platform: Platform | 'cek-fakta'
+  label: Bi
+  status: SourceHealth
+  latencyMs: number
+  /** the source's usual latency ('lambat' = more than 1.5 × this), shown beside the measured value */
+  typicalMs?: number
+  /** posts collected today up to now */
+  count: number
+  lastUpdated: IsoTime
+  /** world minute of lastUpdated (simulation) */
+  lastUpdatedMin?: Minutes
+  origin: DataOrigin
+  error?: Bi
+  quotaLeft?: number | null
+}
+
+/**
+ * World minute ⇄ real time. The simulation counts minutes from 00:00 local time of `day` (WorldState.day); a live
+ * collector stores IsoTime and maps it back with the same object, so both can share one timeline without colliding.
+ * Helpers: src/demo-kit/world/timemap.ts (minuteToIso / isoToMinute / timeMapOf).
+ */
+export interface TimeMap {
+  /** ISO date of world minute 0, 'YYYY-MM-DD' */
+  day: string
+  /** UTC offset in minutes (WIB +420, WITA +480, WIT +540) */
+  offsetMin: number
+  origin: DataOrigin
 }
 
 export interface Alert {
@@ -681,7 +898,8 @@ export interface BrandMention {
   at: Minutes
   /** business id, a fictional competitor brand (s.meta.competitors) or 'kategori' (the category in general) */
   brand: string
-  /** keys only; the UI labels them generically (Marketplace, Medsos foto, Medsos singkat, Video pendek, Ulasan peta) */
+  /** keys only. Tahap 11: instagram / x / tiktok are shown as channel TYPES with the shared PlatformGlyph + platform name
+   *  (demo-kit/sources); marketplace and ulasan-peta keep their own generic labels. Accounts stay fictional. */
   channel: 'marketplace' | 'instagram' | 'x' | 'tiktok' | 'ulasan-peta'
   author: string
   text: Bi

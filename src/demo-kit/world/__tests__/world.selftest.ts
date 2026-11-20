@@ -34,6 +34,7 @@ import { runUpSelftest } from './up.selftest'
 import { runPdSelftest } from './pd.selftest'
 import { runTourSelftest } from './tour.selftest'
 import { runRegionSwitchSelftest } from './region.selftest'
+import { runRadarSourcesSelftest } from './radar.selftest'
 
 let failures = 0
 let passes = 0
@@ -715,6 +716,9 @@ await runTourSelftest(ok, section, packs)
 
 /* ------------------------------------------------------------------ 9. tahap 7: region switch, anchors, no-dam hoax, NIK defaults */
 await runRegionSwitchSelftest(ok, section, packs)
+
+/* ------------------------------------------------------------------ 10. Radar Isu source layer: enrichment invariants on all 3 packs */
+await runRadarSourcesSelftest(ok, section, packs)
 
 console.log(`\n${failures ? '✗' : '✓'} ${passes} passed, ${failures} failed`)
 exit(failures ? 1 : 0)

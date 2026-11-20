@@ -49,10 +49,12 @@ export const CALL_FLAG: Record<string, Bi> = {
   'tidak-gali-kebutuhan': { id: 'Kebutuhan tidak digali', en: 'Needs not explored' },
   'penawaran-tidak-jelas': { id: 'Penawaran tidak jelas', en: 'Unclear offer' },
 }
-/** generic channel labels (owner decision §6 P2: no real platform names) */
+/** channel labels: since Tahap 11 (plan item 6) real platform names as channel TYPES only, no logos, fictional accounts */
 export const BRAND_CHANNEL: Record<BrandMention['channel'], Bi> = {
-  marketplace: { id: 'Marketplace', en: 'Marketplace' }, instagram: { id: 'Medsos foto', en: 'Photo social' }, x: { id: 'Medsos singkat', en: 'Short-post social' },
-  tiktok: { id: 'Video pendek', en: 'Short video' }, 'ulasan-peta': { id: 'Ulasan peta', en: 'Map reviews' },
+  // Tahap 11: Instagram, X and TikTok are named as channel TYPES (the platform name, shown with the shared own glyph of
+  // demo-kit/sources, never a logo); marketplace and map reviews keep their generic labels. Accounts stay fictional.
+  marketplace: { id: 'Marketplace', en: 'Marketplace' }, instagram: { id: 'Instagram', en: 'Instagram' }, x: { id: 'X', en: 'X' },
+  tiktok: { id: 'TikTok', en: 'TikTok' }, 'ulasan-peta': { id: 'Ulasan peta', en: 'Map reviews' },
 }
 export const ANNOUNCE_CHANNEL: Record<AnnounceChannel, Bi> = {
   marketplace: { id: 'Marketplace', en: 'Marketplace' }, sosmed: { id: 'Media sosial', en: 'Social media' }, 'ulasan-peta': { id: 'Ulasan peta', en: 'Map reviews' },
