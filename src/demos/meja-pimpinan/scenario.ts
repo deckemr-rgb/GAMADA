@@ -398,7 +398,7 @@ const intents: Intent[] = [
       const r = runQuery(s, now, { ...spec, range: '7d' }, L)
       const top = neg.slice(0, 3).map((n) => `${topicLabel(n.topic, L)} (${n.count})`).join(', ')
       const text = (hoax
-        ? L === 'id' ? `Perhatian: Radar Isu mendeteksi hoaks "${hoax.claim.id}" dengan skor ${Math.round(hoax.score * 100)}% dan ${hoax.accounts.length} akun penyebar. ` : `Attention: Radar Isu detected the hoax "${hoax.claim.en}" with a ${Math.round(hoax.score * 100)}% score and ${hoax.accounts.length} spreading accounts. `
+        ? L === 'id' ? `Perhatian: Radar Isu mendeteksi dugaan hoaks "${hoax.claim.id}" (perlu verifikasi) dengan skor ${Math.round(hoax.score * 100)}% dan ${hoax.accounts.length} akun penyebar. ` : `Attention: Radar Isu detected a suspected hoax "${hoax.claim.en}" (needs verification) with a ${Math.round(hoax.score * 100)}% score and ${hoax.accounts.length} spreading accounts. `
         : '') + (neg.length ? (L === 'id' ? `Isu negatif 24 jam terakhir: ${top}.` : `Negative issues in the last 24 h: ${top}.`) : L === 'id' ? 'Tidak ada isu negatif menonjol dalam 24 jam.' : 'No notable negative issue in the last 24 h.')
       return { text, structured: query({ ...spec, range: '7d' }), toolCalls: [step(spec, r)], followUps: [...(hoax ? [L === 'id' ? 'Instruksikan Diskominfo terbitkan klarifikasi' : 'Instruct the communications office to publish a clarification'] : []), ...chips(L, 'flood', 'overdue')] }
     },

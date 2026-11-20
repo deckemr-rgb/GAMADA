@@ -82,7 +82,7 @@ export const id = {
     price: 'Anomali harga',
     instruction: 'Instruksi pimpinan',
     sale: (code: string) => `Transaksi ${code}`,
-    hoax: 'Temuan hoaks',
+    hoax: 'Dugaan hoaks',
     procurement: 'Paket pengadaan',
     need: 'Kebutuhan pemda',
     score: 'Skor usaha',

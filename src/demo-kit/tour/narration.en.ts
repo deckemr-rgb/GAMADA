@@ -34,7 +34,7 @@ const N: Narration = {
   },
   6: {
     title: 'The dam-burst hoax',
-    body: 'At ten, a "dam burst" story spreads: {posts} posts within minutes. Radar Isu flags it as a hoax using the river gauge data, and an official clarification goes out {m} minutes after the rumour was detected.',
+    body: 'At ten, a "dam burst" story spreads: {posts} posts within minutes. Radar Isu flags it as a suspected hoax, the river gauge data contradicts it, the Comms Office confirms it, and an official clarification goes out {m} minutes after the rumour was detected.',
     happened: ['{posts} rumour posts detected', 'Clarification out within {m} minutes'],
     caps: ['A burst of "dam burst" posts', 'Official clarification published', 'Sentiment starts to recover'],
   },

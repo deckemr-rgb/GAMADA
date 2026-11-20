@@ -104,7 +104,7 @@ export const S = {
   stopListen: { id: 'Hentikan', en: 'Stop' },
   loadingPlayer: { id: 'Menyiapkan suara…', en: 'Preparing voice…' },
   // hoax banner
-  hoaxTitle: { id: 'Radar Isu: hoaks terdeteksi', en: 'Radar Isu: hoax detected' },
+  hoaxTitle: { id: 'Radar Isu: dugaan hoaks terdeteksi', en: 'Radar Isu: suspected hoax detected' },
   hoaxScore: { id: 'skor hoaks {p}% · {n} akun · jangkauan ±{r}/jam', en: 'hoax score {p}% · {n} accounts · reach ≈ {r}/h' },
   hoaxClarify: { id: 'Instruksikan klarifikasi', en: 'Order a clarification' },
   hoaxHandled: { id: 'Klarifikasi diinstruksikan', en: 'Clarification ordered' },

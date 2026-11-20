@@ -71,7 +71,7 @@ export const en: DemoDict = {
     price: 'Price anomaly',
     instruction: "Leader's instruction",
     sale: (code: string) => `Sale ${code}`,
-    hoax: 'Hoax finding',
+    hoax: 'Suspected hoax',
     procurement: 'Procurement package',
     need: 'Government need',
     score: 'Business score',
