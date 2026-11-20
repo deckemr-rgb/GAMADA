@@ -238,6 +238,22 @@ test('EN: an English review gets an English draft; UI strings in English', async
   expect(errors.filter(noise)).toEqual([])
 })
 
+test('Tahap 11: channels are platform channel types (Instagram / X / TikTok), never generic social labels', async ({ page, errors }) => {
+  for (const lang of ['id', 'en'] as const) {
+    await open(page, { lang })
+    await jump(page)
+    await expect(page.locator('.dk-pm')).not.toContainText(/Medsos foto|Medsos singkat|Video pendek|Photo social|Short-post social|Short video/)
+    const labels = await page.locator('.dk-pm-chan .dk-pm-stack-l').allTextContents()
+    expect(labels).toEqual(expect.arrayContaining(['Marketplace', 'Instagram', 'X', 'TikTok', lang === 'id' ? 'Ulasan peta' : 'Map reviews']))
+    // the shared source UI: the social sources open in a sheet with the SIMULASI preview
+    await page.locator('[data-pm="sources-open"]').click()
+    await expect(page.locator('[data-pm="sources"] [data-testid="pm-src-table"]')).toBeVisible({ timeout: 10_000 })
+    await page.locator('[data-pm="sources"] [data-testid="pm-src-open"]').first().click()
+    await expect(page.locator('[data-testid="src-preview"]')).toHaveAttribute('data-url', /^https:\/\/(instagram|x|tiktok)\.sim\.example\//)
+  }
+  expect(errors.filter(noise)).toEqual([])
+})
+
 test('owner: band numbers, gratis ongkir needs the owner, approval publishes', async ({ page, errors }) => {
   await open(page)
   await jump(page)

@@ -2,7 +2,8 @@
  * P4 Radar Isu (spec §11): every GuidePanel mission by script, plus the "Cek lulus" checks:
  * the hoax raises ONE toast to Meja Pimpinan · the clarification moves the sentiment line · XLSX + JSON downloads
  * with valid content. `?tab=analisis` (the target of the legacy Analisis redirects, tahap10/redirects.spec.ts) opens
- * Analisis Mendalam.
+ * Analisis Mendalam. Tahap 11: the exports carry every source with its fictional `.example` address (detail suites in
+ * tests/e2e/tahap11/), and the Live tab shows the source line instead of a made-up "dipindai N unggahan" figure.
  */
 import { readFileSync } from 'node:fs'
 import { test, expect } from '../fixtures'
@@ -12,6 +13,9 @@ test.describe.configure({ timeout: 150_000 })
 
 test('Radar Isu · all 4 missions + hoax toast + sentiment recovery + valid exports (1440, ID)', async ({ page, errors }) => {
   await openDemo(page, 'radar-isu')
+  // Tahap 11: source health replaces the made-up scan counter
+  await expect(page.locator('.dk-ri')).not.toContainText(/dipindai|scanned/i)
+  await expect(page.locator('[data-testid="ri-sources"]')).toBeVisible()
 
   // 1 · the biggest topic cluster
   await page.locator('.dk-ri-topicrow button').first().click()
@@ -46,10 +50,24 @@ test('Radar Isu · all 4 missions + hoax toast + sentiment recovery + valid expo
   expect(xl.suggestedFilename()).toMatch(/\.xlsx$/)
   expect(xbuf.subarray(0, 2).toString('latin1')).toBe('PK')
   expect(xbuf.toString('latin1')).toContain('xl/workbook.xml')
+  // Tahap 11: the workbook lists the sources with their (fictional) addresses
+  expect(xbuf.toString('utf8')).toContain('name="Sumber"')
+  expect(xbuf.toString('utf8')).toMatch(/https:\/\/[a-z0-9.-]+\.example\//)
   const [js] = await Promise.all([page.waitForEvent('download'), page.locator('[data-testid="ri-json"]').click()])
-  const json = JSON.parse(readFileSync((await js.path())!, 'utf8')) as { mentions: unknown[]; hoaxes: unknown[] }
+  const json = JSON.parse(readFileSync((await js.path())!, 'utf8')) as {
+    mentions: { url: string | null }[]
+    hoaxes: { sources: { url: string }[] }[]
+    stories: { sources: { url: string }[] }[]
+  }
   expect(json.mentions.length).toBeGreaterThan(0)
   expect(json.hoaxes.length).toBe(1)
+  // Tahap 11: every mention, hoax source and story source carries its .example URL
+  const sim = /^https:\/\/[a-z0-9.-]+\.example\//
+  expect(json.mentions.every((m) => !!m.url && sim.test(m.url))).toBe(true)
+  expect(json.hoaxes[0]!.sources.length).toBeGreaterThanOrEqual(1)
+  expect(json.hoaxes[0]!.sources.every((r) => sim.test(r.url))).toBe(true)
+  expect(json.stories.length).toBeGreaterThan(0)
+  expect(json.stories.every((st) => st.sources.length > 0 && st.sources.every((r) => sim.test(r.url)))).toBe(true)
   await expect.poll(() => missionsDone(page, 'radar-isu')).toContain('ekspor')
 
   // 4 · Laporan (paper) + its JSON
