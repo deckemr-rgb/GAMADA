@@ -6,8 +6,8 @@ import { open, noHScroll, smallTargets, sameOriginLinks, PHONE } from './helpers
 import { PRODUCT_SLUGS, isProductSlug } from '../../../src/content/products'
 import { chaptersOfEco } from '../../../src/content/tour'
 import { HUB_FLOW, HUB_FLOW_CHAPTER } from '../../../src/content/ecoPages'
-import { DEMO_READY, DEMO_STAGE } from '../../../src/demos/registry'
-import { SITE_DEMO_READY, SITE_DEMO_STAGE } from '../../../src/routes/eco/ready'
+import { DEMO_READY } from '../../../src/demos/registry'
+import { SITE_DEMO_READY } from '../../../src/routes/eco/ready'
 
 const ECOS = ['satu-daerah', 'usaha-pintar', 'pasar-daerah', 'inti'] as const
 const productPath = (s: string) => (s === 'inti' ? '/ekosistem/inti' : `/produk/${s}`)
@@ -27,9 +27,8 @@ async function linksAreKnown(page: import('@playwright/test').Page) {
   return bad
 }
 
-test('routes/eco/ready.ts mirrors DEMO_READY / DEMO_STAGE of the registry', () => {
+test('routes/eco/ready.ts mirrors DEMO_READY of the registry', () => {
   expect(SITE_DEMO_READY).toEqual(DEMO_READY)
-  expect(SITE_DEMO_STAGE).toEqual(DEMO_STAGE)
 })
 
 for (const lang of ['id', 'en'] as const) {

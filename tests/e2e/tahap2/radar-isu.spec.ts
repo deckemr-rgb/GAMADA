@@ -1,7 +1,8 @@
 /**
  * P4 Radar Isu (spec §11): every GuidePanel mission by script, plus the "Cek lulus" checks:
  * the hoax raises ONE toast to Meja Pimpinan · the clarification moves the sentiment line · XLSX + JSON downloads
- * with valid content. `?tab=analisis` (the /tools/scrappulse redirect) opens Analisis Mendalam.
+ * with valid content. `?tab=analisis` (the target of the legacy Analisis redirects, tahap10/redirects.spec.ts) opens
+ * Analisis Mendalam.
  */
 import { readFileSync } from 'node:fs'
 import { test, expect } from '../fixtures'
@@ -58,7 +59,7 @@ test('Radar Isu · all 4 missions + hoax toast + sentiment recovery + valid expo
   expect(errors.filter(notNoise)).toEqual([])
 })
 
-test('Radar Isu · ?tab=analisis opens Analisis Mendalam (the /tools/scrappulse redirect)', async ({ page, errors }) => {
+test('Radar Isu · ?tab=analisis opens Analisis Mendalam (target of the legacy Analisis redirects)', async ({ page, errors }) => {
   await openDemo(page, 'radar-isu', { extra: 'tab=analisis' })
   await expect(page.getByRole('tab', { name: 'Analisis Mendalam' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator('[data-testid="ri-deep-run"]')).toBeVisible()

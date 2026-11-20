@@ -174,7 +174,7 @@ test('C19 + L1 · Pajak Beres review ⇒ Rapor score; tax status ready ⇒ one t
   const at0 = await W<number | null>(page, 's.bizScores.byId[s.meta.shopId]?.updatedAt ?? null')
   await emit(page, 'ledger.reviewed', { ledgerId: r.ledgerId }, 'pajak-beres')
   expect(await W<boolean>(page, `s.ledger.byId['${r.ledgerId}'].needsReview === false && s.ledger.byId['${r.ledgerId}'].reviewed === true`)).toBe(true)
-  // C19: 'ledger-reviewed→score' moves the Rapor Usaha score (demo tahap 4)
+  // C19: 'ledger-reviewed→score' moves the Rapor Usaha score (a Pasar Daerah product)
   expect(await W<number | null>(page, 's.bizScores.byId[s.meta.shopId]?.updatedAt ?? null')).not.toBe(at0)
   await emit(page, 'tax.ready', { businessId: r.shop, period: r.period }, 'pajak-beres')
   expect(await W<boolean>(page, 's.businesses.byId[s.meta.shopId].taxTidy')).toBe(true)

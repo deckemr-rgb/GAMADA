@@ -1,10 +1,12 @@
 /**
  * Tahap 6 · link crawl (plan §6.3, integrator). Source pages: home, /ekosistem, the 4 eco pages, the 17 product
- * pages, /lab, /karya, plus the open navbar dropdowns (desktop), the open mobile menu (390 px) and the footer.
+ * pages, /lab, /faq, plus the open navbar dropdowns (desktop), the open mobile menu (390 px) and the footer.
  * Every same-origin a[href] is visited once per test: the route must not be the 404 page and, when the link has a
  * hash, the element with that id must exist after the page settles. External links: wa.me must carry `text=`,
  * mailto: is allowed, anything else is listed as a failure. Failures list every dead link with its source page.
  * Also: every redirect of spec §4 (with its anchor) lands on a real page with the anchor present.
+ * Tahap 10: a link to a retired URL (/karya, /proses, /panel/…, /tools…) counts as dead even though it redirects;
+ * the retired-URL redirects themselves are tested in tahap10/redirects.spec.ts.
  */
 import type { Page } from '@playwright/test'
 import { test, expect } from '../fixtures'
@@ -13,6 +15,8 @@ import { open, PHONE } from './helpers'
 
 const ECOS = ['satu-daerah', 'usaha-pintar', 'pasar-daerah', 'inti']
 const PRODUCTS = PRODUCT_SLUGS.filter((s) => s !== 'inti').map((s) => `/produk/${s}`)
+/** Tahap 10: same-origin paths that only exist as redirects; no page may link to them. */
+const RETIRED = /^\/(?:karya|proses|panel|tools)(?:[/?#]|$)/
 
 type Found = Map<string, string> // target (path + search + hash) → first source page
 
@@ -38,6 +42,7 @@ async function visitPage(page: Page, path: string, found: Found, external: Found
 /** Visit every collected target; return the dead ones as "target  (from source): reason". */
 async function check(page: Page, found: Found, external: Found): Promise<string[]> {
   const dead: string[] = []
+  for (const [key, src] of found) if (RETIRED.test(key)) dead.push(`${key}  (from ${src}): link to a retired URL (redirect only)`)
   for (const [h, src] of external) {
     const u = new URL(h)
     if (u.hostname === 'wa.me') {
@@ -102,21 +107,22 @@ test.describe('mobile menu (390 px)', () => {
   test('every link in the open mobile menu resolves', async ({ page }) => {
     const found: Found = new Map()
     const external: Found = new Map()
-    await open(page, '/karya')
+    await open(page, '/faq')
     await page.locator('.gnav-toggle').click()
     await expect(page.locator('.gnav-menu')).toHaveAttribute('data-open', 'true')
-    await collect(page, '/karya (mobile menu)', found, external, '.gnav-menu')
-    expect(found.size).toBeGreaterThan(8)
+    await collect(page, '/faq (mobile menu)', found, external, '.gnav-menu')
+    // tahap 10: Layanan, Ekosistem (+ 4 ecos + tour), FAQ; the Karya group and Proses are gone
+    expect([...found.keys()].sort()).toEqual(['/#layanan', '/ekosistem', ...ECOS.map((e) => `/ekosistem/${e}`), '/tur', '/faq'].sort())
     await page.keyboard.press('Escape')
     const dead = await check(page, found, external)
     expect(dead, dead.join('\n')).toEqual([])
   })
 })
 
-test('/ekosistem, the eco pages, /lab and /karya: no dead links', async ({ page }) => {
+test('/ekosistem, the eco pages, /lab and /faq: no dead links', async ({ page }) => {
   const found: Found = new Map()
   const external: Found = new Map()
-  for (const p of ['/ekosistem', ...ECOS.map((e) => `/ekosistem/${e}`), '/lab', '/karya']) await visitPage(page, p, found, external)
+  for (const p of ['/ekosistem', ...ECOS.map((e) => `/ekosistem/${e}`), '/lab', '/faq']) await visitPage(page, p, found, external)
   const dead = await check(page, found, external)
   expect(dead, dead.join('\n')).toEqual([])
 })
@@ -132,14 +138,14 @@ for (const [i, group] of [PRODUCTS.slice(0, half), PRODUCTS.slice(half)].entries
   })
 }
 
-// spec §4 redirects, each landing on a real page (and its anchor)
+// spec §4 redirects, each landing on a real page (and its anchor). Tahap 10: the redirects of retired items (and
+// their old destinations) moved to tahap10/redirects.spec.ts with the same checks plus query / language / no old name.
 const REDIRECTS: Array<[from: string, path: string, extra: { hash?: string; q?: [string, string] }]> = [
-  ['/karya/kasirku', '/produk/toko-autopilot', { hash: 'kasir' }],
-  ['/karya/scrappulse', '/produk/radar-isu', { hash: 'analisis' }],
   ['/produk/inti', '/ekosistem/inti', {}],
   ['/tools', '/lab', {}],
   ['/tools?eco=usaha-pintar', '/lab', { q: ['eco', 'usaha-pintar'] }],
-  ['/tools/scrappulse', '/demo/radar-isu', { q: ['tab', 'analisis'] }],
+  ['/karya', '/ekosistem', {}],
+  ['/proses', '/faq', {}],
 ]
 for (const [from, path, { hash, q }] of REDIRECTS) {
   test(`redirect ${from} → ${path}${q ? `?${q[0]}=${q[1]}` : ''}${hash ? `#${hash}` : ''}`, async ({ page, errors }) => {

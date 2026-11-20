@@ -71,12 +71,26 @@ test.describe('reduced motion', () => {
   })
 })
 
-test('merged anchors: #kasir and #analisis exist with their module links', async ({ page, errors }) => {
+test('module anchors: #kasir and #analisis exist with their module links', async ({ page, errors }) => {
   await open(page, '/produk/toko-autopilot#kasir')
   await expect(page.locator('#kasir')).toBeInViewport()
   await expect(page.locator('#kasir a[href="/demo/toko-autopilot?tab=kasir"]')).toHaveCount(1)
   await open(page, '/produk/radar-isu#analisis')
   await expect(page.locator('#analisis a[href="/demo/radar-isu?tab=analisis"]')).toHaveCount(1)
+  expect(errors).toEqual([])
+})
+
+// tahap 10 (spec §5.1): the anchors carry today's module names only, in ID and EN
+test('module anchors are titled with today\'s names (ID + EN)', async ({ page, errors }) => {
+  for (const [lang, kasir, analisis] of [
+    ['id', 'Modul Kasir', 'Analisis Mendalam'],
+    ['en', 'Checkout Module', 'Deep Analysis'],
+  ] as const) {
+    await open(page, '/produk/toko-autopilot#kasir', { lang })
+    await expect(page.locator('#kasir h2')).toHaveText(kasir)
+    await open(page, '/produk/radar-isu#analisis', { lang })
+    await expect(page.locator('#analisis h2')).toHaveText(analisis)
+  }
   expect(errors).toEqual([])
 })
 

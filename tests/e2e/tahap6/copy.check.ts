@@ -2,9 +2,16 @@
  * copy.check.ts — content contract of src/demos/<slug>/copy.ts (Tahap 6 plan §3.1). Pure, no browser.
  * Run alone: `npx tsx tests/e2e/tahap6/copy.check.ts`; also run by contracts.spec.ts. Stubs (`stub: true`) are
  * listed as pending, not failed; `--strict` (or STRICT=1 in contracts.spec.ts) fails them too (gate).
+ * Tahap 10 (spec §5.2): no field, in ID or EN, names a retired product, explains a rename or leaks an internal build
+ * stage; the term list is tools/gate-t10.mjs (case-insensitive, OLD_NAME_TERMS + OLD_PHRASE_TERMS). The FAQ count
+ * stays 4–6, so a retired-name FAQ is replaced, not dropped.
  */
 import { PRODUCT_BY_SLUG, PRODUCT_SLUGS, type Bi, type ProductSlug } from '../../../src/content/products'
 import { COPIES, type ProductCopy } from '../../../src/demos/minis'
+// @ts-ignore plain ESM tool without type declarations (tests are not part of tsc's include)
+import { findOldNames } from '../../../tools/gate-t10.mjs'
+
+const oldNames = (text: string): { id: string; match: string }[] => findOldNames(text) as { id: string; match: string }[]
 
 const filled = (b: Bi | undefined): boolean => !!b && b.id.trim() !== '' && b.en.trim() !== ''
 
@@ -28,6 +35,11 @@ export function copyProblems(slug: ProductSlug, c: ProductCopy): string[] {
   if (c.miniCaption.length < 1) out.push('miniCaption empty')
   c.miniCaption.forEach((b, i) => bis.push([`miniCaption[${i}]`, b]))
   for (const [k, b] of bis) if (!filled(b)) out.push(`${k}: empty ID or EN`)
+  for (const [k, b] of bis) {
+    for (const lang of ['id', 'en'] as const) {
+      for (const h of oldNames(b?.[lang] ?? '')) out.push(`${k}.${lang}: retired name / phrase "${h.match}" (${h.id})`)
+    }
+  }
   return out
 }
 

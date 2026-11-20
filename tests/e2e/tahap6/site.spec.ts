@@ -1,17 +1,38 @@
 /**
  * Tahap 6 · B3 "Situs" (plan §2.5–2.8, §6.4): navbar Ekosistem dropdown + mobile group, footer Ekosistem column,
- * home integration (hero CTA 2, Services eco cards, Ecosystem teaser, Portfolio demos, Stats from the registry),
- * /karya merged cards, the two new redirects, and the P8–P17 minis (mounted by /produk, paused when off-screen).
+ * home integration (hero CTA 2, Services eco cards, Ecosystem teaser, Stats from the registry), the /produk/inti
+ * redirect, and the P8–P17 minis (mounted by /produk, paused when off-screen).
+ * Tahap 10 (docs/build/tahap10-plan.md): no Karya / Proses in the navbar, footer of 4 columns, the home Portfolio
+ * section is a showcase of the 3 ecosystems, Services' custom line opens the WhatsApp consultation, the Why stats
+ * are true ecosystem numbers, and the merged items live on as today's modules (#kasir "Modul Kasir", #analisis
+ * "Analisis Mendalam") on their product pages. Retired-URL redirects: tahap10/redirects.spec.ts.
  */
+import { readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
 import { test, expect } from '../fixtures'
-import { ECOSYSTEMS, ECOSYSTEM_STATS, productsOf, PRODUCT_BY_SLUG, type ProductSlug } from '../../../src/content/products'
-import { TOUR } from '../../../src/content/tour'
+import { ECOSYSTEMS, ECOSYSTEM_STATS, isProductSlug, productsOf, PRODUCT_BY_SLUG, type ProductSlug } from '../../../src/content/products'
+import { TOUR, TOUR_CHAPTERS } from '../../../src/content/tour'
+import { SITE } from '../../../src/content/site'
 import { DEMO_READY } from '../../../src/demos/registry'
 import { open, noHScroll, smallTargets, sameOriginLinks, PHONE } from './helpers'
 
 const ECO_IDS = ['satu-daerah', 'usaha-pintar', 'pasar-daerah', 'inti'] as const
 const ECO_NAMES = ECO_IDS.map((id) => ECOSYSTEMS[id].name)
 const READY = Object.values(DEMO_READY).filter(Boolean).length
+const PACKS = 'src/demo-kit/region/packs'
+const REGION_COUNT = readdirSync(PACKS).filter((d) => statSync(join(PACKS, d)).isDirectory()).length
+/** Every number the home may claim about the ecosystem (Tahap 10, decision 9: true numbers derived from the code). */
+const TRUE_NUMBERS = new Set<number>([
+  ECOSYSTEM_STATS.products, // 17 products
+  ECOSYSTEM_STATS.products + 1, // + GAMADA Inti
+  ECOSYSTEM_STATS.ecosystems,
+  ECOSYSTEM_STATS.roles,
+  READY, // interactive demos
+  TOUR_CHAPTERS.filter((c) => c.time !== null).length, // tour chapters (the summary is not a chapter)
+  TOUR.minutes,
+  REGION_COUNT,
+  SITE.stats.responseHours,
+])
 const B3_MINIS: ProductSlug[] = [
   'toko-autopilot', 'pajak-beres', 'juara-jualan', 'kenal-mitra', 'pantau-merek',
   'tenderpilot', 'katalog-lokal', 'rapor-usaha', 'indeks-ekonomi', 'sinyal-pasar',
@@ -27,11 +48,13 @@ async function toSection(page: import('@playwright/test').Page, id: string) {
 
 test.describe('navbar · Ekosistem dropdown (desktop)', () => {
   test('order, hover, chevron click, ArrowDown, Escape returns focus', async ({ page, errors }) => {
-    await open(page, '/karya')
+    await open(page, '/faq')
     const nav = page.locator('.gnav-nav')
-    // order: Layanan, Ekosistem, Karya, Proses, FAQ
+    // order: Layanan, Ekosistem, FAQ (tahap 10: the Karya dropdown and Proses are gone)
     const labels = await nav.locator('.gnav-links > li').evaluateAll((lis) => lis.map((li) => (li.firstElementChild?.textContent ?? '').trim()))
-    expect(labels).toEqual(['Layanan & Produk', 'Ekosistem', 'Karya', 'Proses', 'FAQ'])
+    expect(labels).toEqual(['Layanan & Produk', 'Ekosistem', 'FAQ'])
+    await expect(nav.locator('[data-drop]')).toHaveCount(1)
+    await expect(nav.locator('a.gnav-link[href="/faq"]')).toHaveAttribute('aria-current', 'page')
 
     const drop = nav.locator('[data-drop="eco"]')
     const link = drop.locator('a.gnav-link')
@@ -79,7 +102,7 @@ test.describe('navbar · Ekosistem dropdown (desktop)', () => {
     await expect(page.locator('[data-drop="eco"] a.gnav-link')).toHaveAttribute('aria-current', 'page')
     await open(page, '/produk/sapa-warga')
     await expect(page.locator('[data-drop="eco"] a.gnav-link')).toHaveAttribute('aria-current', 'true')
-    await open(page, '/karya', { lang: 'en' })
+    await open(page, '/faq', { lang: 'en' })
     await expect(page.locator('[data-drop="eco"] a.gnav-link')).toHaveText('Ecosystem')
     await expect(page.locator('[data-drop="eco"] .gnav-panel a').nth(4)).toContainText('Tour: A Day in')
   })
@@ -88,7 +111,7 @@ test.describe('navbar · Ekosistem dropdown (desktop)', () => {
 test.describe('mobile menu (390 px)', () => {
   test.use(PHONE)
   test('Ekosistem group: 4 ecos + tour, 44 px rows, no horizontal scroll', async ({ page, errors }) => {
-    await open(page, '/karya')
+    await open(page, '/faq')
     await page.locator('.gnav-toggle').click()
     const menu = page.locator('.gnav-menu')
     await expect(menu).toHaveAttribute('data-open', 'true')
@@ -114,7 +137,7 @@ test.describe('home integration', () => {
     await expect(page).toHaveURL(/\/ekosistem$/, { timeout: 15_000 })
   })
 
-  test('Services: 3 eco cards with registry counts, Inti line, custom line; Stats from the registry', async ({ page, errors }) => {
+  test('Services: 3 eco cards with registry counts, Inti line, custom line to WhatsApp; Stats from the registry', async ({ page, errors }) => {
     await open(page, '/')
     const sec = await toSection(page, 'layanan')
     const cards = sec.locator('.svc-card')
@@ -130,7 +153,11 @@ test.describe('home integration', () => {
       await expect(card.locator('a')).toHaveAttribute('href', `/ekosistem/${id}`)
     }
     await expect(sec.locator('.svc-more a[href="/ekosistem/inti"]')).toBeVisible()
-    await expect(sec.locator('.svc-more a[href="/karya"]')).toBeVisible()
+    // tahap 10 (decision 10): "website & aplikasi custom" opens the WhatsApp consultation (prefilled), not /karya
+    const custom = sec.locator('.svc-more a[href^="https://wa.me/"]')
+    await expect(custom.first()).toBeVisible()
+    expect(new URL((await custom.first().getAttribute('href'))!).searchParams.get('text')).toBeTruthy()
+    await expect(sec.locator('a[href^="/karya"]')).toHaveCount(0)
 
     const stats = await toSection(page, 'angka')
     // the screen-reader copy holds the final value (the visible digits count up)
@@ -139,7 +166,7 @@ test.describe('home integration', () => {
     expect(errors).toEqual([])
   })
 
-  test('Ecosystem teaser: Inti + 3 ecos, links; Portfolio: 3 demos with try + detail links', async ({ page, errors }) => {
+  test('Ecosystem teaser: Inti + 3 ecos, links; Portfolio: a showcase of the 3 ecosystems', async ({ page, errors }) => {
     await open(page, '/')
     const eco = await toSection(page, 'integrasi')
     await expect(eco.locator('.eco-node-btn')).toHaveCount(4)
@@ -147,14 +174,37 @@ test.describe('home integration', () => {
     await eco.locator('.eco-node--usaha-pintar .eco-node-btn').click()
     await expect(eco.locator('.eco-cta')).toHaveAttribute('href', '/ekosistem/usaha-pintar')
 
-    const pf = await toSection(page, 'portofolio')
-    for (const slug of ['sapa-warga', 'siaga-wilayah', 'toko-autopilot'] as const) {
-      const card = pf.locator(`.pf-card--${slug}`)
-      await expect(card.locator('.pf-title')).toHaveText(PRODUCT_BY_SLUG[slug].name)
-      await expect(card.locator(`a[href="/demo/${slug}"]`)).toHaveCount(1)
+    // tahap 10 (spec §5.2 Home): a showcase of the 3 ecosystems, one featured demo each (named, with its ecosystem tag,
+    // try + detail links); the "more" link opens /ekosistem; no Karya item or link
+    const pf = await toSection(page, 'demo-unggulan')
+    const cards = pf.locator('.pf-card')
+    await expect(cards).toHaveCount(3)
+    const shown = new Set<string>()
+    for (const card of await cards.all()) {
+      const slug = ((await card.locator('a[href^="/demo/"]').getAttribute('href')) ?? '').slice('/demo/'.length)
+      expect(isProductSlug(slug), slug).toBe(true)
+      const p = PRODUCT_BY_SLUG[slug as ProductSlug]
+      await expect(card.locator('.pf-title')).toHaveText(p.name)
       await expect(card.locator(`a[href="/produk/${slug}"]`)).toHaveCount(1)
+      expect(p.eco).not.toBe('inti')
+      await expect(card).toContainText(ECOSYSTEMS[p.eco].name.replace('GAMADA ', ''))
+      shown.add(p.eco)
     }
-    await expect(pf.locator('.pf-more a')).toHaveAttribute('href', '/karya')
+    expect([...shown].sort()).toEqual(['pasar-daerah', 'satu-daerah', 'usaha-pintar'])
+    await expect(pf.locator('.pf-more a')).toHaveAttribute('href', '/ekosistem')
+    await expect(pf.locator('a[href^="/karya"]')).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+
+  test('Why stats: only true ecosystem numbers (no portfolio counters)', async ({ page, errors }) => {
+    await open(page, '/')
+    const why = page.locator('.why-stats')
+    await expect(why).toBeAttached({ timeout: 15_000 })
+    await why.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    const nums = (await why.locator('.stat-value .sr-only').allTextContents()).map((s) => Number(s.replace(/\D+/g, '')))
+    expect(nums.length).toBeGreaterThanOrEqual(3)
+    for (const n of nums) expect([...TRUE_NUMBERS], `Why stat ${n} is not an ecosystem number`).toContain(n)
+    await expect(page.locator('.why-stats-wrap')).not.toContainText(/studi kasus|proyek asli|case stud/i)
     expect(errors).toEqual([])
   })
 
@@ -171,7 +221,7 @@ test.describe('home at 390 px', () => {
   test.use(PHONE)
   test('home sections: no horizontal scroll, 44 px targets in my sections', async ({ page }) => {
     await open(page, '/')
-    for (const id of ['layanan', 'portofolio', 'integrasi']) {
+    for (const id of ['layanan', 'demo-unggulan', 'integrasi']) {
       await toSection(page, id)
       await page.waitForTimeout(400)
       expect(await smallTargets(page, 44, `#${id}`), id).toEqual([])
@@ -180,8 +230,11 @@ test.describe('home at 390 px', () => {
   })
 })
 
-test('footer: Ekosistem column links, Layanan column points to /#layanan + /ekosistem', async ({ page }) => {
-  await open(page, '/karya')
+test('footer: 4 columns, Ekosistem column links, Layanan column points to /#layanan + /ekosistem', async ({ page }) => {
+  await open(page, '/faq')
+  // tahap 10: brand · Layanan · Ekosistem · Kontak (the Portofolio column is gone)
+  await expect(page.locator('.sfoot-grid > *')).toHaveCount(4)
+  await expect(page.locator('footer a[href^="/karya"], footer a[href="/proses"]')).toHaveCount(0)
   const col = page.locator('.sfoot-col[data-col="eco"]')
   await expect(col.locator('h2')).toHaveText('Ekosistem')
   expect(await sameOriginLinks(page, '.sfoot-col[data-col="eco"]')).toEqual([...ECO_IDS.map((id) => `/ekosistem/${id}`), '/tur', '/lab'])
@@ -190,19 +243,22 @@ test('footer: Ekosistem column links, Layanan column points to /#layanan + /ekos
   expect(svc).toContain('/ekosistem')
 })
 
-test('/karya: merged cards on the home Card link to the product anchors', async ({ page, errors }) => {
-  await open(page, '/karya')
-  await expect(page.locator('.karya-merged-card.card')).toHaveCount(2)
-  await expect(page.locator('a.karya-merged[href="/produk/toko-autopilot#kasir"]')).toHaveCount(1)
-  await expect(page.locator('a.karya-merged[href="/produk/radar-isu#analisis"]')).toHaveCount(1)
+// tahap 10: the merged items are today's modules on their product pages (the /karya cards are gone)
+test('product anchors: #kasir "Modul Kasir" opens the Kasir tab, #analisis "Analisis Mendalam" opens the Analisis tab', async ({ page, errors }) => {
+  for (const [slug, id, title, to] of [
+    ['toko-autopilot', 'kasir', 'Modul Kasir', '/demo/toko-autopilot?tab=kasir'],
+    ['radar-isu', 'analisis', 'Analisis Mendalam', '/demo/radar-isu?tab=analisis'],
+  ] as const) {
+    await open(page, `/produk/${slug}`)
+    const sec = page.locator(`#${id}`)
+    await expect(sec).toBeAttached({ timeout: 15_000 })
+    await expect(sec.getByRole('heading').first()).toContainText(title)
+    await expect(sec.locator(`a[href="${to}"]`)).toHaveCount(1)
+  }
   expect(errors).toEqual([])
 })
 
 test.describe('redirects (B3)', () => {
-  test('/karya/scrappulse → /produk/radar-isu#analisis', async ({ page }) => {
-    await page.goto('/karya/scrappulse?off=preloader')
-    await expect(page).toHaveURL(/\/produk\/radar-isu\?off=preloader#analisis$/)
-  })
   test('/produk/inti → /ekosistem/inti', async ({ page }) => {
     await page.goto('/produk/inti?off=preloader')
     await expect(page).toHaveURL(/\/ekosistem\/inti\?off=preloader$/)

@@ -1,4 +1,8 @@
-/** (a) routes render without console errors · (b) legacy redirects · (f) the deleted /lab/_design is a 404. */
+/**
+ * (a) routes render without console errors · (b) legacy redirects · (f) the deleted /lab/_design is a 404.
+ * Tahap 10: the retired Karya / Proses / panel URLs are redirects now; they and their query / hash / language
+ * handling are tested in tahap10/redirects.spec.ts (gate-t10 exempts only its karya/<x>, tools/<x>, panel/<x> path tokens).
+ */
 import { test, expect, settle } from './fixtures'
 import { PRODUCT_SLUGS } from '../../src/content/products'
 
@@ -6,9 +10,11 @@ const ROUTES = ['/', '/ekosistem', '/ekosistem/satu-daerah', '/produk/sapa-warga
   '/demo/toko-autopilot', '/demo/pajak-beres', '/demo/juara-jualan', '/demo/kenal-mitra', '/demo/pantau-merek', '/demo/tenderpilot',
   // tahap 4 · Pasar Daerah + GAMADA Inti
   '/ekosistem/pasar-daerah', '/ekosistem/inti', '/produk/katalog-lokal', '/demo/katalog-lokal', '/demo/rapor-usaha', '/demo/indeks-ekonomi', '/demo/sinyal-pasar', '/demo/inti',
-  '/tur', '/lab', '/karya', '/lab/_kit',
+  '/tur', '/lab', '/lab/_kit',
   // tahap 6
-  '/produk/radar-isu', '/produk/inti', '/ekosistem/inti?lang=en', '/ekosistem?lang=en', '/lab?lang=en', '/karya?lang=en']
+  '/produk/radar-isu', '/produk/inti', '/ekosistem/inti?lang=en', '/ekosistem?lang=en', '/lab?lang=en',
+  // tahap 10: /faq is filled from content/faq.ts
+  '/faq', '/faq?lang=en']
 
 for (const path of ROUTES) {
   test(`renders ${path} with no console errors`, async ({ page, errors }) => {
@@ -27,45 +33,15 @@ test.describe('legacy redirects', () => {
     await expect(page).toHaveURL((u) => u.pathname === '/lab')
     expect(errors).toEqual([])
   })
-  test('/tools/scrappulse → /demo/radar-isu?tab=analisis', async ({ page, errors }) => {
-    await page.goto('/tools/scrappulse')
-    await expect(page).toHaveURL((u) => u.pathname === '/demo/radar-isu' && u.searchParams.get('tab') === 'analisis')
-    expect(errors).toEqual([])
-  })
-  test('/karya/kasirku → /produk/toko-autopilot#kasir', async ({ page, errors }) => {
-    await page.goto('/karya/kasirku')
-    await expect(page).toHaveURL((u) => u.pathname === '/produk/toko-autopilot' && u.hash === '#kasir')
-    expect(errors).toEqual([])
-  })
   // tahap 6 (plan §6.2)
   test('/tools keeps its query: /tools?eco=usaha-pintar → /lab?eco=usaha-pintar', async ({ page, errors }) => {
     await page.goto('/tools?eco=usaha-pintar')
     await expect(page).toHaveURL((u) => u.pathname === '/lab' && u.searchParams.get('eco') === 'usaha-pintar')
     expect(errors).toEqual([])
   })
-  test('/karya/scrappulse → /produk/radar-isu#analisis', async ({ page, errors }) => {
-    await page.goto('/karya/scrappulse?off=preloader')
-    await expect(page).toHaveURL((u) => u.pathname === '/produk/radar-isu' && u.hash === '#analisis')
-    await expect(page.locator('#analisis')).toBeAttached({ timeout: 15_000 })
-    expect(errors).toEqual([])
-  })
   test('/produk/inti → /ekosistem/inti', async ({ page, errors }) => {
     await page.goto('/produk/inti?off=preloader')
     await expect(page).toHaveURL((u) => u.pathname === '/ekosistem/inti')
-    expect(errors).toEqual([])
-  })
-  test('#kasir lands in the viewport below the navbar', async ({ page, errors }) => {
-    await page.goto('/karya/kasirku?off=preloader')
-    await settle(page)
-    const kasir = page.locator('#kasir')
-    await expect(kasir).toBeInViewport({ timeout: 15_000 })
-    await expect
-      .poll(async () => {
-        const top = (await kasir.boundingBox())?.y ?? -1
-        const nav = await page.evaluate(() => document.querySelector('header')?.getBoundingClientRect().bottom ?? 0)
-        return top >= nav - 2
-      }, { timeout: 8_000 })
-      .toBe(true)
     expect(errors).toEqual([])
   })
 })
@@ -84,7 +60,8 @@ for (const slug of PRODUCT_SLUGS.filter((s) => s !== 'inti')) {
     })
   }
 }
-for (const path of ['/produk/xyz', '/ekosistem/xyz']) {
+// tahap 10: /demo/xyz too (the interim placeholder is gone; an unknown demo is the 404 page with chrome)
+for (const path of ['/produk/xyz', '/ekosistem/xyz', '/demo/xyz']) {
   test(`${path} is the 404 page`, async ({ page, errors }) => {
     await page.goto(path)
     await expect(page).toHaveTitle(/^404/, { timeout: 15_000 })

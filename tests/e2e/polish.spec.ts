@@ -1,9 +1,11 @@
 /**
  * Tahap-1 polish regressions: NEW-1 (toast auto-dismiss after closing a focused toast), NEW-3 (EN then ID clicked
- * quickly ends in ID), the interim "Yang akan bisa Anda coba" preview panel (?t= shows in it, no controls, no
- * region/world download), and lazy desa (desa.min.json is not fetched on the first load of the map kit page).
+ * quickly ends in ID), no interim preview panel any more (Tahap 10 deleted the placeholder module: a deep link with
+ * ?role= and ?t= opens the real sandbox), and lazy desa (desa.min.json is not fetched on the first load of the map kit
+ * page).
  */
 import { test, expect, settle } from './fixtures'
+import { ROOT } from './tahap2/helpers'
 
 test('NEW-1: after closing the only toast while it has focus, the next toast still auto-dismisses', async ({ page, errors }) => {
   await page.goto('/lab/_kit?only=ui&off=preloader')
@@ -45,30 +47,24 @@ test('NEW-3: EN then ID clicked while the EN chunk is still loading ends in ID (
   expect(errors).toEqual([])
 })
 
-// Since tahap 4 every product is DEMO_READY, so no /demo/:slug shows the interim placeholder any more: the test is kept
-// (skipped) for a product that is un-flipped locally. The placeholder code path itself is unchanged.
-test.skip('interim preview panel: ?t=09:15 shows as 09.15, no controls inside, no region or world download', async ({ page, errors }) => {
-  const json: string[] = []
-  page.on('request', (r) => /\.json$/.test(new URL(r.url()).pathname) && json.push(new URL(r.url()).pathname))
-  await page.goto('/demo/indeks-ekonomi?role=kepala-daerah&t=09:15&off=preloader')
-  await settle(page)
-  const panel = page.locator('.dk-ph-try')
-  await expect(panel).toBeVisible()
-  await expect(panel.getByRole('heading', { name: 'Yang akan bisa Anda coba' })).toBeVisible()
-  await expect(panel).toContainText('Tautan ini membuka pukul 09.15')
-  await expect(panel.locator('[aria-current]').filter({ hasText: 'Kepala Daerah' })).toBeVisible()
-  await expect(panel.locator('button, input, select, textarea, [role="button"], [role="slider"], [role="radio"]')).toHaveCount(0)
-  // honest interim: the bar has no role / clock / AI / reset control either
-  await expect(page.locator('.dk-topbar, header').first().getByRole('button', { name: /reset|ulang/i })).toHaveCount(0)
-  // the interim shell needs neither the region pack nor geometry
-  expect(json).toEqual([])
-  // English: same panel, English copy and time format
-  await page.goto('/demo/indeks-ekonomi?role=kepala-daerah&t=09:15&lang=en&off=preloader')
-  await settle(page)
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await expect(panel.getByRole('heading', { name: 'What you will be able to try' })).toBeVisible()
-  await expect(panel).toContainText('This link opens at 09:15')
-  await expect(panel).not.toContainText('Tautan ini')
+// Tahap 10: the interim placeholder (the "Yang akan bisa Anda coba" panel) is deleted with src/demos/_placeholder; the
+// skipped interim test is replaced by its opposite: the same deep link now opens the real demo in ID and EN.
+test('no interim panel: /demo/indeks-ekonomi?role=kepala-daerah&t=09:15 opens the real sandbox (ID + EN)', async ({ page, errors }) => {
+  test.setTimeout(90_000)
+  for (const [lang, heading, role] of [
+    ['id', 'Yang akan bisa Anda coba', 'Kepala Daerah'],
+    ['en', 'What you will be able to try', 'Regional Head'],
+  ] as const) {
+    await page.goto(`/demo/indeks-ekonomi?role=kepala-daerah&t=09:15&off=preloader${lang === 'en' ? '&lang=en' : ''}`)
+    await settle(page)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    // the real shell (role switcher with the session role) and the product's own root, not a preview panel
+    await expect(page.locator('.dk-topbar')).toContainText(role, { timeout: 20_000 })
+    await expect(page.locator(ROOT['indeks-ekonomi']).first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('.dk-ph-try')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: heading })).toHaveCount(0)
+    await expect(page).not.toHaveTitle(/^404/)
+  }
   expect(errors).toEqual([])
 })
 
