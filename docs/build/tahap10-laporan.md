@@ -1,6 +1,6 @@
 # Laporan Tahap 10: Hapus Karya, rapikan IA, bersihkan nama lama
 
-Rencana: `docs/build/tahap10-plan.md` (disetujui pemilik Jum 20 Nov ±16.55). Spesifikasi: `docs/PROMPT-VSCODE-TAHAP9-16.md` §2, §5, §11, §12 baris 10. Basis: HEAD `3112a29`. Semua perubahan masih lokal, belum di-commit, di-push, atau di-deploy. Commit dilakukan orkestrator per bagian (daftar di akhir).
+Rencana: `docs/build/tahap10-plan.md` (disetujui pemilik Jum 20 Nov ±16.55). Spesifikasi: `docs/PROMPT-VSCODE-TAHAP9-16.md` §2, §5, §11, §12 baris 10. Basis: HEAD `3112a29`. Sudah di-commit lokal per bagian (3aa6467…a436232); belum di-push atau di-deploy.
 
 ## 1. Yang selesai
 
