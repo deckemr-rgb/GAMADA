@@ -3,7 +3,7 @@
  *
  * Boot: reads ?region ?role ?t ?ai ?lang ?present ?seed ?focus → session; loads the region pack and the world
  * (skipped when the same region + seed is already in memory, so cross-product jumps keep the clock and every
- * change, and skipped entirely for an `interim` placeholder canvas, which reads neither); shows a skeleton meanwhile; then renders TopBar + canvas (or SplitStage) + GuidePanel + EventToast
+ * change); shows a skeleton meanwhile; then renders TopBar + canvas (or SplitStage) + GuidePanel + EventToast
  * stack + CommandPalette (+ an optional Hotspot). Session / clock changes are written back to the URL with
  * replaceState (throttled while the clock runs) so the state can be shared.
  */
@@ -49,11 +49,6 @@ export interface DemoShellProps {
   layout?: 'page' | 'contained'
   /** write session + clock into the URL (default true) */
   syncUrl?: boolean
-  /**
-   * The canvas is the tahap-1 placeholder (routes/Demo.tsx: `!DEMO_READY[slug]`): nothing on it reacts to role,
-   * clock, AI mode or reset, so those controls are not shown and the clock is paused (spec §8.5: no dead controls).
-   */
-  interim?: boolean
   /**
    * 'tour' (Tahap 5, the tour's stage): only the product name, the toasts and `tourSlot` stay. No role / clock / AI /
    * reset / palette / guide / hotspot / "⋯", no keyboard shortcuts, never writes the URL, never applies ?t (the tour owns
@@ -127,7 +122,7 @@ export function DemoShell(props: DemoShellProps) {
   )
 }
 
-function DemoShellFrame({ product: slug, canvas, children, missions: missionsProp, hotspot: hotspotProp, toastPlacement, splitTabs, layout = 'page', syncUrl: syncUrlProp = true, interim = false, mode = 'sandbox', tourSlot, className }: DemoShellProps) {
+function DemoShellFrame({ product: slug, canvas, children, missions: missionsProp, hotspot: hotspotProp, toastPlacement, splitTabs, layout = 'page', syncUrl: syncUrlProp = true, mode = 'sandbox', tourSlot, className }: DemoShellProps) {
   const tour = mode === 'tour'
   const missions = tour ? undefined : missionsProp
   const hotspot = tour ? undefined : hotspotProp
@@ -171,7 +166,6 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
       scope: tour ? 'tour' : (query.world ?? 'default'),
       from: tour ? null : (query.from ?? null),
     })
-    if (interim) clock.pause()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug])
 
@@ -185,9 +179,7 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
   }, [health])
 
   /* ---------------------------------------------------------------- load region pack + world */
-  // interim (placeholder canvas): nothing on the page reads the pack or the world (region names come from the static
-  // REGIONS registry, the clock and session work without a world), so neither is downloaded (budget, spec §14)
-  const [boot, setBoot] = useState<'loading' | 'ready' | 'error'>(() => (interim || (sameWorld() && world.pack()) ? 'ready' : 'loading'))
+  const [boot, setBoot] = useState<'loading' | 'ready' | 'error'>(() => (sameWorld() && world.pack() ? 'ready' : 'loading'))
   const [pack, setPack] = useState<RegionPack | null>(() => (sameWorld() ? world.pack() : null))
   const [attempt, setAttempt] = useState(0)
   const appliedT = useRef(false)
@@ -201,7 +193,7 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
     // above already set ?region / ?seed / ?world; that render re-runs this effect with the right values. Loading the
     // stale region here fetched two packs and could install the wrong world after the right one.
     const live = getSession()
-    if (!interim && (live.regionId !== regionId || live.seed !== seed || live.scope !== scope)) return
+    if (live.regionId !== regionId || live.seed !== seed || live.scope !== scope) return
     // Tahap 7: a region switch (picker, no reload) starts the new region fresh from its seed at the morning clock;
     // a focus entity of the old region means nothing there
     const switched = bootedRegion.current !== null && bootedRegion.current !== regionId
@@ -220,11 +212,6 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
       // that minute already exist, so moving the clock behind them would show the future
       const cur = clock.get().minutes
       clock.setTime(cur > WORLD.clockStart ? Math.max(query.t, cur) : query.t)
-    }
-    if (interim) {
-      applyT()
-      setBoot('ready')
-      return
     }
     const reuse = sameWorld() && !switched
     if (!reuse) {
@@ -252,14 +239,13 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
       alive = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session.regionId, session.seed, session.scope, attempt, interim])
+  }, [session.regionId, session.seed, session.scope, attempt])
 
 
 
   // the event pipeline chunk is fetched on the first emit(); start it on the visitor's first interaction instead,
-  // so the first event a click raises does not wait for it (live canvases only)
+  // so the first event a click raises does not wait for it
   useEffect(() => {
-    if (interim) return
     const go = () => {
       preloadWorldEngine()
       preloadEcosystemChains(product.eco)
@@ -275,7 +261,7 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
       window.removeEventListener('pointerdown', go, true)
       window.removeEventListener('keydown', go, true)
     }
-  }, [interim])
+  }, [])
 
   // the site dictionary of a non-Indonesian visitor is not part of a demo's first load (lib/i18n.tsx sandboxRoute):
   // fetch it when a link that leaves the sandbox is hovered, focused or pressed, so the next page does not wait
@@ -300,15 +286,15 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
   /* ---------------------------------------------------------------- test hook */
   // ?e2e=1 exposes the running world to Playwright (cross-product chain tests drive events without product UI)
   useEffect(() => {
-    if (interim || typeof window === 'undefined' || new URLSearchParams(window.location.search).get('e2e') !== '1') return
+    if (typeof window === 'undefined' || new URLSearchParams(window.location.search).get('e2e') !== '1') return
     ;(window as unknown as { __gamada?: unknown }).__gamada = { world, emit, settled, onEvent, clock, ensure: ensureEcosystem }
-  }, [interim])
+  }, [])
 
   // shop demos: the natural sales rhythm ×3 during opening hours (Toko Autopilot / Pajak Beres feel busy)
   // price pages: a natural price tick every world minute (Sinyal Pasar ticker, Indeks Ekonomi Harga)
   useEffect(
-    () => (interim ? undefined : slug === 'toko-autopilot' || slug === 'pajak-beres' ? setNaturalBoost('sale', 3) : slug === 'sinyal-pasar' || slug === 'indeks-ekonomi' ? setNaturalBoost('price', 5) : undefined),
-    [slug, interim],
+    () => (slug === 'toko-autopilot' || slug === 'pajak-beres' ? setNaturalBoost('sale', 3) : slug === 'sinyal-pasar' || slug === 'indeks-ekonomi' ? setNaturalBoost('price', 5) : undefined),
+    [slug],
   )
 
   /* ---------------------------------------------------------------- presenter */
@@ -356,10 +342,10 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
 
   /* ---------------------------------------------------------------- overlays + toasts */
   const hasGuide = !!missions?.length
-  const pill = size === 'sm' && hasGuide && !interim
+  const pill = size === 'sm' && hasGuide
   // the product module (and its missions) is still loading on a phone page: hold the pill's row from the first paint,
   // so the canvas does not jump 44 px down when it mounts (CLS)
-  const pillSlot = !pill && size === 'sm' && !interim && layout === 'page' && missions === undefined
+  const pillSlot = !pill && size === 'sm' && layout === 'page' && missions === undefined
   const [guideOpen, setGuideOpenState] = useState(
     () => hasGuide && !query.present && readFlag(`guide:${slug}`, typeof window !== 'undefined' && window.innerWidth >= SHELL.guideAutoOpenMin),
   )
@@ -464,15 +450,14 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
         icon: 'help',
         run: () => setGuideOpen(!guideOpen),
       })
-    if (!interim)
-      a.push({
-        id: 'a:play',
-        group: '',
-        label: t.actPlay,
-        keywords: 'play pause jam clock jalankan jeda',
-        icon: 'play',
-        run: () => clock.toggle(),
-      })
+    a.push({
+      id: 'a:play',
+      group: '',
+      label: t.actPlay,
+      keywords: 'play pause jam clock jalankan jeda',
+      icon: 'play',
+      run: () => clock.toggle(),
+    })
     a.push({
       id: 'a:lang',
       group: '',
@@ -481,15 +466,14 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
       icon: 'language',
       run: () => switchLang(lang === 'id' ? 'en' : 'id', setLang, { persist: true }),
     })
-    if (!interim)
-      a.push({
-        id: 'a:reset',
-        group: '',
-        label: t.actReset,
-        keywords: 'reset ulang seed',
-        icon: 'reset',
-        run: () => setResetOpen(true),
-      })
+    a.push({
+      id: 'a:reset',
+      group: '',
+      label: t.actReset,
+      keywords: 'reset ulang seed',
+      icon: 'reset',
+      run: () => setResetOpen(true),
+    })
     if (fullscreen.supported)
       a.push({
         id: 'a:fs',
@@ -500,7 +484,7 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
         run: fullscreen.toggle,
       })
     return a
-  }, [t, hasGuide, guideOpen, setGuideOpen, lang, setLang, fullscreen.supported, fullscreen.toggle, interim])
+  }, [t, hasGuide, guideOpen, setGuideOpen, lang, setLang, fullscreen.supported, fullscreen.toggle])
 
   /* ---------------------------------------------------------------- toast placement (prop, or the canvas's override) */
   const [toastOverride, setToastOverride] = useState<ToastPlacementSpec | null>(null)
@@ -527,16 +511,14 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
       present: session.present,
       size,
       link: query,
-      interim,
     }),
-    [product, pack, focus, slug, guideOpen, setGuideOpen, holdGuide, push, session.present, size, query, interim],
+    [product, pack, focus, slug, guideOpen, setGuideOpen, holdGuide, push, session.present, size, query],
   )
 
   const bar = {
     product,
     size,
     health,
-    interim,
     onLiveUnavailable: explainLive,
     rewinding,
     onReset: () => setResetOpen(true),
@@ -630,7 +612,7 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
         <EventToastStack product={slug} toasts={toasts} push={push} dismiss={dismiss} epoch={epoch} placement={toastAt} />
         {paletteMounted && (
           <Suspense fallback={null}>
-            <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} product={product} onOpenProduct={openProduct} actions={paletteActions} sessionItems={!interim} />
+            <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} product={product} onOpenProduct={openProduct} actions={paletteActions} />
           </Suspense>
         )}
         {(size === 'sm' || size === 'md') && <MoreSheet {...bar} open={moreOpen} onClose={() => setMoreOpen(false)} onRolePicked={(name) => push({ id: 'role', tone: 'accent', icon: 'user', title: t.roleChanged(name) })} />}

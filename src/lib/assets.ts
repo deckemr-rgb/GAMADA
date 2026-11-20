@@ -172,7 +172,7 @@ export const SCENES: SceneDef[] = [
       { id: 'plants-front', src: t('plants-front'), depth: 1, wind: true, dof: true },
     ],
     copy: {
-      cta: { kind: 'more', href: '/proses' },
+      cta: { kind: 'more', href: '/faq' },
       align: 'right',
       heading: 'h2',
     },

@@ -36,11 +36,9 @@ export interface CommandPaletteProps {
   onOpenProduct: (p: ProductDef) => void
   /** shell actions shown in the "Tindakan" group */
   actions?: PaletteItem[]
-  /** list the role and world-clock jumps (default true); false on an interim canvas that reacts to neither */
-  sessionItems?: boolean
 }
 
-export function CommandPalette({ open, onClose, product, onOpenProduct, actions = [], sessionItems = true }: CommandPaletteProps) {
+export function CommandPalette({ open, onClose, product, onOpenProduct, actions = [] }: CommandPaletteProps) {
   const t = useDemoStrings()
   const { lang } = useI18n()
   const session = useSession()
@@ -72,7 +70,7 @@ export function CommandPalette({ open, onClose, product, onOpenProduct, actions 
         run: () => onOpenProduct(p),
       })
     }
-    for (const r of sessionItems ? product.roles : []) {
+    for (const r of product.roles) {
       out.push({
         id: `r:${r}`,
         group: t.groupRoles,
@@ -83,7 +81,7 @@ export function CommandPalette({ open, onClose, product, onOpenProduct, actions 
         run: () => setSession({ role: r }),
       })
     }
-    for (const j of sessionItems ? CLOCK.jumps : []) {
+    for (const j of CLOCK.jumps) {
       out.push({
         id: `t:${j}`,
         group: t.groupTimes,
@@ -107,7 +105,7 @@ export function CommandPalette({ open, onClose, product, onOpenProduct, actions 
       })
     }
     return [...out, ...actions.map((a) => ({ ...a, group: t.groupActions }))]
-  }, [t, lang, product, session.role, session.regionId, c.minutes, onOpenProduct, actions, sessionItems])
+  }, [t, lang, product, session.role, session.regionId, c.minutes, onOpenProduct, actions])
 
   const shown = useMemo(() => filterItems(items, q), [items, q])
   const sel = Math.min(active, Math.max(0, shown.length - 1))

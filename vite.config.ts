@@ -170,7 +170,7 @@ function barrelImports(barrels: Record<string, string>): Plugin {
 export default defineConfig({
   base: BASE,
   plugins: [react(), tailwindcss(), preloadHero(BASE), barrelImports({ 'world/satu-daerah': 'world/sd', 'world/usaha-pintar': 'world/up', 'world/pasar-daerah': 'world/pd' })],
-  // client-side routes (/karya, /faq …): dev + preview serve index.html for unknown paths.
+  // client-side routes (/ekosistem, /faq …): dev + preview serve index.html for unknown paths.
   // Static hosts need the same rewrite (e.g. Netlify `/* /index.html 200`, Vercel rewrites).
   appType: 'spa',
   server: {

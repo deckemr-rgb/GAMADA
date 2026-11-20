@@ -38,8 +38,6 @@ export interface ShellApi {
   /** the validated demo params the page was opened with (?role ?t ?ai …), before the shell rewrote the URL —
    *  e.g. the time a shared link asked for. Empty for a shell opened without params. */
   link: Readonly<DemoQuery>
-  /** the shell runs `interim` (tahap-1 placeholder canvas): no role / clock / AI / reset controls in the bar */
-  interim: boolean
 }
 
 /** a toast placement, or one per shell size (sm = phone layout, wide = everything else) */

@@ -3,7 +3,8 @@
  * tests/e2e/tahap6/contracts.spec.ts). Returns a list of problems; empty = in sync.
  */
 import { ECOSYSTEMS, ECOSYSTEM_STATS, PRODUCT_BY_SLUG, productsOf } from './products'
-import { TOUR } from './tour'
+import { TOUR, TOUR_CHAPTERS } from './tour'
+import { REGIONS } from '../demo-kit/region/regions'
 import { DEMO_READY } from '../demos/registry'
 import { DEMO_COUNT, ECO_NAV, SITE_COUNTS, TOUR_NAV } from './ecoNav'
 
@@ -30,8 +31,12 @@ export function ecoNavDrift(): string[] {
   }
   if (TOUR_NAV.regionName !== TOUR.regionName) out.push(`TOUR_NAV.regionName ≠ ${TOUR.regionName}`)
   if (TOUR_NAV.to !== '/tur') out.push('TOUR_NAV.to')
+  const chapters = TOUR_CHAPTERS.filter((c) => c.time !== null).length
+  if (TOUR_NAV.chapters !== chapters) out.push(`TOUR_NAV.chapters ${TOUR_NAV.chapters} ≠ ${chapters}`)
   if (SITE_COUNTS.products !== ECOSYSTEM_STATS.products) out.push(`SITE_COUNTS.products ≠ ${ECOSYSTEM_STATS.products}`)
   if (SITE_COUNTS.ecosystems !== ECOSYSTEM_STATS.ecosystems) out.push(`SITE_COUNTS.ecosystems ≠ ${ECOSYSTEM_STATS.ecosystems}`)
+  if (SITE_COUNTS.roles !== ECOSYSTEM_STATS.roles) out.push(`SITE_COUNTS.roles ≠ ${ECOSYSTEM_STATS.roles}`)
+  if (SITE_COUNTS.regions !== REGIONS.length) out.push(`SITE_COUNTS.regions ≠ ${REGIONS.length}`)
   const ready = Object.values(DEMO_READY).filter(Boolean).length
   if (DEMO_COUNT !== ready) out.push(`DEMO_COUNT ${DEMO_COUNT} ≠ DEMO_READY count ${ready}`)
   return out

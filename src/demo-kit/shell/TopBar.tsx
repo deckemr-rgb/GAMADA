@@ -4,8 +4,6 @@
  * ke produk". The guide "?" and the command palette sit with the action buttons.
  *   lg ≥ 1280: everything · md 768–1279: role + clock in the bar, the rest in "⋯" · sm < 768: name + "⋯".
  * MoreSheet is the "⋯" drawer (inline controls: popovers cannot open inside a modal drawer).
- * `interim` (a tahap-1 placeholder canvas): the role, clock, AI and reset controls are not shown, because nothing
- * on that canvas reacts to them (spec §8.5: no control without an effect).
  * Fit: the bar measures itself (fitBar) and steps through data-tight 1..3 (badge → dot, region → icon, shorter
  * role label) until the middle group and the product name fit; it never overlaps the end group.
  */
@@ -90,8 +88,6 @@ export interface TopBarProps {
   product: ProductDef
   size: ShellSize
   health: HealthState
-  /** tahap-1 placeholder canvas: hide the controls nothing on the canvas reacts to (role, clock, AI, reset) */
-  interim?: boolean
   /** a tap / click on the disabled "Live" pill: explain why (toast) */
   onLiveUnavailable?: () => void
   rewinding: boolean
@@ -108,13 +104,13 @@ export interface TopBarProps {
 }
 
 
-export function TopBar({ product, size, health, interim, onLiveUnavailable, rewinding, onReset, fullscreen, guide, onOpenPalette, onOpenMore, tour, tourSlot, fromTour }: TopBarProps) {
+export function TopBar({ product, size, health, onLiveUnavailable, rewinding, onReset, fullscreen, guide, onOpenPalette, onOpenMore, tour, tourSlot, fromTour }: TopBarProps) {
   const t = useDemoStrings()
   const lg = size === 'lg' || size === 'xl'
   const bar = useRef<HTMLElement>(null)
-  useFitBar(bar, [size, interim, product.slug, tour, fromTour])
+  useFitBar(bar, [size, product.slug, tour, fromTour])
   // the tour's stage: no session controls (the tour owns them)
-  const bare = interim || tour
+  const bare = tour
   const guideBtn = guide.available && (
     <IconButton
       icon="help"
@@ -161,7 +157,7 @@ export function TopBar({ product, size, health, interim, onLiveUnavailable, rewi
               />
             )}
             {size !== 'sm' && guideBtn}
-            {lg && !interim && <ResetButton onRequest={onReset} />}
+            {lg && <ResetButton onRequest={onReset} />}
             {lg && fullscreen.supported && <FullscreenButton active={fullscreen.active} onToggle={fullscreen.toggle} />}
             {lg && <BackToProduct product={product.slug} compact={size !== 'xl'} />}
             {!lg && <IconButton icon="more" label={t.more} onClick={onOpenMore} data-dk-more="" />}
@@ -180,7 +176,7 @@ export interface MoreSheetProps extends Omit<TopBarProps, 'onOpenMore'> {
 }
 
 /** The "⋯" sheet: on sm everything, on md only what the bar does not show. */
-export function MoreSheet({ open, onClose, product, size, health, interim, onLiveUnavailable, rewinding, onReset, fullscreen, guide, onOpenPalette, onRolePicked }: MoreSheetProps) {
+export function MoreSheet({ open, onClose, product, size, health, onLiveUnavailable, rewinding, onReset, fullscreen, guide, onOpenPalette, onRolePicked }: MoreSheetProps) {
   const t = useDemoStrings()
   const sm = size === 'sm'
   const then = (fn: () => void) => () => {
@@ -195,7 +191,7 @@ export function MoreSheet({ open, onClose, product, size, health, interim, onLiv
           <h3 className="dk-more-h">{t.region}</h3>
           <RegionSwitcher inline />
         </section>
-        {sm && !interim && (
+        {sm && (
           <section className="dk-more-sec">
             <h3 className="dk-more-h">{t.role}</h3>
             <RoleSwitcher
@@ -208,19 +204,17 @@ export function MoreSheet({ open, onClose, product, size, health, interim, onLiv
             />
           </section>
         )}
-        {sm && !interim && (
+        {sm && (
           <section className="dk-more-sec">
             <h3 className="dk-more-h">{t.clock}</h3>
             <ClockControl inline rewinding={rewinding} onPicked={onClose} />
           </section>
         )}
         <section className="dk-more-sec dk-more-row">
-          {!interim && (
-            <div className="dk-more-ai">
-              <h3 className="dk-more-h">{t.aiMode}</h3>
-              <AiModeToggle health={health} inline onUnavailable={onLiveUnavailable} />
-            </div>
-          )}
+          <div className="dk-more-ai">
+            <h3 className="dk-more-h">{t.aiMode}</h3>
+            <AiModeToggle health={health} inline onUnavailable={onLiveUnavailable} />
+          </div>
           <div>
             <h3 className="dk-more-h">{t.language}</h3>
             <LangToggle />
@@ -238,11 +232,9 @@ export function MoreSheet({ open, onClose, product, size, health, interim, onLiv
           <Button icon="search" variant="secondary" onClick={then(onOpenPalette)}>
             {t.paletteTitle}
           </Button>
-          {!interim && (
-            <Button icon="reset" variant="secondary" onClick={then(onReset)}>
-              {t.reset}
-            </Button>
-          )}
+          <Button icon="reset" variant="secondary" onClick={then(onReset)}>
+            {t.reset}
+          </Button>
           {fullscreen.supported && (
             <Button icon="fullscreen" variant="secondary" aria-pressed={fullscreen.active} onClick={then(fullscreen.toggle)}>
               {fullscreen.active ? t.exitFullscreen : t.fullscreen}
