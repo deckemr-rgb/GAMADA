@@ -3,17 +3,22 @@
  * bubbles + the 24 h sentiment index, and the Hoax Alert card. Emits the false-narrative burst ("Picu skenario",
  * source radar-isu: the world raises ONE hoax.detected on the 6th post → toast to Meja Pimpinan) and, for the
  * Regional Head, an instruction to the Comms Office. Clarify and the AI analyst are lazy drawers.
+ * Tahap 11: the source line (posts today per channel type → "Sumber & kesehatan"), the topic drawer, the hoax card's
+ * "Lihat sumber dan sebaran" and ?focus=ST-… open the source panels (SourceDetail), loaded on interaction only.
  */
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
-import { Button, Drawer, Kpi, KpiStrip, InsightCallout, Icon, LiveBadge, Segmented, motionMode } from '../../demo-kit/ui'
+import { Suspense, lazy, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
+import { Button, Drawer, Kpi, KpiStrip, InsightCallout, Icon, LiveBadge, LoadingText, Segmented, motionMode } from '../../demo-kit/ui'
 import { BubbleChart, LineChart, type BubbleDatum } from '../../demo-kit/viz'
 import { clockWib, compact } from '../../demo-kit/viz/format'
 import { useLocation, useNavigate } from 'react-router'
 import { goTo } from '../../components/AppLink'
 import { demoHref, useShell } from '../../demo-kit/shell'
 import { WORLD, clock, emit, getSession, isEvent, onEvent, rows, useSession, useWorld, world, type Mention, type WorldState } from '../../demo-kit/world'
+import { PLATFORMS } from '../../demo-kit/sources/platforms'
+import type { Platform } from '../../demo-kit/world/types'
 import { HoaxCard } from './HoaxCard'
-import { Stream } from './Stream'
+import { Stream, channel, shownPlatform, usePlatformOf } from './Stream'
+import type { SourceView } from './SourceDetail'
 import {
   RADAR,
   afterPaint,
@@ -23,14 +28,12 @@ import {
   setAssessTarget,
   markManualTrigger,
   damNameOf,
-  mentionsToday,
   negIssues,
   prefetchBurst,
   radarKpis,
   recoveryOf,
   riverAlert,
   sapaFlood,
-  scannedToday,
   sentSummary,
   sentimentIndex,
   signedIdx,
@@ -47,6 +50,14 @@ const loadAssistant = () => import('./Assistant')
 const Clarify = lazy(loadClarify)
 const Assistant = lazy(loadAssistant)
 const warmAssistant = () => void loadAssistant().catch(() => undefined)
+const loadSources = () => import('./SourceDetail')
+const SourceDetail = lazy(loadSources)
+/** fetch the source panels when the visitor reaches for a control that opens them (hover / focus) */
+const warmSources = () => void loadSources().catch(() => undefined)
+
+/** a Story id (`?focus=ST-<rumour | topic>`): the same rule as sources.ts isStoryId, kept here so the first-load
+ *  chunk does not carry the source layer */
+const STORY_ID = /^ST-[a-z0-9-]+$/
 
 const selMentions = (s: WorldState) => s.mentions
 const selHoax = (s: WorldState) => s.hoaxAlerts
@@ -167,6 +178,22 @@ export default function Live({ onDeep, focus, onFocusDone }: LiveProps) {
     (r) => (r ? `${r.status}|${r.level}|${r.updatedAt}` : ''),
   )
   const replayAt = manualTriggerAt(meta.facts)
+  // posts of today per channel type (the source line): the source layer's platformOf once it is loaded (first
+  // interaction), the mention kind before that
+  const pf = usePlatformOf()
+  const today = useMemo(() => {
+    const d0 = Math.floor(now / 1440) * 1440
+    const c = new Map<Platform | null, number>()
+    let total = 0
+    for (const m of rows(mentions))
+      if (m.at >= d0 && m.at <= now) {
+        const p = shownPlatform(m, seed, pf)
+        c.set(p, (c.get(p) ?? 0) + 1)
+        total++
+      }
+    const list = [...c].sort((a, b) => b[1] - a[1] || (a[0] ? PLATFORMS.indexOf(a[0]) : 99) - (b[0] ? PLATFORMS.indexOf(b[0]) : 99))
+    return { total, list }
+  }, [mentions, seed, now, pf])
   // "Isu negatif" = topics with any negative mention (ecosystem definition); how many are mostly negative
   const negDominant = clusters.filter((c) => c.sentiment === 'negatif').length
   // the moment a hoax is detected, zoom the sentiment chart to 3 h so the dip (and later the recovery) is visible
@@ -187,6 +214,16 @@ export default function Live({ onDeep, focus, onFocusDone }: LiveProps) {
   }>({ open: false, prompt: null, n: 0 })
   const [bursting, setBursting] = useState(false)
   const [instructed, setInstructed] = useState(false)
+  /* the source drawer (lazy panels): the view shown and the one "Kembali" returns to */
+  const [src, setSrc] = useState<{ view: SourceView; back: SourceView | null } | null>(null)
+  const lastSrc = useRef(src)
+  if (src) lastSrc.current = src
+  const openSrc = useCallback((view: SourceView) => setSrc((cur) => ({ view, back: cur ? cur.view : null })), [])
+  const srcBack = useCallback(() => setSrc((cur) => (cur?.back ? { view: cur.back, back: null } : null)), [])
+  // inside the open drawer a view change re-renders the whole source stack: a transition keeps the click responsive
+  const srcViewT = useCallback((v: SourceView) => startTransition(() => openSrc(v)), [openSrc])
+  const srcBackT = useCallback(() => startTransition(srcBack), [srcBack])
+  const srcKind = (src ?? lastSrc.current)?.view.kind
 
   /* ---------------------------------------------------------------- "Picu skenario": the false narrative, live */
   const burst = useRef<{
@@ -302,6 +339,8 @@ export default function Live({ onDeep, focus, onFocusDone }: LiveProps) {
     const m = mentions.byId[focus]
     if (hoaxAlerts.byId[focus]) hoaxRef.current?.scrollIntoView({ block: 'nearest' })
     else if (m) setTopic(m.topic)
+    // a Story id (?focus=ST-<rumour | topic>): its sources, platforms, spread and fact checks
+    else if (STORY_ID.test(focus)) openSrc({ kind: 'story', id: focus })
     onFocusDone()
   }, [focus]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -340,6 +379,7 @@ export default function Live({ onDeep, focus, onFocusDone }: LiveProps) {
         : [],
     [mentions, nowQ, topic],
   )
+  const topicView = useMemo<SourceView | null>(() => (topic ? { kind: 'topic', topic, mentions: topicItems } : null), [topic, topicItems])
 
   /* ---------------------------------------------------------------- chart helpers */
   const markIdx = useMemo(() => {
@@ -381,6 +421,11 @@ export default function Live({ onDeep, focus, onFocusDone }: LiveProps) {
     return () => window.clearTimeout(id)
   }, [phase.kind, pendingRecovery, clarify])
 
+  const rumorKey = meta.facts.hoax.rumor || WORLD.hoaxRumor
+  const onSources = useCallback(() => {
+    if (phase.kind === 'active' || phase.kind === 'clarified') openSrc({ kind: 'hoax', id: phase.alert.id })
+    else openSrc({ kind: 'story', id: `ST-${rumorKey}` })
+  }, [phase, openSrc, rumorKey])
   const onTrigger = useCallback(() => {
     wantFocus.current = true
     void trigger()
@@ -498,6 +543,8 @@ export default function Live({ onDeep, focus, onFocusDone }: LiveProps) {
         onOpenMp={onOpenMp}
         onOpenSapa={onOpenSapa}
         onPrefetch={prefetchBurst}
+        onSources={onSources}
+        onSourcesIntent={warmSources}
         compactIdle={!sm && !wide && !hoaxActive}
         rowIdle={sm && !hoaxActive}
       />
@@ -572,11 +619,39 @@ export default function Live({ onDeep, focus, onFocusDone }: LiveProps) {
       <div ref={gridRef} className="dk-ri-grid">
         {!sm && hoaxCard}
         <div className="dk-ri-col-stream">
-          <p className="dk-ri-scan dk-num">
-            <Icon name="search" size={13} /> {fill(t.streamScan, { n: scannedToday(now).toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB'), m: mentionsToday(mentions, now) })}{' '}
-            <span>({t.streamScanNote})</span>
-          </p>
-          <Stream key={role} items={stream} initialFilter={head ? 'neg' : 'all'} onAssess={assess} compact={sm} />
+          <div className="dk-ri-srcbar">
+            <p className="dk-ri-scan dk-num">
+              <Icon name="pulse" size={13} /> {fill(t.srcLine, { m: today.total, n: PLATFORMS.length + 1 })} <span>({t.streamScanNote})</span>
+            </p>
+            <button
+              type="button"
+              className="dk-ri-srcpf"
+              onClick={() => openSrc({ kind: 'overview' })}
+              onPointerEnter={warmSources}
+              onFocus={warmSources}
+              aria-label={fill(t.srcOpenAria, { l: today.list.map(([p, n]) => `${channel(p, t, lang).label} ${n}`).join(', ') || '0' })}
+              data-testid="ri-sources"
+            >
+              <span className="dk-ri-srcpf-l" aria-hidden="true">
+                {today.list.slice(0, 3).map(([p, n]) => {
+                  const ch = channel(p, t, lang, 13)
+                  return (
+                    <span key={ch.key} className="dk-ri-srcpf-i" data-platform={ch.key}>
+                      {ch.glyph}
+                      {ch.label} <span className="dk-num">{n}</span>
+                    </span>
+                  )
+                })}
+                {today.list.length > 3 && (
+                  <span className="dk-ri-srcpf-i is-rest dk-num">{fill(t.srcRest, { n: today.list.slice(3).reduce((a, [, n]) => a + n, 0), p: today.list.length - 3 })}</span>
+                )}
+              </span>
+              <span className="dk-ri-srcpf-cta" aria-hidden="true">
+                {t.srcOpen} <Icon name="forward" size={12} />
+              </span>
+            </button>
+          </div>
+          <Stream key={role} items={stream} seed={seed} platformOf={pf} initialFilter={head ? 'neg' : 'all'} onAssess={assess} compact={sm} />
         </div>
         <div className="dk-ri-col-mid">
           <div>{bubbleEl}</div>
@@ -600,7 +675,7 @@ export default function Live({ onDeep, focus, onFocusDone }: LiveProps) {
         <Icon name="info" size={14} /> {t.simNote}
       </p>
 
-      <Drawer open={!!topic} onClose={() => setTopic(null)} title={topic ? topicName(topic, lang) : ''} eyebrow={topic && clusters[0]?.topic === topic ? t.topicBiggest : t.topicEyebrow} width={460}>
+      <Drawer open={!!topic} onClose={() => setTopic(null)} title={topic ? topicName(topic, lang) : ''} eyebrow={topic && clusters[0]?.topic === topic ? t.topicBiggest : t.topicEyebrow} width={600}>
         {tc && (
           <div className="dk-ri-topic">
             <p className="dk-ri-topic-stats">
@@ -640,26 +715,35 @@ export default function Live({ onDeep, focus, onFocusDone }: LiveProps) {
                 {t.topicAsk}
               </Button>
             </div>
-            <h3 className="dk-ri-sec-t">{t.topicMentions}</h3>
-            <ul className="dk-ri-mlist is-plain">
-              {topicItems.map((m) => (
-                <li key={m.id} className={`dk-ri-m is-${m.sentiment}`}>
-                  <div className="dk-ri-m-top">
-                    <span className="dk-ri-m-outlet">{m.outlet}</span>
-                    <time className="dk-ri-m-time dk-num">{clockWib(m.at, lang)}</time>
-                  </div>
-                  <p className="dk-ri-m-text">{m.text[lang]}</p>
-                  <div className="dk-ri-m-foot">
-                    <span className={`dk-ri-sent is-${m.sentiment}`}>
-                      <i aria-hidden="true" />
-                      {t[m.sentiment]}
-                    </span>
-                    <span className="dk-ri-m-reach dk-num">{fill(t.reach, { n: compact(m.reach, lang) })}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            {topicView && (
+              <Suspense fallback={<LoadingText>{t.srcLoading}</LoadingText>}>
+                <SourceDetail
+                  view={topicView}
+                  now={nowQ}
+                  onView={(v) => {
+                    setTopic(null)
+                    openSrc(v)
+                  }}
+                />
+              </Suspense>
+            )}
           </div>
+        )}
+      </Drawer>
+
+      {/* the source drawer: overview, a story or the hoax alert's sources (lazy panels, rendered while open) */}
+      <Drawer
+        open={!!src}
+        onClose={() => setSrc(null)}
+        title={srcKind === 'overview' ? t.srcOpen : t.srcTitle}
+        eyebrow={srcKind === 'overview' ? t.srcEyebrowOverview : srcKind === 'hoax' ? t.srcEyebrowHoax : t.srcEyebrowStory}
+        width={760}
+        className="dk-ri-srcdrawer"
+      >
+        {(src ?? lastSrc.current) && (
+          <Suspense fallback={<LoadingText>{t.srcLoading}</LoadingText>}>
+            <SourceDetail view={(src ?? lastSrc.current)!.view} now={now} onView={srcViewT} onBack={src?.back ? srcBackT : undefined} />
+          </Suspense>
         )}
       </Drawer>
 

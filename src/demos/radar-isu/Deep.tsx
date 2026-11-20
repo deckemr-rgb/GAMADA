@@ -4,21 +4,27 @@
  * media leaning, key quotes, survey questions; XLSX + JSON export (lazy). Simulated data, labelled as such.
  * Opened directly by /demo/radar-isu?tab=analisis (legacy redirects in router.tsx land there too).
  */
-import { startTransition, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { Suspense, startTransition, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Button, Chip, Icon, Input, InsightCallout, Kpi, KpiStrip, Segmented, motionMode, dropChips } from '../../demo-kit/ui'
 import { LineChart } from '../../demo-kit/viz'
-import { compact, dateWib } from '../../demo-kit/viz/format'
+import { clockWib, compact, dateWib } from '../../demo-kit/viz/format'
 import { useShell } from '../../demo-kit/shell'
 import { useI18n } from '../../lib/i18n'
-import { clock, useWorld, world, type WorldState } from '../../demo-kit/world'
-import { analyze, type DeepResult, type Period, type SourceLang, type Split } from './deep-model'
+import { clock, isoDay, useWorld, world, type WorldState } from '../../demo-kit/world'
+// this tab is itself a lazy chunk: the shared source panels may be imported here (never from the Live first load)
+import { LazySimSourcePreview, PLATFORM_LABEL, displayPublisher, rowOfMention, type SourceRow } from '../../demo-kit/sources'
+import { PlatformGlyph } from '../../demo-kit/sources/PlatformGlyph'
+import { PlatformBreakdown } from '../../demo-kit/sources/PlatformBreakdown'
+import { analyze, type DeepQuote, type DeepResult, type Period, type SourceLang, type Split } from './deep-model'
+import { enrichedMentions } from './sources'
+import './deep-sources.css'
 import { getDeepResult, setDeepResult, takeDeepKeyword, topicsOf, useDeepResult } from './model'
 import { topicName } from './strings'
 
 const S = {
   id: {
     title: 'Percakapan publik, dibedah per kata kunci',
-    lead: 'Hingga 4 kata kunci. Radar menyisir semua unggahan publik yang memuat kata kunci (simulasi), lalu menyusun volume, sentimen, topik, kutipan, dan pertanyaan survei. Karena itu angkanya jauh lebih besar daripada Pantauan Live, yang hanya memuat mention terkurasi dari media & akun pantauan.',
+    lead: 'Hingga 4 kata kunci. Radar menyisir semua unggahan publik yang memuat kata kunci (simulasi), lalu menyusun volume per platform, sentimen, topik, kutipan bertautan, dan pertanyaan survei. Karena itu angkanya jauh lebih besar daripada Pantauan Live, yang hanya memuat mention terkurasi dari media & akun pantauan.',
     kw: 'Kata kunci',
     kwPh: 'Ketik kata kunci lalu Enter',
     add: 'Tambah',
@@ -68,12 +74,18 @@ const S = {
     empty: 'Pilih kata kunci dan jalankan analisis. Hasil terakhir juga masuk ke tab Laporan dan berkas ekspor.',
     insight: 'Temuan utama',
     posts: 'unggahan',
-    template: 'contoh templat (simulasi): tidak ada unggahan pantauan yang memuat kata kunci ini',
+    unquoted: 'Tidak ada unggahan pantauan yang memuat “{k}”, jadi tidak ada kutipan untuknya. Kutipan tidak pernah dikarang.',
     tooFew: 'Terlalu sedikit unggahan untuk bagian ini.',
+    platTitle: 'Sumber per platform',
+    platNote: 'volume dan sentimen hasil sisir per platform · bauran dari {m} unggahan pantauan yang cocok',
+    open: 'Buka sumber',
+    openOf: 'Buka sumber “{p}” di pratinjau simulasi',
+    sampleOf: 'unggahan terbesar',
+    quoteMeta: '{k} · jangkauan {r} · {t}',
   },
   en: {
     title: 'Public conversation, dissected by keyword',
-    lead: 'Up to 4 keywords. The radar sweeps every public post that contains a keyword (simulated) and builds volume, sentiment, topics, quotes and survey questions. That is why the numbers are far larger than the Live Monitor, which only carries curated mentions from monitored outlets & accounts.',
+    lead: 'Up to 4 keywords. The radar sweeps every public post that contains a keyword (simulated) and builds volume per platform, sentiment, topics, linked quotes and survey questions. That is why the numbers are far larger than the Live Monitor, which only carries curated mentions from monitored outlets & accounts.',
     kw: 'Keywords',
     kwPh: 'Type a keyword and press Enter',
     add: 'Add',
@@ -123,8 +135,14 @@ const S = {
     empty: 'Pick keywords and run the analysis. The latest result also feeds the Report tab and the export files.',
     insight: 'Key finding',
     posts: 'posts',
-    template: 'template example (simulated): no monitored post contains this keyword',
+    unquoted: 'No monitored post contains “{k}”, so there is no quote for it. Quotes are never made up.',
     tooFew: 'Too few posts for this section.',
+    platTitle: 'Sources per platform',
+    platNote: 'crawled volume and sentiment per platform · mix from {m} matching monitored posts',
+    open: 'Open source',
+    openOf: 'Open source “{p}” in the simulated preview',
+    sampleOf: 'biggest post',
+    quoteMeta: '{k} · reach {r} · {t}',
   },
 }
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m))
@@ -148,7 +166,37 @@ function SplitBar({ s, label, t }: { s: Split; label: string; t: (typeof S)['id'
   )
 }
 
+/** the source row of a quote: the monitored post itself when the world still has it (thumbnail, engagement), else
+ *  the quote's own fields; opened in the in-demo preview (fictional `.example` address, never a real site) */
+function rowOfQuote(q: DeepQuote): SourceRow {
+  const s = world.get()
+  const m = enrichedMentions(s).byId[q.mentionId]
+  if (m && m.url === q.url) return rowOfMention(m)
+  return {
+    id: q.mentionId,
+    mentionId: q.mentionId,
+    platform: q.platform,
+    publisher: q.publisher,
+    publisherKind: q.publisherKind,
+    title: null,
+    excerpt: q.text,
+    at: q.at,
+    url: q.url,
+    reach: q.reach,
+    sentiment: q.sentiment,
+    origin: 'sim',
+  }
+}
+
+/** a quote's time: the clock on the day of the analysis, else the date too (a post of an earlier day) */
+function whenOf(at: number, r: DeepResult, lang: 'id' | 'en'): string {
+  const d = Math.floor(at / 1440)
+  return d === Math.floor(r.at / 1440) ? clockWib(at, lang) : `${dateWib(isoDay(r.day, d), lang, 'dayMonth')} ${clockWib(at, lang)}`
+}
+
 type Stage = 'antre' | 'ambil' | 'analisis' | 'selesai'
+/** the step at which every source is done and the result shows */
+const lastStage = (r: DeepResult) => 2 * r.sources.length + 1
 
 const selMentions = (s: WorldState) => s.mentions
 const selSeed = (s: WorldState) => s.seed
@@ -180,7 +228,10 @@ export default function Deep() {
   const [run, setRun] = useState<{ stage: number; result: DeepResult } | null>(null)
   const [msg, setMsg] = useState('')
   const [done, setDone] = useState('')
-  const result = run && run.stage >= 9 ? run.result : !run ? prev : null
+  /** "Buka sumber": the in-demo preview of the source (its chunk loads on the first click; never a real site) */
+  const [pv, setPv] = useState<{ row: SourceRow; open: boolean } | null>(null)
+  const openRow = (row: SourceRow) => setPv({ row, open: true })
+  const result = run && run.stage >= lastStage(run.result) ? run.result : !run ? prev : null
 
   const add = (k: string) => {
     const v = k.trim().slice(0, 40)
@@ -193,7 +244,8 @@ export default function Deep() {
     setDraft('')
   }
 
-  // staged run: 4 sources × (fetch, analyse) + done = 9 steps, ~2.6 s (0.6 s when motion is reduced)
+  // staged run: n sources (one per platform + the complaint channel) × (fetch, analyse) + done = 2n + 1 steps,
+  // ~2.6 s in all (±0.6 s when motion is reduced)
   const timer = useRef(0)
   const srcRef = useRef<HTMLOListElement>(null)
   useEffect(() => () => window.clearTimeout(timer.current), [])
@@ -204,7 +256,8 @@ export default function Deep() {
       days,
       lang: src,
     })
-    const gap = motionMode() === 'full' ? 290 : 60
+    const last = lastStage(r)
+    const gap = motionMode() === 'full' ? Math.max(90, Math.round(2600 / last)) : 30
     setRun({ stage: 0, result: r })
     // phones: the form fills the screen, bring the per-source progress into view
     window.requestAnimationFrame(() =>
@@ -217,9 +270,9 @@ export default function Deep() {
       timer.current = window.setTimeout(() => {
         // the last stage reveals every result card at once: render it as a transition (interruptible, INP)
         const next = () => setRun((cur) => (cur && cur.result === r ? { ...cur, stage: i } : cur))
-        if (i === 9) startTransition(next)
+        if (i === last) startTransition(next)
         else next()
-        if (i < 9) step(i + 1)
+        if (i < last) step(i + 1)
         else {
           setDeepResult(r)
           if (r.keywords.length >= 2) shell.markMission('analisis')
@@ -238,7 +291,7 @@ export default function Deep() {
   const scrollPending = useRef(false)
   useEffect(() => {
     const el = resRef.current
-    if (!result || run?.stage !== 9 || !el) return
+    if (!result || !run || run.stage !== lastStage(run.result) || !el) return
     if (scrollPending.current) {
       scrollPending.current = false
       // the result lands below the form (phones: below the fold): bring the key finding into view
@@ -263,7 +316,7 @@ export default function Deep() {
     if (s === 2 * i) return 'ambil'
     return 'antre'
   }
-  const running = !!run && run.stage < 9
+  const running = !!run && run.stage < lastStage(run.result)
 
   const kpi = result
     ? (() => {
@@ -356,12 +409,12 @@ export default function Deep() {
           {run.result.sources.map((s, i) => {
             const st = stageOf(i)
             return (
-              <li key={s.id} className={`is-${st}`}>
+              <li key={s.id} className={`is-${st}`} data-source={s.id}>
                 <span className="dk-ri-src-ic" aria-hidden="true">
                   {st === 'selesai' ? <Icon name="check" size={14} /> : st === 'antre' ? <Icon name="clock" size={14} /> : <Icon name="refresh" size={14} />}
                 </span>
                 <span className="dk-ri-src-l">
-                  {s.label[lang]}
+                  {s.id !== 'aduan' && <PlatformGlyph platform={s.id} size={14} withLabel={false} className="dk-ri-deep-glyph" />} {s.label[lang]}
                   {s.excluded && <small className="dk-ri-src-x"> · {t.excluded}</small>}
                 </span>
                 <span className="dk-ri-src-s dk-num">
@@ -415,6 +468,10 @@ export default function Deep() {
                 height={220}
               />
             </div>
+            <div className="dk-ri-deep-card is-wide dk-ri-panel dk-ri-deep-plat" data-testid="ri-deep-platforms">
+              <PlatformBreakdown slices={result.platforms} title={t.platTitle} />
+              <p className="dk-ri-note">{fill(t.platNote, { m: result.matched })}</p>
+            </div>
             <section className="dk-ri-deep-card dk-ri-panel">
               <h3 className="dk-ri-sec-t">{t.sentTitle}</h3>
               <p className="dk-ri-legend" aria-hidden="true">
@@ -456,40 +513,67 @@ export default function Deep() {
               </h3>
               {!result.media.length && <p className="dk-ri-note">{t.tooFew}</p>}
               <ul className="dk-ri-media">
-                {result.media.map((m) => (
-                  <li key={m.outlet}>
-                    <Icon name={m.kind === 'berita' ? 'doc' : 'chat'} size={14} />
-                    <span className="dk-ri-media-o">{m.outlet}</span>
-                    <span className="dk-ri-media-n dk-num">
-                      {m.count} {t.posts}
-                    </span>
-                    <span className={`dk-ri-sent is-${m.lean < -0.2 ? 'negatif' : m.lean > 0.2 ? 'positif' : 'netral'}`}>
-                      <i aria-hidden="true" />
-                      {m.lean < -0.2 ? t.lean.neg : m.lean > 0.2 ? t.lean.pos : t.lean.neu}
-                    </span>
-                  </li>
-                ))}
+                {result.media.map((m) => {
+                  const pub = displayPublisher(m.outlet, m.publisherKind)
+                  return (
+                    <li key={m.outlet} className="dk-ri-media-li" data-testid="ri-deep-media" data-platform={m.platform} data-url={m.sample.url}>
+                      <PlatformGlyph platform={m.platform} size={14} withLabel={false} className="dk-ri-media-ic" />
+                      <span className="dk-ri-media-o">
+                        {pub} <small className="dk-ri-media-p">· {PLATFORM_LABEL[m.platform][lang]}</small>
+                      </span>
+                      <span className="dk-ri-media-n dk-num">
+                        {m.count} {t.posts}
+                      </span>
+                      <span className={`dk-ri-sent is-${m.lean < -0.2 ? 'negatif' : m.lean > 0.2 ? 'positif' : 'netral'}`}>
+                        <i aria-hidden="true" />
+                        {m.lean < -0.2 ? t.lean.neg : m.lean > 0.2 ? t.lean.pos : t.lean.neu}
+                      </span>
+                      {m.sample.url && (
+                        <Button
+                          size="sm"
+                          variant="quiet"
+                          icon="eye"
+                          className="dk-ri-media-b"
+                          onClick={() => openRow(rowOfQuote(m.sample))}
+                          aria-label={fill(t.openOf, { p: pub })}
+                          data-testid="ri-deep-open"
+                        >
+                          {t.open} <span className="dk-ri-media-s">· {t.sampleOf}</span>
+                        </Button>
+                      )}
+                    </li>
+                  )
+                })}
               </ul>
             </section>
             <section className="dk-ri-deep-card dk-ri-panel">
               <h3 className="dk-ri-sec-t">{t.quotesTitle}</h3>
               {!result.quotes.length && <p className="dk-ri-note">{t.tooFew}</p>}
               <ul className="dk-ri-quotes">
-                {result.quotes.map((q, i) => (
-                  <li key={i} className={`is-${q.sentiment}`}>
-                    <blockquote>“{q.text[lang]}”</blockquote>
-                    <p className="dk-ri-note">
-                      {q.outlet} · {q.keyword} · {compact(q.reach, lang)}
-                      {q.template && (
-                        <>
-                          {' '}
-                          · <i>{t.template}</i>
-                        </>
+                {result.quotes.map((q) => {
+                  const pub = displayPublisher(q.publisher, q.publisherKind)
+                  return (
+                    <li key={`${q.keyword}|${q.mentionId}`} className={`is-${q.sentiment}`} data-testid="ri-deep-quote" data-platform={q.platform} data-url={q.url}>
+                      <blockquote>“{q.text[lang]}”</blockquote>
+                      <p className="dk-ri-note dk-ri-quote-src">
+                        <PlatformGlyph platform={q.platform} size={14} />
+                        <span className="dk-ri-quote-pub">{pub}</span>
+                        <span>· {fill(t.quoteMeta, { k: q.keyword, r: compact(q.reach, lang), t: whenOf(q.at, result, lang) })}</span>
+                      </p>
+                      {q.url && (
+                        <Button size="sm" variant="ghost" icon="eye" onClick={() => openRow(rowOfQuote(q))} aria-label={fill(t.openOf, { p: pub })} data-testid="ri-deep-open">
+                          {t.open}
+                        </Button>
                       )}
-                    </p>
-                  </li>
-                ))}
+                    </li>
+                  )
+                })}
               </ul>
+              {result.unquoted.map((k) => (
+                <p key={k} className="dk-ri-note" data-testid="ri-deep-unquoted">
+                  {fill(t.unquoted, { k })}
+                </p>
+              ))}
             </section>
             <section className="dk-ri-deep-card dk-ri-panel">
               <h3 className="dk-ri-sec-t">{t.surveyTitle}</h3>
@@ -521,6 +605,11 @@ export default function Deep() {
             })}
           </p>
         </div>
+      )}
+      {pv && (
+        <Suspense fallback={null}>
+          <LazySimSourcePreview open={pv.open} row={pv.row} onClose={() => setPv((x) => (x ? { ...x, open: false } : x))} />
+        </Suspense>
       )}
     </div>
   )

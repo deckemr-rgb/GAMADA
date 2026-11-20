@@ -14,10 +14,11 @@ const FRAMES: readonly MiniStep[] = [
   { id: 'pulih', ms: 2600, caption: { id: 'Sentimen pulih setelah terbit', en: 'Sentiment recovers after publishing' } },
 ]
 
+/** ordinary citizens' handles are masked, as in the product (outlets in full) */
 const MENTIONS: readonly { src: string; text: Bi; tone: 'pos' | 'neu' | 'neg' }[] = [
-  { src: '@infobjn_', text: { id: 'BENDUNGAN JEBOL!! segera mengungsi', en: 'DAM BURST!! evacuate now' }, tone: 'neg' },
+  { src: '@in***', text: { id: 'BENDUNGAN JEBOL!! segera mengungsi', en: 'DAM BURST!! evacuate now' }, tone: 'neg' },
   { src: 'KabarKota', text: { id: 'Hujan deras sejak subuh di Kanor', en: 'Heavy rain since dawn in Kanor' }, tone: 'neu' },
-  { src: '@warga_dander', text: { id: 'Posko sudah buka, terima kasih', en: 'The post is open, thank you' }, tone: 'pos' },
+  { src: '@wa***', text: { id: 'Posko sudah buka, terima kasih', en: 'The post is open, thank you' }, tone: 'pos' },
 ]
 
 const T = {

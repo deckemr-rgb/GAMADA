@@ -2,6 +2,9 @@
  * demos/radar-isu/Report.tsx — "Laporan" (spec P4): the daily public-opinion report, assembled from the live world
  * (KPIs, 24 h sentiment, top topics, hoax + clarification, the last Deep Analysis) in a printable PaperFrame.
  * Print / PDF, XLSX and JSON exports tick the "Ekspor laporan" mission. Labelled as a simulated demo document.
+ * Tahap 11: the hoax section lists its source posts (platform, publisher, time, reach, fictional `.example` address;
+ * the order of the on-screen table, `sortRows` newest first), the platform mix and the fact checks; a new section lists
+ * the top stories with their sources. Addresses are printed as text, never as links (they are opened in-demo only).
  */
 import { useMemo, useRef, useState } from 'react'
 import { Button, Icon } from '../../demo-kit/ui'
@@ -9,10 +12,17 @@ import { PaperFrame, printPaper } from '../../demo-kit/frames'
 import { LineChart } from '../../demo-kit/viz'
 import { clockWib, compact, dateWib } from '../../demo-kit/viz/format'
 import { useShell } from '../../demo-kit/shell'
-import { clock, rows, useWorld, world, type WorldState } from '../../demo-kit/world'
+import { clock, isoDay, rows, useWorld, world, type WorldState } from '../../demo-kit/world'
 import { useI18n } from '../../lib/i18n'
+import type { PlatformSlice } from '../../demo-kit/world/types'
+import { PLATFORM_LABEL, displayPublisher } from '../../demo-kit/sources/platforms'
+import { rowOfHoaxPost, rowOfMention, sortRows, type SourceRow } from '../../demo-kit/sources/rows'
+import { VERDICT_LABEL } from '../../demo-kit/sources/strings'
 import { clarAuditOf, hoaxPhase, negIssues, radarKpis, recoveryOf, sentSummary, sentimentIndex, signedIdx, useDeepResult, useNow } from './model'
+import { enrichHoax, enrichedMentions } from './sources'
+import { deriveStories, storyMentions } from './stories'
 import { CHANNEL_LABEL, TOPIC, type Channel } from './strings'
+import './deep-sources.css'
 
 const S = {
   id: {
@@ -31,8 +41,9 @@ const S = {
     s2: '2. Sentimen 24 jam',
     s3: '3. Topik teratas',
     s4: '4. Peringatan hoaks & tindak lanjut',
-    s5: '5. Analisis mendalam terakhir',
-    s6: '6. Rekomendasi',
+    s5: '5. Cerita teratas & sumbernya',
+    s6: '6. Analisis mendalam terakhir',
+    s7: '7. Rekomendasi',
     k1: 'Mention 24 jam',
     k2: 'Indeks sentimen',
     k3: 'Isu negatif',
@@ -40,9 +51,9 @@ const S = {
     sum: 'Dalam 24 jam terakhir tercatat {n} mention (sebelumnya {p}) dengan indeks sentimen {v}. Topik terbesar adalah {top}; isu negatif terbesar {neg}.',
     sumNoNeg: 'tidak ada',
     hoaxNone: 'Tidak ada hoaks yang terdeteksi hari ini.',
-    hoaxOn: 'Hoaks “{c}” terdeteksi pukul {t} (skor {s}%, {n} unggahan). Bukti pembanding: {e} Status: BELUM diklarifikasi.',
+    hoaxOn: 'Klaim “{c}” terdeteksi pukul {t} (skor kemungkinan hoaks {s}%, {n} unggahan). Bukti pembanding: {e} Status: perlu verifikasi, BELUM ditinjau dan diklarifikasi Humas.',
     hoaxDone:
-      'Hoaks “{c}” terdeteksi pukul {t} (skor {s}%, {n} unggahan hoaks asli; gelembung “Hoaks bendungan” juga menghitung mention klarifikasi dan bantahan) dan diklarifikasi pukul {ct} dengan nada {tone} melalui {ch}. {move} Jejak persetujuan: disusun {by} pukul {dt}, disetujui {ap} pukul {at}{sim}, draf v{v}.',
+      'Hoaks “{c}” terdeteksi pukul {t} (skor {s}%, {n} unggahan hoaks asli; gelembung “Isu bendungan” juga menghitung mention klarifikasi dan bantahan) dan diklarifikasi pukul {ct} dengan nada {tone} melalui {ch}. {move} Jejak persetujuan: disusun {by} pukul {dt}, disetujui {ap} pukul {at}{sim}, draf v{v}.',
     approvedSim: ' (persetujuan disimulasikan)',
     moveUp: 'Indeks sentimen naik {d} poin dalam 30 menit setelah klarifikasi, dari {a} menjadi {b}.',
     moveDown: 'Indeks sentimen turun {d} poin dalam 30 menit setelah klarifikasi, dari {a} menjadi {b}.',
@@ -50,8 +61,24 @@ const S = {
     th: ['Topik', 'Mention', 'Jangkauan', 'Sentimen'],
     deepNone: 'Belum ada analisis mendalam hari ini. Jalankan dari tab Analisis Mendalam.',
     deepRow: '“{k}”: {n} unggahan dalam {d} hari, momentum {m}%, {neg}% negatif.',
+    deepPlat: 'Sumber per platform: {p}.',
+    deepQuotes: 'Kutipan kunci dan sumbernya',
+    srcTitle: 'Sumber unggahan ({n})',
+    srcTh: ['Platform', 'Penerbit atau akun', 'Jam', 'Jangkauan', 'Alamat (fiktif)'],
+    first: 'unggahan pertama',
+    followUp: 'pascaklarifikasi',
+    storySplit: '{a} unggahan menyebarkan klaim (bagian 4); {b} unggahan pascaklarifikasi (bantahan dan liputan lanjutan) ikut dihitung dalam cerita ini.',
+    platLine: 'Per platform: {p}.',
+    fcTitle: 'Cek fakta (lembaga fiktif)',
+    fcNone: 'Belum ada cek fakta yang cocok; status tetap perlu verifikasi.',
+    fcRow: '{p}: {v} · {t}',
+    review: { 'perlu-verifikasi': 'Status tinjauan: perlu verifikasi.', 'ditinjau-humas': 'Status tinjauan: ditinjau Humas.' } as Record<string, string>,
+    storyRow: '{c}: {n} unggahan sejak {t}, jangkauan {r}.',
+    storyMore: '{k} sumber terbaru dari {n}; daftar lengkap ada di ekspor XLSX dan JSON.',
+    storyNone: 'Belum ada cerita dalam 24 jam terakhir.',
+    urlNote: 'Alamat sumber memakai domain fiktif .example dan hanya dibuka di dalam demo.',
     recs: {
-      hoaxOn: 'Terbitkan klarifikasi resmi hoaks bendungan dalam 30 menit dan sebarkan ke grup WA RT/RW.',
+      hoaxOn: 'Terbitkan klarifikasi resmi atas klaim bendungan jebol dalam 30 menit dan sebarkan ke grup WA RT/RW.',
       hoaxDone: 'Pertahankan klarifikasi di kanal resmi 24 jam ke depan dan pantau unggahan ulang narasi lama.',
       neg: 'Siapkan informasi resmi untuk isu “{t}” dan koordinasikan dengan OPD terkait.',
       deep: 'Gunakan pertanyaan survei dari analisis mendalam untuk survei cepat warga pekan ini.',
@@ -82,8 +109,9 @@ const S = {
     s2: '2. Sentiment, 24 h',
     s3: '3. Top topics',
     s4: '4. Hoax alerts & follow-up',
-    s5: '5. Latest deep analysis',
-    s6: '6. Recommendations',
+    s5: '5. Top stories & their sources',
+    s6: '6. Latest deep analysis',
+    s7: '7. Recommendations',
     k1: 'Mentions, 24 h',
     k2: 'Sentiment index',
     k3: 'Negative issues',
@@ -91,9 +119,9 @@ const S = {
     sum: 'In the last 24 hours there were {n} mentions (previously {p}) with a sentiment index of {v}. The biggest topic is {top}; the biggest negative issue is {neg}.',
     sumNoNeg: 'none',
     hoaxNone: 'No hoax was detected today.',
-    hoaxOn: 'The “{c}” hoax was detected at {t} (score {s}%, {n} posts). Counter-evidence: {e} Status: NOT clarified yet.',
+    hoaxOn: 'The claim “{c}” was detected at {t} (hoax likelihood {s}%, {n} posts). Counter-evidence: {e} Status: needs verification, NOT yet reviewed or clarified by the Comms Office.',
     hoaxDone:
-      'The “{c}” hoax was detected at {t} (score {s}%, {n} original hoax posts; the “Dam hoax” bubble also counts the clarification and rebuttal mentions) and clarified at {ct} in a {tone} tone via {ch}. {move} Approval trail: drafted by the {by} at {dt}, approved by the {ap} at {at}{sim}, draft v{v}.',
+      'The “{c}” hoax was detected at {t} (score {s}%, {n} original hoax posts; the “Dam rumour” bubble also counts the clarification and rebuttal mentions) and clarified at {ct} in a {tone} tone via {ch}. {move} Approval trail: drafted by the {by} at {dt}, approved by the {ap} at {at}{sim}, draft v{v}.',
     approvedSim: ' (simulated approval)',
     moveUp: 'The sentiment index rose {d} points in the 30 minutes after the clarification, from {a} to {b}.',
     moveDown: 'The sentiment index fell {d} points in the 30 minutes after the clarification, from {a} to {b}.',
@@ -101,8 +129,24 @@ const S = {
     th: ['Topic', 'Mentions', 'Reach', 'Sentiment'],
     deepNone: 'No deep analysis today yet. Run one from the Deep Analysis tab.',
     deepRow: '“{k}”: {n} posts over {d} days, {m}% momentum, {neg}% negative.',
+    deepPlat: 'Sources by platform: {p}.',
+    deepQuotes: 'Key quotes and their sources',
+    srcTitle: 'Source posts ({n})',
+    srcTh: ['Platform', 'Publisher or account', 'Time', 'Reach', 'Address (fictional)'],
+    first: 'first post',
+    followUp: 'after clarification',
+    storySplit: '{a} posts spread the claim (section 4); {b} posts after the clarification (rebuttals and follow-up coverage) are also counted in this story.',
+    platLine: 'By platform: {p}.',
+    fcTitle: 'Fact checks (fictional organisations)',
+    fcNone: 'No matching fact check yet; the status stays “needs verification”.',
+    fcRow: '{p}: {v} · {t}',
+    review: { 'perlu-verifikasi': 'Review status: needs verification.', 'ditinjau-humas': 'Review status: reviewed by the Comms Office.' } as Record<string, string>,
+    storyRow: '{c}: {n} posts since {t}, reach {r}.',
+    storyMore: 'The {k} newest of {n} sources; the full list is in the XLSX and JSON export.',
+    storyNone: 'No story in the last 24 hours yet.',
+    urlNote: 'Source addresses use fictional .example domains and open inside the demo only.',
     recs: {
-      hoaxOn: 'Publish an official clarification of the dam hoax within 30 minutes and push it to neighbourhood WhatsApp groups.',
+      hoaxOn: 'Publish an official clarification of the dam-burst claim within 30 minutes and push it to neighbourhood WhatsApp groups.',
       hoaxDone: 'Keep the clarification on the official channels for the next 24 hours and watch for reposts of the old narrative.',
       neg: 'Prepare official information on “{t}” and coordinate with the agency in charge.',
       deep: 'Use the survey questions from the deep analysis for a quick citizen poll this week.',
@@ -130,6 +174,54 @@ const selHead = (s: WorldState) => ({
   seed: s.seed,
 })
 const eqHead = (a: ReturnType<typeof selHead>, b: ReturnType<typeof selHead>) => a.day === b.day && a.region === b.region && a.seed === b.seed
+const selRegion = (s: WorldState) => s.region
+
+type Strings = (typeof S)['id']
+/** sources shown per story / alert in the printed report (the export carries all of them) */
+const SRC_SHOWN = 6
+const platformText = (slices: readonly PlatformSlice[], lang: 'id' | 'en') => slices.map((x) => `${PLATFORM_LABEL[x.platform][lang]} ${x.count}`).join(' · ')
+
+/** a source table of the paper: the address is printed as text (opened in-demo only, never a link) */
+/** a source's time: the clock on the report's day, else the date too (a post of the previous day) */
+const whenText = (at: number, now: number, day: string, lang: 'id' | 'en') => {
+  const d = Math.floor(at / 1440)
+  return d === Math.floor(now / 1440) ? clockWib(at, lang) : `${dateWib(isoDay(day, d), lang, 'dayMonth')} ${clockWib(at, lang)}`
+}
+
+function SrcTable({ rows: list, t, lang, testId, now, day }: { rows: readonly SourceRow[]; t: Strings; lang: 'id' | 'en'; testId: string; now: number; day: string }) {
+  return (
+    <div className="dk-ri-doc-scroll">
+      <table className="dk-ri-doc-table dk-ri-doc-src" data-testid={testId}>
+        <thead>
+          <tr>
+            {t.srcTh.map((h, i) => (
+              <th key={h} className={i === 2 || i === 3 ? 'is-num' : undefined}>
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((r) => (
+            <tr key={r.id} className={r.firstPost ? 'is-first' : undefined} data-platform={r.platform} data-url={r.url}>
+              <td>{PLATFORM_LABEL[r.platform][lang]}</td>
+              <td>
+                {displayPublisher(r.publisher, r.publisherKind)}
+                {r.firstPost && <span className="dk-ri-doc-small"> · {t.first}</span>}
+                {r.followUp && <span className="dk-ri-doc-small"> · {t.followUp}</span>}
+              </td>
+              <td className="is-num dk-num">{whenText(r.at, now, day, lang)}</td>
+              <td className="is-num dk-num">{compact(r.reach, lang)}</td>
+              <td>
+                <code className="dk-ri-doc-url">{r.url}</code>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
 
 export default function Report() {
   const { lang } = useI18n()
@@ -140,6 +232,7 @@ export default function Report() {
   const hoaxAlerts = useWorld(selHoax)
   const meta = useWorld(selMeta)
   const head = useWorld(selHead, eqHead)
+  const region = useWorld(selRegion)
   const deep = useDeepResult()
   const paper = useRef<HTMLDivElement>(null)
   const [msg, setMsg] = useState('')
@@ -168,6 +261,35 @@ export default function Report() {
   }, [mentions, now])
   const name = (topic: string) => TOPIC[topic]?.[lang] ?? topic
   const neg = negIssues(mentions, now)[0]
+
+  // sources (Tahap 11): the hoax alert's source posts + fact checks, and the top stories with their sources
+  const sw = useMemo(() => ({ seed: head.seed, day: head.day, region, mentions, hoaxAlerts, meta }), [head.seed, head.day, region, mentions, hoaxAlerts, meta])
+  const hoaxSrc = useMemo(() => {
+    if (ph.kind !== 'active' && ph.kind !== 'clarified') return null
+    const eh = enrichHoax(ph.alert, sw)
+    const em = enrichedMentions(sw)
+    const list = (eh.sourcePosts ?? []).filter((p) => p.at <= now).map((p, i) => rowOfHoaxPost(ph.alert.id, p, i, p.mentionId ? em.byId[p.mentionId] : undefined))
+    const by = new Map<string, PlatformSlice>()
+    for (const r of list) {
+      const x = by.get(r.platform) ?? { platform: r.platform, count: 0, reach: 0, neg: 0, neu: 0, pos: 0 }
+      x.count++
+      x.reach += r.reach
+      by.set(r.platform, x)
+    }
+    return {
+      rows: sortRows(list, 'newest'),
+      slices: [...by.values()].sort((a, b) => b.count - a.count),
+      checks: (eh.factChecks ?? []).filter((c) => c.at <= now),
+      review: eh.reviewStatus ?? 'perlu-verifikasi',
+    }
+  }, [ph, sw, now])
+  const stories = useMemo(
+    () =>
+      deriveStories(sw, now)
+        .slice(0, 4)
+        .map((st) => ({ st, rows: sortRows(storyMentions(sw, st).map((m, i) => rowOfMention(m, i === 0)), 'newest') })),
+    [sw, now],
+  )
 
   const hoaxText = (() => {
     if (ph.kind !== 'active' && ph.kind !== 'clarified') return t.hoaxNone
@@ -341,13 +463,58 @@ export default function Report() {
             </table>
           </section>
 
-          <section>
+          <section data-testid="ri-rep-hoax">
             <h3>{t.s4}</h3>
             <p>{hoaxText}</p>
+            {hoaxSrc && (
+              <>
+                <p>
+                  {t.review[hoaxSrc.review]} {fill(t.platLine, { p: platformText(hoaxSrc.slices, lang) })}
+                </p>
+                <p className="dk-ri-doc-sub">{fill(t.srcTitle, { n: hoaxSrc.rows.length })}</p>
+                <SrcTable rows={hoaxSrc.rows} t={t} lang={lang} testId="ri-rep-hoax-src" now={now} day={head.day} />
+                <p className="dk-ri-doc-sub">{t.fcTitle}</p>
+                {hoaxSrc.checks.length ? (
+                  <ul data-testid="ri-rep-fc">
+                    {hoaxSrc.checks.map((c) => (
+                      <li key={c.id} data-verdict={c.verdict}>
+                        {fill(t.fcRow, { p: c.publisher, v: VERDICT_LABEL[c.verdict][lang], t: clockWib(c.at, lang) })} · <code className="dk-ri-doc-url">{c.url}</code>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>{t.fcNone}</p>
+                )}
+              </>
+            )}
+          </section>
+
+          <section data-testid="ri-rep-stories">
+            <h3>{t.s5}</h3>
+            {stories.length ? (
+              stories.map(({ st, rows: list }) => (
+                <div key={st.id} data-story={st.id}>
+                  <p className="dk-ri-doc-sub">
+                    {fill(t.storyRow, { c: st.claim[lang].replace(/[.!?…]+$/, ''), n: st.sources.length, t: clockWib(st.firstSeen, lang), r: compact(st.reach, lang) })}
+                  </p>
+                  <p className="dk-ri-doc-small">{fill(t.platLine, { p: platformText(st.platformBreakdown, lang) })}</p>
+                  {list.some((r) => r.followUp) && (
+                    <p className="dk-ri-doc-small" data-testid="ri-rep-story-split">
+                      {fill(t.storySplit, { a: list.filter((r) => !r.followUp).length, b: list.filter((r) => r.followUp).length })}
+                    </p>
+                  )}
+                  <SrcTable rows={list.slice(0, SRC_SHOWN)} t={t} lang={lang} testId="ri-rep-story-src" now={now} day={head.day} />
+                  {list.length > SRC_SHOWN && <p className="dk-ri-doc-small">{fill(t.storyMore, { k: SRC_SHOWN, n: list.length })}</p>}
+                </div>
+              ))
+            ) : (
+              <p>{t.storyNone}</p>
+            )}
+            <p className="dk-ri-doc-small">{t.urlNote}</p>
           </section>
 
           <section>
-            <h3>{t.s5}</h3>
+            <h3>{t.s6}</h3>
             {deep ? (
               <ul>
                 {deep.keywords.map((x) => (
@@ -361,14 +528,27 @@ export default function Report() {
                     })}
                   </li>
                 ))}
+                <li>{fill(t.deepPlat, { p: platformText(deep.platforms, lang) })}</li>
               </ul>
             ) : (
               <p>{t.deepNone}</p>
             )}
+            {deep && deep.quotes.length > 0 && (
+              <>
+                <p className="dk-ri-doc-sub">{t.deepQuotes}</p>
+                <ul data-testid="ri-rep-quotes">
+                  {deep.quotes.map((q) => (
+                    <li key={`${q.keyword}|${q.mentionId}`} data-url={q.url}>
+                      “{q.text[lang]}” · {displayPublisher(q.publisher, q.publisherKind)} ({PLATFORM_LABEL[q.platform][lang]}) · <code className="dk-ri-doc-url">{q.url}</code>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </section>
 
           <section>
-            <h3>{t.s6}</h3>
+            <h3>{t.s7}</h3>
             <ol>
               {recs.map((r) => (
                 <li key={r}>{r}</li>

@@ -3,10 +3,16 @@
  * keywords over 7/14/30 days. The last 7 days lean on the running world (its mentions and Sapa Warga complaints of
  * the matching topic), earlier days are generated from seed + keyword, so the same keyword always gives the same
  * curve in a given world. Every outlet and account is fictional (world/texts). Loaded with the Deep / Report tabs.
+ *
+ * Tahap 11: the crawl is split PER PLATFORM (the platform mix of the matching monitored posts, blended with a stable
+ * prior), and every quote and every media / account row is a real post of the monitored world with its source link
+ * (fictional `.example` address, opened in-demo). Nothing is invented around the keyword: a keyword without a matching
+ * post gets no quote and no media row, and the page says so.
  */
 import { hashString, isoDay, makeRng, rows } from '../../demo-kit/world'
-import type { Bi, ComplaintCategory, Mention, Sentiment, WorldState } from '../../demo-kit/world'
-import { MEDIA_OUTLETS, SOCIAL_HANDLES } from '../../demo-kit/world/texts'
+import type { Bi, ComplaintCategory, Mention, Minutes, Platform, PlatformSlice, PublisherKind, Sentiment, WorldState } from '../../demo-kit/world/types'
+import { PLATFORMS, PLATFORM_LABEL } from '../../demo-kit/sources/platforms'
+import { enrichedMentions } from './sources'
 
 export type Period = 7 | 14 | 30
 export type SourceLang = 'all' | 'id' | 'en'
@@ -29,8 +35,8 @@ export interface DeepKeyword {
   topic: string | null
   /**
    * what the numbers stand on: 'topic' = a world topic (world posts + its history), 'free' = a plausible civic term
-   * outside the world topics (generic simulated crawl, quotes marked as templates), 'none' = not a known term and not
-   * word-shaped ("qwzx kplm"): only a handful of posts, too few to analyse, said so
+   * outside the world topics (generic simulated crawl; quotes only from matching monitored posts, none invented),
+   * 'none' = not a known term and not word-shaped ("qwzx kplm"): only a handful of posts, too few to analyse, said so
    */
   basis: 'topic' | 'free' | 'none'
   total: number
@@ -43,12 +49,43 @@ export interface DeepKeyword {
   reach: number
 }
 
+/** one crawled source: a platform (channel type) or the Sapa Warga complaint channel */
 export interface DeepSource {
-  id: 'berita' | 'sosmed' | 'forum' | 'aduan'
+  id: Platform | 'aduan'
   label: Bi
   count: number
   /** not a public post (Sapa Warga complaints): shown beside the sources, never added to "Total posts" */
   excluded?: boolean
+}
+
+/**
+ * A key quote: a monitored post that matches the keyword, with its source (SourceQuote fields: text, url, platform,
+ * publisher). `url` is a fictional `.example` address, opened in-demo only.
+ */
+export interface DeepQuote {
+  keyword: string
+  text: Bi
+  url: string
+  platform: Platform
+  publisher: string
+  publisherKind?: PublisherKind
+  sentiment: Sentiment
+  reach: number
+  at: Minutes
+  mentionId: string
+}
+
+/** a media outlet / account in the conversation, linked to its biggest matching post */
+export interface DeepMedia {
+  outlet: string
+  publisherKind?: PublisherKind
+  /** the platform most of its matching posts came from */
+  platform: Platform
+  kind: Mention['kind']
+  count: number
+  lean: number
+  /** the biggest matching post (opened with "Buka sumber") */
+  sample: DeepQuote
 }
 
 export interface DeepResult {
@@ -60,23 +97,17 @@ export interface DeepResult {
   region: string
   dates: string[]
   keywords: DeepKeyword[]
+  /** per platform (PLATFORMS order, only platforms with posts) + the complaint channel (excluded from the total) */
   sources: DeepSource[]
+  /** volume and sentiment per platform of the crawl (sum of counts = total posts) */
+  platforms: PlatformSlice[]
+  /** monitored posts that matched the keywords (the base of the platform mix, quotes and media) */
+  matched: number
   topics: { keyword: string; label: Bi; share: number }[]
-  media: {
-    outlet: string
-    kind: Mention['kind']
-    count: number
-    lean: number
-  }[]
-  quotes: {
-    keyword: string
-    text: Bi
-    outlet: string
-    sentiment: Sentiment
-    reach: number
-    /** a simulated quote built around the keyword (no matching post in the monitored world) */
-    template?: boolean
-  }[]
+  media: DeepMedia[]
+  quotes: DeepQuote[]
+  /** keywords without any matching monitored post (no quote shown for them, said so) */
+  unquoted: string[]
   survey: Bi[]
   insight: Bi
 }
@@ -148,42 +179,12 @@ const SUBTOPICS: Record<string, Bi[]> = {
     { id: 'Persyaratan dokumen', en: 'Document requirements' },
   ],
 }
-/** a free keyword (no world topic): subtopics, quotes and survey questions built around the keyword itself */
+/** a free keyword (no world topic): subtopics and survey questions built around the keyword itself (never quotes) */
 const genericSub = (kw: string): Bi[] => [
   { id: `Keluhan soal ${kw}`, en: `Complaints about ${kw}` },
   { id: 'Lokasi yang paling sering disebut', en: 'Places mentioned most' },
   { id: `Respons pemda atas ${kw}`, en: `Government response to ${kw}` },
   { id: 'Usulan solusi dari warga', en: 'Solutions residents suggest' },
-]
-const GENERIC_QUOTES: { s: number; t: (kw: string, k: string, r: string) => Bi }[] = [
-  {
-    s: -0.5,
-    t: (kw, k) => ({
-      id: `Soal ${kw} di Kec. ${k}, warga minta petugas turun langsung, bukan cuma imbauan.`,
-      en: `On ${kw} in ${k}, residents want officers on the ground, not just appeals.`,
-    }),
-  },
-  {
-    s: 0.4,
-    t: (kw, k) => ({
-      id: `Akhirnya ada penertiban ${kw} di sekitar pasar Kec. ${k}. Semoga konsisten.`,
-      en: `Finally some action on ${kw} around the ${k} market. Hope it lasts.`,
-    }),
-  },
-  {
-    s: -0.35,
-    t: (kw) => ({
-      id: `Sudah lapor soal ${kw} lewat kanal pemda minggu lalu, belum ada kabar.`,
-      en: `Reported ${kw} through the government channel last week; no news yet.`,
-    }),
-  },
-  {
-    s: 0.05,
-    t: (kw, _k, r) => ({
-      id: `Grup RT kami di ${r} sedang membahas ${kw}; ada usul dibuat jadwal ronda dan papan info.`,
-      en: `Our neighbourhood group in ${r} is discussing ${kw}; someone proposed a rota and a notice board.`,
-    }),
-  },
 ]
 /** words too generic to tell two keywords of one topic apart ("harga cabai" vs a rice-stock post) */
 const STOP = new Set(['harga', 'price', 'prices', 'isu', 'issue', 'warga', 'layanan', 'service', 'the', 'dan', 'and'])
@@ -286,7 +287,44 @@ function split(mean: number, wobble: number): Split {
   const n = r(neg)
   return { pos: p, neg: n, neu: Math.round((1 - p - n) * 1000) / 1000 }
 }
-const sentimentOf = (score: number): Sentiment => (score < -0.2 ? 'negatif' : score > 0.2 ? 'positif' : 'netral')
+
+/** share of the crawl per platform when no monitored post says otherwise (stable, sums to 1) */
+const PLATFORM_PRIOR: Record<Platform, number> = { news: 0.2, web: 0.08, youtube: 0.08, tiktok: 0.16, instagram: 0.13, threads: 0.05, x: 0.12, facebook: 0.14, forum: 0.04 }
+/** tone tilt per platform (positive = friendlier than the mix) */
+const PLATFORM_TILT: Record<Platform, number> = { news: 0.04, web: 0.03, youtube: 0.01, tiktok: -0.05, instagram: 0.03, threads: -0.01, x: -0.06, facebook: -0.02, forum: -0.03 }
+/** reach per post relative to the mix */
+const REACH_TILT: Record<Platform, number> = { news: 1.3, web: 0.7, youtube: 1.4, tiktok: 1.6, instagram: 1.0, threads: 0.6, x: 0.9, facebook: 1.0, forum: 0.4 }
+
+/** split `total` into whole numbers proportional to `w` (largest remainder; the parts add up to `total`) */
+export function apportion(total: number, w: readonly number[]): number[] {
+  const sum = w.reduce((a, b) => a + b, 0) || 1
+  const raw = w.map((x) => (x / sum) * total)
+  const out = raw.map((x) => Math.floor(x))
+  let left = total - out.reduce((a, b) => a + b, 0)
+  const order = raw.map((x, i) => [x - Math.floor(x), i] as const).sort((a, b) => b[0] - a[0] || a[1] - b[1])
+  for (const [, i] of order) {
+    if (left <= 0) break
+    out[i] = (out[i] ?? 0) + 1
+    left--
+  }
+  return out
+}
+
+/** a monitored (enriched) post as a quote with its source */
+function quoteOf(m: Mention, keyword: string): DeepQuote {
+  return {
+    keyword,
+    text: m.text,
+    url: m.url ?? '',
+    platform: m.platform ?? 'x',
+    publisher: m.outlet,
+    publisherKind: m.publisherKind,
+    sentiment: m.sentiment,
+    reach: m.reach,
+    at: m.at,
+    mentionId: m.id,
+  }
+}
 const matchesMention = (m: Mention, kw: string, topic: string | null) =>
   (topic !== null && m.topic === topic) || m.text.id.toLowerCase().includes(kw.toLowerCase()) || m.text.en.toLowerCase().includes(kw.toLowerCase())
 
@@ -295,7 +333,8 @@ const matchesMention = (m: Mention, kw: string, topic: string | null) =>
 export function analyze(s: WorldState, now: number, input: DeepInput): DeepResult {
   const days = input.days
   const dates = Array.from({ length: days }, (_, i) => isoDay(s.day, -(days - 1 - i)))
-  const ments = rows(s.mentions).filter((m) => m.at <= now)
+  // the enriched copies (same ids, text and scores; plus platform, publisher kind and the source link)
+  const ments = rows(enrichedMentions(s)).filter((m) => m.at <= now)
   const complaints = rows(s.complaints)
   const langShare = input.lang === 'all' ? 1 : input.lang === 'id' ? LANG_SHARE_ID : 1 - LANG_SHARE_ID
 
@@ -356,22 +395,40 @@ export function analyze(s: WorldState, now: number, input: DeepInput): DeepResul
     const cats = k.topic ? TOPIC_CATEGORY[k.topic] : undefined
     return n + (cats ? complaints.filter((c) => cats.includes(c.category) && c.at > now - days * 1440 && c.at <= now).length : 0)
   }, 0)
+
+  // the monitored posts behind the analysis (each one has its source link); one post counts once
+  const known = keywords.filter((k) => k.basis !== 'none')
+  const matchedOf = new Map<string, Mention[]>(known.map((k) => [k.keyword, ments.filter((m) => matchesMention(m, k.keyword, k.topic))]))
+  const matchedAll = [...new Map([...matchedOf.values()].flat().map((m) => [m.id, m] as const)).values()]
+
+  // per platform: the platform mix of the matching posts, blended with a stable prior (a crawl reaches further than
+  // the monitored list), split into whole posts that add up to the total
+  const seen = new Map<Platform, number>()
+  for (const m of matchedAll) if (m.platform) seen.set(m.platform, (seen.get(m.platform) ?? 0) + 1)
+  const seenN = matchedAll.length
+  const weight = PLATFORMS.map((p) => (seenN ? 0.45 * PLATFORM_PRIOR[p] + (0.55 * (seen.get(p) ?? 0)) / seenN : PLATFORM_PRIOR[p]))
+  const counts = apportion(grand, weight)
+  const net = grand ? keywords.reduce((a, k) => a + (k.sentiment.pos - k.sentiment.neg) * k.total, 0) / grand : 0
+  const negAll = grand ? keywords.reduce((a, k) => a + k.sentiment.neg * k.total, 0) / grand : 0
+  const posAll = grand ? keywords.reduce((a, k) => a + k.sentiment.pos * k.total, 0) / grand : 0
+  const reachPer = grand ? keywords.reduce((a, k) => a + k.reach, 0) / grand : 0
+  const platforms: PlatformSlice[] = PLATFORMS.map((platform, i): PlatformSlice => {
+    const count = counts[i] ?? 0
+    // a platform's own matching posts move its tone; else a small per-platform tilt (short video and short posts run
+    // a little hotter than news); never more than ±12 points
+    const own = matchedAll.filter((m) => m.platform === platform)
+    const ownNet = own.length >= 2 ? own.reduce((a, m) => a + m.score, 0) / own.length : null
+    const jitter = ((hashString(`${s.seed}|${platform}|tilt`) % 5) - 2) / 100
+    const tilt = clamp((ownNet === null ? PLATFORM_TILT[platform] : (ownNet - net) * 0.25) + jitter, -0.12, 0.12)
+    const neg = clamp(negAll - tilt, 0.02, 0.95)
+    const pos = clamp(posAll + tilt, 0.02, Math.max(0.02, 0.95 - neg))
+    const negC = Math.min(count, Math.round(count * neg))
+    const posC = Math.min(count - negC, Math.round(count * pos))
+    return { platform, count, reach: Math.round(count * reachPer * REACH_TILT[platform]), neg: negC, neu: count - negC - posC, pos: posC }
+  }).filter((x) => x.count > 0)
+
   const sources: DeepSource[] = [
-    {
-      id: 'berita',
-      label: { id: 'Portal berita daring', en: 'Online news portals' },
-      count: Math.round(grand * 0.34),
-    },
-    {
-      id: 'sosmed',
-      label: { id: 'Media sosial publik', en: 'Public social media' },
-      count: Math.round(grand * 0.55),
-    },
-    {
-      id: 'forum',
-      label: { id: 'Forum & grup terbuka', en: 'Open forums & groups' },
-      count: grand - Math.round(grand * 0.34) - Math.round(grand * 0.55),
-    },
+    ...platforms.map((x): DeepSource => ({ id: x.platform, label: PLATFORM_LABEL[x.platform], count: x.count })),
     {
       id: 'aduan',
       label: {
@@ -401,74 +458,58 @@ export function analyze(s: WorldState, now: number, input: DeepInput): DeepResul
       .slice(0, perKw)
   })
 
-  const outlets = new Map<string, { kind: Mention['kind']; n: number; sum: number }>()
-  const known = keywords.filter((k) => k.basis !== 'none')
+  // media & accounts: only those with matching posts, each linked to its biggest post (no padding with made-up rows)
+  const outlets = new Map<string, { posts: Mention[]; sum: number; kw: string }>()
   for (const k of known) {
-    for (const m of ments.filter((x) => matchesMention(x, k.keyword, k.topic))) {
-      const g = outlets.get(m.outlet) ?? { kind: m.kind, n: 0, sum: 0 }
-      g.n++
+    for (const m of matchedOf.get(k.keyword) ?? []) {
+      const g = outlets.get(m.outlet) ?? { posts: [], sum: 0, kw: k.keyword }
+      if (g.posts.some((x) => x.id === m.id)) continue
+      g.posts.push(m)
       g.sum += m.score
       outlets.set(m.outlet, g)
     }
   }
-  const r0 = makeRng(hashString(`media|${s.seed}|${input.keywords.join('|').toLowerCase()}`))
-  for (const o of known.length ? r0.sample([...MEDIA_OUTLETS, ...SOCIAL_HANDLES.slice(0, 4)], 6) : []) {
-    if (outlets.has(o)) continue
-    outlets.set(o, {
-      kind: o.startsWith('@') ? 'sosmed' : 'berita',
-      n: r0.int(2, 9),
-      sum: r0.float(-3, 2),
+  const media: DeepMedia[] = [...outlets.entries()]
+    .map(([outlet, g]): DeepMedia => {
+      const top = g.posts.reduce((a, b) => (b.reach > a.reach ? b : a))
+      const byP = new Map<Platform, number>()
+      for (const m of g.posts) if (m.platform) byP.set(m.platform, (byP.get(m.platform) ?? 0) + 1)
+      const platform = [...byP.entries()].sort((a, b) => b[1] - a[1] || PLATFORMS.indexOf(a[0]) - PLATFORMS.indexOf(b[0]))[0]?.[0] ?? top.platform ?? 'x'
+      return {
+        outlet,
+        publisherKind: top.publisherKind,
+        platform,
+        kind: top.kind,
+        // the crawl finds ~9 posts per monitored one; a per-outlet jitter keeps two outlets of one size apart
+        count: Math.max(g.posts.length, g.posts.length * 9 + Math.round(grand / 80) + (hashString(`${outlet}|${s.seed}|${input.keywords.join('|')}`) % 13) - 6),
+        lean: Math.round((g.sum / g.posts.length) * 100) / 100,
+        sample: quoteOf(top, g.kw),
+      }
     })
-  }
-  const media = [...outlets.entries()]
-    .map(([outlet, g]) => ({
-      outlet,
-      kind: g.kind,
-      // per-outlet jitter: two outlets with the same sample size never print the same total
-      count: g.n * 9 + Math.round(grand / 80) + (hashString(`${outlet}|${s.seed}|${input.keywords.join('|')}`) % 13) - 6,
-      lean: Math.round((g.sum / g.n) * 100) / 100,
-    }))
-    .sort((a, b) => b.count - a.count)
+    .sort((a, b) => b.count - a.count || a.outlet.localeCompare(b.outlet))
     .slice(0, 6)
 
   const qPer = keywords.length <= 2 ? 2 : 1
+  const unquoted: string[] = []
+  const used = new Set<string>()
   const quotes = known
     .flatMap((k) => {
       // a post of the same topic only quotes for this keyword when it names the keyword's own words
       // ("harga cabai" never quotes a rice-stock post)
       const toks = tokensOf(k.keyword)
       const strict = k.topic === 'harga'
-      const own = ments
-        .filter((m) => matchesMention(m, k.keyword, k.topic))
+      const own = (matchedOf.get(k.keyword) ?? [])
+        .filter((m) => !used.has(m.id))
         .filter((m) => !strict || !toks.length || toks.some((w) => m.text.id.toLowerCase().includes(w) || m.text.en.toLowerCase().includes(w)))
-        .sort((a, b) => b.reach - a.reach)
+        .sort((a, b) => b.reach - a.reach || a.id.localeCompare(b.id))
         .slice(0, qPer)
-        .map((m) => ({
-          keyword: k.keyword,
-          text: m.text,
-          outlet: m.outlet,
-          sentiment: m.sentiment,
-          reach: m.reach,
-        }))
-      if (own.length) return own
-      // no matching post in the monitored world: simulated quotes built around the keyword, varied by seed
-      const r = makeRng(hashString(`q|${s.seed}|${k.keyword.toLowerCase()}`))
-      const kw = k.keyword.toLowerCase()
-      return r.sample(GENERIC_QUOTES, qPer).map((q) => {
-        const kec = s.region.kecamatan.length ? r.pick(s.region.kecamatan).name : s.region.shortName
-        const sc = q.s + (k.sentiment.pos - k.sentiment.neg) * 0.3
-        const social = r.chance(0.6)
-        return {
-          keyword: k.keyword,
-          text: q.t(kw, kec, s.region.shortName),
-          outlet: social ? r.pick(SOCIAL_HANDLES) : r.pick(MEDIA_OUTLETS),
-          sentiment: sentimentOf(sc),
-          reach: r.int(800, 6000),
-          template: true,
-        }
-      })
+      for (const m of own) used.add(m.id)
+      // no matching monitored post: no quote (never a sentence made up around the keyword)
+      if (!own.length) unquoted.push(k.keyword)
+      return own.map((m) => quoteOf(m, k.keyword))
     })
     .slice(0, 6)
+  for (const k of keywords) if (k.basis === 'none' && !unquoted.includes(k.keyword)) unquoted.push(k.keyword)
 
   const surveyOf = (k: DeepKeyword): Bi[] =>
     (k.topic && SURVEY[k.topic]) || [
@@ -527,9 +568,12 @@ export function analyze(s: WorldState, now: number, input: DeepInput): DeepResul
     dates,
     keywords,
     sources,
+    platforms,
+    matched: matchedAll.length,
     topics,
     media,
     quotes,
+    unquoted,
     survey,
     insight,
   }

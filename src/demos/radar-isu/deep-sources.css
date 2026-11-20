@@ -1,0 +1,110 @@
+/*
+ * radar-isu/deep-sources.css: the source pieces of the Analisis Mendalam and Laporan tabs (Tahap 11): platform glyphs
+ * in the crawl list, linked media rows and quotes, the platform breakdown card and the report's source tables.
+ * Loaded with those lazy tabs only (never with the Live first load). Static layout: no motion here.
+ */
+
+/* crawl progress: the platform glyph sits before the source name */
+.dk-ri-src-l .dk-ri-deep-glyph {
+  display: inline-flex;
+  vertical-align: -2px;
+  color: var(--dk-muted);
+}
+
+/* platform breakdown card */
+.dk-ri-deep-plat > .dk-ri-note {
+  margin-top: 8px;
+}
+
+/* media & accounts: glyph · name · count · lean, then "Buka sumber" on its own row */
+.dk-ri-media li.dk-ri-media-li {
+  grid-template-columns: 16px minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'ic o n s'
+    '. b b b';
+}
+.dk-ri-media-ic {
+  grid-area: ic;
+  display: inline-flex;
+  color: var(--dk-muted);
+}
+.dk-ri-media-p {
+  font-weight: 500;
+  color: var(--dk-faint);
+}
+.dk-ri-media-b {
+  grid-area: b;
+  justify-self: start;
+}
+.dk-ri-media-s {
+  color: var(--dk-faint);
+  font-weight: 500;
+}
+@container ri (max-width: 520px) {
+  .dk-ri-media li.dk-ri-media-li {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'ic o o'
+      '. n s'
+      '. b b';
+  }
+}
+
+/* quotes: who said it, where, and the link */
+.dk-ri-quote-src {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 4px 0 2px;
+}
+.dk-ri-quote-pub {
+  font-weight: 650;
+  color: var(--dk-text);
+  overflow-wrap: anywhere;
+}
+
+/* report: source tables keep long fictional URLs inside the page */
+.dk-ri-doc-url {
+  font-family: var(--dk-font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.dk-ri-doc-src td,
+.dk-ri-doc-src th {
+  vertical-align: top;
+}
+.dk-ri-doc-src .is-first {
+  font-weight: 650;
+}
+/* the report is a grid: its paper must not take the min-content width of a wide source table (phone width), so the
+   grid track may shrink and the table scrolls inside its own box instead of pushing the whole paper off-screen */
+.dk-ri-report {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dk-ri-report > *,
+.dk-ri-paper .dk-paper-sheet,
+.dk-ri-paper section {
+  min-width: 0;
+}
+.dk-ri-doc-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.dk-ri-paper .dk-ri-doc-sub {
+  margin: 12px 0 4px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.dk-ri-paper .dk-ri-doc-small {
+  font-size: 12px;
+  color: var(--dk-paper-muted);
+}
+/* phone: a source table keeps a readable width and scrolls sideways inside .dk-ri-doc-scroll (the paper stays put) */
+@media (max-width: 640px) {
+  .dk-ri-doc-src {
+    min-width: 560px;
+  }
+}

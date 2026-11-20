@@ -4,12 +4,18 @@
  * Structured answers render as cards: post assessment ('sentiment'), clarification package ('clarification'),
  * topic analysis ('analysis'). New answers are announced politely.
  */
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Button, Drawer, Icon, Input } from '../../demo-kit/ui'
 import { useAiChat, type ChatMessage, type Structured } from '../../demo-kit/ai/chat'
 import { clock, currentRegion, useSession, world } from '../../demo-kit/world'
 import { regionalLanguageLabel } from '../../demo-kit/i18n'
 import { radarCtx } from './ctx'
+import { useI18n } from '../../lib/i18n'
+import { rows } from '../../demo-kit/world/util'
+// this drawer is a lazy chunk: the shared source preview may be imported here (it loads on "Buka sumber" only)
+import { LazySimSourcePreview, PLATFORM_LABEL, displayPublisher, rowOfMention, type SourceRow } from '../../demo-kit/sources'
+import type { Platform } from '../../demo-kit/world/types'
+import { enrichedMentions } from './sources'
 import { useDeferredOpen } from './model'
 import './scenario'
 
@@ -32,6 +38,9 @@ const S = {
     clar: 'Paket klarifikasi',
     openClar: 'Buka penyusun klarifikasi',
     analysis: 'Analisis topik',
+    quotes: 'Kutipan bertautan (simulasi)',
+    openSrc: 'Buka sumber',
+    openOf: 'Buka sumber dari {p}',
     trend: { naik: 'naik', turun: 'turun', stabil: 'stabil' } as Record<string, string>,
     neg: 'negatif',
     sent: {
@@ -75,6 +84,9 @@ const S = {
     clar: 'Clarification package',
     openClar: 'Open the clarification drafter',
     analysis: 'Topic analysis',
+    quotes: 'Linked quotes (simulated)',
+    openSrc: 'Open source',
+    openOf: 'Open the source from {p}',
     trend: { naik: 'rising', turun: 'falling', stabil: 'stable' } as Record<string, string>,
     neg: 'negative',
     sent: {
@@ -174,10 +186,64 @@ function Card({ v, t, onOpenClarify }: { v: Structured; t: T; onOpenClarify?: ((
         <p className="dk-ri-card-b">
           {t.trend[String(d.volumeTrend)] ?? String(d.volumeTrend ?? '')} · {Math.round((sent.negatif ?? 0) * 100)}% {t.neg}
         </p>
+        <Quotes list={Array.isArray(d.quotes) ? (d.quotes as Quote[]) : []} t={t} />
       </div>
     )
   }
   return null
+}
+
+interface Quote {
+  text?: string
+  url?: string
+  platform?: string
+  publisher?: string
+}
+
+/**
+ * The analysis' linked quotes (schema §6.1: text, url, platform, publisher), at most 2. A quote whose link is a post of
+ * the monitor opens the in-demo SIMULASI preview; a quote that cannot be matched shows no button (never a dead one).
+ */
+function Quotes({ list, t }: { list: Quote[]; t: T }) {
+  const { lang } = useI18n()
+  const [pv, setPv] = useState<{ row: SourceRow; open: boolean } | null>(null)
+  const shown = list.filter((q) => q.text).slice(0, 2)
+  if (!shown.length) return null
+  const byUrl = (url: string | undefined): SourceRow | null => {
+    if (!url) return null
+    const m = rows(enrichedMentions(world.get())).find((x) => x.url === url)
+    return m ? rowOfMention(m) : null
+  }
+  return (
+    <>
+      <p className="dk-ri-card-h">{t.quotes}</p>
+      <ul className="dk-ri-ul" data-testid="ri-ai-quotes">
+        {shown.map((q, i) => {
+          const row = byUrl(q.url)
+          const pub = row ? displayPublisher(row.publisher, row.publisherKind) : (q.publisher ?? '')
+          const plat = (row?.platform ?? q.platform) as Platform | undefined
+          return (
+            <li key={i}>
+              “{q.text}” <small>
+                — {pub}
+                {plat && PLATFORM_LABEL[plat] ? ` · ${PLATFORM_LABEL[plat][lang]}` : ''}
+              </small>{' '}
+              {row && (
+                <Button size="sm" variant="quiet" icon="eye" onClick={() => setPv({ row, open: true })} aria-label={t.openOf.replace('{p}', pub)} data-testid="ri-ai-quote-open">
+                  {t.openSrc}
+                </Button>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      {pv && (
+        <Suspense fallback={null}>
+          <LazySimSourcePreview open={pv.open} row={pv.row} onClose={() => setPv((x) => (x ? { ...x, open: false } : x))} />
+        </Suspense>
+      )}
+    </>
+  )
 }
 
 /** answer text → paragraphs and bullet lists (lines starting with "- " or "• " become one <ul>) */

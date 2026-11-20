@@ -10,6 +10,7 @@ import { CLARIFY_TEXT, clarification, toneFromText } from './clarify-text'
 import { TOPIC } from './strings'
 import { analyze, matchTopic } from './deep-model'
 import { clock, currentRegion, world } from '../../demo-kit/world'
+import { PLATFORM_LABEL } from '../../demo-kit/sources/platforms'
 
 type L = 'id' | 'en'
 type Ctx = SimContext<RadarCtx>
@@ -69,13 +70,40 @@ ${r.text}`,
   }
 }
 
+const VERDICT: Record<string, [string, string]> = {
+  salah: ['salah', 'false'],
+  menyesatkan: ['menyesatkan', 'misleading'],
+  'sebagian-benar': ['sebagian benar', 'partly true'],
+  benar: ['benar', 'true'],
+  'belum-terbukti': ['belum terbukti', 'unproven'],
+}
+/** "Periksa Dulu: salah" list of the fact checks published so far (fictional organisations) */
+function checksLine(x: RadarCtx, lang: L): string {
+  const fc = x.hoax?.factChecks ?? []
+  if (!fc.length) return ''
+  const list = fc.map((c) => `${c.publisher}: ${VERDICT[c.verdict]?.[lang === 'id' ? 0 : 1] ?? c.verdict}`).join('; ')
+  return lang === 'id' ? ` Cek fakta (lembaga fiktif, simulasi): ${list}.` : ` Fact checks (fictional organisations, simulated): ${list}.`
+}
+/** "6 platforms (TikTok 2, Facebook 2, …)" */
+function platformsLine(x: RadarCtx, lang: L): string {
+  const ps = Object.entries(x.hoax?.platforms ?? {}) as [keyof typeof PLATFORM_LABEL, number][]
+  return ps.map(([p, n]) => `${PLATFORM_LABEL[p][lang]} ${n}`).join(', ')
+}
+
+/**
+ * The narrative's state. The analyst never rules "hoaks" on its own (spec §7.3): until a human reviewed it
+ * (reviewStatus 'ditinjau-humas', set when the clarification was approved) it is "perlu verifikasi" with the score
+ * and the reason; after review, with a fact check or the official gauge data behind it, it may be called a hoax.
+ */
 function hoaxLine(x: RadarCtx, lang: L): string {
   if (x.hoax?.status === 'aktif')
     return lang === 'id'
-      ? `Ada hoaks aktif: “${x.hoax.claim.id}” (skor ${Math.round(x.hoax.score * 100)}%, ${x.hoax.posts} unggahan, terdeteksi ${tm(x.hoax.detectedAt, lang)}). Belum diklarifikasi.`
-      : `There is an active hoax: “${x.hoax.claim.en}” (score ${Math.round(x.hoax.score * 100)}%, ${x.hoax.posts} posts, detected at ${x.hoax.detectedAt}). Not clarified yet.`
+      ? `Ada narasi yang perlu verifikasi: “${x.hoax.claim.id}” (skor kemungkinan hoaks ${Math.round(x.hoax.score * 100)}%, ${x.hoax.posts} unggahan, terdeteksi ${tm(x.hoax.detectedAt, lang)}).${x.hoax.evidence ? ` Data pembanding: ${x.hoax.evidence.id}` : ''}${checksLine(x, lang)} Belum ditinjau dan belum diklarifikasi Humas.`
+      : `A narrative needs verification: “${x.hoax.claim.en}” (hoax likelihood ${Math.round(x.hoax.score * 100)}%, ${x.hoax.posts} posts, detected at ${x.hoax.detectedAt}).${x.hoax.evidence ? ` Comparison data: ${x.hoax.evidence.en}` : ''}${checksLine(x, lang)} Not yet reviewed or clarified by Public Relations.`
   if (x.hoax?.status === 'diklarifikasi' && x.hoax.clarification)
-    return lang === 'id' ? `Hoaks “${x.hoax.claim.id}” sudah diklarifikasi pukul ${tm(x.hoax.clarification.at, lang)}.` : `The “${x.hoax.claim.en}” hoax was clarified at ${x.hoax.clarification.at}.`
+    return lang === 'id'
+      ? `Hoaks “${x.hoax.claim.id}” sudah ditinjau Humas dan diklarifikasi pukul ${tm(x.hoax.clarification.at, lang)}.${checksLine(x, lang)}`
+      : `The “${x.hoax.claim.en}” hoax was reviewed by Public Relations and clarified at ${x.hoax.clarification.at}.${checksLine(x, lang)}`
   if (x.burst)
     return lang === 'id'
       ? `Ada narasi mencurigakan yang mulai menyebar (${x.burst.posts}/${x.burst.threshold} unggahan menuju ambang deteksi).`
@@ -400,7 +428,7 @@ const intents: Intent<RadarCtx>[] = [
                 : ["Summarise today's issues"],
         },
         x.hoax?.status === 'aktif'
-          ? ['Wonten hoaks ingkang nyebar, Bapak/Ibu.', 'Ada hoaks yang menyebar, Bapak/Ibu.', 'A hoax is spreading.']
+          ? ['Wonten kabar ingkang kedah dipunverifikasi, Bapak/Ibu.', 'Ada kabar yang perlu diverifikasi, Bapak/Ibu.', 'A narrative needs verification.']
           : ['Dereng wonten hoaks ingkang aktif.', 'Belum ada hoaks yang aktif.', 'No active hoax yet.'],
       )
     },
@@ -432,8 +460,8 @@ const intents: Intent<RadarCtx>[] = [
         {
           text:
             lang === 'id'
-              ? `Bukti pembanding dari Siaga Wilayah (pos pantau ${d.name}, pukul ${tm(d.updatedAt, lang)}, data simulasi): tinggi muka air ${nf(d.level, lang, 2)} m, normal ${nf(d.normal, lang, 1)} m, batas siaga ${nf(d.siaga, lang, 1)} m, batas awas ${nf(d.awas, lang, 1)} m. Tidak ada laporan kerusakan bendungan dan tidak ada klaster aduan di sekitarnya. Kesimpulan: klaim jebol tidak didukung data.`
-              : `Counter-evidence from Siaga Wilayah (${d.name} gauge, ${d.updatedAt}, simulated data): water level ${nf(d.level, lang, 2)} m, normal ${nf(d.normal, lang, 1)} m, alert ${nf(d.siaga, lang, 1)} m, danger ${nf(d.awas, lang, 1)} m. No dam damage reported and no complaint cluster nearby. Conclusion: the burst claim is not supported by the data.`,
+              ? `Bukti pembanding dari Siaga Wilayah (pos pantau ${d.name}, pukul ${tm(d.updatedAt, lang)}, data simulasi): tinggi muka air ${nf(d.level, lang, 2)} m, normal ${nf(d.normal, lang, 1)} m, batas siaga ${nf(d.siaga, lang, 1)} m, batas awas ${nf(d.awas, lang, 1)} m. Tidak ada laporan kerusakan bendungan dan tidak ada klaster aduan di sekitarnya. Kesimpulan: klaim jebol tidak didukung data.${checksLine(x, lang)}${x.hoax?.reviewStatus === 'perlu-verifikasi' ? ' Statusnya tetap “perlu verifikasi” sampai Humas meninjau dan menerbitkan klarifikasi.' : ''}`
+              : `Counter-evidence from Siaga Wilayah (${d.name} gauge, ${d.updatedAt}, simulated data): water level ${nf(d.level, lang, 2)} m, normal ${nf(d.normal, lang, 1)} m, alert ${nf(d.siaga, lang, 1)} m, danger ${nf(d.awas, lang, 1)} m. No dam damage reported and no complaint cluster nearby. Conclusion: the burst claim is not supported by the data.${checksLine(x, lang)}${x.hoax?.reviewStatus === 'perlu-verifikasi' ? ' Its status stays “needs verification” until Public Relations reviews it and publishes a clarification.' : ''}`,
           toolCalls: [
             {
               name: 'siaga_wilayah.tinggi_muka_air',
@@ -575,8 +603,8 @@ const intents: Intent<RadarCtx>[] = [
         {
           text:
             lang === 'id'
-              ? `Indeks sentimen bergerak dari ${signed(first, lang)} ke ${signed(last, lang)} dalam 24 jam; titik terendah ${signed(low.value, lang)} pukul ${tm(low.at, lang)}. ${x.hoax?.status === 'diklarifikasi' ? 'Setelah klarifikasi terbit, kurva berbalik naik.' : x.hoax ? 'Penurunan tajam terjadi saat hoaks menyebar.' : ''}`
-              : `The sentiment index moved from ${signed(first, lang)} to ${signed(last, lang)} over 24 h; the low was ${signed(low.value, lang)} at ${low.at}. ${x.hoax?.status === 'diklarifikasi' ? 'After the clarification went out, the curve turned up.' : x.hoax ? 'The sharp drop came when the hoax spread.' : ''}`,
+              ? `Indeks sentimen bergerak dari ${signed(first, lang)} ke ${signed(last, lang)} dalam 24 jam; titik terendah ${signed(low.value, lang)} pukul ${tm(low.at, lang)}. ${x.hoax?.status === 'diklarifikasi' ? 'Setelah klarifikasi terbit, kurva berbalik naik.' : x.hoax ? 'Penurunan tajam terjadi saat narasi yang perlu verifikasi itu menyebar.' : ''}`
+              : `The sentiment index moved from ${signed(first, lang)} to ${signed(last, lang)} over 24 h; the low was ${signed(low.value, lang)} at ${low.at}. ${x.hoax?.status === 'diklarifikasi' ? 'After the clarification went out, the curve turned up.' : x.hoax ? 'The sharp drop came when the unverified narrative spread.' : ''}`,
           toolCalls: [
             {
               name: 'deret_sentimen',
@@ -634,10 +662,11 @@ const intents: Intent<RadarCtx>[] = [
             share: 0.4,
           },
         ],
+        // linked quotes: copied from the monitored posts with their (fictional) link, platform and publisher
         quotes: x.latest
-          .filter((m) => !t || m.topic === t.topic)
+          .filter((m) => (!t || m.topic === t.topic) && m.url)
           .slice(0, 2)
-          .map((m) => m.text[lang]),
+          .map((m) => ({ text: m.text[lang], url: m.url, platform: m.platform, publisher: m.outlet })),
         surveyQuestions: [lang === 'id' ? `Seberapa penting isu “${kw}” bagi keluarga Anda? (1–5)` : `How important is the “${kw}” issue for your family? (1–5)`],
       }
       return jvWrap(
@@ -650,7 +679,7 @@ const intents: Intent<RadarCtx>[] = [
                 : `“${kw}” barely appears in the monitored sources (simulated): ${dk.total} posts in 7 days, too few to analyse. Check the spelling or try another keyword.`
               : lang === 'id'
                 ? `Ringkasan cepat “${kw}” (7 hari, simulasi): ${dk ? `${nf(dk.total, lang)} unggahan publik, momentum ${dk.momentum >= 0 ? '+' : '−'}${Math.abs(dk.momentum)}% dalam 3 hari terakhir (${dk.momentum > 5 ? 'naik' : dk.momentum < -5 ? 'turun' : 'stabil'}), ${Math.round(dk.sentiment.neg * 100)}% negatif` : `${Math.round(neg * 100)}% negatif`}; di Pantauan Live ${t ? `${t.count} mention 24 jam terakhir (topik ${t.label.id})` : 'belum ada mention 24 jam terakhir'}. Untuk volume per hari, kutipan, dan ekspor XLSX, buka tab Analisis Mendalam.`
-                : `Quick read of “${kw}” (7 days, simulated): ${dk ? `${nf(dk.total, lang)} public posts, ${dk.momentum >= 0 ? '+' : '−'}${Math.abs(dk.momentum)}% momentum over the last 3 days (${dk.momentum > 5 ? 'rising' : dk.momentum < -5 ? 'falling' : 'flat'}), ${Math.round(dk.sentiment.neg * 100)}% negative` : `${Math.round(neg * 100)}% negative`}; in the Live Monitor ${t ? `${t.count} mentions in the last 24 h (topic ${t.label.en})` : 'no mentions in the last 24 h'}. For daily volume, quotes and the XLSX export, open the Deep Analysis tab.`,
+                : `Quick read of “${kw}” (7 days, simulated): ${dk ? `${nf(dk.total, lang)} public posts, ${dk.momentum >= 0 ? '+' : '−'}${Math.abs(dk.momentum)}% momentum over the last 3 days (${dk.momentum > 5 ? 'rising' : dk.momentum < -5 ? 'falling' : 'flat'}), ${Math.round(dk.sentiment.neg * 100)}% negative` : `${Math.round(neg * 100)}% negative`}; in the Live Monitor ${t ? `${t.count} mention${t.count === 1 ? "" : "s"} in the last 24 h (topic ${t.label.en})` : 'no mentions in the last 24 h'}. For daily volume, quotes and the XLSX export, open the Deep Analysis tab.`,
           toolCalls: [{ name: 'analisis_topik', input: { kata_kunci: kw, hari: 7 } }],
           structured: { kind: 'analysis', data },
           followUps: lang === 'id' ? ['Pertanyaan survei untuk isu ini'] : ['Survey questions for this issue'],
@@ -865,8 +894,8 @@ const intents: Intent<RadarCtx>[] = [
         {
           text:
             lang === 'id'
-              ? `Unggahan pertama tercatat pukul ${tm(x.hoax.firstPostAt ?? x.hoax.detectedAt, lang)}, lalu menyebar lewat ${x.hoax.accounts.join(', ')} (akun fiktif). Saran: jangan menyerang atau melaporkan akun, cukup luruskan informasinya di kanal yang sama dengan bahasa yang mudah dibagikan.`
-              : `The first post was logged at ${x.hoax.firstPostAt ?? x.hoax.detectedAt}, then spread via ${x.hoax.accounts.join(', ')} (fictional accounts). Advice: do not attack or report the accounts; correct the information on the same channels in easy-to-share language.`,
+              ? `Unggahan pertama tercatat pukul ${tm(x.hoax.firstPost?.at ?? x.hoax.firstPostAt ?? x.hoax.detectedAt, lang)}${x.hoax.firstPost ? ` di ${PLATFORM_LABEL[x.hoax.firstPost.platform].id} (${x.hoax.firstPost.publisher})` : ''}, lalu menyebar lewat ${x.hoax.accounts.join(', ')} (akun fiktif, disamarkan)${Object.keys(x.hoax.platforms).length ? `: ${x.hoax.posts} unggahan di ${Object.keys(x.hoax.platforms).length} platform (${platformsLine(x, 'id')})` : ''}. Daftar lengkap dengan tautannya ada di tabel “Siapa yang memberitakan” pada kartu peringatan. Saran: jangan menyerang atau melaporkan akun, cukup luruskan informasinya di kanal yang sama dengan bahasa yang mudah dibagikan.`
+              : `The first post was logged at ${x.hoax.firstPost?.at ?? x.hoax.firstPostAt ?? x.hoax.detectedAt}${x.hoax.firstPost ? ` on ${PLATFORM_LABEL[x.hoax.firstPost.platform].en} (${x.hoax.firstPost.publisher})` : ''}, then spread via ${x.hoax.accounts.join(', ')} (fictional accounts, masked)${Object.keys(x.hoax.platforms).length ? `: ${x.hoax.posts} posts on ${Object.keys(x.hoax.platforms).length} platforms (${platformsLine(x, 'en')})` : ''}. The full list with links is in the “Who is reporting it” table on the alert card. Advice: do not attack or report the accounts; correct the information on the same channels in easy-to-share language.`,
           followUps: lang === 'id' ? ['Susun klarifikasi nada informatif'] : ['Draft an informative clarification'],
         },
         ['Akun-akun punika fiktif, Bapak/Ibu.', 'Akun-akun itu fiktif, Bapak/Ibu.', 'Those accounts are fictional.'],

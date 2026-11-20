@@ -47,7 +47,7 @@ export const copy: ProductCopy = {
     },
     {
       title: { id: 'Analisis Mendalam', en: 'Deep Analysis' },
-      body: { id: 'Hingga 4 kata kunci: volume, sentimen, topik, kutipan kunci, dan saran pertanyaan survei, dengan ekspor XLSX dan JSON.', en: 'Up to 4 keywords: volume, sentiment, topics, key quotes and suggested survey questions, with XLSX and JSON export.' },
+      body: { id: 'Hingga 4 kata kunci: volume per platform, sentimen, topik, kutipan kunci yang tertaut ke sumbernya, dan saran pertanyaan survei, dengan ekspor XLSX dan JSON.', en: 'Up to 4 keywords: volume per platform, sentiment, topics, key quotes linked to their sources and suggested survey questions, with XLSX and JSON export.' },
     },
   ],
   roles: {
@@ -67,7 +67,7 @@ export const copy: ProductCopy = {
   faq: [
     {
       q: { id: 'Sumber apa saja yang dipantau?', en: 'Which sources are monitored?' },
-      a: { id: 'Di demo, semua sumber adalah fiktif. Sumber nyata untuk pemasangan dibahas saat konsultasi.', en: 'In the demo every source is fictional. Real sources for an installation are discussed during consultation.' },
+      a: { id: 'Di demo, semua media, akun, dan lembaga cek fakta adalah fiktif; nama platform seperti TikTok atau YouTube hanya menunjukkan jenis kanal. Setiap cerita dan peringatan menampilkan daftar sumbernya (platform, akun, waktu, jangkauan), dan tombol Buka sumber membuka pratinjau bertanda SIMULASI di dalam demo. Sumber nyata untuk pemasangan dibahas saat konsultasi.', en: 'In the demo every outlet, account and fact-check organisation is fictional; platform names such as TikTok or YouTube only describe the channel type. Every story and alert lists its sources (platform, account, time, reach), and Open source shows a preview marked SIMULATION inside the demo. Real sources for an installation are discussed during consultation.' },
     },
     {
       q: { id: 'Apakah klarifikasi terbit otomatis?', en: 'Is the clarification published automatically?' },
@@ -79,7 +79,7 @@ export const copy: ProductCopy = {
     },
     {
       q: { id: 'Bisakah membuat laporan harian?', en: 'Can it make a daily report?' },
-      a: { id: 'Bisa. Tab Laporan menyusun laporan harian yang bisa dicetak atau disimpan sebagai PDF.', en: 'Yes. The Report tab builds a daily report you can print or save as PDF.' },
+      a: { id: 'Bisa. Tab Laporan menyusun laporan harian yang bisa dicetak atau disimpan sebagai PDF, lengkap dengan daftar sumber per cerita dan cek fakta. Ekspor XLSX dan JSON memuat semua sumber beserta alamatnya.', en: 'Yes. The Report tab builds a daily report you can print or save as PDF, with the sources of each story and the fact checks. The XLSX and JSON exports carry every source with its address.' },
     },
   ],
   miniCaption: [

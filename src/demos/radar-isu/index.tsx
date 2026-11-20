@@ -67,7 +67,7 @@ export default function RadarIsu({ product }: DemoCanvasProps) {
     startTransition(() => setTab(v))
     replaceQuery({ tab: TAB_PARAM[v] })
   }, [])
-  // an arrival from another product (?focus=<hoax or mention id>) belongs to the live monitor
+  // an arrival from another product (?focus=<hoax, mention or story id ST-…>) belongs to the live monitor
   useEffect(() => {
     if (shell.focus && tab !== 'live') change('live')
   }, [shell.focus]) // eslint-disable-line react-hooks/exhaustive-deps

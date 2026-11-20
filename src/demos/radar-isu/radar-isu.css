@@ -305,6 +305,12 @@
   background: var(--dk-s2);
   color: var(--dk-muted);
 }
+/* the channel type in words next to its glyph (a platform name, never a logo) */
+.dk-ri-m-pf {
+  flex: none;
+  color: var(--dk-faint);
+  white-space: nowrap;
+}
 .dk-ri-m-outlet {
   min-width: 0;
   overflow: hidden;
@@ -1747,6 +1753,80 @@ html[data-dk-calm] .dk-ri-dots i,
 }
 .dk-ri-scan span {
   color: var(--dk-faint);
+}
+/* the source line (Tahap 11): posts today per channel type, opens the source drawer (lazy panels) */
+.dk-ri-srcbar {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.dk-ri-srcbar .dk-ri-scan {
+  margin: 0;
+}
+.dk-ri-srcpf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--dk-line);
+  border-radius: var(--dk-r-input);
+  background: var(--dk-s1);
+  color: var(--dk-muted);
+  font: 500 12px/1.4 var(--dk-font);
+  text-align: left;
+  cursor: pointer;
+}
+.dk-ri-srcpf:hover {
+  border-color: var(--dk-line-act);
+  color: var(--dk-text);
+}
+.dk-ri-srcpf:focus-visible {
+  outline: 2px solid var(--dk-focus-c, var(--dk-accent));
+  outline-offset: 2px;
+}
+.dk-ri-srcpf-l {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.dk-ri-srcpf-i {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--dk-text);
+}
+.dk-ri-srcpf-i svg {
+  color: var(--dk-muted);
+}
+.dk-ri-srcpf-i.is-rest {
+  color: var(--dk-faint);
+}
+.dk-ri-srcpf-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--dk-accent);
+  white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .dk-ri-srcpf {
+    min-height: var(--dk-target);
+  }
+}
+/* the hoax card: review status + "Lihat sumber dan sebaran" */
+.dk-ri-hoax-src {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  flex-basis: 100%;
+}
+.dk-ri-hoax-srcbtn {
+  justify-self: start;
 }
 /* the manual trigger replays posts dated before the click: said on the card */
 .dk-ri-replay {

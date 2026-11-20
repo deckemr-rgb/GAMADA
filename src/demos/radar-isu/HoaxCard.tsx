@@ -3,15 +3,20 @@
  * progress (n / 6 posts), detected (score, spread rate + small exponential chart, first fictional accounts, counter-
  * evidence from the Siaga Wilayah dam gauge) and clarified (recovery, "Lihat 30 menit ke depan"). Role decides the
  * actions: Humas drafts; the Regional Head instructs the Comms Office or reviews and approves the draft.
+ * Tahap 11: "Lihat sumber dan sebaran" opens the lazy source drawer (who reports it, platforms, spread timeline, fact
+ * checks, kecamatan); the spreader accounts are masked (ordinary citizens, spec §7.3); the card never calls the claim
+ * a hoax by itself: "Perlu verifikasi" until the Comms Office has reviewed it ("Ditinjau Humas").
  */
 import { memo, useMemo } from 'react'
-import { Button, Score, Icon, LiveBadge } from '../../demo-kit/ui'
+import { Badge, Button, Score, Icon, LiveBadge } from '../../demo-kit/ui'
 import { Sparkline } from '../../demo-kit/viz'
 import { intentProps } from '../../demo-kit/shell'
 import { clockWib, compact } from '../../demo-kit/viz/format'
 import type { RoleId } from '../../content/products'
 import type { WaterGauge } from '../../demo-kit/world'
+import { maskHandle } from '../../demo-kit/sources/platforms'
 import { fill, useStr, CHANNEL_LABEL, type Channel } from './strings'
+import { shownPublisher } from './Stream'
 import { clarAuditOf, signedIdx, type HoaxPhase, type RiverAlert, type SapaFlood } from './model'
 
 export interface HoaxCardProps {
@@ -43,6 +48,10 @@ export interface HoaxCardProps {
   onOpenSapa: () => void
   /** warm the burst texts before the trigger is pressed */
   onPrefetch: () => void
+  /** open the source drawer of the narrative ("Lihat sumber dan sebaran") */
+  onSources?: () => void
+  /** warm the source drawer chunk (hover / focus of that button) */
+  onSourcesIntent?: () => void
   /** compact idle card (tablet widths) */
   compactIdle?: boolean
   /** one-row idle card (phones: the stream comes first) */
@@ -177,7 +186,7 @@ export const HoaxCard = memo(function HoaxCard(p: HoaxCardProps) {
         {last && (
           <figure key={last.id} className="dk-ri-burst-last">
             <figcaption>
-              <span className="dk-ri-k">{t.burstLatest}</span> <b>{last.outlet}</b> <time className="dk-num">{clockWib(last.at, lang)}</time>
+              <span className="dk-ri-k">{t.burstLatest}</span> <b>{shownPublisher(last)}</b> <time className="dk-num">{clockWib(last.at, lang)}</time>
             </figcaption>
             <blockquote>{last.text[lang]}</blockquote>
           </figure>
@@ -185,6 +194,11 @@ export const HoaxCard = memo(function HoaxCard(p: HoaxCardProps) {
         <p className="dk-ri-hoax-note">
           <Icon name="refresh" size={14} /> {t.burstLive}
         </p>
+        {p.onSources && (
+          <Button size="sm" variant="ghost" icon="list" onClick={p.onSources} onPointerEnter={p.onSourcesIntent} onFocus={p.onSourcesIntent} className="dk-ri-hoax-srcbtn" data-testid="ri-hoax-sources">
+            {t.hoaxSources}
+          </Button>
+        )}
         {replay}
         <div key={ACT} className="dk-ri-hoax-act is-empty" data-hotspot="radar-start" />
       </section>
@@ -234,6 +248,7 @@ export const HoaxCard = memo(function HoaxCard(p: HoaxCardProps) {
         <span className="dk-ri-hoax-at dk-num">{clockWib(a.at, lang)}</span>
       </header>
       <p className="dk-ri-hoax-claim">“{a.claim[lang]}”</p>
+
       {
         <div className="dk-ri-hoax-fwd">
           <span className="dk-ri-hoax-fwd-t">
@@ -242,6 +257,15 @@ export const HoaxCard = memo(function HoaxCard(p: HoaxCardProps) {
           <Button size="sm" variant="ghost" iconEnd="external" onClick={p.onOpenMp}>
             {t.openMp}
           </Button>
+          {/* review state + the narrative's sources (one row with the forward line: the card's grid keeps its rows) */}
+          <span className="dk-ri-hoax-src">
+            <Badge tone={clarified ? 'accent' : 'warn'}>{clarified ? t.reviewDone : t.reviewPending}</Badge>
+            {p.onSources && (
+              <Button size="sm" variant="ghost" icon="list" onClick={p.onSources} onPointerEnter={p.onSourcesIntent} onFocus={p.onSourcesIntent} className="dk-ri-hoax-srcbtn" data-testid="ri-hoax-sources">
+                {t.hoaxSources}
+              </Button>
+            )}
+          </span>
         </div>
       }
       {/* detected: the next step sits right under the claim (on a phone it is in view without scrolling) */}
@@ -306,7 +330,7 @@ export const HoaxCard = memo(function HoaxCard(p: HoaxCardProps) {
           <span className="dk-ri-k">{t.accounts}</span>
           <ul className="dk-ri-accs">
             {a.accounts.map((x) => (
-              <li key={x}>{x}</li>
+              <li key={x}>{maskHandle(x)}</li>
             ))}
           </ul>
           <span className="dk-ri-note">{t.accountsNote}</span>

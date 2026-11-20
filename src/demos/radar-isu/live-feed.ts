@@ -17,7 +17,7 @@ import { clock, emit, rows, world, type Bi, type EventMap } from '../../demo-kit
 /**
  * extra radar mentions per world minute at rhythm 1.0 (live) and for a backfilled minute. Kept near the seeded
  * history's density (≈ 4–6 curated mentions per busy world hour), so "Mention 24 jam … vs 24 jam sebelumnya" stays
- * plausible while the clock runs; between mentions the stream's crawl line ("dipindai N unggahan") keeps ticking.
+ * plausible while the clock runs; between mentions the source health rows (sources.ts) keep their poll times moving.
  */
 const RATE_LIVE = 0.08
 const RATE_FILL = 0.08

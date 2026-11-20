@@ -6,7 +6,7 @@
 import { useEffect, useState, useSyncExternalStore, type RefObject } from 'react'
 import { WORLD, clock, negativeIssues, rows } from '../../demo-kit/world'
 import type { EventMap, HoaxAlert, Mention, Table, WaterGauge, WorldState } from '../../demo-kit/world'
-import { HOUR_RHYTHM } from '../../demo-kit/world/util'
+import type { SourceStatus } from '../../demo-kit/world/types'
 import type { DeepResult } from './deep-model'
 
 /* ------------------------------------------------------------------ constants (module-local) */
@@ -411,23 +411,55 @@ export function clarAuditOf(hoaxId: string): ClarAudit {
 
 /* ------------------------------------------------------------------ the crawl behind the curated stream */
 
-/**
- * Public posts the (simulated) crawler scanned today up to `now`: about 9 per world minute at the day's rhythm. The
- * stream only carries the curated share, so the line "dipindai N · M masuk pantauan" explains why the Live numbers are
- * small next to Analisis Mendalam, and it ticks with the clock (the monitor visibly works between new mentions).
- */
-export function scannedToday(now: number): number {
-  const m = ((now % 1440) + 1440) % 1440
-  let sum = 0
-  for (let h = 0; h < 24 && m > h * 60; h++) sum += Math.min(60, m - h * 60) * (HOUR_RHYTHM[h] ?? 0.2)
-  return Math.round(sum * 9)
-}
 /** curated mentions of today (world day of `now`) up to `now` */
 export function mentionsToday(mentions: Table<Mention>, now: number): number {
   const d0 = Math.floor(now / 1440) * 1440
   let n = 0
   for (const x of rows(mentions)) if (x.at >= d0 && x.at <= now) n++
   return n
+}
+
+/* ------------------------------------------------------------------ source health (replaces the crawl counter) */
+
+/** the source layer, loaded on interaction (never in the first-load chunk): `sourceStatuses(s, now)` and friends */
+export const loadSources = () => import('./sources')
+/** the source health rows at world minute `now` (lazy: resolves after the source layer chunk loaded) */
+export async function loadSourceStatuses(s: Parameters<typeof import('./sources').sourceStatuses>[0], now: number): Promise<SourceStatus[]> {
+  return (await loadSources()).sourceStatuses(s, now)
+}
+export interface SourceSummary {
+  /** sources watched (platforms + fact check) */
+  sources: number
+  ok: number
+  slow: number
+  /** gangguan + mati */
+  down: number
+  /** posts that entered the monitor today (sum of the platform rows; the fact-check row counts checks, not posts) */
+  collected: number
+  /** fact checks published today */
+  checks: number
+  /** world minute of the freshest update, null when no row has one */
+  lastUpdatedMin: number | null
+  /** 'live' only when every row is live */
+  origin: 'sim' | 'live'
+}
+/** one line's worth of the health panel ("10 sumber · 9 normal · 54 unggahan masuk hari ini"), pure */
+export function summarizeSources(st: readonly SourceStatus[]): SourceSummary {
+  let ok = 0
+  let slow = 0
+  let down = 0
+  let collected = 0
+  let checks = 0
+  let last: number | null = null
+  for (const r of st) {
+    if (r.status === 'ok') ok++
+    else if (r.status === 'lambat') slow++
+    else down++
+    if (r.platform === 'cek-fakta') checks += r.count
+    else collected += r.count
+    if (r.lastUpdatedMin !== undefined && (last === null || r.lastUpdatedMin > last)) last = r.lastUpdatedMin
+  }
+  return { sources: st.length, ok, slow, down, collected, checks, lastUpdatedMin: last, origin: st.length && st.every((r) => r.origin === 'live') ? 'live' : 'sim' }
 }
 
 /* ------------------------------------------------------------------ "Picu skenario" by hand (replay note) */
