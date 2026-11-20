@@ -1,5 +1,5 @@
 /**
- * demos/toko-autopilot — P8 Toko Autopilot (incl. Kasir, ex-KasirKu) · plan docs/build/tahap3-plan.md §2 P8.
+ * demos/toko-autopilot — P8 Toko Autopilot (incl. the Modul Kasir, anchor /produk/toko-autopilot#kasir) · plan docs/build/tahap3-plan.md §2 P8.
  *
  * Pemilik Toko: BrowserFrame "demo.gamada.id/toko-autopilot" with Dasbor · Kasir · Prediksi · PO · Harga & Promo ·
  * Jadwal Shift (every tab but the first is a lazy chunk fetched on intent) and the outlet toggle. Kasir: TabletFrame

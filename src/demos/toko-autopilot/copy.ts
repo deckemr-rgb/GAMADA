@@ -1,4 +1,4 @@
-/** toko-autopilot — /produk/toko-autopilot page copy (Tahap 6 plan §3.1). Sources: spec §11 P8, products.ts, docs/products/kasirku.md (#kasir). */
+/** toko-autopilot — /produk/toko-autopilot page copy (Tahap 6 plan §3.1). Sources: spec §11 P8, products.ts; the #kasir anchor copy lives in i18n/eco.ts. */
 import type { ProductCopy } from '../copy-types'
 
 export const copy: ProductCopy = {
@@ -69,8 +69,8 @@ export const copy: ProductCopy = {
   },
   faq: [
     {
-      q: { id: 'Ke mana KasirKu?', en: 'Where did KasirKu go?' },
-      a: { id: 'KasirKu kini menjadi modul Kasir di Toko Autopilot, tersambung ke stok, PO, dan pembukuan.', en: 'KasirKu is now the Checkout module of Toko Autopilot, connected to stock, POs and bookkeeping.' },
+      q: { id: 'Apakah kasirnya tersambung ke stok dan pembukuan?', en: 'Is the till connected to stock and bookkeeping?' },
+      a: { id: 'Ya. Modul Kasir langsung mengurangi stok, menyiapkan draf PO saat barang menipis, dan setiap penjualan menjadi jurnal di Pajak Beres.', en: 'Yes. The Checkout Module lowers stock at once, prepares a draft PO when an item runs low, and every sale becomes a journal entry in Pajak Beres.' },
     },
     {
       q: { id: 'Apakah cocok untuk usaha makanan dan minuman?', en: 'Does it suit food and beverage businesses?' },

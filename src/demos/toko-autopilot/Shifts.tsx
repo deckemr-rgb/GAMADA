@@ -19,14 +19,14 @@ const S = {
   id: {
     title: 'Jadwal shift minggu ini', grid: 'Jadwal shift per hari dan jam', hint: 'Seret, atau pilih lalu pakai panah / ketuk slot jam untuk memindah.', day: 'Pilih hari',
     extra: (a: string, b: string) => `+1 kasir ${a}–${b}`, why: 'Kenapa perlu kasir tambahan?', add: 'Tambahkan ke jadwal', added: 'Sudah ada di jadwal',
-    coaching: 'Sedang coaching di Juara Jualan', coachLink: 'Lihat coaching', coachSoon: '(Juara Jualan, demo tahap 3)', slot: (d: string, h: number) => `Pindah ke ${d} pukul ${String(h).padStart(2, '0')}.00`,
+    coaching: 'Sedang coaching di Juara Jualan', coachLink: 'Lihat coaching', coachSoon: '(Juara Jualan)', slot: (d: string, h: number) => `Pindah ke ${d} pukul ${String(h).padStart(2, '0')}.00`,
     moved: (n: string, d: string, a: string) => `${n} dipindah ke ${d} ${a}`, sel: (n: string) => `${n} dipilih. Panah memindah 1 hari / 1 jam, atau ketuk slot jam.`, legend: 'Warna sel = perkiraan pembeli per jam (simulasi)',
     rationale: (n: string, d: string, a: string, b: string) => `Saran: ${n} menambah jaga ${d} ${a}–${b} supaya antrean di kasir tidak lewat 2 pembeli per petugas.`,
   },
   en: {
     title: 'This week’s shift schedule', grid: 'Shift schedule by day and hour', hint: 'Drag, or select then use arrows / tap an hour slot to move.', day: 'Pick a day',
     extra: (a: string, b: string) => `+1 cashier ${a}–${b}`, why: 'Why an extra cashier?', add: 'Add to schedule', added: 'Already on the schedule',
-    coaching: 'In coaching at Juara Jualan', coachLink: 'See coaching', coachSoon: '(Juara Jualan, stage 3 demo)', slot: (d: string, h: number) => `Move to ${d} at ${String(h).padStart(2, '0')}:00`,
+    coaching: 'In coaching at Juara Jualan', coachLink: 'See coaching', coachSoon: '(Juara Jualan)', slot: (d: string, h: number) => `Move to ${d} at ${String(h).padStart(2, '0')}:00`,
     moved: (n: string, d: string, a: string) => `${n} moved to ${d} ${a}`, sel: (n: string) => `${n} selected. Arrows move it 1 day / 1 hour, or tap an hour slot.`, legend: 'Cell shade = expected customers per hour (simulated)',
     rationale: (n: string, d: string, a: string, b: string) => `Suggestion: ${n} adds a ${d} ${a}–${b} shift so the checkout queue stays under 2 customers per person.`,
   },

@@ -1,6 +1,6 @@
 /**
  * id.ts — Indonesian copy (source of truth for the dictionary shape; en.ts must match it).
- * Phase 1: global shell (nav, footer, WhatsApp, page shells). Later phases add their sections.
+ * Global shell (nav, footer, WhatsApp, page shells) + the home sections (./home/*).
  */
 import { scenes } from './home/scenes'
 import { stats } from './home/stats'
@@ -17,9 +17,9 @@ import { contact } from './home/contact'
 export const id = {
   langName: 'Bahasa Indonesia',
   meta: {
-    siteTitle: 'GAMADA — Studio software & otomasi',
+    siteTitle: 'GAMADA — Ekosistem produk AI untuk pemerintah daerah dan bisnis',
     description:
-      'GAMADA membangun website, aplikasi mobile, machine learning, dan sistem bisnis untuk usaha di Indonesia. Demo interaktif, bisa dicoba langsung di browser.',
+      'GAMADA Inti dan 17 produk AI dalam 3 ekosistem: Satu Daerah untuk pemerintah daerah, Usaha Pintar untuk bisnis, dan Pasar Daerah yang menjembatani keduanya. Semua demo bisa dicoba langsung di browser.',
   },
   a11y: {
     skip: 'Lewati ke konten utama',
@@ -45,7 +45,7 @@ export const id = {
     home: 'Ke beranda',
   },
   preloader: {
-    caption: 'Studio software & otomasi',
+    caption: 'Ekosistem produk AI',
     loading: 'Memuat GAMADA',
     skip: 'Klik untuk melewati',
   },
@@ -53,16 +53,8 @@ export const id = {
     services: 'Layanan & Produk',
     eco: 'Ekosistem',
     ecoMenu: 'Buka menu Ekosistem',
-    work: 'Karya',
-    process: 'Proses',
     faq: 'FAQ',
     cta: 'Konsultasi Gratis',
-    workMenu: [
-      { hash: 'apk', title: '{n} Demo Aplikasi Mobile', desc: 'Coba langsung dalam bingkai ponsel' },
-      { hash: 'web', title: '{n} Demo Web Live', desc: 'Podcast, kantin, kedai kopi, tiket, sewa kamera' },
-      { hash: 'proyek', title: 'Proyek Asli ML & Otomasi', desc: 'PhoneFarm, Sistem Automasi' },
-    ],
-    workAll: 'Lihat semua karya',
     menuNote: 'Indonesia · remote friendly',
   },
   wa: {
@@ -72,16 +64,13 @@ export const id = {
   },
   footer: {
     blurb:
-      'Studio software & otomasi untuk bisnis Indonesia. Kami merancang, membangun, dan merawat produk digital: dari website sampai mesin otomasi, dengan proses yang tenang dan transparan.',
+      'Ekosistem produk AI untuk pemerintah daerah dan bisnis di Indonesia. Satu fondasi, tiga ekosistem, dan setiap produk bisa dicoba langsung di browser sebelum dipasang.',
     servicesTitle: 'Layanan',
     services: [
       { label: 'Layanan & Produk', to: '/#layanan' },
       { label: 'Semua ekosistem', to: '/ekosistem' },
     ],
     ecoTitle: 'Ekosistem',
-    portfolioTitle: 'Portofolio',
-    allWork: 'Semua Karya',
-    nowPartOf: 'kini bagian dari {name}',
     github: 'GitHub',
     contactTitle: 'Kontak',
     whatsapp: 'WhatsApp',
@@ -104,33 +93,11 @@ export const id = {
     contact,
   },
   pages: {
-    building: 'Halaman ini sedang dibangun. Isinya menyusul di fase berikutnya.',
     backHome: 'Kembali ke beranda',
-    karya: {
-      title: 'Semua karya',
-      eyebrow: 'Portofolio',
-      lead: 'Demo web, aplikasi mobile, dan proyek asli GAMADA. Semuanya bisa dicoba langsung di browser.',
-    },
-    detail: {
-      eyebrow: 'Karya',
-      back: 'Kembali ke Karya',
-      byline: 'Demo oleh GAMADA',
-      caseByline: 'Studi kasus · proyek asli GAMADA',
-    },
-    proses: {
-      title: 'Dari ide sampai live, tanpa drama',
-      eyebrow: 'Proses',
-      lead: 'Empat langkah kerja yang jelas: konsultasi, rancang, bangun, lalu launch dengan garansi.',
-    },
     faq: {
       title: 'Pertanyaan yang sering ditanyakan',
       eyebrow: 'FAQ',
-      lead: 'Biaya, durasi, keamanan data, dan apa yang terjadi setelah launching.',
-    },
-    phonefarm: {
-      title: 'Panel PhoneFarm',
-      eyebrow: 'Panel · Demo UI',
-      lead: 'Dua puluh perangkat dalam satu panel kendali.',
+      lead: 'Cara kerja ekosistem, biaya dan lama pemasangan, pendampingan, serta keamanan data.',
     },
     notFound: {
       title: 'Jalurnya hilang di gelap',

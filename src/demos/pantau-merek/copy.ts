@@ -50,7 +50,7 @@ export const copy: ProductCopy = {
     'pemilik-toko': { id: 'Membalas ulasan pelanggan dengan cepat tanpa terdengar seperti robot.', en: 'Answers customer reviews fast without sounding like a robot.' },
   },
   relations: {
-    'radar-isu': { id: 'Memakai mesin analisis yang sama dengan Radar Isu.', en: 'Uses the same analysis engine as Radar Isu.' },
+    'radar-isu': { id: 'Cara pantau yang serupa dengan Radar Isu, untuk reputasi merek usaha.', en: 'Listens the way Radar Isu does, applied to business brand reputation.' },
     'toko-autopilot': { id: 'Keluhan stok dan pengiriman kembali ke operasional toko.', en: 'Stock and delivery complaints go back to shop operations.' },
   },
   dataNote: {
@@ -68,7 +68,7 @@ export const copy: ProductCopy = {
     },
     {
       q: { id: 'Apa bedanya dengan Radar Isu?', en: 'How is it different from Radar Isu?' },
-      a: { id: 'Mesinnya sama. Radar Isu untuk opini publik pemda; Pantau Merek untuk reputasi usaha.', en: 'Same engine. Radar Isu is for public opinion in government; Pantau Merek is for business reputation.' },
+      a: { id: 'Radar Isu memantau opini publik dan hoaks untuk pemerintah daerah. Pantau Merek memantau ulasan dan keluhan pelanggan untuk usaha, lalu membantu membalasnya. Keduanya produk terpisah di ekosistem yang berbeda.', en: 'Radar Isu watches public opinion and hoaxes for local government. Pantau Merek watches customer reviews and complaints for a business, then helps answer them. They are separate products in different ecosystems.' },
     },
     {
       q: { id: 'Bisakah memilih nada balasan?', en: 'Can I choose the reply tone?' },

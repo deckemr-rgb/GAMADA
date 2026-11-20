@@ -41,7 +41,7 @@ export default function Mini(p: MiniProps) {
         <div style={ROOT}>
           <div style={{ display: 'grid', gridTemplateRows: 'minmax(0, 1fr) auto', gap: '0.7em', minHeight: 0 }}>
             <div style={{ ...BOX, display: 'flex', flexDirection: 'column' }}>
-              <p style={H}>{t({ id: 'Volume keluhan · Kopi Senja (simulasi)', en: 'Complaint volume · Kopi Senja (simulated)' })}</p>
+              <p style={H}>{t({ id: 'Volume keluhan · merek Anda (simulasi)', en: 'Complaint volume · your brand (simulated)' })}</p>
               <div style={{ flex: 1, display: 'flex', alignItems: 'flex-end', gap: '0.35em', minHeight: 0 }}>
                 {VOL.map((v, i) => (
                   <i key={i} style={{ flex: 1, height: `${v}%`, borderRadius: '0.25em 0.25em 0 0', background: i >= 6 ? 'var(--dk-danger)' : 'var(--dk-s3)' }} />

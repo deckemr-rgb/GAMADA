@@ -1,5 +1,5 @@
 /**
- * demos/radar-isu/deep-model.ts — "Analisis Mendalam" (ex-ScrapPulse): a deterministic, SIMULATED crawl for up to 4
+ * demos/radar-isu/deep-model.ts — "Analisis Mendalam": a deterministic, SIMULATED crawl for up to 4
  * keywords over 7/14/30 days. The last 7 days lean on the running world (its mentions and Sapa Warga complaints of
  * the matching topic), earlier days are generated from seed + keyword, so the same keyword always gives the same
  * curve in a given world. Every outlet and account is fictional (world/texts). Loaded with the Deep / Report tabs.

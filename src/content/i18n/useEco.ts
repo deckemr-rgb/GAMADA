@@ -1,5 +1,5 @@
 /**
- * useEco.ts — the ecosystem-page copy (eco.ts: /ekosistem, /produk, /demo, /tur, /lab, the merged /karya cards)
+ * useEco.ts — the ecosystem-page copy (eco.ts: /ekosistem, /produk, /demo, /tur, /lab)
  * for the current language. eco.ts is NOT part of the global id/en dictionaries: those ship in the home entry, and
  * spec §14 forbids growing home JS. Only the lazy route chunks import this module, so the copy lands in their
  * shared chunk instead.

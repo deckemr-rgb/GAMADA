@@ -15,9 +15,9 @@ import { contact } from './home/contact.en'
 export const en: Dict = {
   langName: 'English',
   meta: {
-    siteTitle: 'GAMADA — Software & automation studio',
+    siteTitle: 'GAMADA — AI product ecosystem for local governments and businesses',
     description:
-      'GAMADA builds websites, mobile apps, machine learning and business systems for Indonesian companies. Interactive demos you can try right in the browser.',
+      'GAMADA Inti and 17 AI products in 3 ecosystems: Satu Daerah for local governments, Usaha Pintar for businesses and Pasar Daerah bridging the two. Every demo runs right in your browser.',
   },
   a11y: {
     skip: 'Skip to main content',
@@ -43,7 +43,7 @@ export const en: Dict = {
     home: 'Go home',
   },
   preloader: {
-    caption: 'Software & automation studio',
+    caption: 'AI product ecosystem',
     loading: 'Loading GAMADA',
     skip: 'Click to skip',
   },
@@ -51,16 +51,8 @@ export const en: Dict = {
     services: 'Services & Products',
     eco: 'Ecosystem',
     ecoMenu: 'Open the Ecosystem menu',
-    work: 'Work',
-    process: 'Process',
     faq: 'FAQ',
     cta: 'Free Consultation',
-    workMenu: [
-      { hash: 'apk', title: '{n} Mobile App Demos', desc: 'Try them inside a phone frame' },
-      { hash: 'web', title: '{n} Live Web Demos', desc: 'Podcast, canteen, coffee shop, tickets, camera rental' },
-      { hash: 'proyek', title: 'Real ML & Automation Projects', desc: 'PhoneFarm, Automation System' },
-    ],
-    workAll: 'See all work',
     menuNote: 'Indonesia · remote friendly',
   },
   wa: {
@@ -70,16 +62,13 @@ export const en: Dict = {
   },
   footer: {
     blurb:
-      'A software & automation studio for Indonesian businesses. We design, build and look after digital products, from websites to automation engines, with a calm and transparent process.',
+      'An AI product ecosystem for local governments and businesses in Indonesia. One foundation, three ecosystems, and every product can be tried right in the browser before it is installed.',
     servicesTitle: 'Services',
     services: [
       { label: 'Services & Products', to: '/#layanan' },
       { label: 'All ecosystems', to: '/ekosistem' },
     ],
     ecoTitle: 'Ecosystem',
-    portfolioTitle: 'Portfolio',
-    allWork: 'All Work',
-    nowPartOf: 'now part of {name}',
     github: 'GitHub',
     contactTitle: 'Contact',
     whatsapp: 'WhatsApp',
@@ -102,33 +91,11 @@ export const en: Dict = {
     contact,
   },
   pages: {
-    building: 'This page is being built. Its content arrives in a later phase.',
     backHome: 'Back to home',
-    karya: {
-      title: 'All work',
-      eyebrow: 'Portfolio',
-      lead: 'Web demos, mobile apps and real GAMADA projects. Every one of them runs right in your browser.',
-    },
-    detail: {
-      eyebrow: 'Work',
-      back: 'Back to Work',
-      byline: 'Demo by GAMADA',
-      caseByline: 'Case study · a real GAMADA project',
-    },
-    proses: {
-      title: 'From idea to live, without the drama',
-      eyebrow: 'Process',
-      lead: 'Four clear steps: consult, design, build, then launch with a warranty.',
-    },
     faq: {
       title: 'Frequently asked questions',
       eyebrow: 'FAQ',
-      lead: 'Cost, timelines, data security and what happens after launch.',
-    },
-    phonefarm: {
-      title: 'PhoneFarm Panel',
-      eyebrow: 'Panel · UI demo',
-      lead: 'Twenty devices in one control panel.',
+      lead: 'How the ecosystem works, cost and installation time, ongoing support and data security.',
     },
     notFound: {
       title: 'The trail got lost in the dark',

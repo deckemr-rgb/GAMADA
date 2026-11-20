@@ -486,8 +486,8 @@ INTENTS.push(
     respond: (ctx) => ({
       text: T(
         ctx.lang,
-        'Bisa. Di ekosistem ini, kebutuhan pengadaan diteruskan ke Katalog Lokal: toko dan UMKM yang identitas usahanya sudah diverifikasi (lewat produk Kenal Mitra) diundang sebagai pembanding harga dan calon pemasok, lalu TenderPilot memberi tahu toko bila ada tender yang cocok. Rekomendasi Awas Belanja untuk paket pompa darurat juga mengirim kebutuhan itu ke Katalog Lokal. Demo Katalog Lokal dan TenderPilot menyusul di tahap berikutnya (simulasi).',
-        'Yes. In this ecosystem procurement needs go to Katalog Lokal: shops and SMEs whose business identity is verified (through the Kenal Mitra product) are invited as a price benchmark and potential suppliers, and TenderPilot alerts a shop when a matching tender opens. The Awas Belanja recommendation for the emergency pump package also sends that need to Katalog Lokal. The Katalog Lokal and TenderPilot demos follow in a later stage (simulated).',
+        'Bisa. Di ekosistem ini, kebutuhan pengadaan diteruskan ke Katalog Lokal: toko dan UMKM yang identitas usahanya sudah diverifikasi (lewat produk Kenal Mitra) diundang sebagai pembanding harga dan calon pemasok, lalu TenderPilot memberi tahu toko bila ada tender yang cocok. Rekomendasi Awas Belanja untuk paket pompa darurat juga mengirim kebutuhan itu ke Katalog Lokal. Coba demo Katalog Lokal dan TenderPilot untuk melihat alurnya (simulasi).',
+        'Yes. In this ecosystem procurement needs go to Katalog Lokal: shops and SMEs whose business identity is verified (through the Kenal Mitra product) are invited as a price benchmark and potential suppliers, and TenderPilot alerts a shop when a matching tender opens. The Awas Belanja recommendation for the emergency pump package also sends that need to Katalog Lokal. Try the Katalog Lokal and TenderPilot demos to see the flow (simulated).',
       ),
       followUps: ctx.world?.paket ? chips(ctx.lang, 'local', 'memo') : chips(ctx.lang, 'top', 'gap'),
     }),

@@ -1,8 +1,8 @@
 /**
- * demos/radar-isu/Deep.tsx — "Analisis Mendalam" (ex-ScrapPulse, spec P4): up to 4 keywords, period 7/14/30 days,
+ * demos/radar-isu/Deep.tsx — "Analisis Mendalam" (spec P4): up to 4 keywords, period 7/14/30 days,
  * source language; a staged run with per-source status; results = volume & momentum, bilingual sentiment, topics and
  * media leaning, key quotes, survey questions; XLSX + JSON export (lazy). Simulated data, labelled as such.
- * Opened directly by /tools/scrappulse → /demo/radar-isu?tab=analisis.
+ * Opened directly by /demo/radar-isu?tab=analisis (legacy redirects in router.tsx land there too).
  */
 import { startTransition, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Button, Chip, Icon, Input, InsightCallout, Kpi, KpiStrip, Segmented, motionMode, dropChips } from '../../demo-kit/ui'

@@ -1,8 +1,8 @@
 /**
  * demos/radar-isu — P4 Radar Isu, public opinion intelligence (spec §11 P4; brief docs/build/tahap2-plan.md P4).
  *
- * BrowserFrame with three tabs: Pantauan Live (default, in this chunk), Analisis Mendalam (ex-ScrapPulse; lazy;
- * `?tab=analisis` opens it — /tools/scrappulse redirects there) and Laporan (lazy PaperFrame). The tab is written back
+ * BrowserFrame with three tabs: Pantauan Live (default, in this chunk), Analisis Mendalam (lazy;
+ * `?tab=analisis` opens it, legacy redirects in router.tsx land there) and Laporan (lazy PaperFrame). The tab is written back
  * to the URL (`?tab=analisis | laporan`). Roles: Humas/Diskominfo (default: drafts and publishes) and Kepala Daerah
  * (executive summary, negative filter, instructs the Comms Office or approves the draft).
  * Module contract (demos/registry.ts): default canvas + `missions` + `hotspot`.

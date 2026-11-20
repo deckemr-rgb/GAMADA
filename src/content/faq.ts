@@ -1,8 +1,8 @@
 /**
  * faq.ts — the shared FAQ entries (home preview + the /faq page), ID + EN.
  * Ids are stable (deep links: /faq#biaya). Answers are plain strings so /faq search can highlight
- * them; paragraphs are separate strings. No prices or durations are invented here: estimates are
- * written after the free consultation, numbers come from SITE.
+ * them; paragraphs are separate strings. Framed on the ecosystem (GAMADA Inti + the three ecosystems). No prices
+ * or durations are invented here: estimates are written after the free consultation, numbers come from SITE.
  */
 import type { Lang } from '../lib/i18n'
 import { SITE } from './site'
@@ -22,84 +22,84 @@ const FAQ: Record<Lang, FaqEntry[]> = {
   id: [
     {
       id: 'beda',
-      q: 'Bedanya dengan agensi lain?',
+      q: 'Apa bedanya dengan membeli aplikasi satu per satu?',
       a: [
-        'Kami studio kecil yang menulis kodenya sendiri. Orang yang Anda ajak ngobrol di awal adalah orang yang ikut membangun produknya, jadi tidak ada pesan yang hilang di tengah jalan.',
-        'Setiap minggu Anda bisa mencoba versi terbarunya langsung di browser atau di HP, bukan sekadar membaca laporan. Banyak contoh karya kami juga bisa dicoba sekarang di halaman Karya.',
+        'Semua produk GAMADA berdiri di atas GAMADA Inti: satu akun, satu data, dan satu jejak audit. Aduan warga yang masuk di Sapa Warga bisa muncul di meja pimpinan, peringatan banjir bisa menggerakkan stok toko, dan belanja pemda bisa mengalir ke UMKM lokal tanpa input ulang.',
+        'Setiap produk punya demo yang bisa dicoba sekarang di browser, dan tur "Satu Hari di Bojonegoro" menunjukkan semuanya bekerja bersama dalam satu hari.',
       ],
     },
     {
       id: 'biaya',
-      q: 'Berapa biaya & berapa lama?',
+      q: 'Berapa biaya dan berapa lama pemasangannya?',
       a: [
-        'Tergantung lingkup: landing page sederhana jelas berbeda dengan sistem kasir yang terhubung ke gudang. Karena itu kami tidak memasang harga paket.',
-        'Setelah konsultasi gratis, Anda menerima estimasi biaya dan jadwal secara tertulis, lengkap dengan rincian fitur dan tahapan pembayarannya. Kalau anggaran terbatas, kami bantu memilah fitur mana yang perlu ada di versi pertama.',
+        'Tergantung jumlah produk, luas wilayah atau jumlah outlet, dan sistem yang perlu disambungkan. Karena itu kami tidak memasang daftar harga.',
+        'Setelah konsultasi gratis, Anda menerima estimasi biaya dan jadwal secara tertulis, lengkap dengan rincian produk, tahapan pemasangan, dan termin pembayarannya. Banyak instansi dan usaha memulai dari satu produk dulu, lalu menambah produk lain setelah hasilnya terlihat.',
       ],
     },
     {
       id: 'teknis',
-      q: 'Aku nggak ngerti teknis, gimana?',
+      q: 'Tim kami tidak paham teknis. Bagaimana?',
       a: [
-        'Tidak masalah, justru itu tugas kami. Ceritakan saja cara bisnis Anda berjalan hari ini dan bagian mana yang paling merepotkan; kami yang menerjemahkannya jadi fitur.',
-        'Selama pengerjaan kami memakai bahasa sehari-hari, menunjukkan demo yang bisa diklik, dan menyiapkan panduan singkat serta pendampingan saat sistem mulai dipakai tim Anda.',
+        'Tidak masalah, justru itu tugas kami. Ceritakan alur kerja di instansi atau usaha Anda hari ini dan bagian mana yang paling merepotkan; kami yang memetakan ke produk dan peran yang tepat.',
+        'Setiap peran (petugas, kepala dinas, kasir, pemilik toko, dan lainnya) mendapat tampilan yang sesuai tugasnya. Kami menyiapkan panduan singkat dan pendampingan saat produk mulai dipakai.',
       ],
     },
     {
       id: 'purnajual',
-      q: 'Setelah launching masih dibantuin?',
+      q: 'Setelah terpasang, apakah masih didampingi?',
       a: [
-        'Masih. Ada garansi perbaikan bug setelah launch; durasinya dituliskan di penawaran supaya jelas sejak awal.',
-        `Setelah masa garansi, Anda bisa lanjut dengan paket perawatan (pembaruan, pemantauan, fitur kecil) atau memanggil kami per kebutuhan. Pertanyaan lewat WhatsApp kami balas paling lambat ${H} jam.`,
+        'Masih. Ada garansi perbaikan setelah pemasangan; durasinya dituliskan di penawaran supaya jelas sejak awal.',
+        `Setelah masa garansi, Anda bisa lanjut dengan paket perawatan (pembaruan, pemantauan, penyesuaian kecil) atau memanggil kami per kebutuhan. Pertanyaan lewat WhatsApp kami balas paling lambat ${H} jam.`,
       ],
     },
     {
       id: 'keamanan-data',
-      q: 'Data & akses aman nggak?',
+      q: 'Bagaimana keamanan data dan hak aksesnya?',
       a: [
-        'Data dan akun tetap milik Anda. Kode sumber, domain, dan akses server diserahkan ke Anda di akhir proyek, dan kami hanya meminta akses yang memang diperlukan selama pengerjaan.',
-        'Kami menerapkan praktik dasar yang wajib: koneksi HTTPS, kata sandi yang di-hash, pembagian hak akses per peran, serta cadangan data rutin. Kebutuhan khusus seperti audit atau perjanjian kerahasiaan (NDA) bisa dibahas saat konsultasi.',
+        'Data tetap milik instansi atau usaha Anda. Produk dapat dipasang di server dalam negeri atau on-premise, setiap peran hanya melihat yang menjadi tugasnya, dan setiap tindakan tercatat di jejak audit GAMADA Inti.',
+        'Kami menerapkan praktik dasar yang wajib: koneksi HTTPS, kata sandi yang di-hash, cadangan data rutin, dan penanganan data pribadi yang memperhatikan UU Pelindungan Data Pribadi. Semua data di demo adalah simulasi. Kebutuhan khusus seperti audit keamanan atau perjanjian kerahasiaan (NDA) bisa dibahas saat konsultasi.',
       ],
     },
   ],
   en: [
     {
       id: 'beda',
-      q: 'How are you different from other agencies?',
+      q: 'How is this different from buying separate apps?',
       a: [
-        'We are a small studio that writes its own code. The people you talk to on day one are the people who build your product, so nothing gets lost between a sales team and a dev team.',
-        'Every week you can try the latest version in your browser or on your phone instead of just reading a report. Plenty of our work can already be tried on the Work page.',
+        'Every GAMADA product stands on GAMADA Inti: one account, one data layer and one audit trail. A citizen complaint in Sapa Warga can reach the leader’s desk, a flood warning can move a shop’s stock, and government purchasing can flow to local SMEs with no re-typing.',
+        'Every product has a demo you can try right now in the browser, and the tour "A Day in Bojonegoro" shows them all working together over one day.',
       ],
     },
     {
       id: 'biaya',
-      q: 'How much does it cost, and how long does it take?',
+      q: 'How much does it cost, and how long does installation take?',
       a: [
-        'It depends on the scope: a simple landing page is a very different job from a point-of-sale system wired to a warehouse. That is why we do not publish package prices.',
-        'After the free consultation you get a written estimate of cost and timeline, with the feature list and payment milestones spelled out. If the budget is tight, we help you decide what belongs in the first version.',
+        'It depends on the number of products, the size of the region or the number of outlets, and the systems that need to be connected. That is why we do not publish a price list.',
+        'After the free consultation you get a written estimate of cost and timeline, with the products, installation steps and payment milestones spelled out. Many agencies and businesses start with one product and add others once the results show.',
       ],
     },
     {
       id: 'teknis',
-      q: "I'm not technical. Is that a problem?",
+      q: 'Our team is not technical. Is that a problem?',
       a: [
-        'Not at all, that part is our job. Tell us how your business runs today and what slows you down; we turn that into features.',
-        'Throughout the project we speak plain language, show clickable demos, and prepare a short guide plus hands-on help when your team starts using the system.',
+        'Not at all, that part is our job. Tell us how your agency or business works today and what slows you down; we map it to the right products and roles.',
+        'Each role (officer, department head, cashier, shop owner and more) gets a view that fits its job. We prepare a short guide and hands-on help when the products go live.',
       ],
     },
     {
       id: 'purnajual',
-      q: 'Do you still help after launch?',
+      q: 'Do you still help after installation?',
       a: [
-        'Yes. Every project comes with a bug-fix warranty after launch; its length is written into the proposal so it is clear from the start.',
-        `After the warranty you can continue with a maintenance plan (updates, monitoring, small features) or call us in when you need us. We answer WhatsApp messages within ${H} hours at the latest.`,
+        'Yes. Every installation comes with a fix warranty; its length is written into the proposal so it is clear from the start.',
+        `After the warranty you can continue with a maintenance plan (updates, monitoring, small adjustments) or call us in when you need us. We answer WhatsApp messages within ${H} hours at the latest.`,
       ],
     },
     {
       id: 'keamanan-data',
-      q: 'Are my data and accounts safe?',
+      q: 'How are data and access kept safe?',
       a: [
-        'Your data and accounts stay yours. Source code, domain and server access are handed over to you at the end of the project, and we only ask for the access we actually need while we work.',
-        'We apply the essential practices: HTTPS everywhere, hashed passwords, role-based permissions and regular backups. Special requirements such as an audit or a non-disclosure agreement can be discussed in the consultation.',
+        'Your data stays with your agency or business. The products can run on servers in Indonesia or on-premise, each role only sees what its job needs, and every action is logged in the GAMADA Inti audit trail.',
+        'We apply the essential practices: HTTPS everywhere, hashed passwords, regular backups and personal data handled with Indonesia’s Personal Data Protection Law in mind. All data in the demos is simulated. Special requirements such as a security audit or a non-disclosure agreement can be discussed in the consultation.',
       ],
     },
   ],

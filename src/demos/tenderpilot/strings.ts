@@ -41,7 +41,7 @@ const id = {
   profileStock: 'Stok & pengiriman',
   open: 'Buka',
   openIn: (p: string) => `Buka di ${p}`,
-  soon: (p: string) => `${p} (segera)`,
+  soon: (p: string) => `${p} (belum tersambung)`,
   bell: (n: number) => (n ? `${n} tender baru cocok` : 'Tidak ada tender baru'),
   // tabs
   tabs: { umpan: 'Umpan', detail: 'Detail', dokumen: 'Dokumen', riwayat: 'Riwayat' },
@@ -172,7 +172,7 @@ const en: Strings = {
   profileStock: 'Stock & delivery',
   open: 'Open',
   openIn: (p: string) => `Open in ${p}`,
-  soon: (p: string) => `${p} (coming)`,
+  soon: (p: string) => `${p} (not connected)`,
   bell: (n: number) => (n ? `${n} new matching tenders` : 'No new tenders'),
   tabs: { umpan: 'Feed', detail: 'Detail', dokumen: 'Documents', riwayat: 'History' },
   tabsLabel: 'TenderPilot sections',

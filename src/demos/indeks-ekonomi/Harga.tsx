@@ -14,8 +14,8 @@ import { nf, sgn, useT } from './strings'
 import type { View } from './types'
 
 const S = {
-  id: { title: 'Indeks harga bahan pokok (30 hari)', unit: 'indeks, 100 = rata-rata 30 hari semua pasar', pick: 'Pilih komoditas (maks. 4)', table: 'Semua komoditas', c: 'Komoditas', i: 'Indeks hari ini', w: 'Perubahan 7 hari', a: 'Anomali', open: 'Buka di Sinyal Pasar', soon: 'Sinyal Pasar (demo tahap 4)', anomaly: (c: string, m: string) => `Anomali ${c} di ${m}`, today: 'Hari ini', src: 'Harga simulasi · pasar nyata di wilayah ini', max: 'Maksimal 4 garis: lepas satu dulu' },
-  en: { title: 'Staple price index (30 days)', unit: 'index, 100 = 30-day mean of all markets', pick: 'Choose commodities (max 4)', table: 'All commodities', c: 'Commodity', i: 'Index today', w: '7-day change', a: 'Anomalies', open: 'Open in Sinyal Pasar', soon: 'Sinyal Pasar (stage 4 demo)', anomaly: (c: string, m: string) => `${c} anomaly at ${m}`, today: 'Today', src: 'Simulated prices · real markets in this region', max: 'At most 4 lines: remove one first' },
+  id: { title: 'Indeks harga bahan pokok (30 hari)', unit: 'indeks, 100 = rata-rata 30 hari semua pasar', pick: 'Pilih komoditas (maks. 4)', table: 'Semua komoditas', c: 'Komoditas', i: 'Indeks hari ini', w: 'Perubahan 7 hari', a: 'Anomali', open: 'Buka di Sinyal Pasar', soon: 'Sinyal Pasar', anomaly: (c: string, m: string) => `Anomali ${c} di ${m}`, today: 'Hari ini', src: 'Harga simulasi · pasar nyata di wilayah ini', max: 'Maksimal 4 garis: lepas satu dulu' },
+  en: { title: 'Staple price index (30 days)', unit: 'index, 100 = 30-day mean of all markets', pick: 'Choose commodities (max 4)', table: 'All commodities', c: 'Commodity', i: 'Index today', w: '7-day change', a: 'Anomalies', open: 'Open in Sinyal Pasar', soon: 'Sinyal Pasar', anomaly: (c: string, m: string) => `${c} anomaly at ${m}`, today: 'Today', src: 'Simulated prices · real markets in this region', max: 'At most 4 lines: remove one first' },
 }
 
 export default function Harga({ view }: { view: View }) {

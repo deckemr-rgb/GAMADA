@@ -158,7 +158,7 @@ export default function SapaWarga(_props: DemoCanvasProps) {
   const personas = useWorld((s) => s.meta.personas)
   /* a working desk from the first second: a few ordinary simulated complaints trickle into the console */
   useArrivals(role !== 'kepala-daerah')
-  useAutoClock(!shell.present && !shell.interim, shell.link.t != null)
+  useAutoClock(!shell.present, shell.link.t != null)
   /* life-safety complaints never wait in "Baru" with a public-works SLA: the AI triage sends them to BPBD */
   useEmergencyTriage()
   const done = useMissionProgress('sapa-warga')

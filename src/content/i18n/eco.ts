@@ -1,6 +1,6 @@
 /**
- * Ecosystem pages copy (ID + EN): /ekosistem, /ekosistem/:eco, /produk/:slug, /demo/:slug (placeholder), /tur, /lab
- * and the merged cards on /karya. `en` must have exactly the shape of `id`.
+ * Ecosystem pages copy (ID + EN): /ekosistem, /ekosistem/:eco, /produk/:slug, /demo/:slug, /tur, /lab.
+ * `en` must have exactly the shape of `id`.
  * Product, ecosystem and role names come from src/content/products.ts — never retype them here.
  * Placeholders in braces ({n}, {name} …) are filled by `fill()` in src/routes/EcoParts.tsx.
  */
@@ -8,8 +8,6 @@ const id = {
   common: {
     tryDemo: 'Coba demo penuh',
     openDemo: 'Buka demo',
-    demoPlan: 'Lihat rencana demo',
-    demoPlanOf: 'Rencana demo {name}',
     allDemos: 'Semua demo',
     seeInTour: 'Lihat di tur',
     contact: 'Hubungi kami',
@@ -21,8 +19,7 @@ const id = {
     chapter: 'Bab {n}',
     products: '{n} produk',
     foundation: 'Fondasi',
-    stage: 'Demo penuh hadir di tahap {n}',
-    stageShort: 'Tahap {n}',
+    seeProduct: 'Lihat {name}',
     newTab: '(tab baru, WhatsApp)',
     waPrefill: 'Halo GAMADA, saya ingin tahu lebih banyak tentang {name}.',
     breadcrumb: 'Lokasi halaman',
@@ -71,7 +68,6 @@ const id = {
     demoFrame: 'Bentuk',
     demoFeatures: 'Kemampuan',
     demoStatus: 'Status',
-    statusBody: 'Demo penuh {name} sedang dibangun dan hadir di tahap {n}. Halaman demonya sudah bisa dibuka dan menunjukkan rencananya.',
     statusReady: 'Siap dicoba',
     statusReadyBody: 'Demo penuh {name} sudah bisa dicoba: data simulasi, peran, jam dunia, dan kejadian yang menyambung ke produk lain.',
     relatedTitle: 'Terhubung dengan',
@@ -103,14 +99,15 @@ const id = {
       dataNoteTitle: 'Data di demo ini',
     },
     copyLoading: 'Memuat isi halaman',
-    merged: {
+    /** module anchors right under the hero: /produk/toko-autopilot#kasir, /produk/radar-isu#analisis */
+    modules: {
       kasir: {
-        title: 'Modul Kasir, dulu KasirKu',
-        body: 'KasirKu kini menjadi modul Kasir di Toko Autopilot. Setiap transaksi di kasir langsung menggerakkan stok, PO ke supplier, dan pembukuan.',
+        title: 'Modul Kasir',
+        body: 'Kasir di tablet yang langsung tersambung ke toko: setiap transaksi menggerakkan stok, PO ke supplier, dan pembukuan, tanpa input ulang.',
       },
       analisis: {
-        title: 'Mesin analisis, dulu ScrapPulse',
-        body: 'ScrapPulse kini menjadi mesin analisis Radar Isu dan Pantau Merek: volume, sentimen, dan topik percakapan publik dalam satu tab Analisis.',
+        title: 'Analisis Mendalam',
+        body: 'Hingga 4 kata kunci dalam periode 7, 14, atau 30 hari: volume, sentimen, topik, kutipan kunci, dan saran pertanyaan survei dalam satu tab Analisis.',
       },
     },
   },
@@ -120,20 +117,15 @@ const id = {
     back: 'Halaman produk',
     language: 'Bahasa',
     loading: 'Memuat demo',
-    building: 'Demo {name} sedang dibangun',
-    arrives: 'Hadir di tahap {n} pembangunan demo ekosistem GAMADA.',
-    honest: 'Sandbox penuh layar ini nanti berisi produk yang benar-benar bisa diklik, dengan data simulasi {region}. Sampai saat itu, kami tidak memasang tombol yang pura-pura berfungsi.',
     rolesTitle: 'Peran yang bisa dicoba',
     chaptersTitle: 'Muncul di tur',
     relatedTitle: 'Demo terkait',
-    featuresTitle: 'Yang akan ada di demo',
   },
   tour: {
     eyebrow: 'Tur interaktif',
     title: 'Satu Hari di {region}',
     lead: '{n} bab, sekitar {m} menit: dari hujan pertama pukul {start} sampai penutupan hari, {p} produk GAMADA bekerja bersama di satu daerah.',
     docTitleChapter: 'Bab {n}: {title} — Tur GAMADA',
-    note: 'Versi sinematik tur (pemutar bab, mode presenter, ringkasan PDF) hadir di tahap 5. Sementara itu, daftar bab di bawah menunjukkan alurnya, dan setiap produk sudah punya halaman yang bisa dibuka.',
     dayLabel: 'Hari demo',
     listTitle: 'Daftar bab',
     selectedLabel: 'Bab yang dipilih',
@@ -147,37 +139,18 @@ const id = {
   lab: {
     eyebrow: 'Lab',
     title: 'Semua demo di satu tempat',
-    lead: '{n} demo produk ekosistem, GAMADA Inti, dan alat dari portofolio lama. Saring berdasarkan ekosistem, status, atau waktu yang Anda punya.',
+    lead: '{n} demo produk ekosistem dan GAMADA Inti, semuanya bisa dicoba di browser. Saring berdasarkan ekosistem atau waktu yang Anda punya.',
     docTitle: 'Lab demo — GAMADA',
     filtersLabel: 'Saring demo',
     filterEco: 'Ekosistem',
-    filterStatus: 'Status',
     filterTime: 'Waktu coba',
     all: 'Semua',
-    portfolio: 'Portofolio',
     minutes: '{n} menit',
     results: '{n} demo ditampilkan',
     empty: 'Tidak ada demo yang cocok dengan kombinasi filter ini.',
     reset: 'Atur ulang filter',
     tryTime: 'Sekitar {n} menit',
-    tryTimeEstimate: 'Perkiraan {n} menit',
-    tryTimeEstimateLabel: 'Perkiraan waktu coba setelah demo selesai dibangun: {n} menit',
     statusLive: 'Bisa dicoba',
-    statusBuilding: 'Sedang dibangun · tahap {n}',
-    statusBuildingShort: 'Sedang dibangun',
-    portfolioTag: 'Portofolio GAMADA',
-    tools: {
-      phonefarm: {
-        name: 'Panel PhoneFarm',
-        desc: 'Dua puluh perangkat dalam satu panel kendali. Demo antarmuka dari proyek asli GAMADA.',
-        cta: 'Buka panel',
-      },
-      scrappulse: {
-        name: 'ScrapPulse',
-        desc: 'Kini menjadi mesin analisis Radar Isu: volume, sentimen, dan topik percakapan publik di tab Analisis.',
-        cta: 'Buka di Radar Isu',
-      },
-    },
   },
   /** Tahap 6 mini-demos (hero of /produk, /lab preview): consumer-side labels (the chip lives in mini-kit) */
   mini: {
@@ -189,20 +162,12 @@ const id = {
     summary: 'Pratinjau simulasi {name}: {tagline}',
     loading: 'Memuat pratinjau',
   },
-  karya: {
-    mergedInto: 'Kini bagian dari {name}',
-    kasirku: 'KasirKu kini menjadi modul Kasir di Toko Autopilot.',
-    scrappulse: 'ScrapPulse kini menjadi mesin analisis Radar Isu.',
-    see: 'Lihat {name}',
-  },
 }
 
 const en: typeof id = {
   common: {
     tryDemo: 'Try the full demo',
     openDemo: 'Open demo',
-    demoPlan: 'See the demo plan',
-    demoPlanOf: '{name} demo plan',
     allDemos: 'All demos',
     seeInTour: 'See it in the tour',
     contact: 'Contact us',
@@ -214,8 +179,7 @@ const en: typeof id = {
     chapter: 'Chapter {n}',
     products: '{n} products',
     foundation: 'Foundation',
-    stage: 'The full demo arrives in stage {n}',
-    stageShort: 'Stage {n}',
+    seeProduct: 'See {name}',
     newTab: '(new tab, WhatsApp)',
     waPrefill: 'Hi GAMADA, I would like to know more about {name}.',
     breadcrumb: 'Page location',
@@ -264,7 +228,6 @@ const en: typeof id = {
     demoFrame: 'Form',
     demoFeatures: 'Capabilities',
     demoStatus: 'Status',
-    statusBody: 'The full {name} demo is being built and arrives in stage {n}. Its demo page already opens and shows the plan.',
     statusReady: 'Ready to try',
     statusReadyBody: 'The full {name} demo is ready to try: simulated data, roles, a world clock and events that carry over to other products.',
     relatedTitle: 'Connected to',
@@ -296,14 +259,15 @@ const en: typeof id = {
       dataNoteTitle: 'Data in this demo',
     },
     copyLoading: 'Loading page content',
-    merged: {
+    /** module anchors right under the hero: /produk/toko-autopilot#kasir, /produk/radar-isu#analisis */
+    modules: {
       kasir: {
-        title: 'Checkout module, formerly KasirKu',
-        body: 'KasirKu is now the Checkout module of Toko Autopilot. Every sale at the till moves stock, supplier POs and the books at once.',
+        title: 'Checkout Module',
+        body: 'A tablet till wired straight into the shop: every sale moves stock, supplier POs and the books, with no re-typing.',
       },
       analisis: {
-        title: 'Analysis engine, formerly ScrapPulse',
-        body: 'ScrapPulse is now the analysis engine of Radar Isu and Pantau Merek: volume, sentiment and topics of public conversation in one Analysis tab.',
+        title: 'Deep Analysis',
+        body: 'Up to 4 keywords over 7, 14 or 30 days: volume, sentiment, topics, key quotes and suggested survey questions in one Analysis tab.',
       },
     },
   },
@@ -313,20 +277,15 @@ const en: typeof id = {
     back: 'Product page',
     language: 'Language',
     loading: 'Loading demo',
-    building: 'The {name} demo is being built',
-    arrives: 'It arrives in stage {n} of the GAMADA ecosystem demo build.',
-    honest: 'This full-screen sandbox will hold the real, clickable product, running on simulated data for {region}. Until then we do not show buttons that only pretend to work.',
     rolesTitle: 'Roles you can try',
     chaptersTitle: 'Appears in the tour',
     relatedTitle: 'Related demos',
-    featuresTitle: 'What the demo will have',
   },
   tour: {
     eyebrow: 'Interactive tour',
     title: 'A Day in {region}',
     lead: '{n} chapters, about {m} minutes: from the first rain at {start} to closing time, {p} GAMADA products working together in one region.',
     docTitleChapter: 'Chapter {n}: {title} — GAMADA tour',
-    note: 'The cinematic tour (chapter player, presenter mode, PDF summary) arrives in stage 5. Meanwhile the chapter list below shows the flow, and every product already has a page you can open.',
     dayLabel: 'Demo day',
     listTitle: 'Chapters',
     selectedLabel: 'Selected chapter',
@@ -340,37 +299,18 @@ const en: typeof id = {
   lab: {
     eyebrow: 'Lab',
     title: 'Every demo in one place',
-    lead: '{n} ecosystem product demos, GAMADA Inti and tools from the earlier portfolio. Filter by ecosystem, status or the time you have.',
+    lead: '{n} ecosystem product demos and GAMADA Inti, all of them ready to try in the browser. Filter by ecosystem or the time you have.',
     docTitle: 'Demo lab — GAMADA',
     filtersLabel: 'Filter demos',
     filterEco: 'Ecosystem',
-    filterStatus: 'Status',
     filterTime: 'Time to try',
     all: 'All',
-    portfolio: 'Portfolio',
     minutes: '{n} min',
     results: '{n} demos shown',
     empty: 'No demo matches this combination of filters.',
     reset: 'Reset filters',
     tryTime: 'About {n} min',
-    tryTimeEstimate: 'Estimated {n} min',
-    tryTimeEstimateLabel: 'Estimated time to try once the demo is built: {n} minutes',
     statusLive: 'Ready to try',
-    statusBuilding: 'Being built · stage {n}',
-    statusBuildingShort: 'Being built',
-    portfolioTag: 'GAMADA portfolio',
-    tools: {
-      phonefarm: {
-        name: 'PhoneFarm Panel',
-        desc: 'Twenty devices in one control panel. An interface demo from a real GAMADA project.',
-        cta: 'Open the panel',
-      },
-      scrappulse: {
-        name: 'ScrapPulse',
-        desc: 'Now the analysis engine of Radar Isu: volume, sentiment and topics of public conversation in the Analysis tab.',
-        cta: 'Open in Radar Isu',
-      },
-    },
   },
   /** Tahap 6 mini-demos (hero of /produk, /lab preview): consumer-side labels (the chip lives in mini-kit) */
   mini: {
@@ -381,12 +321,6 @@ const en: typeof id = {
     pauseLabel: 'Pause the {name} preview',
     summary: 'Simulated preview of {name}: {tagline}',
     loading: 'Loading preview',
-  },
-  karya: {
-    mergedInto: 'Now part of {name}',
-    kasirku: 'KasirKu is now the Checkout module of Toko Autopilot.',
-    scrappulse: 'ScrapPulse is now the analysis engine of Radar Isu.',
-    see: 'See {name}',
   },
 }
 

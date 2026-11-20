@@ -1,4 +1,4 @@
-/** radar-isu — /produk/radar-isu page copy (Tahap 6 plan §3.1). Sources: spec §11 P4, products.ts, docs/products/scrappulse.md (#analisis). */
+/** radar-isu — /produk/radar-isu page copy (Tahap 6 plan §3.1). Sources: spec §11 P4, products.ts; the #analisis anchor copy lives in i18n/eco.ts. */
 import type { ProductCopy } from '../copy-types'
 
 export const copy: ProductCopy = {
@@ -46,7 +46,7 @@ export const copy: ProductCopy = {
       frame: 'klarifikasi',
     },
     {
-      title: { id: 'Analisis mendalam, dulu ScrapPulse', en: 'Deep analysis, formerly ScrapPulse' },
+      title: { id: 'Analisis Mendalam', en: 'Deep Analysis' },
       body: { id: 'Hingga 4 kata kunci: volume, sentimen, topik, kutipan kunci, dan saran pertanyaan survei, dengan ekspor XLSX dan JSON.', en: 'Up to 4 keywords: volume, sentiment, topics, key quotes and suggested survey questions, with XLSX and JSON export.' },
     },
   ],
@@ -58,7 +58,7 @@ export const copy: ProductCopy = {
     'siaga-wilayah': { id: 'Data tinggi muka air menjadi bukti pembanding.', en: 'Water-level data becomes the counter-evidence.' },
     'sapa-warga': { id: 'Lonjakan aduan warga menjadi topik yang dipantau.', en: 'Spikes in citizen complaints become monitored topics.' },
     'meja-pimpinan': { id: 'Hoaks yang terdeteksi masuk ke briefing pimpinan.', en: "Detected hoaxes go into the head's briefing." },
-    'pantau-merek': { id: 'Mesin analisis yang sama dipakai untuk reputasi merek.', en: 'The same analysis engine powers brand reputation.' },
+    'pantau-merek': { id: 'Cara pantau yang serupa, untuk reputasi merek di sisi usaha.', en: 'A similar way of listening, applied to brand reputation on the business side.' },
   },
   dataNote: {
     id: 'Nama bendungan dan wilayah memakai geografi {region} yang sebenarnya. Semua media, akun, unggahan, dan angka sentimen adalah fiktif.',
@@ -74,8 +74,8 @@ export const copy: ProductCopy = {
       a: { id: 'Tidak. AI menyiapkan draf; Humas yang meninjau dan memutuskan untuk menerbitkan.', en: 'No. The AI prepares drafts; Public Relations reviews and decides to publish.' },
     },
     {
-      q: { id: 'Ke mana ScrapPulse?', en: 'Where did ScrapPulse go?' },
-      a: { id: 'ScrapPulse kini menjadi tab Analisis di Radar Isu, dan mesinnya juga dipakai Pantau Merek.', en: 'ScrapPulse is now the Analysis tab of Radar Isu, and its engine also powers Pantau Merek.' },
+      q: { id: 'Bisakah menganalisis isu tertentu lebih dalam?', en: 'Can it look deeper into one specific issue?' },
+      a: { id: 'Bisa. Tab Analisis Mendalam menerima hingga 4 kata kunci dalam periode 7, 14, atau 30 hari, lalu menampilkan volume, sentimen, topik, kutipan kunci, dan saran pertanyaan survei. Hasilnya bisa diekspor ke XLSX dan JSON.', en: 'Yes. The Deep Analysis tab takes up to 4 keywords over 7, 14 or 30 days and shows volume, sentiment, topics, key quotes and suggested survey questions. Results export to XLSX and JSON.' },
     },
     {
       q: { id: 'Bisakah membuat laporan harian?', en: 'Can it make a daily report?' },
