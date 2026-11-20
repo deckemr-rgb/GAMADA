@@ -215,12 +215,17 @@ function useOverlay(open: boolean, onClose: () => void, panel: RefObject<HTMLEle
 /** Keeps an overlay mounted while its exit animation runs. */
 function usePresence(open: boolean, scrim: RefObject<HTMLElement | null>, panel: RefObject<HTMLElement | null>, from: { x?: number; y?: number }) {
   const [mounted, setMounted] = useState(open)
+  // bumped on every open/close; a pending exit only unmounts if nothing reopened the overlay meanwhile
+  const gen = useRef(0)
   useEffect(() => {
+    const g = ++gen.current
     if (open) setMounted(true)
     else if (mounted) {
       const p = panel.current
       const s = scrim.current
-      Promise.all([p ? exitPanel(p, from) : Promise.resolve(), s ? exitPanel(s, {}) : Promise.resolve()]).then(() => setMounted(false))
+      Promise.all([p ? exitPanel(p, from) : Promise.resolve(), s ? exitPanel(s, {}) : Promise.resolve()]).then(() => {
+        if (gen.current === g) setMounted(false)
+      })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
