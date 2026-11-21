@@ -12,12 +12,18 @@ import { fillStr, HEALTH_LABEL, useSourceStr } from './strings'
 import type { SourceHealthPanelProps } from './types'
 import './sources.css'
 
-const TONE: Record<SourceHealth, 'accent' | 'warn' | 'danger'> = { ok: 'accent', lambat: 'warn', gangguan: 'danger', mati: 'danger' }
+const TONE: Record<SourceHealth, 'accent' | 'warn' | 'danger' | 'neutral'> = { ok: 'accent', lambat: 'warn', gangguan: 'danger', mati: 'danger', menunggu: 'neutral' }
 
-export function SourceHealthPanel({ statuses, now, className }: SourceHealthPanelProps) {
+export function SourceHealthPanel({ statuses, now, dataBadge, className }: SourceHealthPanelProps) {
   const { t, lang } = useSourceStr()
   const live = statuses.some((s) => s.origin === 'live')
-  const n = (h: SourceHealth) => statuses.filter((s) => s.status === h).length
+  // a live row may carry its availability (radar-isu/live HealthRow): a source that is not live yet (belum live,
+  // tidak tersedia, dimatikan) shows as 'mati' with its reason but is not counted as a disruption in the summary
+  const notRunning = (s: (typeof statuses)[number]) => {
+    const a = (s as { availability?: string }).availability
+    return a !== undefined && a !== 'live-tanpa-key' && a !== 'live-dengan-key'
+  }
+  const n = (h: SourceHealth) => statuses.filter((s) => s.status === h && !notRunning(s)).length
   const fmtLatency = (ms: number) => (ms >= 10_000 ? fillStr(t.latencyS, { n: Math.round(ms / 1000) }) : fillStr(t.latencyMs, { n: ms.toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB') }))
   const ago = (min: number | undefined) => {
     if (min == null) return ''
@@ -31,7 +37,7 @@ export function SourceHealthPanel({ statuses, now, className }: SourceHealthPane
           <h3 className="dk-src-title">{t.healthTitle}</h3>
           <p className="dk-src-cap">{fillStr(t.healthSummary, { ok: n('ok'), slow: n('lambat'), bad: n('gangguan') + n('mati') })}</p>
         </div>
-        <Badge tone={live ? 'accent' : 'neutral'}>{live ? fillStr(t.liveBadge, { t: clockWib(now, lang) }) : t.simBadge}</Badge>
+        <Badge tone={live || dataBadge ? 'accent' : 'neutral'}>{dataBadge ?? (live ? fillStr(t.liveBadge, { t: clockWib(now, lang) }) : t.simBadge)}</Badge>
       </header>
       <div className="dk-src-scroll">
         <table className="dk-src-grid is-health" role="table">
@@ -67,7 +73,7 @@ export function SourceHealthPanel({ statuses, now, className }: SourceHealthPane
                 </td>
                 <td role="cell" data-label={t.colLatency} className="dk-num is-num">
                   {fmtLatency(s.latencyMs)}
-                  {s.typicalMs != null && s.status !== 'gangguan' && s.status !== 'mati' && <span className="dk-src-ago"> ({fillStr(t.latencyTypical, { n: fmtLatency(s.typicalMs) })})</span>}
+                  {s.typicalMs != null && s.status !== 'gangguan' && s.status !== 'mati' && s.status !== 'menunggu' && <span className="dk-src-ago"> ({fillStr(t.latencyTypical, { n: fmtLatency(s.typicalMs) })})</span>}
                 </td>
                 <td role="cell" data-label={t.colCount} className="dk-num is-num">
                   {s.count.toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB')}

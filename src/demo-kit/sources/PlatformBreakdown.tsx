@@ -16,7 +16,7 @@ import { fillStr, useSourceStr } from './strings'
 import type { PlatformBreakdownProps } from './types'
 import './sources.css'
 
-export function PlatformBreakdown({ slices, title, onPick, className }: PlatformBreakdownProps) {
+export function PlatformBreakdown({ slices, title, onPick, dataBadge, className }: PlatformBreakdownProps) {
   const { t, lang } = useSourceStr()
   const sorted = useMemo(() => [...slices].filter((s) => s.count > 0).sort((a, b) => b.count - a.count), [slices])
   const total = sorted.reduce((n, s) => n + s.count, 0)
@@ -39,15 +39,20 @@ export function PlatformBreakdown({ slices, title, onPick, className }: Platform
       <header className="dk-src-head">
         <div>
           <h3 className="dk-src-title">{title ?? t.breakdownTitle}</h3>
-          <p className="dk-src-cap">{fillStr(t.breakdownTotal, { n: total.toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB'), p: sorted.length })}</p>
+          <p className="dk-src-cap">{fillStr(t.breakdownTotal, {
+              n: total.toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB'),
+              p: sorted.length,
+              posts: lang === 'id' ? 'unggahan' : total === 1 ? 'post' : 'posts',
+              platforms: lang === 'id' || sorted.length === 1 ? 'platform' : 'platforms',
+            })}</p>
         </div>
-        <Badge>{t.simBadge}</Badge>
+        <Badge tone={dataBadge ? 'accent' : 'neutral'}>{dataBadge ?? t.simBadge}</Badge>
       </header>
       {total === 0 ? (
         <p className="dk-src-empty">{t.emptySources}</p>
       ) : (
         <div className="dk-src-break-body">
-          <Donut bare title={t.donutTitle} data={donut} size={128} source={t.simBadge} center={{ value: total.toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB'), label: t.colPosts }} className="dk-src-donut" />
+          <Donut bare title={t.donutTitle} data={donut} size={128} source={dataBadge ?? t.simBadge} center={{ value: total.toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB'), label: t.colPosts }} className="dk-src-donut" />
           <div className="dk-src-break-bars">
             <p className="dk-src-cap" id={capId}>
               {t.breakdownCaption}

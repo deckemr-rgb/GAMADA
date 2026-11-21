@@ -66,7 +66,7 @@ function drawGeo(geo: RegionGeo): Drawn {
   return out
 }
 
-export function IssueChoropleth({ regionId, counts, kecamatan, onSelect, unplaced = 0, className }: IssueChoroplethProps) {
+export function IssueChoropleth({ regionId, counts, kecamatan, onSelect, unplaced = 0, dataBadge, className }: IssueChoroplethProps) {
   const { t, lang } = useSourceStr()
   const [geo, setGeo] = useState<{ id: string; drawn: Drawn } | null>(null)
   const [failed, setFailed] = useState(false)
@@ -119,7 +119,7 @@ export function IssueChoropleth({ regionId, counts, kecamatan, onSelect, unplace
           <h3 className="dk-src-title">{t.mapTitle}</h3>
           <p className="dk-src-cap">{t.mapCaption}</p>
         </div>
-        <Badge>{t.simBadge}</Badge>
+        <Badge tone={dataBadge ? 'accent' : 'neutral'}>{dataBadge ?? t.simBadge}</Badge>
       </header>
       {list.length === 0 ? (
         <p className="dk-src-empty">{t.mapEmpty}</p>

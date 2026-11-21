@@ -34,6 +34,9 @@ export interface SourceTableProps {
   limit?: number
   /** data-testid / id prefix, so two tables on one page stay distinct */
   idPrefix?: string
+  /** the data badge text when the panel shows non-simulated data (e.g. "Data live · diperbarui 10.42", "Data uji");
+   *  default: "Data simulasi", or the live badge when a row is live */
+  dataBadge?: string
   className?: string
 }
 
@@ -51,6 +54,9 @@ export interface PlatformBreakdownProps {
   title?: string
   /** a platform chip was clicked (e.g. filter the source table) */
   onPick?: (p: Platform) => void
+  /** the data badge text when the panel shows non-simulated data (e.g. "Data live · diperbarui 10.42", "Data uji");
+   *  default: "Data simulasi", or the live badge when a row is live */
+  dataBadge?: string
   className?: string
 }
 
@@ -85,12 +91,18 @@ export interface IssueChoroplethProps {
   onSelect?: (kecamatanId: string) => void
   /** posts of the same set that name no kecamatan (said under the map, so the map never looks complete when it is not) */
   unplaced?: number
+  /** the data badge text when the panel shows non-simulated data (e.g. "Data live · diperbarui 10.42", "Data uji");
+   *  default: "Data simulasi", or the live badge when a row is live */
+  dataBadge?: string
   className?: string
 }
 
 export interface SourceHealthPanelProps {
   statuses: readonly SourceStatus[]
   now: Minutes
+  /** the data badge text when the panel shows non-simulated data (e.g. "Data live · diperbarui 10.42", "Data uji");
+   *  default: "Data simulasi", or the live badge when a row is live */
+  dataBadge?: string
   className?: string
 }
 

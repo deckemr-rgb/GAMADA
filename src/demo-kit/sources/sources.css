@@ -428,6 +428,10 @@ caption.dk-src-cap {
   .dk-src-grid.is-health .is-num {
     text-align: left;
   }
+  /* a status with an error or reason text takes the whole card width; as an auto column it squeezed the other cells */
+  .dk-src-grid.is-health td:has(> .dk-src-err) {
+    grid-column: 1 / -1;
+  }
   .dk-src-first {
     display: inline-block;
     margin: 0;

@@ -113,7 +113,7 @@ const ID = {
   photoPost: 'Unggahan foto',
   articlePost: 'Artikel',
   videoPost: 'Video',
-  breakdownTotal: '{n} unggahan dari {p} platform',
+  breakdownTotal: '{n} {posts} dari {p} {platforms}',
   donutTitle: 'Porsi volume per platform',
   donutOther: 'Lainnya',
   breakdownPick: '{row}. Saring tabel sumber ke {p}',
@@ -251,7 +251,7 @@ const EN: SourceStrings = {
   photoPost: 'Photo post',
   articlePost: 'Article',
   videoPost: 'Video',
-  breakdownTotal: '{n} posts from {p} platforms',
+  breakdownTotal: '{n} {posts} from {p} {platforms}',
   donutTitle: 'Share of volume per platform',
   donutOther: 'Other',
   breakdownPick: '{row}. Filter the source table to {p}',
@@ -317,6 +317,7 @@ export const HEALTH_LABEL: Record<SourceHealth, Bi> = {
   lambat: { id: 'Lambat', en: 'Slow' },
   gangguan: { id: 'Gangguan', en: 'Degraded' },
   mati: { id: 'Mati', en: 'Down' },
+  menunggu: { id: 'Menunggu', en: 'Waiting' },
 }
 
 export const STEP_LABEL: Record<EvidenceStepKind, Bi> = {

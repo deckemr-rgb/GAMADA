@@ -1196,3 +1196,22 @@ Tailwind arbitrary variant matched in `tests/e2e/tahap7/inp.spec.ts`, not from t
   `brandRows`, `brandSlices`), lazy `SourcesSheet.tsx` via `loadSources()` in `loaders.ts`.
 - **Overlay fix (`ui/Overlay.tsx` `usePresence`):** a Modal or Drawer reopened while its exit animation runs stays open
   (a generation counter guards the pending unmount).
+
+## Tahap 12 (2026-11-21): Radar Isu Live (plan `docs/build/tahap12-plan.md`, lane contract `docs/build/tahap12-contract.md`)
+- **The collector is server code**, not kit: `server/ai-proxy/src/collect/` (Node/Docker entry only, `node:sqlite`).
+  Serverless entries answer `/api/radar/health` with `{radar:false}`; the client then stays on Simulasi.
+- **World types:** `SourceHealth` gains `'menunggu'` (a live source not called yet). It is never a disruption: the
+  health summary does not count it and `radar-isu/live/map.ts allSourcesDown()` ignores it. The simulation never
+  produces it. `HEALTH_LABEL.menunggu` = "Menunggu" / "Waiting" (`sources/strings.ts`), badge tone neutral.
+- **Source panels: `dataBadge?: string`** on `SourceTable`, `PlatformBreakdown`, `IssueChoropleth` and
+  `SourceHealthPanel` (`sources/types.ts`). When given, it replaces the panel badge (and the donut source line), so a
+  live screen never says "Data simulasi": Radar Isu Live passes "Data live · diperbarui HH.MM" or, in mock mode,
+  "Data uji" / "Test data". Without it the panels behave as in Tahap 11 (SourceTable / SourceHealthPanel still switch
+  to the live badge when a row has `origin: 'live'`).
+- **Radar Isu live client** (`src/demos/radar-isu/live/`, lazy; the first load holds only `probe.ts`, `gate.ts` and
+  `badge.css`): it maps the wire types to the Tahap 11 `Mention` / `Story` / `HoaxAlert` / `SourceStatus` with
+  `origin: 'live'` and renders the SAME kit panels. "Buka sumber" on a live row opens `LivePreview` (one real external
+  link, `rel="noopener noreferrer nofollow"`), never `SimSourcePreview`. The probe never runs on a sub-path build
+  (GitHub Pages) or inside the guided tour (`?world=tour`).
+- Frame-bar badge on phones (≤ 640 px): the badge row sits under the address bar (`live/badge.css`), so the whole text
+  is readable; the tahap12 e2e asserts `scrollWidth <= clientWidth` at 375 and 768.

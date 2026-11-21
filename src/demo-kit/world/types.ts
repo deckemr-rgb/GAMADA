@@ -392,7 +392,8 @@ export interface SourceQuote {
 }
 
 /** Health of one collection source (the panel that replaced the "dipindai N unggahan" counter). */
-export type SourceHealth = 'ok' | 'lambat' | 'gangguan' | 'mati'
+/** 'menunggu' = a live source that has not been called yet (no result to judge; never counted as a disruption) */
+export type SourceHealth = 'ok' | 'lambat' | 'gangguan' | 'mati' | 'menunggu'
 export interface SourceStatus {
   /** 'src-<platform>' or 'src-cek-fakta' */
   id: string

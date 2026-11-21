@@ -41,7 +41,7 @@ function Engagement({ r, t, lang }: { r: SourceRow; t: SourceStrings; lang: 'id'
   )
 }
 
-export function SourceTable({ rows, caption, captionKind = 'story', now, onOpen, initialPlatform = 'all', initialSort = 'newest', limit = 8, idPrefix = 'src', className }: SourceTableProps) {
+export function SourceTable({ rows, caption, captionKind = 'story', now, onOpen, initialPlatform = 'all', initialSort = 'newest', limit = 8, idPrefix = 'src', dataBadge, className }: SourceTableProps) {
   const { t, lang } = useSourceStr()
   const [platform, setPlatform] = useState<Platform | 'all'>(initialPlatform)
   const [sort, setSort] = useState<SourceSort>(initialSort)
@@ -77,7 +77,7 @@ export function SourceTable({ rows, caption, captionKind = 'story', now, onOpen,
         <h3 id={`${idPrefix}-title`} className="dk-src-title">
           {t.tableTitle}
         </h3>
-        <Badge>{visible.some((r) => r.origin === 'live') ? fillStr(t.liveBadge, { t: clockWib(now, lang) }) : t.simBadge}</Badge>
+        <Badge>{dataBadge ?? (visible.some((r) => r.origin === 'live') ? fillStr(t.liveBadge, { t: clockWib(now, lang) }) : t.simBadge)}</Badge>
       </header>
       <div className="dk-src-tools">
         <div className="dk-src-chips" role="group" aria-label={t.filterPlatform}>
