@@ -59,7 +59,7 @@ export default function AssignDialog({ agentId, callId, keys, onClose, onDone }:
           <Button variant="ghost" onClick={onClose}>
             {L.cancel}
           </Button>
-          <Button variant="primary" icon="send" onClick={send} disabled={!distinct} aria-describedby={distinct ? undefined : 'jj-assign-dup'}>
+          <Button variant="primary" icon="send" data-jj="assign-send" onClick={send} disabled={!distinct} aria-describedby={distinct ? undefined : 'jj-assign-dup'}>
             {L.send}
           </Button>
         </>

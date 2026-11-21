@@ -2,9 +2,26 @@
  * demos/kenal-mitra/model.ts — shared, tiny helpers of the product (first load): tabs, roles, focus routing, the case
  * lists per lane, the lender of the bank role and the "Tanya alasan" context store the lazy tabs fill.
  */
-import type { VerificationRequest, WorldState } from '../../demo-kit/world'
+import { world, type VerificationRequest, type WorldState } from '../../demo-kit/world'
 
 export const SLUG = 'kenal-mitra' as const
+
+/**
+ * per-page progress kept across tab switches (the customer's phone steps, how far a KYB case was read), one map per
+ * world scope: a story run (scope 'story', always a fresh world) starts empty and never leaks into the visitor's cases
+ */
+export function scopedProgress<T>(): () => Map<string, T> {
+  const maps = new Map<string, Map<string, T>>()
+  let last = ''
+  return () => {
+    const sc = world.scope()
+    if (sc === 'story' && last !== 'story') maps.delete('story')
+    last = sc
+    let m = maps.get(sc)
+    if (!m) maps.set(sc, (m = new Map()))
+    return m
+  }
+}
 export type KmTab = 'antrian' | 'kyc' | 'kyb' | 'cv' | 'minta' | 'hasil'
 export type KmRole = 'analis' | 'bank'
 export type Lane = VerificationRequest['kind']

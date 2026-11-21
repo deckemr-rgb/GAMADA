@@ -10,9 +10,10 @@ import { Link } from 'react-router'
 import { Badge, Button, Chip, Icon, Score, Skeleton } from '../../demo-kit/ui'
 import { usePlayback, mmss } from '../../demo-kit/media'
 import { demoHref, useShell } from '../../demo-kit/shell'
-import { emit, fmtRp, hhmm, rows, useClock, useSession, useWorld, world, type Criteria, type CriterionKey } from '../../demo-kit/world'
+import { emit, fmtRp, hashString, hhmm, rows, useClock, useSession, useWorld, world, type Criteria, type CriterionKey } from '../../demo-kit/world'
 import { CALL_CRITERIA, CALL_FLAG, CALL_WEIGHTS, CRITERIA_KEYS, PRAPESAN_CLIP, callScore, weakest } from '../../demo-kit/world/usaha-pintar'
 import { DEMO_READY } from '../registry'
+import { DEMO_MOTION } from '../../lib/motion'
 import { buildClip, criteriaFromTags, flagsFor, useClipLib, type Moment } from './clips'
 import { WaveMoments } from './WaveMoments'
 import { Transcript } from './Transcript'
@@ -29,6 +30,8 @@ export interface DetailProps {
 }
 
 const EMPTY: never[] = []
+/** a stable masked customer number per call ("0812-••••-417"): the real number never reaches the QA screen */
+const maskedNo = (id: string) => `08${12 + (hashString(id) % 8)}-••••-${String(hashString(`${id}#`) % 1000).padStart(3, '0')}`
 const keep = () => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('controls') === 'all' ? '&controls=all' : '')
 
 export default function Detail({ callId, supervisor, sm, seekDanger = 0, onAssign, onAssignIntent }: DetailProps) {
@@ -268,7 +271,15 @@ export default function Detail({ callId, supervisor, sm, seekDanger = 0, onAssig
             t={t}
             lang={lang}
           />
-          <p className="dk-jj-faint">{t.clipOf(mmss(clip.duration), call.durationSec ? mmss(call.durationSec) : '—')}</p>
+          <p className="dk-jj-recmeta" data-jj="rec-meta">
+            <span>
+              <Icon name={call.channel === 'wa' ? 'chat' : 'mic'} size={14} /> <b>{call.channel === 'wa' ? t.recWa : t.recTel}</b> · {t.clipOf(mmss(clip.duration), call.durationSec ? mmss(call.durationSec) : '—')}
+            </span>
+            <span className="dk-num">{t.recNo(maskedNo(call.id))}</span>
+            <span>
+              <Icon name="shield" size={14} /> {t.recConsent} · <i>{t.recSim}</i>
+            </span>
+          </p>
           <div className="dk-jj-dgrid">
             <Transcript clip={clip} current={state.seg} wa={call.channel === 'wa'} agent={agent?.name ?? ''} customer={cust.name} onLine={(i) => goLine(i)} t={t} lang={lang} />
             <section className="dk-jj-crit" aria-label={t.criteria}>
@@ -281,7 +292,7 @@ export default function Detail({ callId, supervisor, sm, seekDanger = 0, onAssig
                   const line = ev !== null ? clip.lines[ev] : null
                   const miss = line?.tags.some((g) => g.k === k && !g.ok)
                   return (
-                    <li key={k} className="dk-jj-bar" style={{ animationDelay: `${i * 60}ms` }}>
+                    <li key={k} className="dk-jj-bar" style={{ animationDelay: `${i * DEMO_MOTION['juara-jualan'].barStaggerMs}ms` }}>
                       <span className="dk-jj-bar-h">
                         <span>
                           {CALL_CRITERIA[k][lang]} <span className="dk-jj-faint">×{CALL_WEIGHTS[k]}</span>

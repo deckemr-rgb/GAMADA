@@ -4,10 +4,13 @@
  * ONLY the consented scopes' data (others "Tidak dibagikan pemilik"), and the decision: "Setujui" (MoneyInput ≤
  * requested) ⇒ `loan.approved` + the approval stamp flying to the owner mirror · "Tolak" (3 reasons) ⇒
  * `loan.rejected` · "Minta verifikasi KYB" (unverified only) ⇒ `verification.requested`. "Ringkas pengajuan" opens
- * the AI brief (lazy).
+ * the AI brief (lazy). "Foto tempat usaha": the shop front the owner sent with the application (SimPhoto, AI
+ * illustration with the SIMULASI chip and a time · place chip; a drawn shop front offline), checked against KYB.
  */
 import { Suspense, lazy, useRef, useState } from 'react'
 import { BizBadges, Button, Drawer, Icon, MoneyInput, Select, StatusChip, flyBetween } from '../../demo-kit/ui'
+import { SimPhoto } from '../../demo-kit/media/SimPhoto'
+import { DEMO_MOTION } from '../../lib/motion'
 import { emit, useWorld, type Bi, type ConsentScope, type WorldState } from '../../demo-kit/world'
 import { CONSENT_SCOPE, LOAN_STATUS, SCORE_BANDS, bandOf, badgesOf, installment, loanAdvice, loanOffer, netProfitAvg, omzetByMonth } from '../../demo-kit/world/pasar-daerah'
 import { SCOPES } from './ConsentCard'
@@ -65,6 +68,11 @@ const S = {
     approvedLine: (v: string, i: string) => `Disetujui ${v} · cicilan ${i}/bulan`,
     note: 'Disetujui analis kredit koperasi (simulasi)',
     fair: 'Nilai dari data usaha, bukan dari identitas pemilik. Keputusan tetap di koperasi.',
+    photo: 'Foto tempat usaha',
+    photoFrom: 'Dikirim pemilik bersama pengajuan',
+    photoKyb: 'Lokasi cocok dengan verifikasi KYB di Kenal Mitra',
+    photoNoKyb: 'Belum dicocokkan di lapangan: minta verifikasi KYB',
+    photoAlt: (n: string) => `Foto depan tempat usaha ${n} (ilustrasi AI, simulasi)`,
   },
   en: {
     eyebrow: (l: string) => `${l} · working-capital application · simulated`,
@@ -106,6 +114,11 @@ const S = {
     approvedLine: (v: string, i: string) => `Approved ${v} · instalment ${i}/month`,
     note: 'Approved by the cooperative credit analyst (simulated)',
     fair: 'Judged on business data, not on who the owner is. The cooperative decides.',
+    photo: 'Business premises photo',
+    photoFrom: 'Sent by the owner with the application',
+    photoKyb: 'Location matches the KYB check in Kenal Mitra',
+    photoNoKyb: 'Not checked on site yet: request a KYB check',
+    photoAlt: (n: string) => `Front of ${n} (AI illustration, simulated)`,
   },
 }
 type L = (typeof S)['id']
@@ -172,7 +185,7 @@ function Body({ L, lang, loanId }: { L: L; lang: 'id' | 'en'; loanId: string }) 
     if (amtReason || amt === null) return
     emit('loan.approved', { loanId, amount: amt, note: { id: S.id.note, en: S.en.note } }, SLUG)
     setStamp(true)
-    requestAnimationFrame(() => void flyBetween(stampRef.current, document.querySelector('[data-ru="mirror"]'), { duration: 0.7 }))
+    requestAnimationFrame(() => void flyBetween(stampRef.current, document.querySelector('[data-ru="mirror"]'), { duration: DEMO_MOTION['rapor-usaha'].stampFly }))
   }
   const decidedInst = loan.decidedAmount && loan.decidedAmount !== loan.amount ? installment(loan.decidedAmount, rate, loan.tenorMonths) : inst
   return (
@@ -238,6 +251,20 @@ function Body({ L, lang, loanId }: { L: L; lang: 'id' | 'en'; loanId: string }) 
           })}
         </ul>
       </section>
+      <section aria-labelledby="dk-ru-bd-photo" className="dk-ru-bd-photo" data-ru="bd-photo">
+        <h3 id="dk-ru-bd-photo">{L.photo}</h3>
+        <SimPhoto
+          id="ru-tempat-usaha"
+          fallback={<ShopFront label={L.photoAlt(b.name)} />}
+          alt={L.photoAlt(b.name)}
+          aspect={16 / 10}
+          exif={{ at: timeText(loan.at, lang), place: `Kec. ${s.region.kecamatan.find((k) => k.id === b.kecamatanId)?.name ?? ''}` }}
+          sizes="(max-width: 640px) 92vw, 480px"
+        />
+        <p className="dk-ru-muted">
+          {L.photoFrom} · <span className={b.verified ? 'dk-ru-photo-ok' : 'dk-ru-photo-warn'}>{b.verified ? L.photoKyb : L.photoNoKyb}</span>
+        </p>
+      </section>
       <section aria-labelledby="dk-ru-bd-dec" className="dk-ru-decide">
         <h3 id="dk-ru-bd-dec">{L.decide}</h3>
         {loan.status === 'diajukan' ? (
@@ -294,5 +321,23 @@ function Body({ L, lang, loanId }: { L: L; lang: 'id' | 'en'; loanId: string }) 
       )}
       <p className="dk-ru-fine">{L.fair}</p>
     </div>
+  )
+}
+
+/** the offline / loading stand-in of the premises photo: a drawn shop front with a rolling door, no sign */
+function ShopFront({ label }: { label: string }) {
+  return (
+    <svg viewBox="0 0 320 200" role="img" aria-label={label} className="dk-ru-shopart">
+      <rect width="320" height="200" fill="#d9d4c7" />
+      <rect y="150" width="320" height="50" fill="#9c9486" />
+      <polygon points="40,52 280,52 300,70 20,70" fill="#8a5a3c" />
+      <rect x="40" y="70" width="240" height="80" fill="#efe9dc" />
+      <rect x="62" y="80" width="120" height="70" fill="#b8bcc0" />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <rect key={i} x="62" y={84 + i * 9.5} width="120" height="2" fill="#9aa0a6" />
+      ))}
+      <rect x="200" y="84" width="60" height="40" fill="#7c8f9c" />
+      <rect x="200" y="128" width="60" height="22" fill="#6b5a4a" />
+    </svg>
   )
 }

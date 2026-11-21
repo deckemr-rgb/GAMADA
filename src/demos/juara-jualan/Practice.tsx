@@ -198,7 +198,7 @@ export default function Practice({ industry, agentId, coachingId, fixedAgent }: 
           </ul>
         </section>
       )}
-      <div className="dk-jj-chat">
+      <div className="dk-jj-chat" data-good-chip={chips.findIndex((c) => c.q === 'good') + 1 || undefined}>
         <ChatThread
           label={{ id: S.id.label, en: S.en.label }}
           messages={msgs}

@@ -117,6 +117,8 @@ const id = {
     pinPhoto: 'GPS foto lokasi',
     ring: 'Lingkar 1 km dari alamat NIB',
     mapLoading: 'Memuat peta…',
+    sitePhoto: 'Foto lokasi kiriman pemohon',
+    sitePhotoNote: (far: boolean): string => (far ? 'GPS di foto jauh dari alamat NIB: perlu kunjungan petugas.' : 'GPS di foto cocok dengan alamat NIB.'),
   },
   cv: {
     opening: 'Lowongan',
@@ -301,6 +303,8 @@ const en: CaseStr = {
     pinPhoto: 'Site photo GPS',
     ring: '1 km ring around the NIB address',
     mapLoading: 'Loading the map…',
+    sitePhoto: 'Site photo sent by the applicant',
+    sitePhotoNote: (far: boolean) => (far ? 'The photo GPS is far from the NIB address: a field visit is needed.' : 'The photo GPS matches the NIB address.'),
   },
   cv: {
     opening: 'Opening',

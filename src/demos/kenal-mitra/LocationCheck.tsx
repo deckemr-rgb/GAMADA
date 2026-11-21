@@ -1,10 +1,13 @@
 /**
  * LocationCheck (lazy, after "Cek lokasi") — the NIB address pin and the site photo's GPS pin on the real desa
- * boundaries (MapView + desa layer), a 1 km ring around the NIB address and the distance label (kybCase().distanceKm).
- * The map kit and the desa JSON are fetched only here (after the action).
+ * boundaries (MapView + desa layer), a 1 km ring around the NIB address and the distance label (kybCase().distanceKm),
+ * then the site photo itself (SimPhoto: AI illustration with the SIMULASI chip and an EXIF-style time · place · GPS
+ * chip; the KYB specimen drawing is its offline fallback). The map kit, the desa JSON and the photo are fetched only
+ * here (after the action).
  */
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, type ReactNode } from 'react'
 import { MapView } from '../../demo-kit/map'
+import { SimPhoto } from '../../demo-kit/media/SimPhoto'
 import type { LngLat, MapLayer, MapViewHandle } from '../../demo-kit/map'
 
 /** a closed ring of `r` km around `c` (64 points) */
@@ -25,13 +28,15 @@ interface RawMap {
   getLayer(id: string): unknown
 }
 
-export default function LocationCheck({ regionId, nib, photo, distanceKm, far, labels }: {
+export default function LocationCheck({ regionId, nib, photo, distanceKm, far, labels, site }: {
   regionId: string
   nib: LngLat
   photo: LngLat
   distanceKm: number
   far: boolean
   labels: { title: string; pinNib: string; pinPhoto: string; ring: string; distance: string; verdict: string }
+  /** the site photo: manifest id, the specimen drawing as fallback, the EXIF-style chip and its caption */
+  site?: { id: string; fallback: ReactNode; at: string; place: string; title: string; note: string }
 }) {
   const layers = useMemo<MapLayer[]>(
     () => [
@@ -75,6 +80,15 @@ export default function LocationCheck({ regionId, nib, photo, distanceKm, far, l
         <span>{labels.verdict}</span>
         <span className="dk-km-muted">{labels.ring}</span>
       </figcaption>
+      {site && (
+        <div className={`dk-km-site${far ? ' is-far' : ''}`} data-km="site-photo">
+          <SimPhoto id={site.id} fallback={site.fallback} aspect={4 / 3} exif={{ at: site.at, place: site.place }} sizes="(max-width: 640px) 92vw, 360px" />
+          <p>
+            <b>{site.title}</b>
+            <span>{site.note}</span>
+          </p>
+        </div>
+      )}
     </figure>
   )
 }

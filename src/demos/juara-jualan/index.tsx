@@ -62,7 +62,7 @@ function defaultAgent(s: WorldState, ind: Industry): string | null {
 const AUTOPLAY_KEY = 'gamada:jj:autoplay'
 function useAutoplay(ready: boolean, present: boolean) {
   useEffect(() => {
-    if (!ready || present || motionMode() !== 'full' || qs().get('e2e') === '1') return
+    if (!ready || present || motionMode() !== 'full' || qs().get('e2e') === '1' || world.scope() === 'story') return
     try {
       if (window.sessionStorage.getItem(AUTOPLAY_KEY) === '1') return
     } catch {

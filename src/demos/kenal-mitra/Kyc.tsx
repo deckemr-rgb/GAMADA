@@ -14,11 +14,12 @@ import { useCamera } from '../../demo-kit/media'
 import { demoHref, useShell } from '../../demo-kit/shell'
 import { SplitStage } from '../../demo-kit/shell/SplitStage'
 import { Button, Icon, Segmented, Stepper, motionMode } from '../../demo-kit/ui'
+import { DEMO_MOTION } from '../../lib/motion'
 import { Gauge } from '../../demo-kit/viz'
 import { clock, emit, shallowEqual, useClock, useSession, useWorld, WORLD, type VerificationRequest } from '../../demo-kit/world'
 import { kycInputOf, kycRisk, verificationOf } from '../../demo-kit/world/usaha-pintar'
 import { CaseList } from './CaseList'
-import { afterPaint, casesOf, clockText, reasonCtx, SLUG, type ReasonCheck } from './model'
+import { afterPaint, casesOf, clockText, reasonCtx, scopedProgress, SLUG, type ReasonCheck } from './model'
 import { useCaseStr } from './strings-case'
 
 const LivenessLoad = () => import('./LivenessFace')
@@ -29,7 +30,7 @@ const Panel = memo(ExtractPanel)
 type Step = 'form' | 'ktp' | 'selfie' | 'liveness' | 'sent'
 const STEP_I: Record<Step, number> = { form: 0, ktp: 1, selfie: 2, liveness: 3, sent: 5 }
 /** per KTP document: where the customer is in the app (kept across tab switches for this page session) */
-const flows = new Map<string, { step: Step; sentAt: number | null; ktpTaken: boolean; liveOk: boolean }>()
+const flowsOf = scopedProgress<{ step: Step; sentAt: number | null; ktpTaken: boolean; liveOk: boolean }>()
 const PERSON: Record<string, { p: KtpPerson; shownBirth: string }> = {
   'ktp-joko': { p: JOKO, shownBirth: JOKO.birth },
   'ktp-siti-edit': { p: SITI, shownBirth: '1986-03-14' },
@@ -89,10 +90,10 @@ function KycCase({ req }: { req: VerificationRequest }) {
 
   /* ---------------------------------------------------------------- the customer's phone */
   const seeded = req.at < WORLD.clockStart || req.status === 'selesai'
-  const [flow, setFlowState] = useState(() => flows.get(req.subjectId) ?? { step: (seeded ? 'sent' : 'form') as Step, sentAt: null, ktpTaken: false, liveOk: seeded })
+  const [flow, setFlowState] = useState(() => flowsOf().get(req.subjectId) ?? { step: (seeded ? 'sent' : 'form') as Step, sentAt: null, ktpTaken: false, liveOk: seeded })
   const setFlow = useCallback(
     (f: typeof flow) => {
-      flows.set(req.subjectId, f)
+      flowsOf().set(req.subjectId, f)
       setFlowState(f)
     },
     [req.subjectId],
@@ -103,7 +104,7 @@ function KycCase({ req }: { req: VerificationRequest }) {
   const timers = useRef<number[]>([])
   useEffect(() => () => timers.current.forEach((x) => window.clearTimeout(x)), [])
   const runLiveness = useCallback(() => {
-    const total = motionMode() === 'static' ? 600 : 4000
+    const total = motionMode() === 'static' ? 600 : DEMO_MOTION['kenal-mitra'].livenessMs
     setLive({ phase: 'blink', p: 0 })
     timers.current.push(window.setTimeout(() => setLive({ phase: 'blink', p: 0.5 }), 30))
     timers.current.push(window.setTimeout(() => setLive({ phase: 'turn', p: 1 }), total / 2))
@@ -111,7 +112,7 @@ function KycCase({ req }: { req: VerificationRequest }) {
       window.setTimeout(() => {
         setLive({ phase: 'done', p: 1 })
         cam.stop()
-        setFlow({ ...(flows.get(req.subjectId) ?? flow), step: 'liveness', liveOk: true })
+        setFlow({ ...(flowsOf().get(req.subjectId) ?? flow), step: 'liveness', liveOk: true })
       }, total),
     )
   }, [cam, flow, req.subjectId, setFlow])

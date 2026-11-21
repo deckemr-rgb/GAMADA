@@ -9,7 +9,7 @@ import { Suspense, lazy, memo, useEffect, useLayoutEffect, useMemo, useRef, useS
 import { useShell } from '../../demo-kit/shell'
 import { Button, Drawer, Icon, flashNewRow, motionMode } from '../../demo-kit/ui'
 import { Dial } from './Dial'
-import { useWorld, type ScoreFactor, type WorldState } from '../../demo-kit/world'
+import { useWorld, world, type ScoreFactor, type WorldState } from '../../demo-kit/world'
 import { SCORE_BANDS, SCORE_FACTOR, type RaporFactor, type ScoreAction } from '../../demo-kit/world/pasar-daerah'
 import type { ProductSlug } from '../../content/products'
 import { FactorWaterfall } from './FactorWaterfall'
@@ -161,17 +161,19 @@ function useLang(): [L, Lang] {
   return [S[lang], lang]
 }
 
-/** the shop's score when this page session first showed it, for "sejak awal sesi" */
-let sessionStart: number | null = null
+/** the shop's score when this page session first showed it, for "sejak awal sesi" (per world scope: a story always
+ *  starts from the same fresh world, and the visitor's start never moves because of it) */
+const sessionStart: Record<string, number> = {}
 const sg = (d: number) => `${d > 0 ? '+' : '−'}${Math.abs(d)}`
 
 const DialCard = memo(function DialCard({ L, lang, score, band, delta, prevMonth, history, onTrend }: { L: L; lang: Lang; score: number; band: number; delta: number; prevMonth: string; history: { month: string; score: number }[]; onTrend: () => void }) {
   const last = useRef(score)
-  sessionStart ??= score
+  const scope = world.scope()
+  sessionStart[scope] ??= score
   const [said, setSaid] = useState('')
   useEffect(() => {
     if (score !== last.current) {
-      setSaid(L.live(score, score - (sessionStart ?? score), score - last.current))
+      setSaid(L.live(score, score - (sessionStart[scope] ?? score), score - last.current))
       last.current = score
     }
   }, [score, L])

@@ -508,6 +508,44 @@
   border-bottom: 1px solid var(--dk-line);
   font: 500 var(--dk-t13) var(--dk-font);
 }
+/* tab / role switch: the new panel fades in (token timing, opacity + transform only) */
+.dk-ru-fade {
+  display: grid;
+  gap: 14px;
+  animation: dk-ru-fade var(--dur-panel) var(--ease-out) both;
+}
+@keyframes dk-ru-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.dk-ru-bd-photo {
+  display: grid;
+  gap: 6px;
+}
+.dk-ru-bd-photo > p {
+  margin: 0;
+}
+.dk-ru-photo-ok {
+  color: var(--dk-pos);
+}
+.dk-ru-photo-warn {
+  color: var(--dk-warn-ink);
+}
+.dk-ru-shopart {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dk-ru-fade.is-still {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-ru-fade {
+    animation: none;
+  }
+}
 .dk-ru-bd h3 {
   margin: 0;
   font: 650 var(--dk-t14) var(--dk-font);

@@ -97,7 +97,7 @@ export default function AgentHome({ agentId, onPractice, onCalls }: AgentHomePro
               <p className="dk-jj-faint">{L.base(c.baseline)}</p>
               {c.status !== 'selesai' && (
                 <div className="dk-jj-card-a">
-                  <Button size="sm" variant="primary" icon="mic" onClick={() => onPractice(agentId, c.id)}>
+                  <Button size="sm" variant="primary" icon="mic" data-jj="practice" onClick={() => onPractice(agentId, c.id)}>
                     {L.practice}
                   </Button>
                 </div>

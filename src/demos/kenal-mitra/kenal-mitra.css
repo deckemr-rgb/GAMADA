@@ -892,6 +892,30 @@ p.dk-km-done > svg {
 .dk-km-map figcaption.is-near b {
   color: var(--dk-pos);
 }
+.dk-km-site {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  margin-top: 4px;
+}
+.dk-km-site > p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font: var(--dk-t13) var(--dk-font);
+}
+.dk-km-site > p span {
+  color: var(--dk-muted);
+}
+.dk-km-site.is-far > p span {
+  color: var(--dk-danger-ink);
+}
+@media (max-width: 639px) {
+  .dk-km-site {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .dk-km-score {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

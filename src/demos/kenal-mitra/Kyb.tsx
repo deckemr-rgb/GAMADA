@@ -10,13 +10,14 @@ import { DocArt, DocViewer, DispositionStamp, simulateExtract, type SampleDoc } 
 import { kybSpecimens, type KybSubject } from '../../demo-kit/docs/samples/permits'
 import { preloadNow, useShell } from '../../demo-kit/shell'
 import { Button, Icon, motionMode } from '../../demo-kit/ui'
+import { DEMO_MOTION } from '../../lib/motion'
 import { Gauge } from '../../demo-kit/viz'
 import { emit, shallowEqual, useClock, useSession, useWorld, type VerificationRequest } from '../../demo-kit/world'
 import { KYB_RULE, catalogPreview, kecName, kybCase, vendorProfile, verificationOf } from '../../demo-kit/world/usaha-pintar'
 import { CaseList } from './CaseList'
 import { CatalogPreview } from './CatalogPreview'
 import { KybChecks } from './KybChecks'
-import { afterPaint, casesOf, clockText, reasonCtx, SLUG, type ReasonCheck } from './model'
+import { afterPaint, casesOf, clockText, reasonCtx, scopedProgress, SLUG, type ReasonCheck } from './model'
 import { useCaseStr } from './strings-case'
 
 const loadMap = () => import('./LocationCheck')
@@ -24,7 +25,7 @@ const LocationCheck = lazy(loadMap)
 const Viewer = memo(DocViewer)
 type Kind = 'nib' | 'npwp' | 'akta' | 'lokasi'
 /** per business: how far the analyst got (kept across tab switches for this page session) */
-const runs = new Map<string, { read: boolean; map: boolean }>()
+const runsOf = scopedProgress<{ read: boolean; map: boolean }>()
 const ids = (a: VerificationRequest[]) => a.map((r) => `${r.id}:${r.status}:${r.priority ? 1 : 0}`).join('|')
 
 export default function Kyb({ caseId, focusKey, onCase, onGoKyc }: { caseId: string | null; focusKey: number; onCase: (id: string) => void; onGoKyc: (requestId: string | null) => void }) {
@@ -105,14 +106,14 @@ function KybCase({ req, onGoKyc }: { req: VerificationRequest; onGoKyc: (request
     return kc.docs.map((d) => ({ kind: d.kind as Kind, doc: (d.kind === 'akta' ? sp.akta : sp[d.kind as 'nib' | 'npwp' | 'lokasi'])! })).filter((x) => !!x.doc)
   }, [kc, prof, biz, kecOfBiz])
 
-  const saved = runs.get(bizId) ?? { read: !!verdict, map: !!verdict }
+  const saved = runsOf().get(bizId) ?? { read: !!verdict, map: !!verdict }
   const [read, setRead] = useState(saved.read)
   const [mapOn, setMapOn] = useState(saved.map)
   const [reading, setReading] = useState<number | null>(null)
   const [view, setView] = useState(0)
   const [active, setActive] = useState<string | null>(null)
   useEffect(() => {
-    runs.set(bizId, { read, map: mapOn })
+    runsOf().set(bizId, { read, map: mapOn })
   }, [bizId, read, mapOn])
   const timers = useRef<number[]>([])
   useEffect(() => () => timers.current.forEach((x) => window.clearTimeout(x)), [])
@@ -121,7 +122,7 @@ function KybCase({ req, onGoKyc }: { req: VerificationRequest; onGoKyc: (request
     timers.current = []
     setRead(false)
     const n = docs.length || 1
-    const step = motionMode() === 'static' ? 120 : Math.floor(2400 / n)
+    const step = motionMode() === 'static' ? 120 : Math.floor(DEMO_MOTION['kenal-mitra'].kybReadMs / n)
     for (let i = 0; i < n; i++)
       timers.current.push(
         window.setTimeout(() => {
@@ -139,6 +140,7 @@ function KybCase({ req, onGoKyc }: { req: VerificationRequest; onGoKyc: (request
     preloadNow(loadMap)
   }
   const cur = docs[view] ?? docs[0]
+  const lokasi = docs.find((d) => d.kind === 'lokasi')?.doc ?? null
   const extracted = useMemo(() => (cur && reading !== null ? simulateExtract(cur.doc, { lang }) : null), [cur, reading, lang])
 
   const ready = read && mapOn
@@ -254,6 +256,15 @@ function KybCase({ req, onGoKyc }: { req: VerificationRequest; onGoKyc: (request
                 distanceKm={kc.distanceKm}
                 far={far}
                 labels={{ title: k.mapTitle, pinNib: k.pinNib(biz.name), pinPhoto: `${k.pinPhoto} · Kec. ${photoKec}`, ring: k.ring, distance: k.distance(km), verdict: far ? k.far : k.near }}
+                site={{
+                  // a food home business shows its kitchen, a supplier its stock room
+                  id: biz.supplies.some((x) => /pangan|makan|tempe|kue|kuliner|food/i.test(x)) ? 'km-lokasi-usaha' : 'km-gudang',
+                  fallback: lokasi ? <DocArt doc={lokasi} label={lokasi.title[lang]} /> : null,
+                  at: clockText(req.at, lang),
+                  place: `Kec. ${photoKec} · ${kc.gps.photo[1].toFixed(4)}, ${kc.gps.photo[0].toFixed(4)}`,
+                  title: k.sitePhoto,
+                  note: k.sitePhotoNote(far),
+                }}
               />
             </Suspense>
           )}

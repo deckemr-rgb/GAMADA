@@ -38,7 +38,7 @@ const LOADER: Partial<Record<KmTab, () => Promise<unknown>>> = { kyc: loadKyc, k
 const AUTOPLAY_KEY = 'gamada:km:autoplay'
 function useAutoplay(present: boolean) {
   useEffect(() => {
-    if (present || motionMode() !== 'full') return
+    if (present || motionMode() !== 'full' || world.scope() === 'story') return
     const q = new URLSearchParams(window.location.search)
     if (q.get('e2e') === '1' && q.get('autoplay') !== '1') return
     try {

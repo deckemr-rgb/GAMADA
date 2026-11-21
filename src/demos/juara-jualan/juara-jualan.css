@@ -392,6 +392,23 @@
   font: 600 var(--dk-t12) var(--dk-font);
   white-space: nowrap;
 }
+.dk-jj-recmeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--dk-faint);
+  font: 500 var(--dk-t12) var(--dk-font);
+}
+.dk-jj-recmeta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+.dk-jj-recmeta b {
+  color: var(--dk-muted);
+}
 .dk-jj-player-sub {
   display: flex;
   flex-wrap: wrap;
@@ -534,7 +551,7 @@
   gap: 4px;
 }
 .dk-jj-bars.is-fresh .dk-jj-bar {
-  animation: dk-jj-drop 320ms both cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: dk-jj-drop var(--dur-panel) both var(--ease-out);
 }
 @keyframes dk-jj-drop {
   from {
@@ -571,7 +588,7 @@
   height: 100%;
   background: var(--dk-accent);
   transform-origin: 0 50%;
-  transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform var(--dur-screen) var(--ease-out);
 }
 .dk-jj-fill.is-low {
   background: var(--dk-danger);

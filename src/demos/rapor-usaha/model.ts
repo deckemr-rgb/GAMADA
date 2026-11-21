@@ -106,7 +106,15 @@ export interface Ui {
   /** Tanya skor / Ringkas drawer */
   ask: boolean
 }
-let ui: Ui = { factor: null, review: false, loan: null, flash: null, seg: 'menunggu', ask: false }
+const UI0: Ui = { factor: null, review: false, loan: null, flash: null, seg: 'menunggu', ask: false }
+let ui: Ui = UI0
+/** the world scope the UI store belongs to: entering or leaving a story (scope 'story') starts the drawers closed, so
+ *  a drawer the story opened never stays open over the visitor's restored sandbox (and the other way round) */
+let uiScope: string | null = null
+export function uiForScope(scope: string): void {
+  if (uiScope !== null && uiScope !== scope) ui = UI0
+  uiScope = scope
+}
 const subs = new Set<() => void>()
 export const uiStore = {
   get: (): Ui => ui,

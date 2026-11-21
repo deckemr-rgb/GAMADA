@@ -18,7 +18,7 @@ import { clock, get, isEvent, setSession, useSession, world } from '../../demo-k
 import { useWorldReady, type WorldModule } from '../../demo-kit/world/ready'
 import { usePdStrings } from '../../demo-kit/i18n/pd'
 import { pendingReviews } from '../../demo-kit/world/pasar-daerah'
-import { BANK_TABS, LENDER, OWNER_TABS, SLUG, route, uiStore, type BankTab, type OwnerTab } from './model'
+import { BANK_TABS, LENDER, OWNER_TABS, SLUG, route, uiForScope, uiStore, type BankTab, type OwnerTab } from './model'
 import { useT } from './strings'
 import { Mirror } from './Mirror'
 import './rapor-usaha.css'
@@ -47,7 +47,7 @@ const AUTOPLAY_KEY = 'gamada:ru:autoplay'
 /** the world clock starts by itself on a first visit at 07.00 (×10), as the other demos do */
 function useAutoplay(present: boolean, ready: boolean) {
   useEffect(() => {
-    if (!ready || present || motionMode() !== 'full' || new URLSearchParams(window.location.search).get('e2e') === '1') return
+    if (!ready || present || motionMode() !== 'full' || new URLSearchParams(window.location.search).get('e2e') === '1' || world.scope() === 'story') return
     try {
       if (window.sessionStorage.getItem(AUTOPLAY_KEY) === '1') return
     } catch {
@@ -107,6 +107,8 @@ function RuSkeleton() {
 }
 
 function Sandbox() {
+  // before any drawer subscribes: a story start / end hands over a closed UI (no notify needed, nothing is mounted yet)
+  useState(() => uiForScope(world.scope()))
   const { t } = useT()
   const shell = useShell()
   const { focus, clearFocus, toast } = shell
@@ -206,6 +208,7 @@ function Sandbox() {
             ))}
           </div>
           <div id="dk-ru-panel" role="tabpanel" aria-labelledby={`dk-ru-tab-${tab}`} className="dk-ru-panel">
+            <div key={`${role}:${tab}`} className={`dk-ru-fade${motionMode() === 'full' ? '' : ' is-still'}`}>
             <Suspense fallback={<LoadingText>{t.loading}</LoadingText>}>
               {role === 'bank-mitra' ? (
                 <Bank tab={bankTab} />
@@ -217,6 +220,7 @@ function Sandbox() {
                 <Berbagi />
               )}
             </Suspense>
+            </div>
           </div>
         </div>
       </BrowserFrame>
