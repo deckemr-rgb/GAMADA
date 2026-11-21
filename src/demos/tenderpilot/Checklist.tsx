@@ -5,12 +5,19 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { Icon } from '../../demo-kit/ui'
+import { Button, Icon } from '../../demo-kit/ui'
 import type { Requirement } from '../../demo-kit/world/usaha-pintar'
 import type { Lang } from './model'
 import { STRINGS } from './strings'
+import { DEMO_MOTION } from '../../lib/motion'
 
-export interface ChecklistLink { to: string; label: string; tp?: string }
+export interface ChecklistLink {
+  to: string
+  label: string
+  tp?: string
+  /** a one-tap action next to the link (e.g. let the connected Pajak Beres mark the period ready), with its note */
+  action?: { label: string; note: string; tp: string; onClick: () => void }
+}
 export interface ChecklistProps {
   items: readonly Requirement[]
   lang: Lang
@@ -33,7 +40,7 @@ export default function Checklist({ items, lang, linkFor }: ChecklistProps) {
     if (!flipped.length) return
     setJust(flipped)
     setSaid(items.filter((r) => flipped.includes(r.key)).map((r) => t.ticked(r.label[lang])).join('. '))
-    const tm = window.setTimeout(() => setJust([]), 1400)
+    const tm = window.setTimeout(() => setJust([]), DEMO_MOTION.tenderpilot.justTickedMs)
     return () => window.clearTimeout(tm)
   }, [items, lang, t])
 
@@ -62,6 +69,14 @@ export default function Checklist({ items, lang, linkFor }: ChecklistProps) {
                 </p>
                 <p className="dk-tp-req-detail">{r.detail[lang]}</p>
                 {r.warn && <p className="dk-tp-req-warn">{r.warn[lang]}</p>}
+                {link?.action && (
+                  <div className="dk-tp-req-act">
+                    <Button size="sm" variant="secondary" icon="checkCircle" onClick={link.action.onClick} data-tp={link.action.tp}>
+                      {link.action.label}
+                    </Button>
+                    <span className="dk-tp-muted">{link.action.note}</span>
+                  </div>
+                )}
                 {link && (
                   <Link className="dk-tp-link" to={link.to} data-tp={link.tp}>
                     {link.label}

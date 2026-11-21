@@ -6,10 +6,11 @@
 import { useMemo, useState } from 'react'
 import { Picker, useShell } from '../../demo-kit/shell'
 import { Badge, Button, Icon } from '../../demo-kit/ui'
+import { world } from '../../demo-kit/world'
 import { accessMatrix } from '../../demo-kit/world/inti'
 import { ROLES, type RoleId } from '../../content/products'
 import { AccessMatrix, type MatrixProduct } from './AccessMatrix'
-import { PRODUCTS17, canLink, ecoOfRole, hrefTo } from './model'
+import { PRODUCTS17, canLink, ecoOfRole, hrefTo, storyMem } from './model'
 import { useT, type Lang } from './strings'
 
 const S = {
@@ -36,6 +37,7 @@ const S = {
     resetWhy: 'Belum ada sel yang diubah',
     changes: (n: number) => `${n} sel diubah di pratinjau`,
     source: 'Sumber: definisi peran tiap produk (17 produk, 25 peran)',
+    quick: 'Coba lihat sebagai',
   },
   en: {
     account: 'GAMADA demo account',
@@ -60,14 +62,20 @@ const S = {
     resetWhy: 'No cell changed yet',
     changes: (n: number) => `${n} cells changed in the preview`,
     source: 'Source: each product’s role definitions (17 products, 25 roles)',
+    quick: 'Try viewing as',
   },
 }
 
 const M = accessMatrix()
 const ROLE_IDS = Object.keys(ROLES) as RoleId[]
 const HKEY = 'gamada:in:roles'
+/** contrasting roles one tap away (a bank partner sees only consented business data, a shop owner only its shop) */
+const QUICK: RoleId[] = ['bank-mitra', 'pemilik-toko', 'kepala-daerah']
 let history: RoleId[] | null = null
+/* Mode Cerita ('story' world scope) keeps its own history, so a story's previews never show in the visitor's list */
+const inStory = () => world.scope() === 'story'
 function loadHistory(): RoleId[] {
+  if (inStory()) return storyMem.roles
   if (history) return history
   try {
     history = (JSON.parse(sessionStorage.getItem(HKEY) ?? '[]') as RoleId[]).filter((r) => r in ROLES)
@@ -77,6 +85,7 @@ function loadHistory(): RoleId[] {
   return history
 }
 function pushHistory(r: RoleId): RoleId[] {
+  if (inStory()) return (storyMem.roles = [r, ...storyMem.roles.filter((x) => x !== r)].slice(0, 6))
   history = [r, ...loadHistory().filter((x) => x !== r)].slice(0, 6)
   try {
     sessionStorage.setItem(HKEY, JSON.stringify(history))
@@ -133,9 +142,17 @@ export default function IdTab({ role, as, setAs }: { role: RoleId; as: RoleId; s
               </span>
             </Picker>
           </div>
-          <p className="dk-in-count" data-in="as-count">
+          <p className="dk-in-count" data-in="as-count" data-n={n}>
             {L.count(name(as), n, products.length)}
           </p>
+          <div className="dk-in-quick" role="group" aria-label={L.quick}>
+            <span className="dk-in-muted">{L.quick}:</span>
+            {QUICK.filter((r) => r !== as).map((r) => (
+              <button key={r} type="button" className="dk-in-root" data-in={`as-${r}`} onClick={() => preview(r)}>
+                <span>{name(r)}</span>
+              </button>
+            ))}
+          </div>
           <div className="dk-in-hist">
             <span className="dk-in-muted">{L.history}</span>
             {hist.length > 1 ? (

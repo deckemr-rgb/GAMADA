@@ -134,6 +134,11 @@ const id = {
   priceHistoryNote: (n: number) => `${n} penawaran sebelumnya · titik = penawaran lalu, garis = saran ini`,
   priceUnknown: 'Harga pokok belum bisa dihitung dari stok.',
   priceSim: 'angka simulasi',
+  // tender source + the notice (scan)
+  sourceLine: (at: string) => `Sumber: pengumuman portal pengadaan daerah (simulasi) · tayang ${at}`,
+  taxQuick: 'Siapkan lewat Pajak Beres',
+  taxQuickNote: 'dari pembukuan toko yang tersambung; rinciannya tetap di Pajak Beres',
+  noticeBtn: 'Lihat pengumuman',
 }
 export type Strings = typeof id
 
@@ -257,6 +262,10 @@ const en: Strings = {
   priceHistoryNote: (n: number) => `${n} past bids · dots = past bids, line = this advice`,
   priceUnknown: 'The cost price cannot be computed from stock yet.',
   priceSim: 'simulated figures',
+  sourceLine: (at: string) => `Source: notice on the regional procurement portal (simulated) · posted ${at}`,
+  taxQuick: 'Prepare via Pajak Beres',
+  taxQuickNote: 'from the connected shop books; the details stay in Pajak Beres',
+  noticeBtn: 'View the notice',
 }
 
 export const STRINGS: Record<Lang, Strings> = { id, en }

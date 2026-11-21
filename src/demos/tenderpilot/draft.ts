@@ -4,6 +4,7 @@
  * signing step. The bid total is computed from it by model.bidLines (one formula everywhere).
  */
 import { useSyncExternalStore } from 'react'
+import { world } from '../../demo-kit/world'
 
 export type SectionId = 'surat' | 'harga' | 'spek' | 'jadwal' | 'pengalaman' | 'pakta' | 'lampiran'
 export const SECTIONS: readonly { id: SectionId; pages: number }[] = [
@@ -27,13 +28,26 @@ export interface Draft {
 const EMPTY: Draft = { delta: 0, units: {}, sections: {}, signed: false }
 const drafts = new Map<string, Draft>()
 const subs = new Set<() => void>()
+/* keyed by the world scope too: Mode Cerita plays on its own 'story' world, whose tender ids repeat the visitor's
+   (same seed), so a story's composed / signed draft never shows up in the visitor's sandbox afterwards */
+const keyOf = (tenderId: string) => `${world.scope()}:${tenderId}`
 
-export const getDraft = (tenderId: string): Draft => drafts.get(tenderId) ?? EMPTY
+export const getDraft = (tenderId: string): Draft => drafts.get(keyOf(tenderId)) ?? EMPTY
 export function setDraft(tenderId: string, patch: Partial<Draft> | ((d: Draft) => Partial<Draft>)): void {
   const cur = getDraft(tenderId)
   const p = typeof patch === 'function' ? patch(cur) : patch
-  drafts.set(tenderId, { ...cur, ...p })
+  drafts.set(keyOf(tenderId), { ...cur, ...p })
   for (const fn of [...subs]) fn()
+}
+/** a fresh story world starts with empty drafts (an earlier run or "Ulangi" left its own behind) */
+export function clearStoryDrafts(): void {
+  let hit = false
+  for (const k of [...drafts.keys()])
+    if (k.startsWith('story:')) {
+      drafts.delete(k)
+      hit = true
+    }
+  if (hit) for (const fn of [...subs]) fn()
 }
 export function useDraft(tenderId: string | null): Draft {
   return useSyncExternalStore(

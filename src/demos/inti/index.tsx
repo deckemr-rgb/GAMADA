@@ -20,7 +20,8 @@ import { scopeOf } from '../../demo-kit/world/inti'
 import { usePdStrings } from '../../demo-kit/i18n/pd'
 import { ROLES, isProductSlug, type RoleId } from '../../content/products'
 import Data from './Data'
-import { AUDIT0, SLUG, TABS, routeFocus, type AuditUiFilter, type KanalFilter, type TabId } from './model'
+import { AUDIT0, SLUG, TABS, routeFocus, storyMem, type AuditUiFilter, type KanalFilter, type TabId } from './model'
+import { DEMO_MOTION } from '../../lib/motion'
 import { useT } from './strings'
 import './inti.css'
 
@@ -40,7 +41,8 @@ const AUTOPLAY_KEY = 'gamada:in:autoplay'
 /** the world clock starts by itself on a first visit at 07.00 (×10), as the other demos do */
 function useAutoplay(present: boolean) {
   useEffect(() => {
-    if (present || motionMode() !== 'full' || new URLSearchParams(window.location.search).get('e2e') === '1') return
+    // never inside Mode Cerita: the story drives its own clock (contract §1.4)
+    if (present || motionMode() !== 'full' || world.scope() === 'story' || new URLSearchParams(window.location.search).get('e2e') === '1') return
     try {
       if (window.sessionStorage.getItem(AUTOPLAY_KEY) === '1') return
     } catch {
@@ -55,7 +57,7 @@ function useAutoplay(present: boolean) {
       } catch {
         /* ignore */
       }
-    }, 1500)
+    }, DEMO_MOTION.inti.autoplayDelayMs)
     return () => window.clearTimeout(tm)
   }, [present])
 }
@@ -104,6 +106,8 @@ function IntiSkeleton() {
 
 function Inti() {
   const { t } = useT()
+  // a story canvas mounts on a fresh 'story' world: its role previews start empty
+  useState(() => (world.scope() === 'story' ? (storyMem.roles = []) : null))
   const shell = useShell()
   const { role } = useSession()
   const scope = scopeOf(role).scope
@@ -201,11 +205,14 @@ function Inti() {
         </div>
         <div id="dk-in-panel" role="tabpanel" aria-labelledby={`dk-in-tab-${tab}`} className="dk-in-panel">
           <Suspense fallback={<LoadingText>{t.loading}</LoadingText>}>
+            {/* keyed by tab: each module fades up on switch (CSS, transform / opacity; none under reduced motion) */}
+            <div key={tab} className="dk-in-pane" data-in-pane={tab}>
             {tab === 'data' && <Data scope={scope} root={root} setRoot={setRoot} onAudit={toAudit} />}
             {tab === 'id' && <IdTab role={role} as={as} setAs={setAs} />}
             {tab === 'agen' && <Agen role={role} scope={scope} onShowTrail={() => go('data')} />}
             {tab === 'kanal' && <Kanal scope={scope} filter={kanal} setFilter={setKanal} />}
             {tab === 'audit' && <Audit scope={scope} role={role} filter={audit} setFilter={setAudit} flashId={flash} />}
+            </div>
           </Suspense>
         </div>
       </div>

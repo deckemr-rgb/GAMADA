@@ -9,34 +9,42 @@ import { intentProps, markMission } from '../../demo-kit/shell'
 import { TextDiff } from '../../demo-kit/docs/TextDiff'
 import { terbilang } from '../../demo-kit/i18n/terbilang'
 import { Button, Icon, LoadingText, MoneyInput, Segmented, Textarea, motionMode } from '../../demo-kit/ui'
-import { useWorld, type WorldState } from '../../demo-kit/world'
+import { useWorld, world, type WorldState } from '../../demo-kit/world'
 import { SECTIONS, TOTAL_PAGES, composedCount, getDraft, pagesOf, setDraft, useDraft, type SectionId } from './draft'
 import { SLUG, bidOf, rp } from './model'
 import { SECTION_TITLE, docCtx, sectionText } from './sections'
 import Send from './Send'
 import { useDocT } from './strings-doc'
+import { DEMO_MOTION } from '../../lib/motion'
 
 const loadPreview = () => import('./Preview')
 const Preview = lazy(loadPreview)
 const whole = (s: WorldState) => s
-const STAGGER_MS = 260
+const STAGGER_MS = DEMO_MOTION.tenderpilot.composeStaggerMs
 
 /** fills the sections one by one (module scope: keeps going when the tab is left) */
 const running = new Set<string>()
+/** the running key carries the world scope (Mode Cerita plays on its own 'story' world with the same tender ids) */
+const runKey = (tenderId: string) => `${world.scope()}:${tenderId}`
 function compose(tenderId: string): void {
-  if (running.has(tenderId)) return
+  // a stagger still running when the world scope changed (the story ended or was taken over) stops writing
+  const scope = world.scope()
+  const rk = runKey(tenderId)
+  if (running.has(rk)) return
   const todo = SECTIONS.filter((x) => !getDraft(tenderId).sections[x.id]?.ai).map((x) => x.id)
   const done = () => {
-    running.delete(tenderId)
-    if (composedCount(getDraft(tenderId)) === SECTIONS.length) markMission(SLUG, 'susun')
+    running.delete(rk)
+    if (world.scope() === scope && composedCount(getDraft(tenderId)) === SECTIONS.length) markMission(SLUG, 'susun')
   }
-  const put = (id: SectionId) => setDraft(tenderId, (d) => ({ sections: { ...d.sections, [id]: { ai: true } } }))
+  const put = (id: SectionId) => {
+    if (world.scope() === scope) setDraft(tenderId, (d) => ({ sections: { ...d.sections, [id]: { ai: true } } }))
+  }
   if (!todo.length) return done()
   if (motionMode() !== 'full') {
     for (const id of todo) put(id)
     return done()
   }
-  running.add(tenderId)
+  running.add(rk)
   todo.forEach((id, i) =>
     window.setTimeout(() => {
       put(id)
@@ -61,7 +69,7 @@ export default function Composer({ tenderId, sm }: { tenderId: string; sm: boole
 
   const n = composedCount(draft)
   const pages = pagesOf(draft)
-  const busy = running.has(tenderId) && n < SECTIONS.length
+  const busy = running.has(runKey(tenderId)) && n < SECTIONS.length
   const textOf = (id: SectionId, ai: boolean) => (ai && draft.sections[id]?.text !== undefined ? draft.sections[id]!.text! : sectionText(id, ctx, lang, ai))
 
   return (

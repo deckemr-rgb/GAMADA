@@ -8,7 +8,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { useShell, intentProps } from '../../demo-kit/shell'
 import { Button, Icon, LoadingText } from '../../demo-kit/ui'
-import { useClock, useWorld, type WorldState } from '../../demo-kit/world'
+import { emit, rows, useClock, useWorld, world, type WorldState } from '../../demo-kit/world'
 import { requirementsFor, winScore, type Requirement } from '../../demo-kit/world/usaha-pintar'
 import Checklist, { type ChecklistLink } from './Checklist'
 import PriceCard from './PriceCard'
@@ -16,18 +16,21 @@ import ScoreCard from './ScoreCard'
 import { setDraft, useDraft } from './draft'
 import { bidOf, canLink, countdown, deadlineText, hrefTo, rp, type Lang } from './model'
 import type { Strings } from './strings'
+import { DEMO_MOTION } from '../../lib/motion'
 
 const loadAi = () => import('./ai')
 const AiSummary = lazy(() => loadAi().then((m) => ({ default: m.AiSummary })))
 const loadDeadlines = () => import('./Deadlines')
 const Deadlines = lazy(loadDeadlines)
 export const loadComposer = () => import('./Composer')
+const loadNotice = () => import('./Notice')
+const Notice = lazy(loadNotice)
 /** the press paints in the click frame (a frame without a visual change is not presented, so the click would only
  *  "end" after the tab swap rendered); the caller defers the heavy work past that paint (INP) */
 function pressed(el: HTMLElement, fn: () => void): void {
   el.setAttribute('data-pressing', '')
   fn()
-  window.setTimeout(() => el.removeAttribute('data-pressing'), 600)
+  window.setTimeout(() => el.removeAttribute('data-pressing'), DEMO_MOTION.tenderpilot.pressedMs)
 }
 
 const whole = (s: WorldState) => s
@@ -41,6 +44,7 @@ export default function Detail({ tenderId, onDoc, t, lang, sm }: { tenderId: str
   const draft = useDraft(tenderId)
   const [ai, setAi] = useState(false)
   const [cal, setCal] = useState(false)
+  const [notice, setNotice] = useState(false)
   const topRef = useRef<HTMLDivElement>(null)
 
   const score = useMemo(() => (tender ? winScore(s, tender.id, shopId) : null), [s, tender, shopId])
@@ -80,8 +84,18 @@ export default function Detail({ tenderId, onDoc, t, lang, sm }: { tenderId: str
   const proc = tender.procurementId ? s.procurements.byId[tender.procurementId] : undefined
   const risk = tender.risk?.score ?? (proc?.riskScore != null && proc.riskScore >= 60 ? proc.riskScore : null)
 
+  // the connected Pajak Beres marks the shop's latest period ready to file (the same payload as its own button);
+  // the owner presses it here, and the figures stay in Pajak Beres
+  const prepareTax = () => {
+    const st = world.get()
+    const items = rows(st.taxItems).filter((x) => x.businessId === st.meta.shopId).sort((a, b) => b.period.localeCompare(a.period))
+    const period = items[0]?.period
+    if (!period || st.businesses.byId[st.meta.shopId]?.taxTidy) return
+    emit('tax.ready', { businessId: st.meta.shopId, period, taxItemIds: items.filter((x) => x.period === period).map((x) => x.id) }, 'pajak-beres')
+  }
   const linkFor = (r: Requirement): ChecklistLink | null => {
-    if (r.key === 'pajak' && !r.ok && canLink('pajak-beres')) return { to: hrefTo('pajak-beres', r.focus, 'from=tenderpilot'), label: t.taxLink, tp: 'tax-link' }
+    if (r.key === 'pajak' && !r.ok && canLink('pajak-beres'))
+      return { to: hrefTo('pajak-beres', r.focus, 'from=tenderpilot'), label: t.taxLink, tp: 'tax-link', action: { label: t.taxQuick, note: t.taxQuickNote, tp: 'tax-quick', onClick: prepareTax } }
     if (r.key === 'kyb' && r.focus && canLink('kenal-mitra')) return { to: hrefTo('kenal-mitra', r.focus), label: t.kybLink, tp: 'kyb-link' }
     if (r.key === 'kapasitas' && r.warn && r.focus && canLink('toko-autopilot')) return { to: hrefTo('toko-autopilot', r.focus), label: t.stockLink, tp: 'stock-link' }
     return null
@@ -108,6 +122,12 @@ export default function Detail({ tenderId, onDoc, t, lang, sm }: { tenderId: str
             <dd>{t.method[tender.method] ?? tender.method}</dd>
           </div>
         </dl>
+        <p className="dk-tp-source" data-tp="source">
+          <span>{t.sourceLine(deadlineText(s.day, tender.publishedAt, lang))}</span>
+          <Button size="sm" variant="ghost" icon="doc" aria-haspopup="dialog" onClick={() => setNotice(true)} {...intentProps(loadNotice)} data-tp="notice">
+            {t.noticeBtn}
+          </Button>
+        </p>
         {tender.method === 'darurat' && !tender.procurementId && <p className="dk-tp-note is-warn">{t.emergencyNote}</p>}
         {tender.procurementId && <p className="dk-tp-note">{t.mirrorNote}</p>}
         {risk !== null && (
@@ -158,6 +178,12 @@ export default function Detail({ tenderId, onDoc, t, lang, sm }: { tenderId: str
           )}
         </section>
       </div>
+
+      {notice && (
+        <Suspense fallback={null}>
+          <Notice tenderId={tender.id} onClose={() => setNotice(false)} />
+        </Suspense>
+      )}
 
       <div className="dk-tp-next">
         <p className="dk-tp-muted">{t.toDocNote}</p>

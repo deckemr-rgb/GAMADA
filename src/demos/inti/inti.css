@@ -68,7 +68,7 @@
 .dk-in-spoke { stroke: var(--dk-line-2); stroke-width: 1; }
 .dk-in-core { fill: var(--dk-s3); stroke: var(--dk-accent); stroke-width: 2; }
 .dk-in-corelabel { fill: var(--dk-text); font: 700 10px var(--dk-font); }
-.dk-in-dot { fill: var(--dk-eco-fill, var(--dk-accent)); opacity: 0.45; transition: opacity 400ms; }
+.dk-in-dot { fill: var(--dk-eco-fill, var(--dk-accent)); opacity: 0.45; transition: opacity var(--dur-panel) var(--ease-out); }
 .dk-in-pdot.has-events .dk-in-dot { opacity: 0.7; }
 .dk-in-pdot.is-hot .dk-in-dot { opacity: 1; }
 .dk-in-ring,
@@ -78,7 +78,7 @@
   stroke-width: 2;
   transform-box: fill-box;
   transform-origin: center;
-  animation: dk-in-ring 900ms ease-out forwards;
+  animation: dk-in-ring var(--dur-wow) var(--ease-out) forwards;
 }
 @keyframes dk-in-ring {
   from { opacity: 0.9; transform: scale(1); }
@@ -155,7 +155,7 @@
   background: var(--dk-s1);
   color: var(--dk-muted);
   font: 700 var(--dk-t14) var(--dk-font);
-  transition: transform 300ms, opacity 300ms;
+  transition: transform var(--dur-panel) var(--ease-out), opacity var(--dur-panel) var(--ease-out);
   opacity: 0.75;
 }
 .dk-in-lane.is-lit .dk-in-node-dot {
@@ -247,7 +247,7 @@ button.dk-in-cell:hover { background: var(--dk-accent-12); }
 .dk-in-cell.is-yes .dk-in-chk { color: var(--dk-pos, var(--dk-accent)); }
 .dk-in-cell.is-changed { box-shadow: inset 0 0 0 2px var(--dk-warn); }
 .dk-in-mx tr.is-active .dk-in-chk,
-.dk-in-mxlist.is-active .dk-in-chk { animation: dk-in-chk 420ms ease-out both; }
+.dk-in-mxlist.is-active .dk-in-chk { animation: dk-in-chk var(--dur-panel) var(--ease-out) both; }
 @keyframes dk-in-chk {
   from { opacity: 0; transform: scale(0.4); }
   to { opacity: 1; transform: scale(1); }
@@ -331,6 +331,22 @@ button.dk-in-cell:hover { background: var(--dk-accent-12); }
   .dk-in-filters > * { flex: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dk-in-ring, .dk-in-chk, .dk-in-mx tr.is-active .dk-in-chk, .dk-in-mxlist.is-active .dk-in-chk { animation: none; }
+  .dk-in-pane, .dk-in-ring, .dk-in-chk, .dk-in-mx tr.is-active .dk-in-chk, .dk-in-mxlist.is-active .dk-in-chk { animation: none; }
   .dk-in-node-dot, .dk-in-dot { transition: none; }
 }
+
+/* Tahap 13: module switch fades up (transform / opacity), the quick role row, the audit integrity chain */
+.dk-in-pane { display: grid; gap: 14px; min-width: 0; align-content: start; animation: dk-in-pane var(--dur-panel) var(--ease-out) both; }
+html[data-dk-calm] .dk-in-pane { animation: none; }
+@keyframes dk-in-pane {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.dk-in-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.dk-in-chain { gap: 6px; }
+.dk-in-chain-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.dk-in-chain-top .dk-in-h3 { margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dk-in-chain .dk-in-sim { justify-self: auto; }
+.dk-in-chain-res { margin: 0; font: 600 var(--dk-t13) var(--dk-font); color: var(--dk-muted); }
+.dk-in-chain-res.is-ok { color: var(--dk-pos); }
+.dk-in-chain-res.is-bad { color: var(--dk-danger-ink, var(--dk-text)); }

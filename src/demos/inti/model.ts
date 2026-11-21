@@ -112,5 +112,7 @@ export function download(name: string, text: string, type: string): void {
 /* ------------------------------------------------------------------ filters kept across role switches */
 
 export interface AuditUiFilter { product: ProductSlug | ''; eco: EcoOrInti | ''; type: string; actor: Actor | ''; q: string; when: 'hari' | 'semua' }
+/** page memory of Mode Cerita (its 'story' world): the role previews of a story run; emptied when a story canvas mounts */
+export const storyMem: { roles: RoleId[] } = { roles: [] }
 export const AUDIT0: AuditUiFilter = { product: '', eco: '', type: '', actor: '', q: '', when: 'hari' }
 export interface KanalFilter { channel: 'semua' | 'wa' | 'web' | 'telepon'; eco: 'semua' | EcoOrInti; unread: boolean }

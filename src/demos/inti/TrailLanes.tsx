@@ -113,6 +113,7 @@ export function TrailLanes({ lanes, vertical, motion, onNode, onDrawn, labels }:
                 type="button"
                 className="dk-in-node"
                 data-in="node"
+                data-i={i}
                 data-audit={lit ? (l.auditId ?? '') : ''}
                 disabled={!lit}
                 aria-label={labels.aria(i + 1, l.name, stateText, lit ? l.text : '')}

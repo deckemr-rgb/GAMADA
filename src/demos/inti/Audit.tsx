@@ -5,7 +5,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useShell } from '../../demo-kit/shell'
-import { Button, Drawer, Field, Input, Segmented, Select, Table, flashNewRow, type TableColumn } from '../../demo-kit/ui'
+import { Button, Drawer, Field, Input, Segmented, Select, Table, flashNewRow, motionMode, type TableColumn } from '../../demo-kit/ui'
+import { DEMO_MOTION } from '../../lib/motion'
 import { hhmm, useClock, useWorld, type WorldState } from '../../demo-kit/world'
 import { auditCsv, auditJson, auditQuery, type Actor, type AuditRow, type Scope } from '../../demo-kit/world/inti'
 import type { EcoOrInti, ProductSlug, RoleId } from '../../content/products'
@@ -39,6 +40,13 @@ const S = {
     system: 'Sistem',
     done: 'Selesai',
     exported: (n: number, f: string) => `${n} baris diekspor ke ${f}`,
+    chainTitle: 'Integritas jejak audit',
+    chainLead: (n: number, head: string) => `${n.toLocaleString('id-ID')} baris berantai: setiap baris memuat sidik (hash) baris sebelumnya, jadi satu baris yang diubah diam-diam memutus rantai. Ujung rantai #${head}.`,
+    chainSim: 'simulasi: dihitung ulang di peramban ini',
+    verify: 'Periksa integritas',
+    verifying: (k: number, n: number) => `Memeriksa ${k.toLocaleString('id-ID')} dari ${n.toLocaleString('id-ID')} baris…`,
+    verified: (n: number, t: string) => `Utuh: ${n.toLocaleString('id-ID')} dari ${n.toLocaleString('id-ID')} baris cocok · diperiksa ${t}`,
+    broken: (n: number, at: number) => `Rantai putus di baris ${at.toLocaleString('id-ID')} dari ${n.toLocaleString('id-ID')}`,
   },
   en: {
     table: 'GAMADA Audit Log',
@@ -65,9 +73,34 @@ const S = {
     system: 'System',
     done: 'Done',
     exported: (n: number, f: string) => `${n} rows exported to ${f}`,
+    chainTitle: 'Audit trail integrity',
+    chainLead: (n: number, head: string) => `${n.toLocaleString('en-GB')} chained rows: every row carries the fingerprint (hash) of the row before it, so one row changed quietly breaks the chain. Chain head #${head}.`,
+    chainSim: 'simulated: recomputed in this browser',
+    verify: 'Check integrity',
+    verifying: (k: number, n: number) => `Checking ${k.toLocaleString('en-GB')} of ${n.toLocaleString('en-GB')} rows…`,
+    verified: (n: number, t: string) => `Intact: ${n.toLocaleString('en-GB')} of ${n.toLocaleString('en-GB')} rows match · checked ${t}`,
+    broken: (n: number, at: number) => `Chain broken at row ${at.toLocaleString('en-GB')} of ${n.toLocaleString('en-GB')}`,
   },
 }
 const all = (s: WorldState) => s
+
+/** FNV-1a 32-bit, hex: the fingerprint of one row + the previous fingerprint (a tamper-evident chain, demo-grade) */
+function fnv(text: string, seed = 0x811c9dc5): string {
+  let h = seed >>> 0
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i)
+    h = Math.imul(h, 0x01000193) >>> 0
+  }
+  return h.toString(16).padStart(8, '0')
+}
+const rowText = (r: AuditRow) => `${r.id}|${r.at}|${r.type}|${r.product ?? ''}|${r.summary.id}`
+/** the chain over the rows in time order: each link = fnv(previous link + row) */
+function chainOf(rowsAsc: readonly AuditRow[]): string[] {
+  const out: string[] = []
+  let prev = '00000000'
+  for (const r of rowsAsc) out.push((prev = fnv(`${prev}|${rowText(r)}`)))
+  return out
+}
 
 export default function Audit({ scope, role, filter, setFilter, flashId }: { scope: Scope; role: RoleId; filter: AuditUiFilter; setFilter: (f: AuditUiFilter) => void; flashId: string | null }) {
   const { lang } = useT()
@@ -96,6 +129,32 @@ export default function Audit({ scope, role, filter, setFilter, flashId }: { sco
   const todayAll = useMemo(() => auditQuery(s, { scope, from: day0(now), to: now }).length, [s, now, scope])
   const types = useMemo(() => [...new Set(auditQuery(s, { scope, to: now }).map((r) => r.type))].sort(), [s, now, scope])
   const active = (['product', 'eco', 'type', 'actor', 'q'] as const).filter((k) => filter[k]).length
+
+  // integrity: the whole visible log (this role's scope) chained in time order; "Periksa" recomputes and compares
+  const asc = useMemo(() => [...auditQuery(s, { scope, to: now })].sort((a, b) => a.at - b.at || a.id.localeCompare(b.id)), [s, now, scope])
+  const chain = useMemo(() => chainOf(asc), [asc])
+  const head = chain[chain.length - 1] ?? '00000000'
+  const [check, setCheck] = useState<{ k: number; n: number; ok: boolean | null; at: string } | null>(null)
+  const checking = useRef(0)
+  useEffect(() => () => window.clearTimeout(checking.current), [])
+  const verify = () => {
+    if (check && check.ok === null) return
+    const n = asc.length
+    const again = chainOf(asc)
+    const bad = again.findIndex((h, i) => h !== chain[i])
+    const steps = Math.max(1, DEMO_MOTION.inti.verifySteps)
+    const ms = motionMode() === 'full' ? DEMO_MOTION.inti.verifyStepMs : 0
+    let i = 0
+    const tick = () => {
+      i++
+      const k = Math.min(n, Math.round((n * i) / steps))
+      if (i < steps && ms) {
+        setCheck({ k, n, ok: null, at: '' })
+        checking.current = window.setTimeout(tick, ms)
+      } else setCheck({ k: bad < 0 ? n : bad + 1, n, ok: bad < 0, at: tm(hhmm(now), lang as Lang) })
+    }
+    tick()
+  }
 
   // a ?focus=AU-… arrival: the row is the only match of the search; flash it once
   useEffect(() => {
@@ -198,6 +257,22 @@ export default function Audit({ scope, role, filter, setFilter, flashId }: { sco
       <p className="dk-sr" role="status" aria-live="polite">
         {said}
       </p>
+      <section className="dk-in-box dk-in-chain" aria-labelledby="dk-in-chain-h" data-in="chain" data-head={head}>
+        <div className="dk-in-chain-top">
+          <h3 id="dk-in-chain-h" className="dk-in-h3">
+            {L.chainTitle} <span className="dk-in-sim">{L.chainSim}</span>
+          </h3>
+          <Button size="sm" variant="secondary" icon="shield" busy={check?.ok === null} onClick={verify} data-in="verify">
+            {L.verify}
+          </Button>
+        </div>
+        <p className="dk-in-muted">{L.chainLead(asc.length, head)}</p>
+        {check && (
+          <p className={`dk-in-chain-res${check.ok ? ' is-ok' : check.ok === false ? ' is-bad' : ''}`} role="status" data-in="verify-result" data-ok={check.ok === null ? '' : check.ok ? '1' : '0'}>
+            {check.ok === null ? L.verifying(check.k, check.n) : check.ok ? L.verified(check.n, check.at) : L.broken(check.n, check.k)}
+          </p>
+        )}
+      </section>
       {!sm && controls}
       <Table rows={list} columns={cols} rowId={(r) => r.id} label={L.table} activeId={flashId} densityToggle={false} height={520} highlightNew={false} empty={<p className="dk-in-muted">{L.none}</p>} />
       {sm && (

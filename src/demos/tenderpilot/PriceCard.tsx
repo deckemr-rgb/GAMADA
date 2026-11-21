@@ -45,12 +45,12 @@ export default function PriceCard({ advice, price, delta, onDelta, lang }: Price
         <span className="dk-tp-price-ratio">{t.priceRatio(pctTxt(ratio, lang))}</span>
       </div>
       {onDelta && (
-        <div className="dk-tp-whatif" role="group" aria-label={t.priceWhatIf}>
+        <div className="dk-tp-whatif" role="radiogroup" aria-label={t.priceWhatIf}>
           <span className="dk-tp-whatif-l" aria-hidden="true">
             {t.priceWhatIf}
           </span>
           {opts.map((o) => (
-            <button key={o.v} type="button" className={`dk-chip dk-chip--neutral${delta === o.v ? ' is-selected' : ''}`} aria-pressed={delta === o.v} onClick={() => onDelta(o.v)}>
+            <button key={o.v} type="button" className={`dk-chip dk-chip--neutral${delta === o.v ? ' is-selected' : ''}`} role="radio" aria-checked={delta === o.v} onClick={() => onDelta(o.v)}>
               <span>{o.label}</span>
             </button>
           ))}

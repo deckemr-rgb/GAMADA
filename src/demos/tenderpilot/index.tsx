@@ -17,9 +17,11 @@ import { Button, Drawer, IconButton, Kpi, KpiStrip, LoadingText, Skeleton, Tabs,
 import { clock, isEvent, onEvent, useClock, useEcosystemReady, useWorld, world, type WorldState } from '../../demo-kit/world'
 import { shopStockFor, tenderFeed, tenderKpi, useFloodAutoplay, vendorProfile } from '../../demo-kit/world/usaha-pintar'
 import { useDemoStrings } from '../../demo-kit/i18n'
+import { DEMO_MOTION } from '../../lib/motion'
 import { Link } from 'react-router'
 import Banner from './Banner'
 import Detail, { loadComposer } from './Detail'
+import { clearStoryDrafts } from './draft'
 import Feed from './Feed'
 import Filters, { NO_FILTER, activeCount, type Filt } from './Filters'
 import { SLUG, canLink, dateText, deadlineText, emergencyOf, hrefTo, pctOf, rpShort, tenderForFocus } from './model'
@@ -35,15 +37,15 @@ const Assistant = lazy(() => loadAi().then((m) => ({ default: m.Assistant })))
 type Tab = 'umpan' | 'detail' | 'dokumen' | 'riwayat'
 const LOADERS: Partial<Record<Tab, () => Promise<unknown>>> = { dokumen: loadComposer, riwayat: loadHistory }
 const AUTOPLAY_KEY = 'gamada:tp:autoplay'
-const AUTOPLAY_DELAY_MS = 900
-const ANNOUNCE_GAP_MS = 6000
+const K = DEMO_MOTION.tenderpilot
 
 const whole = (s: WorldState) => s
 
 /** the world clock starts by itself on a first visit at 07:00 (×10), once per session, unless motion is reduced/off */
 function useAutoplay(ready: boolean) {
   useEffect(() => {
-    if (!ready || motionMode() !== 'full') return
+    // never inside Mode Cerita: the story drives its own clock (contract §1.4)
+    if (!ready || motionMode() !== 'full' || world.scope() === 'story') return
     try {
       if (window.sessionStorage.getItem(AUTOPLAY_KEY) === '1') return
     } catch {
@@ -58,7 +60,7 @@ function useAutoplay(ready: boolean) {
       } catch {
         /* ignore */
       }
-    }, AUTOPLAY_DELAY_MS)
+    }, K.autoplayDelayMs)
     return () => window.clearTimeout(tm)
   }, [ready])
 }
@@ -99,6 +101,8 @@ export default function Canvas(_props: DemoCanvasProps) {
 
 function Product() {
   const { t, lang } = useT()
+  // a story canvas mounts on a fresh 'story' world: start its drafts empty (render-time, before Detail reads them)
+  useState(() => (world.scope() === 'story' ? clearStoryDrafts() : undefined))
   const shell = useShell()
   const sm = shell.size === 'sm'
   const s = useWorld(whole)
@@ -186,7 +190,7 @@ function Product() {
         setUnseen((u) => (u.includes(tenderId) ? u : [...u, tenderId]))
         const tn = st.tenders.byId[tenderId]
         const L = STRINGS[langRef.current]
-        if (tn && Date.now() - lastSaid.current > ANNOUNCE_GAP_MS) {
+        if (tn && Date.now() - lastSaid.current > K.announceGapMs) {
           lastSaid.current = Date.now()
           setSaid(L.bannerTitle(tn.title[langRef.current], pctOf(e.payload.probability) ?? 0, deadlineText(st.day, tn.deadlineAt, langRef.current)))
         }
@@ -300,7 +304,10 @@ function Product() {
         {!sm && <div className="dk-tp-col-feed">{feedPane}</div>}
         <div className="dk-tp-col-main" onPointerOverCapture={onTabIntent} onFocusCapture={onTabIntent} onTouchStartCapture={onTabIntent}>
           <Tabs<Tab> items={mainTabs.map((k) => ({ id: k, label: t.tabs[k] }))} value={mainTabs.includes(tab) ? tab : 'detail'} onChange={switchTab} label={t.tabsLabel} className="dk-tp-tabs">
-            {body}
+            {/* keyed by tab: each switch fades the new pane in (CSS, transform/opacity, none under reduced motion) */}
+            <div key={tab} className="dk-tp-pane" data-tp-pane={tab}>
+              {body}
+            </div>
           </Tabs>
         </div>
       </div>

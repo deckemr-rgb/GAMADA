@@ -12,6 +12,7 @@ import { bidPayload, procurementOfTender, requirementsFor } from '../../demo-kit
 import { SECTIONS, composedCount, pagesOf, setDraft, useDraft } from './draft'
 import { SLUG, canLink, hrefTo, rp } from './model'
 import { useDocT } from './strings-doc'
+import { DEMO_MOTION } from '../../lib/motion'
 
 const whole = (s: WorldState) => s
 
@@ -47,7 +48,7 @@ export default function Send({ tenderId, total }: { tenderId: string; total: num
     timer.current = window.setTimeout(() => {
       emit('bid.submitted', payload, SLUG)
       setSending(false)
-    }, 400)
+    }, DEMO_MOTION.tenderpilot.sendHoldMs)
   }
 
   return (

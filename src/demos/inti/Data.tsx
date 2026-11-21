@@ -150,7 +150,7 @@ export default function Data({ scope, root, setRoot, onAudit }: DataProps) {
             </h2>
             <p className="dk-in-lead">{t.trailLead}</p>
           </div>
-          <span className="dk-in-status" data-in="trail-status">
+          <span className="dk-in-status" data-in="trail-status" data-complete={complete ? '1' : '0'}>
             {complete ? t.complete(litCount) : t.partial(litCount)}
           </span>
         </header>
