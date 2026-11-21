@@ -1,0 +1,23 @@
+/*
+ * GENERATED from CSS_MOTION in src/lib/motion.ts — do not edit by hand. Regenerate and check:
+ *   npx tsx src/lib/__tests__/motion-css.selftest.ts --write
+ * Use in touched CSS only: transition: transform var(--dur-panel) var(--ease-out), opacity var(--dur-panel) var(--ease-out);
+ * Reduced motion keeps the same names: components shorten to --dur-fade themselves (motionMode()).
+ */
+:root {
+  --dur-hover: 120ms;
+  --dur-press: 200ms;
+  --dur-panel: 320ms;
+  --dur-screen: 600ms;
+  --dur-wow: 900ms;
+  --dur-fade: 150ms;
+  --dur-row-highlight: 1500ms;
+  --dur-crossfade: 350ms;
+  --dur-site-hover: 450ms;
+  --dur-site-fade: 450ms;
+  --ease-reveal: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-camera: cubic-bezier(0.45, 0, 0.2, 1);
+  --ease-scroll-to: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-in-out: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+}

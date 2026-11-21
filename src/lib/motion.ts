@@ -132,13 +132,26 @@ export function isEnabled(flag: FlagKey): boolean {
 
 /* ------------------------------------------------------------------ eases */
 
+/**
+ * Cubic-bezier control points shared by GSAP (CustomEase) and CSS (CSS_MOTION below, mirrored in
+ * src/demo-kit/ui/motion-tokens.css). `out` / `inOut` are the standard CSS curves closest to GSAP's power3.out /
+ * power2.inOut (Penner easeOutCubic / easeInOutQuad).
+ */
+export const BEZIER = {
+  reveal: '0.65,0,0.35,1',
+  camera: '0.45,0,0.2,1',
+  scrollTo: '0.7,0,0.2,1',
+  out: '0.215,0.61,0.355,1',
+  inOut: '0.455,0.03,0.515,0.955',
+} as const
+
 export const EASE = {
   /** Section 4.4 reveal ease: cubic-bezier(.65,0,.35,1). */
-  reveal: CustomEase.create('gamadaReveal', '0.65,0,0.35,1'),
+  reveal: CustomEase.create('gamadaReveal', BEZIER.reveal),
   /** Camera move between scenes. */
-  camera: CustomEase.create('gamadaCamera', '0.45,0,0.2,1'),
+  camera: CustomEase.create('gamadaCamera', BEZIER.camera),
   /** Programmatic scroll (Start the journey). */
-  scrollTo: CustomEase.create('gamadaScrollTo', '0.7,0,0.2,1'),
+  scrollTo: CustomEase.create('gamadaScrollTo', BEZIER.scrollTo),
   /** Soft overshoot used by the intro (mountain rise). */
   overshoot: 'back.out(1.35)',
   pointer: 'power3.out',
@@ -683,4 +696,91 @@ export const ECO_SITE = {
     frameMs: 2200,
     crossfade: 0.35,
   },
+} as const
+
+/* ------------------------------------------------------------------ Tahap 13: CSS bridge, Mode Cerita, per-demo blocks */
+
+/**
+ * CSS_MOTION — the timings and curves CSS may use, as custom properties (`var(--dur-panel)`, `var(--ease-out)`).
+ * Mirrored by hand in src/demo-kit/ui/motion-tokens.css; `npx tsx src/lib/__tests__/motion-css.selftest.ts` fails
+ * when the two differ (`--write` regenerates the CSS file). Values reference the objects above, so a change there
+ * changes the CSS after a regenerate. Seconds; the CSS file writes milliseconds.
+ */
+export const CSS_MOTION = {
+  dur: {
+    hover: DEMO.hover,
+    press: DEMO.press,
+    panel: DEMO.panel,
+    screen: DEMO.screen,
+    wow: DEMO.wowMin,
+    fade: DEMO.reducedFade,
+    'row-highlight': DEMO.rowHighlightFade,
+    crossfade: ECO_SITE.mini.crossfade,
+    'site-hover': DUR.hover,
+    'site-fade': SITE_REVEAL.fadeDur,
+  },
+  ease: BEZIER,
+} as const
+
+/**
+ * STORY — Mode Cerita (src/demo-kit/story, contract docs/build/tahap13-contract.md §1). Seconds unless the name says
+ * ms / cps. Reduced motion: lines and photos fade in (≤ DEMO.reducedFade), nothing slides.
+ */
+export const STORY = {
+  /** a 'say' line without audio holds for max(minHoldMs, chars × msPerChar) at 1× (reading time) */
+  msPerChar: 55,
+  minHoldMs: 1800,
+  /** pause between two steps at 1× (ms) */
+  stepGapMs: 350,
+  /** a 'type' step without its own cps */
+  typeCps: 18,
+  /** a 'focus' step holds the spotlight this long, a 'click' step waits this long before the click (ms) */
+  focusMs: 1400,
+  clickLeadMs: 700,
+  /** an 'await' step gives up after this (ms, real time) and the runner logs a fallback */
+  awaitTimeoutMs: 6000,
+  /** transcript line / photo card enter: rise (px) + duration (s); the dock opening (s) */
+  lineRisePx: 6,
+  lineIn: DEMO.panel,
+  photoIn: DEMO.screen,
+  dockIn: DEMO.panel,
+  /** playback rates offered by the player (1× and 1,5×) */
+  rates: [1, 1.5] as const,
+  /** after a restore the guarded UI storage keeps dropping writes this long (ms, real time): longer than any demo's
+   *  save debounce (Sapa Warga 400 ms), so a late save of the story canvas never lands on the visitor's keys */
+  storageGraceMs: 900,
+  /** the player's photo card: CSS px wide on a wide screen, share of the viewport on a phone (≤ 640 px); the start
+   *  prefetch picks the file width the browser will choose from that × devicePixelRatio */
+  photoCssPx: 320,
+  photoPhoneVw: 0.8,
+  /** the temporary voice's waveform: a speech-like level (0..1) from two slow sines + a syllable flicker (Hz) */
+  waveSyllableHz: 4.2,
+  waveBreathHz: 0.7,
+} as const
+
+/**
+ * DEMO_MOTION — Tahap 13 part 2: each product lane adds ITS OWN constants inside its own line below (one block per
+ * slug, so parallel lanes never edit the same lines). Seconds unless the name says ms / px.
+ */
+export const DEMO_MOTION = {
+  'sapa-warga': {},
+  'siaga-wilayah': {},
+  'meja-pimpinan': {},
+  'radar-isu': {},
+  'naskah-pintar': {},
+  'cek-berkas': {},
+  'awas-belanja': {},
+  'toko-autopilot': {},
+  'pajak-beres': {},
+  'katalog-lokal': {},
+  'juara-jualan': {},
+  'kenal-mitra': {},
+  'rapor-usaha': {},
+  'pantau-merek': {},
+  'sinyal-pasar': {},
+  'indeks-ekonomi': {},
+  tenderpilot: {},
+  inti: {},
+  /** kit motion backlog (§8 "Tambahan": overlay exits, GuidePanel, skeleton, tour narration text) — lane G6 */
+  kit: {},
 } as const

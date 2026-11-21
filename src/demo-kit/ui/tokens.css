@@ -10,7 +10,9 @@
  * Themes
  *   default = dark dusk console; [data-theme="paper"] = light paper (PaperFrame, printable reports).
  * Durations are NOT tokens: they live in src/lib/motion.ts → DEMO (CSS transitions mirror 120 / 200 / 320 ms).
+ * Tahap 13: motion-tokens.css (generated from CSS_MOTION) gives touched CSS var(--dur-*) / var(--ease-*).
  */
+@import './motion-tokens.css';
 
 .dk-root {
   /* surfaces: canvas → panel → raised / hover */
