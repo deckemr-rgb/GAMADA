@@ -378,6 +378,15 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
   const [rewinding, setRewinding] = useState(false)
   const [epoch, setEpoch] = useState(0)
   const { toasts, push, dismiss } = useToastQueue()
+  // Mode Cerita: a toast raised in one world scope (a story's chain note) never outlives it; on a phone it would
+  // cover the player dock or the visitor's restored sandbox
+  const toastScope = useRef(session.scope)
+  useEffect(() => {
+    if (toastScope.current === session.scope) return
+    toastScope.current = session.scope
+    for (const x of toasts) if (!x.leaving) dismiss(x.id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session.scope])
   const explainLive = useCallback(
     () => push({ id: 'ai-live-off', title: health === 'checking' ? t.aiLiveChecking : t.aiLiveOff, tone: 'neutral', icon: 'info' }),
     [push, health, t],

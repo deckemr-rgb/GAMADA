@@ -114,7 +114,8 @@ function makeLetter(s: LetterSpec): SampleDoc {
   s.sign.forEach((line, i) => b.text(sx, y + i * 21, line, { anchor: 'middle', weight: i === s.sign.length - 1 ? 700 : 400 }))
   const sigY = y + s.sign.length * 21 + 4
   b.shape({ t: 'signature', x: sx - 70, y: sigY, w: 150, h: 64, seed: s.id.length * 7 + s.date.charCodeAt(9) })
-  b.over({ t: 'seal', cx: sx - 78, cy: sigY + 30, r: 50, top: s.seal.top, center: s.seal.center, tone: SEAL, rotate: -12, opacity: 0.78 })
+  // the stamp's centre always reads SPESIMEN: no real-looking agency stamp (Tahap 13 contract §5)
+  b.over({ t: 'seal', cx: sx - 78, cy: sigY + 30, r: 50, top: s.seal.top, center: 'SPESIMEN', tone: SEAL, rotate: -12, opacity: 0.78 })
   b.fieldBox('ttd', L.ttd, 'ada', { x: sx - 132, y: sigY - 22, w: 220, h: 108 }, { hard: true })
   const titleY = sigY + 92
   b.text(sx, titleY, s.sign[s.sign.length - 1] === '' ? '' : `( ${s.kop.company ? 'Direktur Utama' : 'tanda tangan elektronik dummy'} )`, {

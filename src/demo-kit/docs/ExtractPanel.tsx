@@ -131,6 +131,7 @@ export function ExtractPanel({ extracted, revealed, loading, activeKey, onFieldF
                 <button
                   type="button"
                   className="dk-xp-rowbtn"
+                  onClick={() => onFieldFocus?.(f.key)}
                   onPointerEnter={() => onFieldFocus?.(f.key)}
                   onPointerLeave={() => onFieldFocus?.(null)}
                   onFocus={() => onFieldFocus?.(f.key)}

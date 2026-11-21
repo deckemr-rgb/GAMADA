@@ -1275,3 +1275,16 @@ Tailwind arbitrary variant matched in `tests/e2e/tahap7/inp.spec.ts`, not from t
 - **SimPhoto `aspect`**: given, it fixes the box and the photo cover-fills it; absent, the asset's own ratio is used.
   Every file carries a burnt-in chip bottom right ("Ilustrasi AI · SIMULASI"): keep UI off that corner. Photo list and
   how part-2 lanes use it: `docs/build/tahap13-contract.md` §9.
+- **Part 2 (2026-11-22, integrator WF 13-2)**: all 18 products ship a `story.ts` (list, realism items and sizes:
+  `docs/build/tahap13-contract.md` §10). Kit changes from the lanes' handoffs:
+  - `shell/DemoShell.tsx`: toasts are dismissed when the world scope changes (a story's chain toast never outlives
+    the story world or covers the player dock on a phone).
+  - `docs/ExtractPanel.tsx`: a click on a field row (`.dk-xp-rowbtn`) calls `onFieldFocus(key)`, like hover / focus.
+  - `docs/samples/letters.ts`: every sample stamp reads `SPESIMEN` in its centre (no agency name in a stamp shape).
+  - `DEMO_MOTION` stays in `src/lib/motion.ts` (it rides in the home `motion` chunk, home JS 253.59 / 253.6). Moving
+    it to a demo-only module was measured: home −0.6 KB but every demo +0.5 KB beyond home (Radar Isu EN 175.4 > 175).
+  - Story rules learned in part 2: module-level product UI state (stores, Maps keyed by world ids) must be kept per
+    `world.scope()`, the kit does not reset it; a story selector for portal content must match an element INSIDE the
+    `[role="dialog"]` (`findHook` prefixes it), never the dialog itself or an ancestor class; a story whose chain
+    attaches the Usaha Pintar / Pasar Daerah module leaves that module's seeded tables in the visitor's world after the
+    restore (no story event leaks; specs `__gamada.ensure()` both modules before their "before" signature).
