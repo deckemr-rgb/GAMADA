@@ -339,6 +339,22 @@ export function Security({ p, copy }: SecProps) {
           {copy ? <p className="pr-card-body">{tx(copy.dataNote)}</p> : <Skeleton lines={2} />}
         </div>
       </div>
+      {/* product-specific data rules (Radar Isu Live: UU PDP basis, retention, erasure, pseudonyms), only when given */}
+      {copy?.security && (
+        <div className="pr-sec-extra" data-testid="pr-security-data" style={{ marginTop: 32 }}>
+          <h3 className="pr-datanote-title" style={{ marginBottom: 16 }}>
+            {tx(copy.security.title)}
+          </h3>
+          <ul className="pr-cards pr-cards--3" role="list">
+            {copy.security.points.map((c, i) => (
+              <Card as="li" key={i} className="pr-card pr-sec-card">
+                <h4 className="pr-card-title">{tx(c.title)}</h4>
+                <p className="pr-card-body">{tx(c.body)}</p>
+              </Card>
+            ))}
+          </ul>
+        </div>
+      )}
     </Sec>
   )
 }

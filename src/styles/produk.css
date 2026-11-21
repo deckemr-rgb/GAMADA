@@ -645,3 +645,18 @@
     transition: none;
   }
 }
+
+/* product data rules (Radar Isu Live "Keamanan & Data"): a lone last card spans the row instead of sitting orphaned */
+@media (min-width: 760px) and (max-width: 1023px) {
+  .pr-sec-extra .pr-cards--3 > .pr-sec-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1024px) {
+  .pr-sec-extra .pr-cards--3 > .pr-sec-card:last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+}
+.pr-sec-extra .pr-sec-card:last-child .pr-card-body {
+  max-width: 80ch;
+}

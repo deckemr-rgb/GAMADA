@@ -194,6 +194,25 @@ const ID = {
   simulated: 'Data simulasi',
   simNote: 'Semua media, akun, dan angka di layar ini fiktif (simulasi).',
   liveNews: 'Mention baru',
+
+  // data badge in the frame bar (Tahap 12): which data this screen shows, and the Simulasi / Live switch
+  dataSim: 'Data simulasi',
+  dataSimTab: 'Data simulasi · data live di tab Live',
+  dataLiveNow: 'Data live · diperbarui baru saja',
+  dataLive1: 'Data live · diperbarui 1 menit lalu',
+  dataLive: 'Data live · diperbarui {n} menit lalu',
+  dataLiveH1: 'Data live · diperbarui 1 jam lalu',
+  dataLiveH: 'Data live · diperbarui {n} jam lalu',
+  dataLiveWait: 'Data live · memuat…',
+  dataMock: 'Data uji',
+  liveOpen: 'Lihat data live',
+  liveOpenShort: 'Live',
+  liveClose: 'Kembali ke simulasi',
+  liveCloseShort: 'Simulasi',
+  noticeDown: 'Sumber live tidak menjawab. Kembali ke data simulasi.',
+  noticeSources: 'Semua sumber live sedang gangguan. Kembali ke data simulasi.',
+  noticeDenied: 'Data live hanya tersedia untuk presenter. Kembali ke data simulasi.',
+  noticeClose: 'Tutup',
 }
 
 export type Strings = typeof ID
@@ -372,6 +391,24 @@ const EN: Strings = {
   simulated: 'Simulated data',
   simNote: 'Every outlet, account and number on this screen is fictional (simulated).',
   liveNews: 'New mentions',
+
+  dataSim: 'Simulated data',
+  dataSimTab: 'Simulated data · live data on the Live tab',
+  dataLiveNow: 'Live data · updated just now',
+  dataLive1: 'Live data · updated 1 minute ago',
+  dataLive: 'Live data · updated {n} minutes ago',
+  dataLiveH1: 'Live data · updated 1 hour ago',
+  dataLiveH: 'Live data · updated {n} hours ago',
+  dataLiveWait: 'Live data · loading…',
+  dataMock: 'Test data',
+  liveOpen: 'See live data',
+  liveOpenShort: 'Live',
+  liveClose: 'Back to simulation',
+  liveCloseShort: 'Simulation',
+  noticeDown: 'Live sources did not answer. Back to simulated data.',
+  noticeSources: 'Every live source is failing. Back to simulated data.',
+  noticeDenied: 'Live data is available to the presenter only. Back to simulated data.',
+  noticeClose: 'Close',
 }
 
 export const STR: Record<Lang, Strings> = { id: ID, en: EN }

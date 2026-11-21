@@ -64,10 +64,64 @@ export const copy: ProductCopy = {
     id: 'Nama bendungan dan wilayah memakai geografi {region} yang sebenarnya. Semua media, akun, unggahan, dan angka sentimen adalah fiktif.',
     en: 'Dam and area names follow the real geography of {region}. All media outlets, accounts, posts and sentiment figures are fictional.',
   },
+  security: {
+    title: { id: 'Keamanan & Data untuk Radar Isu Live', en: 'Security & Data for Radar Isu Live' },
+    points: [
+      {
+        title: { id: 'Dasar pemrosesan', en: 'Legal basis' },
+        body: {
+          id: 'Kepentingan yang sah (UU 27/2022 tentang PDP, Pasal 20 ayat (2) huruf f) dan, bagi pemda, tugas pelayanan publik. Rumusan ini masih ditinjau penasihat hukum.',
+          en: 'Legitimate interest (PDP Law 27/2022, Article 20(2)(f)) and, for local governments, a public service task. A legal adviser is still reviewing this wording.',
+        },
+      },
+      {
+        title: { id: 'Data yang disimpan', en: 'What is kept' },
+        body: {
+          id: 'Dari konten publik saja: tautan, judul, cuplikan pendek, waktu dan angka interaksi. Tidak ada teks penuh, foto atau video yang diunduh ulang.',
+          en: 'From public content only: the link, headline, a short snippet, the time and engagement counts. No full text, and no photo or video is downloaded.',
+        },
+      },
+      {
+        title: { id: 'Retensi 30 hari', en: '30-day retention' },
+        body: {
+          id: 'Data live terhapus otomatis setelah 30 hari. Hasil pencarian web disimpan paling lama 1 jam dan tidak pernah tampil ke pengunjung umum.',
+          en: 'Live data is deleted automatically after 30 days. Web search results are kept for at most 1 hour and are never shown to public visitors.',
+        },
+      },
+      {
+        title: { id: 'Permintaan hapus', en: 'Erasure requests' },
+        body: {
+          id: 'Permintaan hapus diproses dari mode presenter: unggahan dihapus dan alamatnya dicatat agar tidak pernah dikumpulkan lagi.',
+          en: 'Erasure requests are handled in presenter mode: the post is deleted and its address is recorded so it is never collected again.',
+        },
+      },
+      {
+        title: { id: 'Handle warga disamarkan', en: 'Citizens’ handles pseudonymised' },
+        body: {
+          id: 'Handle warga biasa diganti nama samaran sejak dikumpulkan dan handle aslinya tidak disimpan. Media, akun resmi dan akun terverifikasi tampil utuh.',
+          en: 'An ordinary citizen’s handle is replaced by a pseudonym at collection and the real handle is never stored. Media, official and verified accounts appear in full.',
+        },
+      },
+      {
+        title: { id: 'AI tidak memvonis', en: 'The AI never rules' },
+        body: {
+          id: 'AI hanya memberi skor dan alasan. Label hoaks muncul setelah klaim cocok dengan cek fakta dan ditinjau Humas; selain itu tertulis perlu verifikasi.',
+          en: 'The AI gives only a score and its reasons. The hoax label appears after the claim matches a fact check and the Comms Office reviewed it; otherwise it says needs verification.',
+        },
+      },
+      {
+        title: { id: 'Hak warga dan pengendali data', en: 'Citizens’ rights and the data controller' },
+        body: {
+          id: 'Di setiap pemasangan, pemda pemasang adalah pengendali data. Warga meminta akses, koreksi, keberatan atau penghapusan (UU 27/2022 Pasal 5–13) lewat kontak atau formulir resmi pemda itu, lalu operator menjalankan penghapusan dari mode presenter. Bila terjadi kebocoran, pemda memberi tahu warga yang terdampak dan lembaga PDP paling lambat 3 × 24 jam (Pasal 46). Rumusan ini masih ditinjau penasihat hukum.',
+          en: 'In every installation, the local government that runs it is the data controller. Citizens ask for access, correction, objection or erasure (PDP Law 27/2022, Articles 5–13) through that local government’s official contact or form, and the operator carries out the erasure in presenter mode. After a data breach, the local government notifies the people affected and the PDP authority within 3 × 24 hours (Article 46). A legal adviser is still reviewing this wording.',
+        },
+      },
+    ],
+  },
   faq: [
     {
       q: { id: 'Sumber apa saja yang dipantau?', en: 'Which sources are monitored?' },
-      a: { id: 'Di demo, semua media, akun, dan lembaga cek fakta adalah fiktif; nama platform seperti TikTok atau YouTube hanya menunjukkan jenis kanal. Setiap cerita dan peringatan menampilkan daftar sumbernya (platform, akun, waktu, jangkauan), dan tombol Buka sumber membuka pratinjau bertanda SIMULASI di dalam demo. Sumber nyata untuk pemasangan dibahas saat konsultasi.', en: 'In the demo every outlet, account and fact-check organisation is fictional; platform names such as TikTok or YouTube only describe the channel type. Every story and alert lists its sources (platform, account, time, reach), and Open source shows a preview marked SIMULATION inside the demo. Real sources for an installation are discussed during consultation.' },
+      a: { id: 'Di demo, semua media, akun, dan lembaga cek fakta adalah fiktif; nama platform seperti TikTok atau YouTube hanya menunjukkan jenis kanal. Setiap cerita dan peringatan menampilkan daftar sumbernya (platform, akun, waktu, jangkauan), dan tombol Buka sumber membuka pratinjau bertanda SIMULASI di dalam demo. Pada server yang dipasang (Docker), mode Live mengumpulkan berita publik dan cek fakta dari sumber terbuka; pencarian langsung hanya untuk presenter.', en: 'In the demo every outlet, account and fact-check organisation is fictional; platform names such as TikTok or YouTube only describe the channel type. Every story and alert lists its sources (platform, account, time, reach), and Open source shows a preview marked SIMULATION inside the demo. On an installed server (Docker), Live mode collects public news and fact checks from open sources; direct search is for the presenter only.' },
     },
     {
       q: { id: 'Apakah klarifikasi terbit otomatis?', en: 'Is the clarification published automatically?' },

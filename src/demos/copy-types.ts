@@ -28,6 +28,11 @@ export interface ProductCopy {
   relations?: Partial<Record<ProductSlug, Bi>>
   /** what in the demo is real (region geography) vs simulated */
   dataNote: Bi
+  /**
+   * Optional product-specific "Keamanan & Data" block (Radar Isu Live, Tahap 12: legal basis, what is kept, retention,
+   * erasure, pseudonymisation, the AI never rules). Rendered under the shared security cards only when present.
+   */
+  security?: { title: Bi; points: readonly CopyCard[] }
   /** "FAQ produk": 4–6 */
   faq: ReadonlyArray<{ q: Bi; a: Bi }>
   /** one caption per mini frame (shown as "Simulasi · {caption}") */

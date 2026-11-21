@@ -1,0 +1,51 @@
+/* demos/radar-isu/live/badge.css — the frame-bar data badge, the Simulasi / Live switch and the fallback notice (first
+   load: Radar Isu's index imports it; kept tiny). Tokens only, no animation. */
+.dk-ri-db {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.dk-ri-db > .dk-badge {
+  max-width: 46vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-ri-lvnotice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--dk-warn) 45%, transparent);
+  border-radius: var(--dk-r-input);
+  background: var(--dk-s1);
+  color: var(--dk-text);
+  font: 500 var(--dk-t13) var(--dk-font);
+}
+/* phones: the data badge gets its own row under the address bar, so "Data live · diperbarui N menit lalu" stays
+   readable in full next to the switch (spec §7.3: a badge on every screen) */
+@media (max-width: 640px) {
+  .dk-ri-frame .dk-bframe-bar {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+    height: auto;
+    min-height: 36px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .dk-ri-frame .dk-bframe-act {
+    min-width: 0;
+  }
+  .dk-ri-db {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .dk-ri-db > .dk-badge {
+    max-width: none;
+    min-width: 0;
+  }
+}

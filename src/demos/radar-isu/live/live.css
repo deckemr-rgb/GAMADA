@@ -1,0 +1,266 @@
+/* demos/radar-isu/live/live.css — layout of the lazy live screens (LiveView, LivePreview, presenter). Tokens only; the
+   Tahap 11 panels style themselves (demo-kit/sources/sources.css). No animation here: the kit panels bring their own. */
+.dk-ri-lv {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  container-type: inline-size;
+}
+.dk-ri-lv-h {
+  display: grid;
+  gap: 2px;
+}
+.dk-ri-lv-h3 {
+  margin: 0;
+  font: 600 var(--dk-t14) var(--dk-font);
+  color: var(--dk-text);
+}
+.dk-ri-lv-k {
+  margin: 0 0 6px;
+  font: 600 var(--dk-t12) var(--dk-font);
+  color: var(--dk-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.dk-ri-lv-note,
+.dk-ri-lv-sum {
+  margin: 0;
+  font: 400 var(--dk-t13) var(--dk-font);
+  line-height: 1.5;
+  color: var(--dk-muted);
+}
+.dk-ri-lv-sum {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dk-text);
+}
+.dk-ri-lv-sec,
+.dk-ri-lv-health,
+.dk-ri-lv-review,
+.dk-ri-lv-story-v {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.dk-ri-lv-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dk-ri-lv-alert,
+.dk-ri-lv-pres,
+.dk-ri-lv-avail {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--dk-line);
+  border-radius: var(--dk-r-input);
+  background: var(--dk-s1);
+}
+.dk-ri-lv-alert {
+  border-color: color-mix(in srgb, var(--dk-warn, var(--dk-danger)) 45%, transparent);
+}
+.dk-ri-lv-alert > .dk-btn {
+  justify-self: start;
+}
+.dk-ri-lv-alert-h,
+.dk-ri-lv-pres-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font: 400 var(--dk-t13) var(--dk-font);
+  color: var(--dk-muted);
+}
+.dk-ri-lv-claim {
+  margin: 0;
+  font: italic 500 17px/1.4 var(--dk-font-display);
+  color: var(--dk-text);
+  overflow-wrap: anywhere;
+}
+.dk-ri-lv-pres-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+}
+.dk-ri-lv-pres-row > .dk-field {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.dk-ri-lv-avail li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font: 400 var(--dk-t13) var(--dk-font);
+  color: var(--dk-text);
+}
+.dk-ri-lv-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--dk-line);
+  border-radius: var(--dk-r-input);
+  background: var(--dk-s1);
+  color: var(--dk-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dk-ri-lv-story:hover {
+  border-color: var(--dk-line-act);
+}
+.dk-ri-lv-story:focus-visible {
+  outline: 2px solid var(--dk-focus-c, var(--dk-accent));
+  outline-offset: 2px;
+}
+.dk-ri-lv-story > .dk-icon {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+  color: var(--dk-muted);
+}
+.dk-ri-lv-story-t {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font: 600 var(--dk-t13) var(--dk-font);
+}
+.dk-ri-lv-story-c {
+  font: italic 500 14px/1.4 var(--dk-font-display);
+  overflow-wrap: anywhere;
+}
+.dk-ri-lv-story-m {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font: 400 var(--dk-t12) var(--dk-font);
+  color: var(--dk-muted);
+}
+.dk-ri-lv-story-p {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.dk-ri-lv-two,
+.dk-ri-lv-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+@container (min-width: 680px) {
+  .dk-ri-lv-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 1000px) {
+  .dk-ri-lv-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* the live drawer renders in a portal: same container rules for the story stack */
+.dk-ri-lvd .dk-ri-lv-story-v {
+  container-type: inline-size;
+}
+/* real fact-check organisations: the kit's "(fictional organisation)" tag belongs to the simulation only */
+.dk-ri-lv .dk-src-fict,
+.dk-ri-lvd .dk-src-fict {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ LivePreview */
+.dk-ri-lvp {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.dk-ri-lvp-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font: 400 var(--dk-t13) var(--dk-font);
+  color: var(--dk-text);
+}
+.dk-ri-lvp-host {
+  font: 500 var(--dk-t12) ui-monospace, monospace;
+  color: var(--dk-muted);
+  overflow-wrap: anywhere;
+}
+.dk-ri-lvp-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .dk-ri-lvp-body {
+    grid-template-columns: 176px minmax(0, 1fr);
+  }
+}
+.dk-ri-lvp-thumb {
+  max-width: 100%;
+}
+.dk-ri-lvp-title {
+  margin: 0 0 6px;
+  font: 600 16px/1.35 var(--dk-font);
+  color: var(--dk-text);
+  overflow-wrap: anywhere;
+}
+.dk-ri-lvp-text {
+  margin: 0 0 6px;
+  font: 400 var(--dk-t14) var(--dk-font);
+  line-height: 1.55;
+  color: var(--dk-text);
+  overflow-wrap: anywhere;
+}
+.dk-ri-lvp-meta,
+.dk-ri-lvp-note {
+  margin: 0 0 4px;
+  font: 400 var(--dk-t12) var(--dk-font);
+  color: var(--dk-muted);
+}
+.dk-ri-lvp-out {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--dk-line-act, var(--dk-line));
+  border-radius: var(--dk-r-pill);
+  color: var(--dk-accent);
+  font: 600 var(--dk-t13) var(--dk-font);
+  text-decoration: none;
+}
+.dk-ri-lvp-out:hover {
+  text-decoration: underline;
+}
+.dk-ri-lvp-out:focus-visible {
+  outline: 2px solid var(--dk-focus-c, var(--dk-accent));
+  outline-offset: 2px;
+}
+.dk-ri-lvp-erase {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding-top: 10px;
+  border-top: 1px solid var(--dk-line);
+}
+
+/* EN: a claim shown untranslated says so beside it */
+.dk-ri-lv-orig {
+  font: 400 var(--dk-t13) var(--dk-font);
+  font-style: normal;
+  color: var(--dk-muted);
+}
