@@ -24,3 +24,9 @@ Thumbs.db
 .e2e/
 test-results/
 playwright-report/
+
+# Radar Isu live collector (server/ai-proxy, Node entry): local SQLite database
+server/ai-proxy/data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

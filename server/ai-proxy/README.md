@@ -289,12 +289,14 @@ cd server/ai-proxy
 cp .env.example .env      # isi ANTHROPIC_API_KEY, ALLOWED_ORIGINS, AI_DOMAIN=ai.domainanda.id
 docker compose up -d --build
 curl https://ai.domainanda.id/api/ai/health
+curl https://ai.domainanda.id/api/radar/health   # Radar Isu Live: radar:true bila RADAR_PSEUDONYM_SALT terisi
 ```
 
-Image `node:22-alpine` dibangun multi-stage dan berjalan sebagai user `node` (uid 1000). Kode
+Image `node:22.23-alpine` (`node:sqlite` butuh Node ≥ 22.13) dibangun multi-stage dan berjalan sebagai user `node` (uid 1000). Kode
 dimiliki root, sehingga aplikasi hanya bisa membacanya. Kontainer berjalan dengan `read_only`,
 `cap_drop: ALL`, `no-new-privileges`, batas memori 256 MB, dan healthcheck. Caddy mengurus TLS
-otomatis, `flush_interval -1` untuk SSE, batas body 9 MB, dan hanya meneruskan `/api/ai/*`. Port
+otomatis, `flush_interval -1` untuk SSE, batas body 9 MB untuk `/api/ai/*`, dan hanya meneruskan `/api/ai/*` serta `/api/radar/*` (batas body 16 KB,
+`flush_interval -1` untuk aliran SSE radar). Port
 8787 tidak dibuka ke luar. Compose menyetel `TRUST_PROXY=1` karena Caddy menimpa `X-Forwarded-For`.
 
 ### 2. Vercel
@@ -345,6 +347,91 @@ Di setiap target, pastikan `ALLOWED_ORIGINS` berisi origin situs produksi, lalu 
   di-gitignore.
 - Anggaran token harian dan rate limit membatasi biaya bila URL proxy tersebar.
 
+## Radar Isu Live (`/api/radar/*`, Tahap 12)
+
+Pengumpul opini publik untuk demo Radar Isu. **Hanya adapter Node/Docker** (`src/node.ts`) yang memasangnya, karena
+butuh penjadwal, koneksi SSE panjang, dan file database. Penyimpanan memakai `node:sqlite` bawaan Node 22 (tanpa
+dependensi npm; Node mencetak ExperimentalWarning, skrip `start` dan Docker mematikannya). Vercel, Netlify, dan
+Workers selalu menjawab `GET /api/radar/health` dengan `{ radar:false, mode:'off', reason:'serverless' }` dan 503
+`radar_off` untuk rute lain, sehingga situs tetap di Simulasi.
+
+Mode (kontrak `docs/build/tahap12-contract.md` §4.6):
+- `RADAR_MOCK=1` atau `--mock` (`npm run dev:mock`): adapter berjalan di atas fixture sintetis `test/fixtures`
+  (replika format kabel tiap sumber dari media fiktif `.example`, katalog `MOCK_CATALOG`; bukan rekaman, tidak ada konten
+  penerbit di repo), pengayaan mock, DB di memori. Tanpa jaringan dan tanpa key. Fixture feed saja jarang membentuk Cerita (≥ 3 unggahan dari
+  ≥ 2 penerbit), jadi mode mock lebih dulu membaca `test/fixtures/demo/` (jawaban GDELT sintetis, satu kelompok judul
+  per region dari media fiktif `.example`, bukan rekaman) agar panel Cerita bisa diperagakan offline.
+- `RADAR_ENABLED=1` + `RADAR_PSEUDONYM_SALT` (≥ 16 karakter): live. Tanpa salt, health menjawab `reason:'no-salt'`.
+- Selain itu: `radar:false`, `reason:'disabled'`.
+
+| Rute | Akses | Isi |
+|---|---|---|
+| `GET /api/radar/health` | bebas | `RadarHealth` (`radar`, `mode`, `version:1`, `presenter`, `publicCache`, jumlah sumber live, `lastCollectedAt`) |
+| `GET /api/radar/sources/health` | bebas | 14 sumber dengan status jujur: `mati` + alasan bila belum live, `menunggu` bila sumber live belum pernah dipanggil (bukan gangguan), `gangguan` + galat bila panggilan terakhir gagal, `lambat` bila latensi > 1,5 × biasanya |
+| `GET /api/radar/snapshot?region=` | token presenter, atau cache publik | pos 24 jam terakhir (≤ 200), cerita, status sumber |
+| `GET /api/radar/stream?region=` | sama | SSE `hello` lalu `post` / `story` / `factcheck` / `source_status` baru; `: ping` tiap 15 detik; lanjut dengan `Last-Event-ID`; maks. 20 aliran publik, 3 per klien, aliran publik ditutup setelah 30 menit (klien membukanya lagi) |
+| `GET /api/radar/stream?jobId=` | presenter | SSE satu pencarian: `hello`, hasil per sumber, `source_status`, `done` (paling lama 120 detik) |
+| `GET /api/radar/stories/:id` | seperti snapshot | `StoryDetail` |
+| `POST /api/radar/search` | presenter | 1–10 kata kunci, `since` ≤ 7 hari → 202 `{ jobId, streamUrl }`; 409 bila masih ada job; 6 pencarian per 10 menit; 429 `budget_exhausted` bila semua sumber berbayar kena batas dan tidak ada sumber gratis |
+| `POST /api/radar/review` | presenter | satu-satunya jalan ke label hoaks: `ditinjau-humas` wajib dengan cek fakta yang sudah cocok |
+| `POST /api/radar/erase` | presenter | hapus pos per URL (permintaan UU PDP) dan jangan pernah kumpulkan lagi |
+
+Token presenter: `Authorization: Bearer <RADAR_PRESENTER_TOKEN>` (≥ 24 karakter), dibandingkan dengan SHA-256 +
+`timingSafeEqual`; 5 token salah per 10 menit per IP lalu 429. Token tidak pernah di-log dan tidak pernah ada di URL.
+Pengunjung umum tidak pernah memicu panggilan keluar: mereka hanya membaca cache yang lolos gerbang publik
+(`RADAR_PUBLIC_CACHE=1`) atau tetap di Simulasi.
+
+Aturan §7.3 di inti collector (selain di adapter):
+- URL dikanonisasi (utm/fbclid/gclid, fragmen, varian AMP dan mobile, `www.`, garis miring akhir dibuang; https).
+  Id pos `LV-` + FNV-1a 64 base36 dari URL kanonis.
+- Pos warga yang penerbitnya bukan pseudonim `warga-xxxxxx` atau URL-nya memuat segmen akun **dibuang**.
+  `@handle` di teks warga disamarkan, alamat e-mail dihapus, HTML dibuang, judul ≤ 200 dan cuplikan ≤ 280 karakter.
+  Tidak ada kolom handle di database.
+- Hampir-duplikat: simhash 64-bit (3-shingle kata), Hamming ≤ 3, satu region, 72 jam. Penerbit sama dibuang, penerbit
+  lain disimpan dengan `dup_of`.
+- Gerbang publik (`public_ok`): bukan pos sementara (Brave), penerbit aman, tanpa `@handle` terbuka atau e-mail.
+- Retensi: pos lebih tua dari `RADAR_RETENTION_DAYS` (maks. 30) dan pos Brave setelah 1 jam dihapus, saat boot
+  dan tiap jam. Ledger biaya disimpan 90 hari. Penghapusan (retensi dan `POST /erase`) juga membuang event yang
+  masih ada di buffer SSE, sehingga aliran baru tidak memutar ulang pos yang sudah dihapus; buffer SSE juga tidak
+  menyimpan event lebih dari 24 jam. SQLite berjalan dengan `secure_delete = ON` dan WAL di-checkpoint
+  (`TRUNCATE`) setelah penghapusan, jadi cuplikan yang dihapus tidak tertinggal di halaman bebas atau file WAL.
+- Biaya: `ctx.reserve()` sebelum panggilan berbayar; total ≤ `RADAR_DAILY_USD_CAP` ($2) per hari WIB, Brave ≤
+  `RADAR_BRAVE_MONTHLY_USD_CAP` ($10) per bulan, token pengayaan ≤ `RADAR_ENRICH_DAILY_TOKENS` (500 ribu) per hari,
+  terpisah dari `AI_DAILY_TOKEN_BUDGET`.
+- User-Agent keluar selalu generik (`GAMADA-RadarIsu/0.1 (demo)`); nilai `RADAR_USER_AGENT` yang memuat e-mail atau
+  URL ditolak. Key (`key=`, `token=`, Bearer) disensor dari log dan pesan galat yang disimpan.
+
+Penjadwal: interval dari adapter (RSS 5 menit, sosmed 15 menit, …) ± 10 % jitter; sumber yang gagal mundur
+eksponensial (60 detik → 15 menit, atau `Retry-After`); dua panggilan satu adapter berjarak ≥ `minIntervalMs`.
+Sumber berbayar (Brave, X, Apify) **tidak** di-poll di latar kecuali `RADAR_POLL_PAID=1`, supaya batas biayanya
+tetap tersedia untuk pencarian presenter.
+
+Docker: `docker-compose.yml` menyalakan `RADAR_ENABLED=1` dan memasang volume `radar_data:/data` (satu-satunya path
+yang bisa ditulis; image membuat `/data` milik `node`). Isi `RADAR_PSEUDONYM_SALT` (dan bila perlu
+`RADAR_PRESENTER_TOKEN`) di `.env`. Semua variabel ada di `.env.example` dengan nilai kosong atau default aman.
+
+### Pakai Live
+
+1. **Lokal, tanpa jaringan (mode uji):** `cd server/ai-proxy && npm run dev:mock` (port 8787). Data berasal dari
+   fixture `test/fixtures` ditambah jawaban sintetis `test/fixtures/demo` dan berlabel "Data uji" di situs. Mode ini
+   hanya untuk pengembangan lokal: `.dockerignore` membuang `test/`, jadi image Docker tidak membawa fixture.
+2. **Lokal, data nyata tanpa key:** isi `.env` dengan `RADAR_ENABLED=1`, `RADAR_PSEUDONYM_SALT` (≥ 16 karakter) dan
+   `RADAR_PRESENTER_TOKEN` (≥ 24 karakter), lalu `npm run dev`. Sumber tanpa key (RSS penerbit, GDELT, RSS cek fakta)
+   langsung jalan; YouTube, Fact Check Tools dan Brave hidup bila key-nya diisi.
+3. **Situs dev:** `npm run dev` di root. Vite meneruskan `/api/radar` ke `RADAR_PROXY_TARGET` (bawaan
+   `http://127.0.0.1:8787`); untuk build terpisah pakai `VITE_RADAR_URL`. Port dev selain 5173 harus ada di
+   `ALLOWED_ORIGINS` proxy, karena POST presenter memeriksa origin.
+4. **Mode presenter:** buka `/demo/radar-isu?presenter=1`, tekan "Lihat data live", lalu isi token presenter di
+   formulir masuk. Token disimpan di `sessionStorage` tab itu saja dan dikirim sebagai `Authorization: Bearer`,
+   tidak pernah di URL. Presenter bisa mencari kata kunci, meninjau cerita (satu-satunya jalan ke label hoaks) dan
+   menghapus pos per URL.
+5. **Uji jaringan nyata (opsional, bukan CI):** `node tools/radar-netcheck.mjs` dari root memanggil sumber tanpa key
+   sekali dengan User-Agent generik (`--only-gdelt` untuk GDELT saja). Tes biasa tidak pernah memanggil jaringan.
+6. **Docker:** lihat Deploy §1. Health dan aliran radar lewat Caddy di `https://AI_DOMAIN/api/radar/*`.
+
+Tes (tanpa jaringan, jam dibekukan, DB `:memory:`): `npm run test:radar` (collector, adapter, pengayaan);
+`npm test` menjalankan selftest proxy lalu ketiganya.
+
 ## Struktur
 
 ```
@@ -361,5 +448,8 @@ src/products.ts   salinan slug/peran/nama produk
 src/node.ts · src/vercel.ts · src/netlify.ts · src/worker.ts   adapter
 api/[...route].ts · netlify/functions/ai-proxy.ts               entry Vercel / Netlify
 prompts/<slug>.ts (18) · prompts/_shared.ts · prompts/index.ts
+src/collect/      Radar Isu Live (Tahap 12, hanya node.ts): index · store (node:sqlite) · canon · simhash · dedupe ·
+                  scheduler · cost · presenter · sse · routes · retention · health · adapters/ · enrich/ · query/
 test/selftest.ts  npm test
+test/collect.selftest.ts · adapters.selftest.ts · enrich.selftest.ts   npm run test:radar
 ```

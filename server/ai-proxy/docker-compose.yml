@@ -13,11 +13,17 @@ services:
       PORT: "8787"
       # Caddy sets X-Forwarded-For itself, so the client IP can be trusted here
       TRUST_PROXY: "1"
+      # Radar Isu live collector (Tahap 12): on in Docker; needs RADAR_PSEUDONYM_SALT in .env, else health says no-salt
+      RADAR_ENABLED: "1"
+      RADAR_DB_PATH: /data/radar.sqlite
     expose:
       - "8787"
     read_only: true
     tmpfs:
       - /tmp
+    volumes:
+      # the only writable path: the radar's SQLite file (posts ≤ 30 days, see .env.example)
+      - radar_data:/data
     cap_drop:
       - ALL
     security_opt:
@@ -46,3 +52,4 @@ services:
 volumes:
   caddy_data:
   caddy_config:
+  radar_data:

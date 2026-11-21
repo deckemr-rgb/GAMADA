@@ -1,7 +1,7 @@
 # Example Caddyfile for docker-compose.yml. AI_DOMAIN comes from the environment
 # (e.g. ai.gamada.id); Caddy obtains the TLS certificate automatically.
 {$AI_DOMAIN} {
-	# only the AI API is served from this host
+	# only the AI API and the Radar Isu live collector are served from this host
 	@api path /api/ai/*
 	handle @api {
 		request_body {
@@ -9,6 +9,17 @@
 		}
 		reverse_proxy ai-proxy:8787 {
 			# stream SSE tokens immediately
+			flush_interval -1
+		}
+	}
+	# Radar Isu live (snapshot, SSE stream, presenter POSTs); bodies are small JSON (the proxy caps them at 16 KB)
+	@radar path /api/radar/*
+	handle @radar {
+		request_body {
+			max_size 16KB
+		}
+		reverse_proxy ai-proxy:8787 {
+			# SSE: send every event immediately, never buffer the stream
 			flush_interval -1
 		}
 	}
