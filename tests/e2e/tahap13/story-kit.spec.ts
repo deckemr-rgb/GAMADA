@@ -15,9 +15,14 @@ const jsCss = (page: import('@playwright/test').Page) =>
   page.evaluate(() => performance.getEntriesByType('resource').map((r) => new URL(r.name).pathname).filter((p) => /\.(js|css)$/.test(p)))
 
 test('button only where a story exists; nothing of the story loads before the click', async ({ page, errors }) => {
-  await openDemo(page, 'meja-pimpinan')
-  await expect(page.locator('.dk-topbar')).toBeVisible()
+  // since Tahap 13 part 2 every product ships a story.ts; the one top bar without a story is the tour stage
+  // (mode="tour"), which must never offer the button
+  await page.goto('/tur/2?e2e=1')
+  await page.locator('[data-tour-ctl="play-chapter"]').click({ timeout: 30_000 })
+  await expect(page.locator('.dk-topbar')).toBeVisible({ timeout: 30_000 })
   await expect(page.locator('[data-story="play"]')).toHaveCount(0)
+  await openDemo(page, 'meja-pimpinan')
+  await expect(page.locator('[data-story="play"]')).toBeVisible()
 
   // the first load: every JS file and its body (to find the eager story code and to prove the lazy parts stay out)
   const first = new Map<string, Buffer>()

@@ -31,7 +31,11 @@ export async function worldSig(page: Page): Promise<string> {
     const g = (window as unknown as { __gamada: { world: { get(): Record<string, unknown> & { meta: { seq: unknown } }; scope(): string; status(): string } } }).__gamada
     const s = g.world.get()
     const n = (t: unknown) => ((t as { ids?: unknown[] } | undefined)?.ids?.length ?? -1)
-    return JSON.stringify({ scope: g.world.scope(), status: g.world.status(), seq: s.meta.seq, complaints: n(s.complaints), tickets: n(s.tickets), clusters: n(s.clusters), events: (s.events as unknown[] | undefined)?.length ?? -1 })
+    // seq keys sorted: a lazily attached world module adds its counter at a different place in the object, the
+    // values are what must match
+    const seq = s.meta.seq as Record<string, unknown>
+    const sorted = Object.fromEntries(Object.keys(seq).sort().map((k) => [k, seq[k]]))
+    return JSON.stringify({ scope: g.world.scope(), status: g.world.status(), seq: sorted, complaints: n(s.complaints), tickets: n(s.tickets), clusters: n(s.clusters), events: (s.events as unknown[] | undefined)?.length ?? -1 })
   })
 }
 
