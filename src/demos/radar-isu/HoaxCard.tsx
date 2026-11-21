@@ -7,7 +7,7 @@
  * checks, kecamatan); the spreader accounts are masked (ordinary citizens, spec §7.3); the card never calls the claim
  * a hoax by itself: "Perlu verifikasi" until the Comms Office has reviewed it ("Ditinjau Humas").
  */
-import { memo, useMemo } from 'react'
+import { lazy, memo, Suspense, useMemo } from 'react'
 import { Badge, Button, Score, Icon, LiveBadge } from '../../demo-kit/ui'
 import { Sparkline } from '../../demo-kit/viz'
 import { intentProps } from '../../demo-kit/shell'
@@ -18,6 +18,9 @@ import { maskHandle } from '../../demo-kit/sources/platforms'
 import { fill, useStr, CHANNEL_LABEL, type Channel } from './strings'
 import { shownPublisher } from './Stream'
 import { clarAuditOf, signedIdx, type HoaxPhase, type RiverAlert, type SapaFlood } from './model'
+
+/* Tahap 13: the citizen's flood photo next to the calm dam as comparison evidence (lazy chunk from Sapa Warga) */
+const RadarEvidence = lazy(() => import('../sapa-warga/evidence').then((m) => ({ default: m.RadarEvidence })))
 
 export interface HoaxCardProps {
   phase: HoaxPhase
@@ -373,6 +376,11 @@ export const HoaxCard = memo(function HoaxCard(p: HoaxCardProps) {
                 {t.openSapa}
               </Button>
             </p>
+          )}
+          {p.sapa && (
+            <Suspense fallback={null}>
+              <RadarEvidence focusId={p.sapa.focusId} />
+            </Suspense>
           )}
           {p.river && (
             <p className="dk-ri-evid-t dk-ri-evid-river">

@@ -3,17 +3,17 @@
  * density), disaster risk, active alerts (zones + rain cells), market prices and projects, an AI insight that flies
  * to the top district, and the legend. MapLibre itself loads in its own chunk (excluded from the demo budget).
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useI18n } from '../../lib/i18n'
-import { useShell } from '../../demo-kit/shell'
+import { demoHref, useShell } from '../../demo-kit/shell'
 import { Chip, Icon, IconButton, InsightCallout, Button } from '../../demo-kit/ui'
-import { CATEGORY_LABEL, DAY_MIN, rows, shallowEqual, useWorld, type Complaint, type Minutes, type WorldState } from '../../demo-kit/world'
+import { CATEGORY_LABEL, DAY_MIN, rows, shallowEqual, useSession, useWorld, type Complaint, type Minutes, type WorldState } from '../../demo-kit/world'
 import { complaintsByKecamatan } from '../../demo-kit/world/satu-daerah'
 import {
   MapView, alertZones, resolveChoropleth, choropleth, countByKecamatan, heatPoints, marketMarkers, pointMarkers,
   type ChoroplethLayer, type MapLayer, type MapViewHandle, type MarkerItem,
 } from '../../demo-kit/map'
-import { devOf, opdShort, projectPoints, useNow, weekChange } from './data'
+import { devOf, opdShort, projectPoints, useNow, weekChange, withControls } from './data'
 import { nf, tr, trf } from './strings'
 
 type Toggle = 'choro' | 'heat' | 'hazard' | 'zones' | 'markets' | 'projects'
@@ -76,7 +76,12 @@ function topDistrict(s: WorldState, now: Minutes, cats: Set<string> | null) {
   return { kecamatanId: top[0], name: s.region.kecamatan.find((k) => k.id === top[0])?.name ?? top[0], count: top[1], prev: prev.get(top[0]) ?? 0, cat: cat ?? null }
 }
 
-export function MapPanel({ selected, onSelect, onReady, onFly, note, onNoteDone, opdId, overlay, phone }: {
+/* Tahap 13 drill-down: a cluster marker opens the photo evidence of its complaints (lazy chunk from Sapa Warga) */
+const ClusterEvidence = lazy(() => import('../sapa-warga/evidence').then((m) => ({ default: m.ClusterEvidence })))
+
+export function MapPanel({ selected, onSelect, onReady, onFly, note, onNoteDone, opdId, overlay, phone, evidence: evidenceFocus }: {
+  /** a cluster id whose photo evidence opens over the map (cross-product arrival) */
+  evidence?: string | null
   selected: string | null
   onSelect: (id: string | null) => void
   onReady: (h: MapViewHandle) => void
@@ -91,6 +96,15 @@ export function MapPanel({ selected, onSelect, onReady, onFly, note, onNoteDone,
 }) {
   const { lang } = useI18n()
   const { pack } = useShell()
+  const session = useSession()
+  const [evidence, setEvidence] = useState<string | null>(null)
+  useEffect(() => {
+    if (evidenceFocus) setEvidence(evidenceFocus)
+  }, [evidenceFocus])
+  const onMarker = useCallback((layer: string, id: string) => {
+    if (layer === 'clusters') setEvidence(id)
+  }, [])
+  const evHref = useCallback((focus: string) => withControls(demoHref('sapa-warga', session, focus)), [session])
   // the map works on hourly windows: the layers change when the data changes, not every world minute
   const now = useNow(60)
   const [on, setOn] = useState<Record<Toggle, boolean>>({ choro: true, heat: false, hazard: false, zones: true, markets: false, projects: false })
@@ -252,7 +266,14 @@ export function MapPanel({ selected, onSelect, onReady, onFly, note, onNoteDone,
           </div>
         )}
         </div>
-        <MapView regionId={pack.id} layers={layers} selectedId={selected} onSelect={onSelect} onReady={onReady} className="dk-mp-mapview" ariaLabel={tr('mapAria', lang)} fullscreenButton={!phone} />
+        <MapView regionId={pack.id} layers={layers} selectedId={selected} onSelect={onSelect} onReady={onReady} onMarker={onMarker} className="dk-mp-mapview" ariaLabel={tr('mapAria', lang)} fullscreenButton={!phone} />
+        {evidence && (
+          <div className="dk-mp-evidence">
+            <Suspense fallback={null}>
+              <ClusterEvidence clusterId={evidence} onClose={() => setEvidence(null)} hrefOf={evHref} />
+            </Suspense>
+          </div>
+        )}
         {on.choro && <Ramp spec={choroSpec} />}
       </div>
     </section>

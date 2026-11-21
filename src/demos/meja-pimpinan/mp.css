@@ -2187,3 +2187,13 @@ html[data-dk-calm] .dk-mp-asm-ok {
   flex: none;
   min-height: 44px;
 }
+
+/* Tahap 13: cluster drill-down to the citizens' photo evidence (card from the lazy Sapa Warga evidence chunk) */
+.dk-mp-evidence {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 6;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+}

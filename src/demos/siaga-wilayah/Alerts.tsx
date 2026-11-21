@@ -346,6 +346,12 @@ function Reports() {
                 <span className="dk-sg-rtext">
                   <strong>{c.code}</strong> {c.summary[lang]}
                   {dupOf.has(c.id) && <span className="dk-sg-dup"> · {t('dupOf', { c: dupOf.get(c.id)! })}</span>}
+                  {c.photo && (
+                    <span className="dk-sg-dup" data-sg-photo="">
+                      {' · '}
+                      <Icon name="camera" size={11} /> {lang === 'id' ? 'berfoto' : 'photo'}
+                    </span>
+                  )}
                 </span>
                 {confirmed.has(c.id) && (
                   <span className="dk-sg-okbadge" title={t('confirmed')}>

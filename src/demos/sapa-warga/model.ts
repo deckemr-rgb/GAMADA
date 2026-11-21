@@ -9,7 +9,7 @@ import type { Lang } from '../../lib/i18n'
 import type { RegionPack } from '../../demo-kit/region/types'
 import {
   CATEGORY_LABEL, DAY_MIN, WORLD, clock, currentRegion, distanceKm, emit, formatId, hhmm, rows,
-  type Bi, type Citizen, type ComplaintCategory, type ComplaintChannel, type EventMap, type LngLat, type Urgency, type WorldState,
+  photoRefFor, type Bi, type Citizen, type ComplaintCategory, type ComplaintChannel, type EventMap, type LngLat, type PhotoRef, type Urgency, type WorldState,
 } from '../../demo-kit/world'
 
 export const SLUG = 'sapa-warga' as const
@@ -290,7 +290,8 @@ export interface ReportInput {
   kecamatanId?: string
   desaId?: string
   urgency?: Urgency
-  photo?: boolean
+  /** the evidence photo: a world PhotoRef (photoRefFor), or true for a photo without a scene (the visitor's own) */
+  photo?: boolean | PhotoRef
   templateId?: string
 }
 export interface Created {
@@ -303,7 +304,7 @@ export function createComplaint(s: WorldState, r: ReportInput, variant = 0): Cre
   const payload: EventMap['complaint.created'] = {
     citizenId: r.citizen.id, category: r.category, channel: r.channel, text: r.text, lang: r.lang, summary: r.summary,
     kecamatanId: r.kecamatanId ?? r.citizen.kecamatanId, desaId: r.desaId ?? r.citizen.desaId, coord: r.coord ?? reportCoord(s, r.citizen, variant),
-    urgency: r.urgency ?? urgencyOf(r.category, r.text), photo: !!r.photo,
+    urgency: r.urgency ?? urgencyOf(r.category, r.text), photo: r.photo || false,
   }
   if (r.templateId) payload.templateId = r.templateId
   const e = emit('complaint.created', payload, SLUG)
@@ -397,7 +398,9 @@ export function neighbourReport(s: WorldState, center: LngLat, kecamatanId: stri
   const k = texts.findIndex((_, i) => !used.has(texts[(n + i) % texts.length]!.id))
   const t = texts[(n + Math.max(0, k)) % texts.length]!
   const coord = offsetKm(center, ((n % 5) - 2) * 0.07, ((n % 3) - 1) * 0.08)
-  return createComplaint(s, { citizen: c, category: 'banjir', channel: n % 2 ? 'web' : 'wa', text: t.id, lang: 'id', summary: t, coord, kecamatanId, desaId, urgency: 'tinggi', photo: n % 2 === 0 })
+  // every second neighbour sends a photo: the same world ref rule as the generator (no rng draw)
+  const photo = n % 2 === 0 ? (photoRefFor('banjir', s.regionId, n / 2, { takenAt: Math.max(0, clock.get().minutes - 2), coord }) ?? true) : false
+  return createComplaint(s, { citizen: c, category: 'banjir', channel: n % 2 ? 'web' : 'wa', text: t.id, lang: 'id', summary: t, coord, kecamatanId, desaId, urgency: 'tinggi', photo })
 }
 
 /* ------------------------------------------------------------------ AI context (sim reads it as ctx.world; live sends ≤ 6 KB) */

@@ -2351,3 +2351,178 @@ html[data-dk-calm] .dk-sw-notice,
   font-size: 10.5px;
   line-height: 13px;
 }
+
+/* ------------------------------------------------------------------ Tahap 13 · messenger realism (§8.1)
+   wallpaper, per-bubble time + ticks (kit ChatStamp), evidence photo, live location pin, AI classification, field crew,
+   after photo. Static (no new motion): rows keep their existing entry. Only opacity / transform; no backdrop-filter. */
+.dk-sw-scroll {
+  background-color: color-mix(in srgb, var(--dk-bg) 82%, var(--dk-s1));
+  background-image:
+    radial-gradient(circle at 25% 30%, color-mix(in srgb, var(--dk-text) 5%, transparent) 0 1.3px, transparent 1.8px),
+    radial-gradient(circle at 75% 70%, color-mix(in srgb, var(--dk-accent) 7%, transparent) 0 1.6px, transparent 2.2px),
+    linear-gradient(135deg, transparent 47%, color-mix(in srgb, var(--dk-text) 3%, transparent) 48% 52%, transparent 53%);
+  background-size: 26px 26px, 34px 34px, 46px 46px;
+}
+.dk-sw-ph-id small.dk-sw-ph-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--dk-muted);
+}
+.dk-sw-ph-online i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dk-pos);
+}
+.dk-sw-bubble > .dk-chat-meta,
+.dk-sw-meta > .dk-chat-meta {
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+  margin-top: 2px;
+  color: var(--dk-faint);
+  font: 500 10px/13px var(--dk-font);
+}
+.dk-sw-meta > .dk-chat-meta {
+  margin: 0 0 0 auto;
+}
+.dk-sw-bubble.has-media > .dk-chat-meta {
+  padding: 0 6px;
+}
+.dk-sw-bubble .dk-chat-tick {
+  letter-spacing: -0.18em;
+}
+.dk-sw-bubble .dk-chat-tick.is-read {
+  color: var(--dk-accent-2);
+}
+.dk-sw-media {
+  width: 100%;
+  max-width: 240px;
+  margin-bottom: 4px;
+}
+.dk-sw-media .dk-simphoto,
+.dk-sw-after .dk-simphoto,
+.dk-sw-photos .dk-simphoto {
+  border-radius: 10px;
+}
+.dk-sw-media .dk-sw-photo,
+.dk-sw-after .dk-sw-photo {
+  max-width: none;
+}
+.dk-sw-loc em {
+  margin-left: 4px;
+  color: var(--dk-faint);
+  font: 500 10px/14px var(--dk-font);
+  font-style: normal;
+}
+.dk-sw-locpin {
+  width: 100%;
+  max-width: 240px;
+}
+.dk-sw-minimap.is-bubble {
+  height: 120px;
+  border-radius: 10px;
+}
+.dk-sw-tlabel {
+  margin-top: 4px;
+  color: var(--dk-faint);
+  font: 650 10px/14px var(--dk-font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.dk-sw-aiclass {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0 0;
+}
+.dk-sw-aiclass > span {
+  padding: 1px 7px;
+  border: 1px solid var(--dk-line-2);
+  border-radius: var(--dk-r-chip);
+  color: var(--dk-text);
+  font: 600 10.5px/16px var(--dk-font);
+}
+.dk-sw-aiclass > .dk-sw-aiclass-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding-left: 0;
+  border: 0;
+  color: var(--dk-accent);
+}
+.dk-sw-aiclass > .is-hi {
+  border-color: color-mix(in srgb, var(--dk-danger) 55%, transparent);
+  color: var(--dk-danger);
+}
+.dk-sw-aiclass > .is-fwd {
+  border-color: color-mix(in srgb, var(--dk-accent-2) 55%, transparent);
+  color: var(--dk-accent-2);
+}
+.dk-sw-field {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--dk-line-2);
+}
+.dk-sw-field > header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dk-text);
+  font: 700 12px/16px var(--dk-font);
+}
+.dk-sw-field > header b {
+  flex: 1;
+  min-width: 0;
+}
+.dk-sw-field-st {
+  color: var(--dk-faint);
+  font: 600 10.5px/14px var(--dk-font);
+}
+.dk-sw-field-eta {
+  margin: 0;
+  color: var(--dk-accent-2);
+  font: 650 12px/16px var(--dk-font);
+}
+.dk-sw-field.is-menangani .dk-sw-field-eta,
+.dk-sw-field.is-tiba .dk-sw-field-eta {
+  color: var(--dk-pos);
+}
+.dk-sw-field-fine {
+  margin: 0;
+  color: var(--dk-faint);
+  font: 500 10.5px/14px var(--dk-font);
+}
+.dk-sw-after {
+  display: grid;
+  gap: 4px;
+  max-width: 240px;
+  margin-top: 8px;
+}
+.dk-sw-after .dk-sw-fine {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+.dk-sw-crewline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0 0;
+  color: var(--dk-accent-2);
+  font: 600 12px/16px var(--dk-font);
+}
+/* bubble maps are a 120 px picture: the map's own attribution (ⓘ) stays, the "Sumber" panel lives on the big maps */
+.dk-sw-minimap.is-bubble .dk-map-src {
+  display: none;
+}
+/* the photo's box while its chunk arrives (a few ms after the citizen sends): same size, no layout shift */
+.dk-sw-photo.is-ph {
+  background: var(--dk-s2);
+}

@@ -1,0 +1,119 @@
+/* demos/sapa-warga/evidence.css — evidence photos (lazy chunk; also used by Siaga Wilayah, Meja Pimpinan, Radar Isu).
+   No backdrop-filter; motion = opacity only via motion tokens. */
+.dk-ev {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  max-width: 260px;
+}
+.dk-ev.is-compact {
+  max-width: 200px;
+}
+.dk-ev figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: var(--dk-faint);
+  font: 600 10.5px/14px var(--dk-font);
+}
+.dk-ev figcaption b {
+  color: var(--dk-text);
+}
+.dk-ev-card {
+  display: grid;
+  gap: 8px;
+  width: min(300px, calc(100vw - 48px));
+  padding: 10px 12px 12px;
+  border: 1px solid var(--dk-line-2);
+  border-radius: 12px;
+  background: var(--dk-s1);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  color: var(--dk-text);
+  animation: dk-ev-in var(--dur-panel, 220ms) var(--ease-out, ease-out) both;
+}
+.dk-ev-card > header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 12.5px/16px var(--dk-font);
+}
+.dk-ev-card > header b {
+  flex: 1;
+}
+.dk-ev-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.dk-ev-grid > .dk-ev:first-child:last-child {
+  grid-column: 1 / -1;
+}
+.dk-ev-fine {
+  margin: 0;
+  color: var(--dk-muted);
+  font: 500 11px/15px var(--dk-font);
+}
+.dk-ev-fine b {
+  display: block;
+  color: var(--dk-text);
+  font-weight: 650;
+}
+.dk-ev-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  min-height: 32px;
+  color: var(--dk-accent);
+  font: 650 12px/16px var(--dk-font);
+  text-decoration: none;
+}
+.dk-ev-link:hover,
+.dk-ev-link:focus-visible {
+  text-decoration: underline;
+}
+.dk-ev-compare {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.dk-ev-h {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--dk-text);
+  font: 700 11.5px/15px var(--dk-font);
+}
+.dk-ev-h span {
+  color: var(--dk-faint);
+  font-weight: 600;
+}
+.dk-ev-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.dk-ev-pair .dk-ev {
+  max-width: none;
+}
+.dk-ev-pair figcaption b {
+  display: block;
+  width: 100%;
+}
+.dk-ev-field {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+@keyframes dk-ev-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-ev-card {
+    animation: none;
+  }
+}

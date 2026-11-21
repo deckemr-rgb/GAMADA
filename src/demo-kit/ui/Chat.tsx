@@ -12,6 +12,7 @@ import { useI18n } from '../../lib/i18n'
 import { DEMO, EASE } from '../../lib/motion'
 import { Icon } from './icons'
 import { animatePose, motionMode, type PoseTween } from './motion'
+import { ChatStamp } from './ChatStamp'
 import './chat.css'
 
 type Bi = { id: string; en: string }
@@ -40,11 +41,6 @@ export interface ChatThreadProps {
 const S = {
   id: { typing: 'sedang mengetik', you: 'Anda', sent: 'terkirim', delivered: 'tersampaikan', read: 'dibaca', quick: 'Balasan cepat' },
   en: { typing: 'is typing', you: 'You', sent: 'sent', delivered: 'delivered', read: 'read', quick: 'Quick replies' },
-}
-const hm = (m: number, lang: 'id' | 'en') => {
-  const x = ((Math.floor(m) % 1440) + 1440) % 1440
-  const s = `${String(Math.floor(x / 60)).padStart(2, '0')}${lang === 'id' ? '.' : ':'}${String(x % 60).padStart(2, '0')}`
-  return s
 }
 
 export function ChatThread({ messages, typing, quickReplies, onQuick, quickDisabled, highlightId, label, className }: ChatThreadProps) {
@@ -88,17 +84,7 @@ export function ChatThread({ messages, typing, quickReplies, onQuick, quickDisab
           <li key={m.id} data-msg={m.id} className={`dk-chat-msg is-${m.side}${m.id === highlightId ? ' is-hl' : ''}`}>
             {m.side !== 'system' && m.author && <span className="dk-chat-author">{m.author}</span>}
             <span className="dk-chat-text">{txt(m.text)}</span>
-            {(m.at !== undefined || m.status) && (
-              <span className="dk-chat-meta">
-                {m.at !== undefined && <time>{hm(m.at, lang)}</time>}
-                {m.status && (
-                  <span className={`dk-chat-tick is-${m.status}`}>
-                    <span aria-hidden="true">{m.status === 'sent' ? '✓' : '✓✓'}</span>
-                    <span className="dk-sr">{t[m.status]}</span>
-                  </span>
-                )}
-              </span>
-            )}
+            <ChatStamp at={m.at} status={m.status} />
           </li>
         ))}
         {typing && (
@@ -124,6 +110,9 @@ export function ChatThread({ messages, typing, quickReplies, onQuick, quickDisab
     </section>
   )
 }
+
+/** the time + ticks of one bubble (own tiny module, shared with product threads) */
+export { ChatStamp } from './ChatStamp'
 
 export interface ChatComposerProps {
   onSend: (text: string) => void

@@ -6,7 +6,7 @@
  * On a narrow map (< 760 px: laptops with the guide open) the insight and the legend fold into chips so the river
  * corridor where the flood grows stays visible.
  */
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, memo, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { LayerToggle, MapLegend, MapView, alertZones, choropleth, facilityMarkers, pointMarkers, MAPC, type LegendItem, type MapLayer, type MapViewHandle, type MarkerItem } from '../../demo-kit/map'
 import { Icon, IconButton } from '../../demo-kit/ui'
 import { useShell } from '../../demo-kit/shell'
@@ -16,6 +16,9 @@ import { harvestValues } from '../../demo-kit/world/satu-daerah'
 import { allGauges, arrivalAt, arrivals, canSend, confirmedIds, floodAlerts, floodReports, forecastRain, gaugeName, gaugeNow, keyFacilities, clockText, levelState, productHref, riverGauge, riverLevelAt, shelterOcc, shelters, suggestedLevel, swRole, warnZone } from './data'
 import { S, fill, nf, useT, type SKey } from './strings'
 import { afterPaintDo, camMoved, ensureDesa, forgetDesa, mapReady, mapRef, ui, useUi, type LayerId } from './ui'
+
+/* Tahap 13: the citizen's evidence photo of a picked Sapa Warga report (lazy chunk, loaded on the click) */
+const ComplaintEvidence = lazy(() => import('../sapa-warga/evidence').then((m) => ({ default: m.ComplaintEvidence })))
 
 const clockBucket = () => Math.floor(clock.get().minutes / 10) * 10
 const rainOf = (s: WorldState) => s.rainCells
@@ -394,6 +397,11 @@ function Picked() {
               <Icon name="check" size={12} />
               {t('confirmed')}
             </span>
+          )}
+          {item!.kind === 'report' && (
+            <Suspense fallback={null}>
+              <ComplaintEvidence complaintId={picked.id} compact />
+            </Suspense>
           )}
           {item!.kind === 'report' && (
             <AppLink to={productHref('sapa-warga', session, picked.id)} className="dk-sg-link">

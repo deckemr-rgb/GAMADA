@@ -7,16 +7,25 @@
 import { lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react'
 import { useI18n, type Lang } from '../../lib/i18n'
 import type { ChatMessage, Structured } from '../../demo-kit/ai/chat'
-import { CATEGORY_LABEL, emit, hhmm, shallowEqual, useWorld, type Bi, type CitizenMessage, type ComplaintCategory, type TicketStatus } from '../../demo-kit/world'
+import { CATEGORY_LABEL, emit, hhmm, photoId, shallowEqual, useWorld, type Bi, type CitizenMessage, type ComplaintCategory, type LngLat, type PhotoRef, type TicketStatus } from '../../demo-kit/world'
 import { Icon } from '../../demo-kit/ui'
+import { ChatStamp } from '../../demo-kit/ui/ChatStamp'
 import { useShell } from '../../demo-kit/shell'
 import { languageLabel } from '../../demo-kit/i18n'
 import { preloadDemo } from '../registry'
-import { FakeQr, LocationTile, Photo, StaticWave } from './photos'
+import { FakeQr, LocationTile, StaticWave } from './tiles'
 import { SLUG, looksEnglish, slaText, slashBreak, type Created, type PhotoId } from './model'
 import { STATUS_LABEL, STATUS_ORDER, fill, toolLabel, useT } from './strings'
 
 const Speak = lazy(() => import('./Speak'))
+/* the realistic evidence photo and the live maps are lazy chunks: they only exist once the citizen has acted */
+const loadEvidence = () => import('./evidence')
+const EvidencePhoto = lazy(() => loadEvidence().then((m) => ({ default: m.EvidencePhoto })))
+const loadField = () => import('./FieldView')
+const LocPin = lazy(() => loadField().then((m) => ({ default: m.LocPin })))
+const OfficerCard = lazy(() => loadField().then((m) => ({ default: m.OfficerCard })))
+/** warm both chunks when a report is about to be sent (attach / quick photo / mic intent) */
+export const warmEvidence = () => void Promise.all([loadEvidence(), loadField()]).catch(() => undefined)
 const EMPTY_CHIPS: readonly string[] = []
 
 /* ------------------------------------------------------------------ types shared with Phone */
@@ -24,8 +33,10 @@ const EMPTY_CHIPS: readonly string[] = []
 export type Entry = { k: 'g' } | { k: 'm'; id: string } | { k: 'w'; id: string }
 export interface MsgMeta {
   voice?: { lang: string; translation: Bi | null; secs: number; label: string }
-  photo?: { id: PhotoId | 'own'; url?: string; title: Bi }
-  loc?: { label: string }
+  /** `ref` = the world photo ref of the complaint (manifest id + SVG scene); `at` = capture minute (EXIF chip) */
+  photo?: { id: PhotoId | 'own'; url?: string; title: Bi; ref?: PhotoRef; at?: number }
+  /** `coord` = the shared point (pin on the real region map) */
+  loc?: { label: string; coord?: LngLat }
   /** the ticket the phone created for this message (voice note / photo report) */
   created?: Created
 }
@@ -37,8 +48,10 @@ export interface Conv {
   created: Record<string, Created & { pred?: string }>
   /** structured results already acted on (`msgId:index`) */
   done: string[]
+  /** world minute each chat message reached the thread (the time under each bubble) */
+  times?: Record<string, number>
 }
-export const emptyConv = (): Conv => ({ messages: [], timeline: [{ k: 'g' }], meta: {}, created: {}, done: [] })
+export const emptyConv = (): Conv => ({ messages: [], timeline: [{ k: 'g' }], meta: {}, created: {}, done: [], times: {} })
 
 export interface ThreadActions {
   send: (text: string) => void
@@ -76,15 +89,20 @@ function TicketCard({ data, created, msgId, actions }: { data: Record<string, un
   const t = useT()
   const live = useWorld((s) => {
     const tk = created ? s.tickets.byId[created.ticketId] : undefined
-    return tk ? { status: tk.status, opd: s.region.opd.find((o) => o.id === tk.opdId)?.short ?? tk.opdId, due: tk.slaDueAt - tk.createdAt } : null
+    // "Tembusan BPBD (siaga banjir)" / "Tembusan DPUPR": the agency copied in when the officer forwarded it
+    const cc = tk?.history.find((h) => h.note?.startsWith('Tembusan '))?.note?.slice(9).replace(/\s*\(.*\)$/, '') ?? ''
+    return tk ? { status: tk.status, opd: s.region.opd.find((o) => o.id === tk.opdId)?.short ?? tk.opdId, due: tk.slaDueAt - tk.createdAt, cc } : null
   }, shallowEqual)
   const code = created?.code ?? String(data.code ?? '')
   const cat = (data.categoryId as ComplaintCategory | undefined) ?? null
   const hours = typeof data.slaHours === 'number' ? data.slaHours : live ? Math.round(live.due / 60) : 24
   const urg = String(data.urgency ?? '')
   const loc = data.location as { desa?: string; kecamatan?: string; detail?: string } | undefined
+  const hi = urg === 'tinggi' || urg === 'kritis'
+  const urgWord = hi ? (lang === 'id' ? 'Tinggi' : 'High') : urg === 'rendah' ? (lang === 'id' ? 'Rendah' : 'Low') : lang === 'id' ? 'Sedang' : 'Medium'
+  const forwarded = !!live && live.status !== 'baru' && live.status !== 'diverifikasi'
   return (
-    <section className="dk-sw-card is-ticket" aria-label={`${t.ticketCard} ${code}`} data-msg-card={msgId}>
+    <section className="dk-sw-card is-ticket" aria-label={`${t.ticketCard} ${code}`} data-msg-card={msgId} data-sw="ticket-card">
       <header>
         <Icon name="receipt" size={16} />
         <span>{t.ticketCard}</span>
@@ -94,9 +112,25 @@ function TicketCard({ data, created, msgId, actions }: { data: Record<string, un
         <Row k={t.category} v={slashBreak(cat ? CATEGORY_LABEL[cat][lang] : String(data.category ?? ''))} />
         <Row k={t.opd} v={live?.opd ?? String(data.opd ?? '')} />
         <Row k={t.sla} v={slaText(hours, lang)} />
-        {urg && <Row k={t.urgency} v={urg === 'tinggi' || urg === 'kritis' ? (lang === 'id' ? 'Tinggi' : 'High') : urg === 'rendah' ? (lang === 'id' ? 'Rendah' : 'Low') : lang === 'id' ? 'Sedang' : 'Medium'} />}
+        {urg && <Row k={t.urgency} v={urgWord} />}
         {loc?.detail && <Row k={t.where} v={loc.detail} />}
       </dl>
+      {(cat || urg) && (
+        <p className="dk-sw-aiclass" data-sw="ai-class">
+          <span className="dk-sw-aiclass-k">
+            <Icon name="spark" size={12} /> {t.aiClass}
+          </span>
+          {cat && <span>{slashBreak(CATEGORY_LABEL[cat][lang])}</span>}
+          {urg && <span className={hi ? 'is-hi' : undefined}>{fill(t.level, { u: urgWord })}</span>}
+          {(loc?.desa || loc?.kecamatan) && <span>{[loc.desa ? `Ds. ${loc.desa}` : '', loc.kecamatan ? `Kec. ${loc.kecamatan}` : ''].filter(Boolean).join(' · ')}</span>}
+          {forwarded && (
+            <span className="is-fwd">
+              {fill(t.fwdTo, { opd: live.opd })}
+              {live.cc && live.cc !== live.opd ? ` · ${fill(t.ccTo, { opd: live.cc })}` : ''}
+            </span>
+          )}
+        </p>
+      )}
       {live && <StatusDots status={live.status} lang={lang} />}
       {code && (
         <div className="dk-sw-card-act">
@@ -221,7 +255,7 @@ function StructuredCard({ value, msgId, created, actions }: { value: Structured;
 
 /* ------------------------------------------------------------------ bubbles */
 
-function AssistantBubble({ m, isLast, created, actions, skipChips }: { m: ChatMessage; isLast: boolean; created: (Created & { pred?: string }) | undefined; actions: ThreadActions; skipChips: Set<string> }) {
+function AssistantBubble({ m, isLast, created, actions, skipChips, at }: { m: ChatMessage; isLast: boolean; created: (Created & { pred?: string }) | undefined; actions: ThreadActions; skipChips: Set<string>; at?: number }) {
   const { lang } = useI18n()
   const t = useT()
   const fix = (s: string) => (created?.pred && created.pred !== created.code ? s.split(created.pred).join(created.code) : s)
@@ -270,6 +304,7 @@ function AssistantBubble({ m, isLast, created, actions, skipChips }: { m: ChatMe
                 <Speak text={text} lang={jv ? 'jv-ID' : looksEnglish(text) ? 'en-GB' : 'id-ID'} label={t.listen} />
               </Suspense>
             )}
+            <ChatStamp at={at} />
           </div>
         )}
       </div>
@@ -295,19 +330,43 @@ function voiceLabel(v: NonNullable<MsgMeta['voice']>, lang: Lang, tpl: string): 
   return fill(tpl, { from })
 }
 
-function UserBubble({ m, meta }: { m: ChatMessage; meta: MsgMeta | undefined }) {
+function UserBubble({ m, meta, at, tick, liveMap }: { m: ChatMessage; meta: MsgMeta | undefined; at?: number; tick: 'sent' | 'delivered' | 'read'; liveMap: boolean }) {
   const { lang } = useI18n()
   const t = useT()
+  const regionId = useWorld((s) => s.regionId)
   const v = meta?.voice
+  const ph = meta?.photo
+  // threads saved before the photo ref existed: the same ref the world would give that scene
+  const ref: PhotoRef | null = ph && ph.id !== 'own' ? (ph.ref ?? { id: photoId(ph.id, regionId), scene: ph.id }) : null
   return (
     <div className="dk-sw-row is-me" data-msg={m.id}>
-      <div className={`dk-sw-bubble is-me${meta?.photo ? ' has-media' : ''}`}>
-        {meta?.photo && (meta.photo.id === 'own' && meta.photo.url ? <img className="dk-sw-photo" src={meta.photo.url} alt={meta.photo.title[lang]} /> : meta.photo.id !== 'own' ? <Photo id={meta.photo.id} label={meta.photo.title[lang]} tag={`${t.photo} · ${meta.loc?.label ?? ''}`} /> : null)}
+      <div className={`dk-sw-bubble is-me${ph || meta?.loc ? ' has-media' : ''}`}>
+        {ph &&
+          (ph.id === 'own' && ph.url ? (
+            <img className="dk-sw-photo" src={ph.url} alt={ph.title[lang]} />
+          ) : ref ? (
+            <div className="dk-sw-media" data-sw="photo-bubble">
+              <Suspense fallback={<span className="dk-sw-photo is-ph" role="img" aria-label={ph.title[lang]} />}>
+                <EvidencePhoto photo={ref} at={ph.at ?? at} place={meta?.loc?.label} alt={ph.title[lang]} sizes="240px" />
+              </Suspense>
+            </div>
+          ) : null)}
         {meta?.loc && (
           <div className="dk-sw-loc">
-            <LocationTile label={`${t.location}: ${meta.loc.label}`} />
+            {liveMap && meta.loc.coord ? (
+              <Suspense fallback={<LocationTile label={`${t.location}: ${meta.loc.label}`} />}>
+                <LocPin coord={meta.loc.coord} label={meta.loc.label} />
+              </Suspense>
+            ) : (
+              <LocationTile label={`${t.location}: ${meta.loc.label}`} />
+            )}
             <span>
               <Icon name="pin" size={13} /> {meta.loc.label}
+              {meta.loc.coord && (
+                <em className="dk-num">
+                  {meta.loc.coord[1].toFixed(4)}, {meta.loc.coord[0].toFixed(4)}
+                </em>
+              )}
             </span>
           </div>
         )}
@@ -319,6 +378,7 @@ function UserBubble({ m, meta }: { m: ChatMessage; meta: MsgMeta | undefined }) 
               <span className="dk-num">0:{String(Math.min(59, v.secs)).padStart(2, '0')}</span>
             </span>
             <span className="dk-sw-badge">{voiceLabel(v, lang, t.voiceLang)}</span>
+            <span className="dk-sw-tlabel">{t.transcriptAuto}</span>
             <p className="dk-sw-text">{m.content}</p>
             {v.translation && v.translation[lang] !== m.content && (
               <p className="dk-sw-trans">
@@ -332,6 +392,7 @@ function UserBubble({ m, meta }: { m: ChatMessage; meta: MsgMeta | undefined }) 
         ) : (
           m.content && <p className="dk-sw-text">{m.content}</p>
         )}
+        <ChatStamp at={at} status={tick} />
       </div>
     </div>
   )
@@ -345,6 +406,11 @@ function WorldMessage({ msg, hidden, latest, onAsk }: { msg: CitizenMessage; hid
   const tid = msg.refs.find((r) => r.startsWith('tickets:'))?.slice(8) ?? ''
   const bid = msg.refs.find((r) => r.startsWith('bookings:'))?.slice(9) ?? ''
   const ticket = useWorld((s) => (tid ? s.tickets.byId[tid] ?? null : null))
+  const where = useWorld((s) => {
+    const c = ticket ? s.complaints.byId[ticket.complaintId] : undefined
+    const k = c ? s.region.kecamatan.find((x) => x.id === c.kecamatanId) : undefined
+    return c && k && ticket ? { place: `${k.desa.find((d) => d.id === c.desaId)?.name ?? ''}, ${k.name}`, opd: s.region.opd.find((o) => o.id === ticket.opdId)?.short ?? ticket.opdId } : null
+  }, shallowEqual)
   const booking = useWorld((s) => (bid ? s.bookings.byId[bid] ?? null : null))
   const svc = useWorld((s) => (booking ? s.region.services.find((x) => x.id === booking.serviceId)?.name ?? null : null))
   if (hidden) return null
@@ -411,6 +477,21 @@ function WorldMessage({ msg, hidden, latest, onAsk }: { msg: CitizenMessage; hid
         </header>
         <p>{msg.text[lang]}</p>
         {ticket && latest && <StatusDots status={ticket.status} lang={lang} />}
+        {ticket && latest && (ticket.status === 'diteruskan' || ticket.status === 'diproses') && (
+          <Suspense fallback={null}>
+            <OfficerCard ticketId={ticket.id} />
+          </Suspense>
+        )}
+        {done && ticket?.afterPhoto && (
+          <div className="dk-sw-after" data-sw="after-bubble">
+            <Suspense fallback={<span className="dk-sw-photo is-ph" role="img" aria-label={t.afterTitle} />}>
+              <EvidencePhoto photo={ticket.afterPhoto} at={ticket.closedAt ?? msg.at} place={where?.place} alt={t.afterTitle} sizes="240px" />
+            </Suspense>
+            <p className="dk-sw-fine">
+              <Icon name="camera" size={12} /> {fill(t.afterBy, { opd: where?.opd ?? '', at: hhmm(ticket.closedAt ?? msg.at).replace(':', lang === 'id' ? '.' : ':') })}
+            </p>
+          </div>
+        )}
         {done && ticket && (ticket.rating ? <p className="dk-sw-rated">{fill(t.rated, { n: ticket.rating })}</p> : <Rating ticketId={ticket.id} />)}
       </section>
     </div>
@@ -472,6 +553,21 @@ export const Thread = memo(function Thread({ conv, worldMsgs, greeting, tips, ac
     const m = e.k === 'w' ? worldMsgs[e.id] : undefined
     if (m && m.kind === 'tiket' && !hide.has(m.id)) latest.set(m.refs[0] ?? m.id, m.id)
   }
+  // ticks: read once anything answered after the bubble, delivered while the answer is being typed, else sent
+  const tl = conv.timeline
+  const tickOf = (i: number): 'sent' | 'delivered' | 'read' => {
+    const nx = tl[i + 1]
+    if (!nx) return 'sent'
+    const nm = nx.k === 'm' ? byId.get(nx.id) : null
+    return nm && nm.role === 'assistant' && nm.status === 'thinking' ? 'delivered' : 'read'
+  }
+  // only the newest shared location gets the live map (one WebGL context; older ones keep the drawn tile)
+  let lastLoc: string | null = null
+  for (let i = tl.length - 1; i >= 0 && !lastLoc; i--) {
+    const e = tl[i]!
+    if (e.k === 'm' && conv.meta[e.id]?.loc) lastLoc = e.id
+  }
+  const times = conv.times ?? {}
   const end = useRef<HTMLDivElement>(null)
   const last = conv.messages[conv.messages.length - 1]
   const sig = `${conv.timeline.length}|${last?.content.length ?? 0}|${last?.status ?? ''}|${last?.structured?.length ?? 0}`
@@ -508,7 +604,7 @@ export const Thread = memo(function Thread({ conv, worldMsgs, greeting, tips, ac
   }, [sig, scrollRef])
   return (
     <div className="dk-sw-thread" role="log" aria-live="polite" aria-label={t.phone}>
-      {conv.timeline.map((e) => {
+      {conv.timeline.map((e, i) => {
         if (e.k === 'g')
           return (
             <div key="g" className="dk-sw-row is-ai">
@@ -547,9 +643,9 @@ export const Thread = memo(function Thread({ conv, worldMsgs, greeting, tips, ac
         const m = byId.get(e.id)
         if (!m) return null
         return m.role === 'user' ? (
-          <UserBubble key={m.id} m={m} meta={conv.meta[m.id]} />
+          <UserBubble key={m.id} m={m} meta={conv.meta[m.id]} at={times[m.id]} tick={tickOf(i)} liveMap={m.id === lastLoc} />
         ) : (
-          <AssistantBubble key={m.id} m={m} isLast={m.id === lastAi} created={conv.created[m.id]} actions={actions} skipChips={skip} />
+          <AssistantBubble key={m.id} m={m} isLast={m.id === lastAi} created={conv.created[m.id]} actions={actions} skipChips={skip} at={times[m.id]} />
         )
       })}
       <div ref={end} />

@@ -16,12 +16,12 @@ import { Avatar, Icon, initialsOf } from '../../demo-kit/ui'
 import { useNavigate } from 'react-router'
 import { demoHref, dismissHotspot, useShell } from '../../demo-kit/shell'
 import { languageLabel, regionalLanguageLabel } from '../../demo-kit/i18n'
-import { clock, getSession, rows, useClock, useSession, useWorld, world, type Bi, type CitizenMessage, type ComplaintCategory, type WorldState } from '../../demo-kit/world'
+import { clock, getSession, photoRefFor, rows, useClock, useSession, useWorld, world, type Bi, type CitizenMessage, type ComplaintCategory, type WorldState } from '../../demo-kit/world'
 import {
   PERSONA_KEYS, PHOTO_META, SLUG, SW, afterPaint, bookQueue, buildContext, categoryFromLabel, classifyReport, createComplaint, kecName, liveContext, looksRegional, opdForCategory, opdShort,
   personaCitizen, placeOf, reportCoord, resolvePlace, slotLabel, summaryOf, urgencyOf, voiceSampleFor, type Created, type PersonaKey, type PhotoId, type SwContext,
 } from './model'
-import { Thread, emptyConv, type Conv, type MsgMeta, type ThreadActions } from './Thread'
+import { Thread, emptyConv, warmEvidence, type Conv, type MsgMeta, type ThreadActions } from './Thread'
 import { fill, useT } from './strings'
 
 const loadVoice = () => import('./VoiceSheet')
@@ -42,8 +42,12 @@ const warmSheets = () => void loadSheets().catch(() => undefined)
  * is dropped when its tickets no longer belong to that persona (the world was reset or reseeded).
  */
 const convKey = (s: WorldState) => `gamada:sw-convs:${s.regionId}:${s.seed}`
+/** a Mode Cerita run plays in the fresh 'story' world scope: its threads are never read from or written to storage
+ *  (the visitor's own threads under the same key stay untouched and come back when the story ends) */
+const storyScope = () => getSession().scope === 'story'
 export function loadConvs(): Map<PersonaKey, Conv> {
   const out = new Map<PersonaKey, Conv>()
+  if (storyScope()) return out
   try {
     const s = world.get()
     const raw = sessionStorage.getItem(convKey(s))
@@ -101,7 +105,7 @@ let saveTimer: ReturnType<typeof setTimeout> | null = null
 let lastConvs: Map<PersonaKey, Conv> | null = null
 function writeConvs(): void {
   const convs = lastConvs
-  if (!convs) return
+  if (!convs || storyScope()) return
   try {
     const plain: Partial<Record<PersonaKey, Conv>> = {}
     for (const [k, c] of convs) {
@@ -253,7 +257,7 @@ function Chat({ persona, convs, onCreated, openSheet, staged, setStaged, voiceRe
   const pack = shell.pack
   const rlName = regionalLanguageLabel(pack, lang) ?? (lang === 'id' ? 'Bahasa Indonesia' : 'Indonesian')
   const saved = useRef(convs.get(persona) ?? emptyConv()).current
-  const [conv, setConv] = useState<Omit<Conv, 'messages'>>(() => ({ timeline: saved.timeline, meta: saved.meta, created: saved.created, done: saved.done }))
+  const [conv, setConv] = useState<Omit<Conv, 'messages'>>(() => ({ timeline: saved.timeline, meta: saved.meta, created: saved.created, done: saved.done, times: saved.times ?? {} }))
   const citizen = useWorld((s) => personaCitizen(s, persona))
   const msgsTable = useWorld((s) => s.messages)
   const worldMsgs = useMemo(() => (citizen ? rows(msgsTable).filter((m) => m.to.includes(citizen.id)) : EMPTY_MSGS), [msgsTable, citizen])
@@ -326,11 +330,14 @@ function Chat({ persona, convs, onCreated, openSheet, staged, setStaged, voiceRe
       changed = true
     }
     const meta = metaRef.current
+    const now = clock.get().minutes
     setConv((prev) => {
       const have = new Set(prev.timeline.flatMap((e) => (e.k === 'm' ? [e.id] : [])))
       const add = chat.messages.filter((m) => !have.has(m.id))
       if (!add.length && !changed) return prev
-      return { ...prev, meta: { ...meta }, timeline: add.length ? [...prev.timeline, ...add.map((m) => ({ k: 'm' as const, id: m.id }))] : prev.timeline }
+      // the world minute each bubble arrived (the time under it, like any messenger)
+      const times = add.length ? { ...prev.times, ...Object.fromEntries(add.map((m) => [m.id, now])) } : prev.times
+      return { ...prev, meta: { ...meta }, times, timeline: add.length ? [...prev.timeline, ...add.map((m) => ({ k: 'm' as const, id: m.id }))] : prev.timeline }
     })
   }, [chat.messages])
 
@@ -479,13 +486,18 @@ function Chat({ persona, convs, onCreated, openSheet, staged, setStaged, voiceRe
     if (!c) return
     const caption = q || (ph && ph.id !== 'own' ? PHOTO_META[ph.id].caption[lang] : '')
     const cat = (ph && ph.id !== 'own' ? PHOTO_META[ph.id].category : null) ?? classifyReport(caption)
-    const loc = hasLoc ? { label: `${s.region.kecamatan.find((k) => k.id === c.kecamatanId)?.desa.find((d) => d.id === c.desaId)?.name ?? ''}, ${kecName(s, c.kecamatanId)}` } : undefined
-    const meta: MsgMeta = { ...(ph ? { photo: ph } : {}), ...(loc ? { loc } : {}) }
+    // the point the phone shares is the report point itself (the console pins the same coordinate)
+    const coord = reportCoord(s, c, 1)
+    const loc = hasLoc ? { label: `${s.region.kecamatan.find((k) => k.id === c.kecamatanId)?.desa.find((d) => d.id === c.desaId)?.name ?? ''}, ${kecName(s, c.kecamatanId)}`, coord } : undefined
+    // the photo was taken a minute before sending (EXIF chip); its world ref names the realistic photo + SVG scene
+    const takenAt = Math.max(0, clock.get().minutes - 1)
+    const ref = ph && ph.id !== 'own' && cat ? photoRefFor(cat, s.regionId, ph.id === 'air-rumah' ? 1 : 0, { takenAt, coord }) : null
+    const meta: MsgMeta = { ...(ph ? { photo: { ...ph, ...(ref ? { ref } : {}), at: takenAt } } : {}), ...(loc ? { loc } : {}) }
     let j: SwContext['justCreated'] = null
     if (cat) {
       const r = createComplaint(s, {
         citizen: c, category: cat, channel: 'wa', text: caption, lang: looksRegional(caption) ? c.lang : 'id',
-        summary: ph && ph.id !== 'own' && !q ? PHOTO_META[ph.id].caption : summaryOf(s, cat, caption, c.kecamatanId, c.desaId), photo: !!ph, urgency: urgencyOf(cat, caption),
+        summary: ph && ph.id !== 'own' && !q ? PHOTO_META[ph.id].caption : summaryOf(s, cat, caption, c.kecamatanId, c.desaId), photo: ref ?? !!ph, urgency: urgencyOf(cat, caption), coord,
       }, 1)
       meta.created = r
       j = justFrom(s, r, cat, 'wa', null)
@@ -534,6 +546,7 @@ function Chat({ persona, convs, onCreated, openSheet, staged, setStaged, voiceRe
     afterPaint(() => dismissHotspot('sapa-warga:voice'))
     if (q.act === 'voice') openSheet({ k: 'voice', quick: true })
     else if (q.act === 'photo') {
+      warmEvidence()
       // INP: the staged photo + caption render as a transition (the chip's pressed state paints first)
       startTransition(() => {
         setStaged({ photo: { id: 'genangan', title: PHOTO_META.genangan.title }, loc: true })
@@ -564,7 +577,7 @@ function Chat({ persona, convs, onCreated, openSheet, staged, setStaged, voiceRe
               if (q.act === 'voice') warmVoice()
               else if (q.act === 'queue') warmSheets()
             }}
-            onPointerEnter={q.act === 'voice' ? warmVoice : q.act === 'queue' ? warmSheets : undefined}
+            onPointerEnter={q.act === 'voice' ? warmVoice : q.act === 'queue' ? warmSheets : q.act === 'photo' ? warmEvidence : undefined}
             onTouchStart={q.act === 'voice' ? warmVoice : q.act === 'queue' ? warmSheets : undefined}
             data-sw={q.act ? `quick-${q.act}` : undefined}
             data-hotspot={persona === 'siti' && q.act === 'voice' ? 'voice' : undefined}
@@ -599,7 +612,7 @@ function Chat({ persona, convs, onCreated, openSheet, staged, setStaged, voiceRe
         </div>
       )}
       <form ref={composer} className="dk-sw-compose" onSubmit={submit} data-sw-origin="">
-        <button type="button" className="dk-sw-ibtn" aria-label={t.attach} title={t.attach} onClick={() => openSheet({ k: 'attach' })} onPointerEnter={warmSheets} onTouchStart={warmSheets} onFocus={warmSheets} data-sw="attach">
+        <button type="button" className="dk-sw-ibtn" aria-label={t.attach} title={t.attach} onClick={() => openSheet({ k: 'attach' })} onPointerEnter={() => { warmSheets(); warmEvidence() }} onTouchStart={warmSheets} onFocus={warmSheets} data-sw="attach">
           <Icon name="camera" size={19} />
         </button>
         <label className="dk-sr" htmlFor={`dk-sw-in-${persona}`}>
@@ -701,6 +714,10 @@ export function Phone({ persona, setPersona, convs, onCreated, flat, toConsole, 
           </b>
           <small>
             {t.official} · {t.via}
+          </small>
+          <small className="dk-sw-ph-online">
+            <i aria-hidden="true" />
+            {t.online}
           </small>
         </span>
         {cur && <Avatar name={cur.name} size={24} />}

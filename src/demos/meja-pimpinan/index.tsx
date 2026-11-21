@@ -235,6 +235,8 @@ export default function MejaPimpinan({ product }: DemoCanvasProps) {
   const mapRef = useRef<MapViewHandle | null>(null)
   const pendingFly = useRef<(() => void) | null>(null)
   const [selKec, setSelKec] = useState<string | null>(null)
+  /* a cluster arrival (?focus=<cluster>) opens its photo evidence over the map (drill-down to the citizens' photos) */
+  const [evCluster, setEvCluster] = useState<string | null>(null)
   const [dlg, setDlg] = useState<Dialog>(null)
   const [assembling, setAssembling] = useState<string[] | null>(null)
   const [fresh, setFresh] = useState(false)
@@ -364,6 +366,7 @@ export default function MejaPimpinan({ product }: DemoCanvasProps) {
     if (cl) {
       flyTo(cl.kecamatanId)
       setNote(trf('arrivedCluster', lang, { d: `${desaName(s, cl.kecamatanId, cl.desaId)}`, n: cl.complaintIds.length }))
+      setEvCluster(cl.id)
     } else if (al && al.kecamatanIds[0]) flyTo(al.kecamatanIds[0])
     else if (co) flyTo(co.kecamatanId)
     else if (mo) {
@@ -478,7 +481,7 @@ export default function MejaPimpinan({ product }: DemoCanvasProps) {
     <div className="dk-mp-phone">
       {top}
       <Kpis role={role} opdId={opdScope} compact />
-      <MapPanel selected={selKec} onSelect={setSelKec} onReady={onMapReady} onFly={flyTo} note={note} onNoteDone={onNoteDone} opdId={isOpd ? opdScope : null} phone />
+      <MapPanel selected={selKec} onSelect={setSelKec} onReady={onMapReady} onFly={flyTo} note={note} onNoteDone={onNoteDone} opdId={isOpd ? opdScope : null} evidence={evCluster} phone />
       <div ref={tabsRef} className="dk-mp-tabs">
       <Suspense fallback={<div className="dk-mp-tabbody">{briefingPanel}</div>}>
       <Tabs
@@ -503,7 +506,7 @@ export default function MejaPimpinan({ product }: DemoCanvasProps) {
       <div className={`dk-mp-screen${wall ? ' is-wall' : ' is-stack'}`}>
         {top}
         <Kpis role={role} opdId={opdScope} />
-        <MapPanel selected={selKec} onSelect={setSelKec} onReady={onMapReady} onFly={flyTo} note={note} onNoteDone={onNoteDone} opdId={isOpd ? opdScope : null} overlay={wall ? hoaxBanner : null} />
+        <MapPanel selected={selKec} onSelect={setSelKec} onReady={onMapReady} onFly={flyTo} note={note} onNoteDone={onNoteDone} opdId={isOpd ? opdScope : null} evidence={evCluster} overlay={wall ? hoaxBanner : null} />
         <div className="dk-mp-right">
           <div className="dk-mp-cell dk-mp-cell--brief">{briefingPanel}</div>
           <div className="dk-mp-cell dk-mp-cell--ask">{ask}</div>

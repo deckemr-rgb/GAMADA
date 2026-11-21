@@ -9,18 +9,24 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import Sketch from './Sketch'
 import { useI18n } from '../../lib/i18n'
 import { Button, Drawer, Icon, InsightCallout, Select, SlaLabel, Stepper, StatusChip, Textarea, Timeline, useMedia, type TimelineItem } from '../../demo-kit/ui'
-import { CATEGORY_LABEL, DAY_MIN, emit, hhmm, onEvent, rows, useClock, useWorld, world, worldDate, type Bi, type ComplaintCategory, type TicketStatus, type WorldState } from '../../demo-kit/world'
+import { CATEGORY_LABEL, CATEGORY_SCENE, DAY_MIN, afterSceneOf, clock, emit, hhmm, onEvent, photoId, photoRefOf, rows, useClock, useWorld, world, worldDate, type Bi, type PhotoRef, type TicketStatus, type WorldState } from '../../demo-kit/world'
 import { duplicateCandidates } from '../../demo-kit/world/satu-daerah'
 import { Photo } from './photos'
 import { languageLabel } from '../../demo-kit/i18n'
-import { SLUG, SW, advanceClock, afterPaint, desaName, durText, isEmergency, kecName, needKey, opdShort, slashBreak, stepMinutes, unit, type PhotoId } from './model'
+import { SLUG, SW, advanceClock, afterPaint, desaName, durText, isEmergency, kecName, needKey, opdShort, slashBreak, stepMinutes, unit } from './model'
+import { fieldPhase, fieldPlan, fieldPosition, fieldView } from './field'
 import { triageNoteText } from './triage'
 import { CHANNEL_LABEL, STATUS_LABEL, STATUS_ORDER, URGENCY_LABEL, fill, stringsFor, useT } from './strings'
 
 const MiniMap = lazy(() => import('./MiniMap'))
 const Speak = lazy(() => import('./Speak'))
+const EvidencePhoto = lazy(() => import('./evidence').then((m) => ({ default: m.EvidencePhoto })))
 
-const PHOTO_OF: Partial<Record<ComplaintCategory, PhotoId>> = { banjir: 'genangan', 'jalan-rusak': 'lubang', pju: 'lampu' }
+/** the field-crew line under the map (ID + EN; simulated route) */
+const CREW = {
+  id: { menuju: 'Petugas {opd} menuju lokasi · tiba ±{at} · {km} km', tiba: 'Petugas {opd} tiba di lokasi {at}', menangani: 'Petugas {opd} menangani di lokasi', selesai: '', route: 'rute perkiraan (simulasi)' },
+  en: { menuju: '{opd} crew on the way · arrives ~{at} · {km} km', tiba: '{opd} crew arrived on site at {at}', menangani: '{opd} crew working on site', selesai: '', route: 'approximate route (simulated)' },
+} as const
 const MERGE_RE = /^Digabung ke (SW-\d{4}-\d{3,5})/
 const FOLLOW_RE = /^Mengikuti (SW-\d{4}-\d{3,5})/
 const AFTER_NOTE ='Foto sesudah terlampir'
@@ -101,6 +107,9 @@ export default function TicketDetail({ ticketId, open, onClose, readOnly, person
   const [mapReady, setMapReady] = useState(false)
   const onMapReady = useCallback(() => setMapReady(true), [])
   const pendingAt = useRef<number | null>(null)
+  /* one status change in flight at a time (a hook: declared before the early return below) */
+  const inflight = useRef(false)
+  const plan = useWorld((s) => fieldPlan(s, ticketId), (a, b) => (a && b ? a.departAt === b.departAt && a.travelMin === b.travelMin && a.to[0] === b.to[0] && a.to[1] === b.to[1] : a === b))
 
   useEffect(() => {
     if (ticket && complaint && !opd) {
@@ -135,9 +144,11 @@ export default function TicketDetail({ ticketId, open, onClose, readOnly, person
   const opdLabel = opds.find((o) => o.id === ticket.opdId)?.short ?? ticket.opdId
 
   /* the pressed button paints first; the world event (and every screen that re-renders on it) follows right after
-     (INP: the click itself stays light). One status change in flight at a time. */
-  const inflight = useRef(false)
-  const act = (status: TicketStatus, extra: { opdId?: string; note?: string } = {}) => {
+     (INP: the click itself stays light). One status change in flight at a time. `withAfter`: the crew's "after"
+     photo travels with the event (Ticket.afterPhoto, stamped with the minute the work finished). */
+  const beforeRef = photoRefOf(complaint, regionId)
+  const afterScene = afterSceneOf(beforeRef?.scene ?? CATEGORY_SCENE[complaint.category] ?? 'genangan')
+  const act = (status: TicketStatus, extra: { opdId?: string; note?: string } = {}, withAfter = false) => {
     if (inflight.current) return
     inflight.current = true
     pendingAt.current = performance.now()
@@ -147,7 +158,8 @@ export default function TicketDetail({ ticketId, open, onClose, readOnly, person
       // the step takes simulated time: the shared world clock moves on before the event is stamped
       const min = advanceClock(stepMinutes(status, complaint.category))
       setMoved(min ? { min, status } : null)
-      emit('ticket.statusChanged', { ticketId, status, ...extra }, SLUG)
+      const afterPhoto: PhotoRef | null = withAfter ? { id: photoId(afterScene, regionId), scene: afterScene, takenAt: clock.get().minutes, coord: complaint.coord } : null
+      emit('ticket.statusChanged', { ticketId, status, ...extra, ...(afterPhoto ? { afterPhoto } : {}) }, SLUG)
       for (const id of children) emit('ticket.statusChanged', { ticketId: id, status, note: `Mengikuti ${complaint.code}`, ...(extra.opdId ? { opdId: extra.opdId } : {}) }, SLUG)
     })
   }
@@ -231,10 +243,24 @@ export default function TicketDetail({ ticketId, open, onClose, readOnly, person
   const pattern = pungli && pungliWeek.length > 1 ? (l: 'id' | 'en') => ` ${fill(stringsFor(l).pungliPattern, { n: pungliWeek.length, m: pungliDesa })}.` : () => ''
   const opdOptions = opds.map((o) => ({ value: o.id, label: o.short }))
   const opdNow = opds.find((o) => o.id === opd)?.short ?? opd
+  const crewPhase = plan ? fieldPhase(st, plan, now) : null
+  const crewOn = !!plan && (crewPhase === 'menuju' || crewPhase === 'tiba' || crewPhase === 'menangani')
+  const cw = CREW[lang]
+  // while the crew is on its way the map frames the whole route; otherwise the report point
+  const view = plan && crewOn ? fieldView(plan) : { center: complaint.coord, zoom: 13 }
   const markers = [
     { id: complaint.id, coord: complaint.coord, icon: 'pin' as const, label: complaint.code, detail: place, tone: 'danger' as const },
     ...dups.slice(0, 8).map((d) => ({ id: d.id, coord: d.coord, icon: 'dot' as const, label: d.code, detail: CATEGORY_LABEL[d.category][lang], tone: 'warn' as const })),
+    ...(plan && crewOn
+      ? [
+          ...plan.route.slice(1, -1).map((c, i) => ({ id: `route-${i}`, coord: c, icon: 'dot' as const, label: cw.route, tone: 'info' as const })),
+          ...(crewPhase === 'menuju' ? [{ id: 'crew', coord: fieldPosition(plan, now), icon: 'truck' as const, label: opdLabel, detail: cw.route, tone: 'accent' as const }] : []),
+        ]
+      : []),
   ]
+  const crewLine = plan && crewOn && crewPhase
+    ? fill(cw[crewPhase], { opd: opdLabel, at: hhmm(crewPhase === 'menuju' ? plan.arriveAt : Math.min(now, plan.arriveAt)).replace(':', lang === 'id' ? '.' : ':'), km: lang === 'id' ? String(plan.km).replace('.', ',') : String(plan.km) })
+    : null
 
   const footer = readOnly ? null : (
     <div className="dk-sw-dfoot">
@@ -279,7 +305,7 @@ export default function TicketDetail({ ticketId, open, onClose, readOnly, person
       )}
       {st === 'diproses' &&
         (after ? (
-          <Button variant="primary" icon="checkCircle" onClick={() => act('selesai', { note: AFTER_NOTE })} data-sw="finish">
+          <Button variant="primary" icon="checkCircle" onClick={() => act('selesai', { note: AFTER_NOTE }, true)} data-sw="finish">
             {t.finish}
           </Button>
         ) : (
@@ -359,14 +385,28 @@ export default function TicketDetail({ ticketId, open, onClose, readOnly, person
         {(complaint.photo || st === 'selesai' || after) && (
           <section className="dk-sw-dsec dk-sw-photos">
             {complaint.photo && (
-              <figure>
-                <Photo id={PHOTO_OF[complaint.category] ?? 'genangan'} label={t.photoBefore} tag={hhmm(complaint.at).replace(':', '.')} />
+              <figure data-sw="photo-before">
+                {beforeRef ? (
+                  <Suspense fallback={<Photo id={beforeRef.scene} label={t.photoBefore} />}>
+                    <EvidencePhoto photo={beforeRef} at={complaint.at} place={place} alt={t.photoBefore} sizes="260px" />
+                  </Suspense>
+                ) : (
+                  <Photo id="genangan" label={t.photoBefore} tag={hhmm(complaint.at).replace(':', '.')} />
+                )}
                 <figcaption>{t.photoBefore}</figcaption>
               </figure>
             )}
             {(after || (st === 'selesai' && ticket.history.some((h) => h.note === AFTER_NOTE))) && (
-              <figure>
-                <Photo id={complaint.category === 'banjir' ? 'surut' : 'sesudah'} label={t.photoAfter} tag={`${hhmm(ticket.closedAt ?? now).replace(':', '.')} · ${complaint.coord[1].toFixed(4)}, ${complaint.coord[0].toFixed(4)}`} />
+              <figure data-sw="photo-after">
+                <Suspense fallback={<Photo id={afterScene} label={t.photoAfter} />}>
+                  <EvidencePhoto
+                    photo={ticket.afterPhoto ?? { id: photoId(afterScene, regionId), scene: afterScene }}
+                    at={ticket.closedAt ?? now}
+                    place={`${complaint.coord[1].toFixed(4)}, ${complaint.coord[0].toFixed(4)}`}
+                    alt={t.photoAfter}
+                    sizes="260px"
+                  />
+                </Suspense>
                 <figcaption>{t.photoAfter}</figcaption>
               </figure>
             )}
@@ -380,10 +420,15 @@ export default function TicketDetail({ ticketId, open, onClose, readOnly, person
           </p>
           <div className="dk-sw-minimap">
             <Suspense fallback={null}>
-              <MiniMap regionId={regionId} center={complaint.coord} zoom={13} markers={markers} label={t.mapLabel} onReady={onMapReady} />
+              <MiniMap regionId={regionId} center={view.center} zoom={view.zoom} markers={markers} label={t.mapLabel} onReady={onMapReady} />
             </Suspense>
-            <Sketch center={complaint.coord} zoom={13} points={[{ coord: complaint.coord, kind: 'pin' }, ...dups.slice(0, 8).map((d) => ({ coord: d.coord, kind: 'dot' as const }))]} caption={t.mapPreview} hidden={mapReady} />
+            <Sketch center={view.center} zoom={view.zoom} points={[{ coord: complaint.coord, kind: 'pin' }, ...dups.slice(0, 8).map((d) => ({ coord: d.coord, kind: 'dot' as const }))]} caption={t.mapPreview} hidden={mapReady} />
           </div>
+          {crewLine && (
+            <p className="dk-sw-crewline" data-sw="officer-route" role="status">
+              <Icon name="truck" size={14} /> {crewLine} · <span className="dk-sw-muted">{cw.route}</span>
+            </p>
+          )}
         </section>
 
         {citizen && (
