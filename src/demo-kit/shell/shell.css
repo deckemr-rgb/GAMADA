@@ -535,6 +535,19 @@
 .dk-guide[hidden] {
   display: none;
 }
+/* wide layout: a closing guide floats over the canvas while it slides out (GuidePanel.tsx), so the canvas takes the
+   column back under it instead of jumping once the panel is gone */
+.dk-shell:not(.is-sm) .dk-guide.is-leaving {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--dk-z-pop);
+  pointer-events: none;
+}
+.dk-shell.is-sm .dk-guide.is-leaving {
+  pointer-events: none;
+}
 .dk-guide-head {
   display: flex;
   align-items: flex-start;

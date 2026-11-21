@@ -9,9 +9,9 @@
  */
 import { Children, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { gsap } from 'gsap'
-import { DEMO } from '../../lib/motion'
+import { DEMO, DEMO_MOTION } from '../../lib/motion'
 import { Icon, type IconName } from './icons'
-import { enterPanel } from './motion'
+import { enterPanel, exitPanel, motionMode } from './motion'
 import { Portal, overlayOpen, subscribeOverlays } from './Overlay'
 import { useUiStrings } from './strings'
 import './tokens.css'
@@ -29,6 +29,8 @@ export interface ToastData {
   onActivate?: () => void
   /** a secondary text action */
   action?: { label: string; onClick: () => void }
+  /** set by useToastQueue while a dismissed toast plays its exit (DEMO_MOTION.kit.toastOut); not for callers */
+  leaving?: boolean
 }
 
 const TONE_ICON: Record<ToastTone, IconName> = { neutral: 'info', accent: 'checkCircle', warn: 'alert', danger: 'alert' }
@@ -61,6 +63,12 @@ export function Toast({ data, onDismiss }: { data: ToastData; onDismiss?: (id: s
   const t = useUiStrings()
   const ref = useRef<HTMLDivElement>(null)
   const tone = data.tone ?? 'neutral'
+  // a dismissed toast slides down and fades before the queue removes it (transform / opacity; a fade when reduced)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!data.leaving || !el) return
+    void exitPanel(el, { y: DEMO_MOTION.kit.toastOutPx }, DEMO_MOTION.kit.toastOut)
+  }, [data.leaving])
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
@@ -91,7 +99,7 @@ export function Toast({ data, onDismiss }: { data: ToastData; onDismiss?: (id: s
     </>
   )
   return (
-    <div ref={ref} className={`dk-toast dk-toast--${tone}`}>
+    <div ref={ref} className={`dk-toast dk-toast--${tone}${data.leaving ? ' is-leaving' : ''}`} aria-hidden={data.leaving || undefined}>
       {data.onActivate ? (
         <button type="button" className="dk-toast-main" onClick={data.onActivate}>
           {main}
@@ -221,19 +229,43 @@ export function ToastRegion({ children, placement = 'bottom-left', label }: { ch
 export function useToastQueue(max: number = DEMO.toastMax, ttlMs: number = DEMO.toastMs) {
   const [toasts, setToasts] = useState<ToastData[]>([])
   const timers = useRef(new Map<string, gsap.core.Tween>())
+  /* exit timers of dismissed toasts (kept apart: a pause / resume of the region never holds an exit) */
+  const leaves = useRef(new Map<string, gsap.core.Tween>())
   const seq = useRef(0)
   const dismissRef = useRef<(id: string) => void>(() => {})
   const dismiss = useCallback((id: string) => {
     timers.current.get(id)?.kill()
     timers.current.delete(id)
-    setToasts((ts) => ts.filter((x) => x.id !== id))
+    if (leaves.current.has(id)) return
+    if (motionMode() === 'static') {
+      setToasts((ts) => ts.filter((x) => x.id !== id))
+      return
+    }
+    setToasts((ts) => ts.map((x) => (x.id === id ? { ...x, leaving: true } : x)))
+    const out = motionMode() === 'full' ? DEMO_MOTION.kit.toastOut : DEMO.reducedFade
+    leaves.current.set(
+      id,
+      gsap.delayedCall(out, () => {
+        leaves.current.delete(id)
+        setToasts((ts) => ts.filter((x) => x.id !== id || !x.leaving))
+      }),
+    )
   }, [])
   dismissRef.current = dismiss
   const push = useCallback(
     (data: Omit<ToastData, 'id'> & { id?: string }) => {
       const id = data.id ?? `toast-${++seq.current}`
+      // the same id pushed again while it was leaving: it stays (the pending removal is dropped)
+      leaves.current.get(id)?.kill()
+      leaves.current.delete(id)
       setToasts((ts) => {
-        const next = [...ts.filter((x) => x.id !== id), { ...data, id }]
+        // toasts still leaving go at once (their exit is cut short) so `max` counts only the live ones
+        for (const x of ts)
+          if (x.leaving) {
+            leaves.current.get(x.id)?.kill()
+            leaves.current.delete(x.id)
+          }
+        const next = [...ts.filter((x) => x.id !== id && !x.leaving), { ...data, id }]
         for (const old of next.slice(0, Math.max(0, next.length - max))) {
           timers.current.get(old.id)?.kill()
           timers.current.delete(old.id)
@@ -267,10 +299,13 @@ export function useToastQueue(max: number = DEMO.toastMax, ttlMs: number = DEMO.
         }),
     }
     queues.add(ctl)
+    const out = leaves.current
     return () => {
       queues.delete(ctl)
       map.forEach((tw) => tw.kill())
       map.clear()
+      out.forEach((tw) => tw.kill())
+      out.clear()
     }
   }, [])
   return { toasts, push, dismiss }

@@ -765,22 +765,65 @@ export const STORY = {
 export const DEMO_MOTION = {
   'sapa-warga': {},
   'siaga-wilayah': {},
-  'meja-pimpinan': {},
+  /** a fresh briefing's cards rise in (s); the "instruction sent" steps slide in one after another (s) */
+  'meja-pimpinan': { cardIn: 0.42, sentStep: 0.3, sentStagger: 0.18 },
   'radar-isu': {},
-  'naskah-pintar': {},
-  'cek-berkas': {},
-  'awas-belanja': {},
-  'toko-autopilot': {},
-  'pajak-beres': {},
-  'katalog-lokal': {},
-  'juara-jualan': {},
-  'kenal-mitra': {},
-  'rapor-usaha': {},
-  'pantau-merek': {},
+  /** meeting follow-up ghost card flight to its agency lane (s); OCR box step when the Regent's desk asks for a fast read (s) */
+  'naskah-pintar': { fly: 0.9, ocrFastStep: 0.08 },
+  /** bulk run: first card starts after (s), delay between two cards (s) → 50 cards ≈ 8 s */
+  'cek-berkas': { bulkLead: 0.25, bulkStagger: 0.15 },
+  /** one detector of the scan (s; reduced motion), ring unfold after the analysis (s), "Lihat bukti" flash (s) */
+  'awas-belanja': { scanStep: 0.36, scanStepReduced: 0.08, ringOpenDelay: 0.35, flash: 1.4, scanSettle: 0.05 },
+  /** the supplier's "typing…" before the PO reply shows (ms, 0 under reduced motion) */
+  'toko-autopilot': { poTypingMs: 1600 },
+  /** a processed nota flies into the journal (s); the OCR read: start delay, max per field, total budget, settle (s) */
+  'pajak-beres': { flyToJournal: 0.5, ocrStart: 0.3, ocrFieldMax: 0.11, ocrBudget: 0.9, ocrSettle: 0.15 },
+  /** a new order flies from the tracker to the phone peek (s) */
+  'katalog-lokal': { orderFly: 0.7 },
+  /** criterion bars drop in one after another (ms per bar) */
+  'juara-jualan': { barStaggerMs: 60 },
+  /** KYB documents read in sequence (ms in total), the simulated liveness check (ms) */
+  'kenal-mitra': { kybReadMs: 2400, livenessMs: 4000 },
+  /** the approval stamp flying to the owner mirror (s) */
+  'rapor-usaha': { stampFly: 0.7 },
+  /** bulk reply drafts land one by one: first draft after (ms), gap at most (ms), whole batch within (ms) */
+  'pantau-merek': { draftLeadMs: 250, draftGapMs: 380, draftBatchMs: 2000 },
   'sinyal-pasar': {},
-  'indeks-ekonomi': {},
-  tenderpilot: {},
-  inti: {},
+  /** district ranking: a row glides to its new rank (s, WAAPI transform; BEZIER.out) */
+  'indeks-ekonomi': { rankGlide: 0.42 },
+  /** clock autoplay delay, sections filled one by one, "Mengirim…" hold, the pressed look, one announcement per gap,
+   *  a requirement that just ticked keeps its highlight — all ms (CSS uses the --dur-* / --ease-* tokens) */
+  tenderpilot: { autoplayDelayMs: 900, composeStaggerMs: 260, sendHoldMs: 400, pressedMs: 600, announceGapMs: 6000, justTickedMs: 1400 },
+  /** clock autoplay delay (ms); the audit integrity check walks the hash chain in this many visible steps, ms each */
+  inti: { autoplayDelayMs: 1500, verifySteps: 12, verifyStepMs: 70 },
   /** kit motion backlog (§8 "Tambahan": overlay exits, GuidePanel, skeleton, tour narration text) — lane G6 */
-  kit: {},
+  kit: {
+    /** Tooltip / Menu: enter (s), exit (s), rise (px) */
+    tipIn: 0.12,
+    menuIn: 0.16,
+    popOut: 0.1,
+    popRisePx: 4,
+    /** tooltip show delay on hover (s) */
+    tipDelay: 0.3,
+    /** a dismissed toast leaves (s, slide px) before it is removed */
+    toastOut: DEMO.press,
+    toastOutPx: 12,
+    /** GuidePanel: exit (s) and slide (px) wide / phone sheet; the canvas settles from this opacity while it reflows
+     *  under the panel (s) */
+    guideOut: DEMO.press,
+    guideSlidePx: 16,
+    guideSheetPx: 24,
+    guideSettleFrom: 0.55,
+    guideSettle: DEMO.panel,
+    /** tour narration: title / body / caption swap (s, rise px) */
+    narrIn: DEMO.panel,
+    narrRisePx: 6,
+    /** tour opener (s): region dots fade in after a delay, fog thins from → to, clock hands spin to 06.00 */
+    openerMapIn: 2.4,
+    openerMapDelay: 0.2,
+    openerFog: 3,
+    openerFogFrom: 0.9,
+    openerFogTo: 0.25,
+    openerHands: 2.6,
+  },
 } as const

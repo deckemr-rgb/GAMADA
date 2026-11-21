@@ -3,18 +3,46 @@
  * aria-haspopup/expanded, ↑/↓/Home/End, Esc returns focus, click outside / Tab closes).
  * Both render in a body-level Portal positioned from the trigger's rect (fixed), flipping when out of room.
  */
-import { cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode, type RefObject } from 'react'
 import { gsap } from 'gsap'
 import { Button, IconButton } from './Button'
 import { Icon, type IconName } from './icons'
-import { enterPanel } from './motion'
+import { DEMO_MOTION } from '../../lib/motion'
+import { enterPanel, exitPanel, motionMode } from './motion'
 import { Portal } from './Overlay'
 import './tokens.css'
 import './ui.css'
 
+const K = DEMO_MOTION.kit
 /** Tooltip show delay (s). */
-const TIP_DELAY = 0.3
+const TIP_DELAY = K.tipDelay
 const GAP = 8
+
+/**
+ * Keeps a popup mounted while it plays its exit (fade + a short slide back, DEMO_MOTION.kit.popOut; a fade under
+ * reduced motion; none in static mode). Returns [mounted, leaving].
+ */
+function usePopExit(open: boolean, pop: RefObject<HTMLElement | null>, y: number): [boolean, boolean] {
+  const [mounted, setMounted] = useState(open)
+  const gen = useRef(0)
+  useLayoutEffect(() => {
+    const g = ++gen.current
+    if (open) {
+      setMounted(true)
+      return
+    }
+    const el = pop.current
+    if (!mounted || !el || motionMode() === 'static') {
+      setMounted(false)
+      return
+    }
+    void exitPanel(el, { y }, K.popOut).then(() => {
+      if (gen.current === g) setMounted(false)
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+  return [mounted || open, mounted && !open]
+}
 
 function place(trigger: DOMRect, pop: DOMRect, side: 'top' | 'bottom', align: 'center' | 'end' | 'start') {
   const vw = window.innerWidth
@@ -43,6 +71,7 @@ export function Tooltip({ content, children, side = 'top' }: TooltipProps) {
   const trigger = useRef<HTMLElement | null>(null)
   const pop = useRef<HTMLDivElement>(null)
   const timer = useRef<gsap.core.Tween | null>(null)
+  const [tipMounted, tipLeaving] = usePopExit(open, pop, side === 'top' ? K.popRisePx : -K.popRisePx)
 
   const show = (delay: number) => {
     timer.current?.kill()
@@ -59,7 +88,7 @@ export function Tooltip({ content, children, side = 'top' }: TooltipProps) {
     const p = place(trigger.current.getBoundingClientRect(), pop.current.getBoundingClientRect(), side, 'center')
     pop.current.style.top = `${p.top}px`
     pop.current.style.left = `${p.left}px`
-    const tw = enterPanel(pop.current, { y: p.side === 'top' ? 4 : -4 }, 0.12)
+    const tw = enterPanel(pop.current, { y: p.side === 'top' ? K.popRisePx : -K.popRisePx }, K.tipIn)
     return () => {
       tw?.kill()
     }
@@ -98,9 +127,9 @@ export function Tooltip({ content, children, side = 'top' }: TooltipProps) {
   return (
     <>
       {child}
-      {open && (
+      {tipMounted && (
         <Portal anchor={trigger}>
-          <div ref={pop} id={id} role="tooltip" className="dk-tip">
+          <div ref={pop} id={id} role="tooltip" className={`dk-tip${tipLeaving ? ' is-leaving' : ''}`} aria-hidden={tipLeaving || undefined}>
             {content}
           </div>
         </Portal>
@@ -136,6 +165,7 @@ export function Menu({ items, label, icon = 'more', showLabel, align = 'end' }: 
   const [open, setOpen] = useState(false)
   const btn = useRef<HTMLButtonElement>(null)
   const pop = useRef<HTMLDivElement>(null)
+  const [menuMounted, menuLeaving] = usePopExit(open, pop, -K.popRisePx)
 
   const close = (refocus = true) => {
     setOpen(false)
@@ -148,7 +178,7 @@ export function Menu({ items, label, icon = 'more', showLabel, align = 'end' }: 
     pop.current.style.top = `${p.top}px`
     pop.current.style.left = `${p.left}px`
     pop.current.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')?.focus()
-    const tw = enterPanel(pop.current, { y: -4 }, 0.16)
+    const tw = enterPanel(pop.current, { y: -K.popRisePx }, K.menuIn)
     return () => {
       tw?.kill()
     }
@@ -219,9 +249,10 @@ export function Menu({ items, label, icon = 'more', showLabel, align = 'end' }: 
       ) : (
         <IconButton icon={icon} label={label} variant="ghost" {...triggerProps} />
       )}
-      {open && (
+      {menuMounted && (
         <Portal anchor={btn}>
-          <div ref={pop} id={id} role="menu" aria-label={label} className="dk-menu" onKeyDown={onMenuKey}>
+          {/* while it leaves: hidden from assistive tech, inert, no clicks (ui.css .is-leaving) */}
+          <div ref={pop} id={id} role="menu" aria-label={label} className={`dk-menu${menuLeaving ? ' is-leaving' : ''}`} aria-hidden={menuLeaving || undefined} inert={menuLeaving || undefined} onKeyDown={onMenuKey}>
             {items.map((it) => (
               <button
                 key={it.id}

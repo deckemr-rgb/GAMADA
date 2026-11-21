@@ -11,7 +11,8 @@ import { DEMO_READY } from '../../demos/registry'
 import { useI18n } from '../../lib/i18n'
 import { sfx } from '../../lib/audio'
 import AppLink from '../../components/AppLink'
-import { Button, Confetti, Icon, IconButton, enterPanel, motionMode, overlayOpen } from '../ui'
+import { DEMO_MOTION, EASE } from '../../lib/motion'
+import { Button, Confetti, Icon, IconButton, animatePose, enterPanel, exitPanel, motionMode, overlayOpen } from '../ui'
 import { useSession } from '../world'
 import { useDemoStrings } from '../i18n'
 import { resetMissions, useMissionProgress, useMissionTracker, type Mission } from './missions'
@@ -118,13 +119,55 @@ export function GuidePanel({ product, missions: all, open, onClose, id, size }: 
   }
   const swipe = useRef<{ y: number; id: number } | null>(null)
 
+  /*
+   * Open / close without a canvas jump (§8 backlog): the panel slides + fades (transform / opacity only). Wide
+   * layout: while it leaves it floats over the canvas (.is-leaving, absolute), so the canvas takes the freed column at
+   * once UNDER the sliding panel; on open the canvas gives the column back under the arriving panel. Either way the
+   * canvas stage settles from a lower opacity, so its reflow reads as one soft motion instead of a 340 px jump.
+   * Phone: a bottom sheet over the canvas, it only slides down / up. Reduced motion: fades; static: at once.
+   */
+  const K = DEMO_MOTION.kit
+  const [shown, setShown] = useState(open)
+  const leaving = shown && !open
+  const gen = useRef(0)
+  /** the panel is being reopened (not the first mount: the canvas must not fade on page load) */
+  const reopening = useRef(false)
+  const settle = () => {
+    if (size === 'sm' || motionMode() !== 'full') return
+    const stage = panel.current?.closest('.dk-shell')?.querySelector('.dk-shell-stage')
+    if (stage) animatePose(stage, { opacity: K.guideSettleFrom }, { opacity: 1 }, { duration: K.guideSettle, ease: EASE.out })
+  }
   useLayoutEffect(() => {
-    if (!open || !panel.current) return
-    const tw = enterPanel(panel.current, { x: 16 })
+    const g = ++gen.current
+    const p = panel.current
+    if (open) {
+      if (!shown) {
+        reopening.current = true
+        setShown(true)
+      }
+      return
+    }
+    if (!shown) return
+    if (!p || motionMode() === 'static') {
+      setShown(false)
+      return
+    }
+    settle()
+    void exitPanel(p, size === 'sm' ? { y: K.guideSheetPx } : { x: K.guideSlidePx }, K.guideOut).then(() => {
+      if (gen.current === g) setShown(false)
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+  useLayoutEffect(() => {
+    if (!open || !shown || !panel.current) return
+    if (reopening.current) settle()
+    reopening.current = false
+    const tw = enterPanel(panel.current, size === 'sm' ? { y: K.guideSheetPx } : { x: K.guideSlidePx })
     return () => {
       tw?.kill()
     }
-  }, [open])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, shown])
 
   // only products whose sandbox is open to visitors; top up from the same ecosystem when a related one is not built yet
   const related = useMemo(() => {
@@ -139,8 +182,9 @@ export function GuidePanel({ product, missions: all, open, onClose, id, size }: 
       <aside
         ref={panel}
         id={id}
-        className="dk-guide"
-        hidden={!open}
+        className={`dk-guide${leaving ? ' is-leaving' : ''}`}
+        hidden={!shown}
+        inert={leaving || undefined}
         aria-labelledby={`${id ?? 'dk-guide'}-t`}
         onKeyDown={(e) => {
           if (e.key === 'Escape') {

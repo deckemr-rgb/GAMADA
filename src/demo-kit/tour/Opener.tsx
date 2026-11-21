@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
+import { DEMO_MOTION, EASE } from '../../lib/motion'
 import AppLink from '../../components/AppLink'
 import { Icon } from '../ui/icons'
 import { TOUR_STRINGS, fill } from './strings'
@@ -26,10 +27,12 @@ export function Opener({ lang, region, minutes, cinematic, onStart, onPick, busy
   useEffect(() => {
     if (!cinematic) return
     const ctx = gsap.context(() => {
-      if (map.current) gsap.fromTo(map.current, { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'power2.out', delay: 0.2 })
-      if (fog.current) gsap.fromTo(fog.current, { opacity: 0.9 }, { opacity: 0.25, duration: 3, ease: 'power1.out' })
-      if (hh.current) gsap.fromTo(hh.current, { rotation: -240, svgOrigin: '50 50' }, { rotation: 180, svgOrigin: '50 50', duration: 2.6, ease: 'power3.inOut' })
-      if (mm.current) gsap.fromTo(mm.current, { rotation: -1440, svgOrigin: '50 50' }, { rotation: 0, svgOrigin: '50 50', duration: 2.6, ease: 'power3.inOut' })
+      const K = DEMO_MOTION.kit
+      if (map.current) gsap.fromTo(map.current, { opacity: 0 }, { opacity: 1, duration: K.openerMapIn, ease: EASE.out, delay: K.openerMapDelay })
+      if (fog.current) gsap.fromTo(fog.current, { opacity: K.openerFogFrom }, { opacity: K.openerFogTo, duration: K.openerFog, ease: EASE.out })
+      // the hands spin to 06.00 (hour hand at 180°, minute hand at 0°)
+      if (hh.current) gsap.fromTo(hh.current, { rotation: -240, svgOrigin: '50 50' }, { rotation: 180, svgOrigin: '50 50', duration: K.openerHands, ease: EASE.camera })
+      if (mm.current) gsap.fromTo(mm.current, { rotation: -1440, svgOrigin: '50 50' }, { rotation: 0, svgOrigin: '50 50', duration: K.openerHands, ease: EASE.camera })
     })
     return () => ctx.revert()
   }, [cinematic, region])

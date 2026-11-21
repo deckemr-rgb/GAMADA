@@ -2,7 +2,9 @@
  * tour/Narration.tsx — chapter n / 20, the big world clock, title (Fraunces), body (≤ 60 words), "Yang terjadi",
  * the current step caption, and a polite live region (chapter title + first sentence on change; captions ≤ 1 / 5 s).
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { DEMO_MOTION } from '../../lib/motion'
+import { enterPanel } from '../ui/motion'
 import { useClock, formatTime } from '../world'
 import { fillText } from './narration-load'
 import { TOUR_STRINGS, fill } from './strings'
@@ -32,6 +34,27 @@ export function NarrationText({ entry, fills, cap, lang, n, total, compact = fal
   // live region: title + first sentence on chapter change, captions throttled to one per 5 s
   const [live, setLive] = useState('')
   const lastCap = useRef(0)
+  // text swaps fade up instead of snapping (transform / opacity; a fade under reduced motion, none when static):
+  // the chapter block when the chapter or language changes, the caption line when the caption changes
+  const block = useRef<HTMLDivElement>(null)
+  const capEl = useRef<HTMLParagraphElement>(null)
+  const first = useRef(true)
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    const els = block.current ? Array.from(block.current.querySelectorAll<HTMLElement>(':scope > .dk-tour-title, :scope > .dk-tour-body, :scope > .dk-tour-happened')) : []
+    const tws = els.map((el) => enterPanel(el, { y: DEMO_MOTION.kit.narrRisePx }, DEMO_MOTION.kit.narrIn))
+    return () => tws.forEach((tw) => tw?.kill())
+  }, [n, lang])
+  useLayoutEffect(() => {
+    if (!caption || !capEl.current) return
+    const tw = enterPanel(capEl.current, { y: DEMO_MOTION.kit.narrRisePx }, DEMO_MOTION.kit.narrIn)
+    return () => {
+      tw?.kill()
+    }
+  }, [caption])
   useEffect(() => {
     if (!entry) return
     setLive(`${fill(t.chapterOf, { n, total })}. ${title}. ${body.split(/(?<=[.!?])\s/)[0] ?? ''}`)
@@ -44,11 +67,11 @@ export function NarrationText({ entry, fills, cap, lang, n, total, compact = fal
     setLive(caption)
   }, [caption])
   return (
-    <div className="dk-tour-narr">
+    <div className="dk-tour-narr" ref={block}>
       <h1 className="dk-tour-title">{title}</h1>
       {!compact ? <p className="dk-tour-body">{body}</p> : null}
       {caption ? (
-        <p className="dk-tour-caption" data-tour="caption">
+        <p className="dk-tour-caption" data-tour="caption" ref={capEl}>
           {caption}
         </p>
       ) : null}

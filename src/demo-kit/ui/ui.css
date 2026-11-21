@@ -1962,6 +1962,10 @@ button.dk-chip[aria-disabled='true'] {
   pointer-events: auto;
   overflow: hidden;
 }
+/* a dismissed toast plays its exit (Toast.tsx, DEMO_MOTION.kit.toastOut) and takes no clicks meanwhile */
+.dk-toast.is-leaving {
+  pointer-events: none;
+}
 .dk-toast::before {
   content: '';
   position: absolute;
@@ -2182,6 +2186,10 @@ button.dk-toast-main:focus-visible {
   box-shadow: var(--dk-e2);
   color: var(--dk-text);
   font: 500 var(--dk-t12) var(--dk-font);
+  pointer-events: none;
+}
+/* a Menu playing its exit (Popover.tsx usePopExit) takes no clicks */
+.dk-menu.is-leaving {
   pointer-events: none;
 }
 .dk-menu {
