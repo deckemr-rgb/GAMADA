@@ -3,19 +3,22 @@
  * factor chips, the economy context line (L12) and "Tindakan": recommend a market operation (markets, volume, days,
  * live effect from `opSimulate` ⇒ `market.operation` recommended, sentBy disperindag, patching C13's open op), watch
  * distributors (`distributor.watched`) and "Imbauan ke UMKM" (Langganan tab). Mission 1 ticks when an anomaly's chart
- * rendered.
+ * rendered. Tahap 13: the field survey photo of the stall the price was recorded at (SimPhoto, AI illustration labelled
+ * SIMULASI, time + market chip; this drawer is a lazy chunk, so the photo is never part of a first load).
  */
 import { useEffect, useMemo, useState } from 'react'
 import AppLink from '../../components/AppLink'
 import { DEMO_READY } from '../registry'
 import { demoHref, useShell } from '../../demo-kit/shell'
 import { Button, Drawer, RangeField, Segmented } from '../../demo-kit/ui'
+import { SimPhoto } from '../../demo-kit/media/SimPhoto'
 import { emit, hhmm, monthOf, rows, useClock, useSession, useWorld, type MarketOperation } from '../../demo-kit/world'
 import { distributorsFor, opSimulate, opView, priceBoard, priceOutlook } from '../../demo-kit/world/pasar-daerah'
 import { OutlookChart } from './OutlookChart'
 import { cName, cUnit, mName } from './model'
 import { pct, rp, tm, type Lang } from './strings'
 import { ui, useUi } from './store'
+import './detail-photo.css'
 
 const keep = () => (new URLSearchParams(window.location.search).get('controls') === 'all' ? '&controls=all' : '')
 
@@ -61,6 +64,9 @@ const S = {
     watchNone: 'Centang distributor yang ingin dipantau.',
     watchDone: (n: number) => `${n} distributor dipantau. Penurunan stok mereka muncul di sini.`,
     reason: (item: string, m: string) => `Disperindag: operasi pasar ${item} di ${m} untuk menahan lonjakan harga (simulasi).`,
+    survey: 'Bukti survei lapangan',
+    surveyNote: (t: string) => `Petugas pencatat harga memotret lapak saat mencatat harga pukul ${t}. Ilustrasi AI, simulasi.`,
+    surveyAlt: (item: string, m: string) => `Lapak ${item.toLowerCase()} di ${m} (ilustrasi AI, simulasi)`,
   },
   en: {
     eyebrow: 'Price details · simulated',
@@ -103,7 +109,29 @@ const S = {
     watchNone: 'Tick the distributors to watch.',
     watchDone: (n: number) => `${n} distributors watched. Their stock drops show here.`,
     reason: (item: string, m: string) => `Trade Office: ${item} market operation at ${m} to hold the price spike (simulated).`,
+    survey: 'Field survey evidence',
+    surveyNote: (t: string) => `The price enumerator photographed the stall when recording the price at ${t}. AI illustration, simulated.`,
+    surveyAlt: (item: string, m: string) => `A ${item.toLowerCase()} stall at ${m} (AI illustration, simulated)`,
   },
+}
+
+/** the stall photo of a commodity (chilli and rice have their own; any other the market aisle) */
+const surveyPhoto = (commodityId: string, name: string): string => {
+  const k = `${commodityId} ${name}`.toLowerCase()
+  return /cabai|chil/.test(k) ? 'sp-pasar-cabai' : /beras|rice/.test(k) ? 'sp-pasar-beras' : 'sp-pasar-lapak'
+}
+
+/** the offline / loading stand-in: a stall awning over crates */
+function StallArt({ label }: { label: string }) {
+  return (
+    <svg viewBox="0 0 160 120" role="img" aria-label={label} className="dk-sp-survey-art">
+      <rect width="160" height="120" fill="var(--dk-s2)" />
+      <path d="M20 40h120l-10-18H30Z" fill="color-mix(in srgb, var(--dk-warn) 45%, var(--dk-s2))" />
+      <path d="M28 40v52M132 40v52" stroke="var(--dk-muted)" strokeWidth="3" />
+      <rect x="40" y="66" width="36" height="26" rx="3" fill="color-mix(in srgb, var(--dk-danger) 40%, var(--dk-s2))" />
+      <rect x="84" y="66" width="36" height="26" rx="3" fill="color-mix(in srgb, var(--dk-pos) 35%, var(--dk-s2))" />
+    </svg>
+  )
 }
 
 const opCode = (op: MarketOperation) => op.id
@@ -160,6 +188,19 @@ export default function Detail({ id }: { id: string }) {
           </div>
         </dl>
         <p className="dk-sp-muted">{t.expected(rp(row.expected))}</p>
+        <figure className="dk-sp-survey" data-sp="survey-photo" data-photo={surveyPhoto(p.commodityId, item)}>
+          <SimPhoto
+            id={surveyPhoto(p.commodityId, item)}
+            aspect={16 / 9}
+            sizes="(max-width: 640px) 92vw, 520px"
+            alt={t.surveyAlt(item, market)}
+            exif={{ at: tm(hhmm(p.updatedAt), L), place: market }}
+            fallback={<StallArt label={t.surveyAlt(item, market)} />}
+          />
+          <figcaption>
+            <b>{t.survey}</b> · {t.surveyNote(tm(hhmm(p.updatedAt), L))}
+          </figcaption>
+        </figure>
         <OutlookChart
           title={t.chart(item)}
           history={outlook.history30}
@@ -237,7 +278,7 @@ function Recommend({ t, L, commodityId, marketId, item, now, ops, shockMarkets, 
         </p>
         <div className="dk-sp-actbtns">
           {meja(sent.id)}
-          <Button size="sm" variant="ghost" iconEnd="arrowRight" onClick={() => ui.set({ tab: 'operasi', op: sent.id, detail: null, panel: 'none' })}>
+          <Button size="sm" variant="ghost" iconEnd="arrowRight" onClick={() => ui.set({ tab: 'operasi', op: sent.id, detail: null, panel: 'none' })} data-sp="open-ops">
             {t.openOps}
           </Button>
         </div>

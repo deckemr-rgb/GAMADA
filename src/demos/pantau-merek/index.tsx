@@ -17,7 +17,7 @@ import { clock, isEvent, onEvent, useEcosystemReady, useSession, world } from '.
 import { useDemoStrings } from '../../demo-kit/i18n'
 import { useFloodAutoplay } from '../../demo-kit/world/usaha-pintar'
 import Pantauan from './Pantauan'
-import { SLUG, focusKind, recovery, reviewSelection, useBrandTables, useNow } from './model'
+import { SLUG, focusKind, pendingDraft, recovery, reviewSelection, useBrandTables, useNow } from './model'
 import { STR, useStr } from './strings'
 import './pantau-merek.css'
 
@@ -47,7 +47,8 @@ function useAutoplay(ready: boolean, timeLink: boolean) {
     }
     const tm = window.setTimeout(() => {
       const c = clock.get()
-      if (c.running || c.minutes > 7 * 60) return
+      // Mode Cerita drives the clock itself (its own clean world)
+      if (c.running || c.minutes > 7 * 60 || world.scope() === 'story') return
       clock.play()
       try {
         window.sessionStorage.setItem(AUTOPLAY_KEY, '1')
@@ -57,6 +58,20 @@ function useAutoplay(ready: boolean, timeLink: boolean) {
     }, 1200)
     return () => window.clearTimeout(tm)
   }, [ready, timeLink])
+}
+
+/**
+ * Mode Cerita plays on its own clean world (scope 'story') and the canvas remounts on the way in and out: the module
+ * stores of the visitor's view (review selection, a draft waiting for the owner) must not leak across that border.
+ */
+let seenScope: string | null = null
+function syncScope() {
+  const sc = world.scope()
+  if (seenScope !== null && sc !== seenScope && (sc === 'story' || seenScope === 'story')) {
+    pendingDraft.set(null)
+    reviewSelection.set([])
+  }
+  seenScope = sc
 }
 
 /** the skeleton has the boxes of the Pantauan grid (no jump when the data arrives) */
@@ -83,6 +98,7 @@ function UpSkeleton({ text }: { text: string }) {
 }
 
 export default function Canvas({ product }: DemoCanvasProps) {
+  useState(syncScope)
   const ready = useEcosystemReady('usaha-pintar')
   const ds = useDemoStrings()
   const { t } = useStr()

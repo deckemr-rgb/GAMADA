@@ -115,17 +115,23 @@ for (const size of ['1440', '390'] as const) {
       await expect(page.locator('[data-pm="draft"]')).toHaveCount(5, { timeout: 5_000 })
       const after = await page.locator('[data-pm="draft"]').allTextContents()
       expect(after.join('|')).not.toBe(before.join('|'))
-      // 5 drafts never share a sentence, each names its own item / order / handle
+      // 5 drafts never share a sentence, each names its own item / order / handle (Tahap 13: the handle masked, spec
+      // §7.3, the Indonesian greeting still "Kak @<masked>")
       // (fragments after abbreviations such as "Yth." / "Kec." are not sentences)
       const sentences = after.flatMap((d) => d.split(String.fromCharCode(10))[0]!.split(/(?<=[.!?])\s+/)).filter((x) => x.length >= 15)
       expect(sentences.filter((x, i) => sentences.indexOf(x) !== i)).toEqual([])
       const picked = await page.evaluate(() => [...document.querySelectorAll('.dk-pm-draft')].map((el) => (el as HTMLElement).dataset.id!))
       for (const [i, id] of picked.entries()) {
         const m = await W<{ author: string; orderCode?: string; item?: string }>(page, `s.brandMentions.byId['${id}']`)
-        expect(after[i]).toContain(`@${m.author}`)
+        const tail = m.author.match(/\d{1,2}$/)?.[0] ?? ''
+        const masked = m.author.length <= 3 ? `@${m.author.slice(0, 1)}***` : `@${m.author.slice(0, 2)}***${tail}`
+        expect(after[i]).toContain(masked)
+        expect(after[i]).not.toContain(`@${m.author}`)
         if (m.orderCode) expect(after[i]).toContain(m.orderCode)
         else if (m.item) expect(after[i]).toContain(m.item)
       }
+      // the review list shows the masked handles too, never the raw one
+      for (const a of await page.locator('.dk-pm-rv .dk-pm-m-author').allTextContents()) expect(a).toMatch(/^@[^*]{1,2}\*\*\*\d{0,2}$/)
       await page.locator('[data-pm="bulk-send"]').dblclick()
       // Tahap 8 (INP): the sheet closes first and the one emit follows two paints later: wait for it to land, then
       // still assert exactly one (the double click must not send twice)

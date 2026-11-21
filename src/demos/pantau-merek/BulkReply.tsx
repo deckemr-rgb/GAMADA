@@ -11,6 +11,10 @@ import { emit, useSession, world, type Bi } from '../../demo-kit/world'
 import { mentionPlace, replyInputs, repliesPayload } from '../../demo-kit/world/usaha-pintar'
 import { SLUG, afterPaint, reviewSelection, shopOf } from './model'
 import { draftReply, signature, type ReplyIn, type Tone } from './replies'
+import { shownHandle } from './social'
+import { DEMO_MOTION } from '../../lib/motion'
+
+const MO = DEMO_MOTION['pantau-merek']
 import { fill, useStr } from './strings'
 
 const S = {
@@ -113,9 +117,9 @@ export default function BulkReply({ open, ids, alertId, onClose }: { open: boole
       return
     }
     setShown(0)
-    const gap = Math.min(380, 2000 / Math.max(1, drafts.length))
+    const gap = Math.min(MO.draftGapMs, MO.draftBatchMs / Math.max(1, drafts.length))
     const ids2: number[] = []
-    drafts.forEach((_, i) => ids2.push(window.setTimeout(() => setShown(i + 1), 250 + i * gap)))
+    drafts.forEach((_, i) => ids2.push(window.setTimeout(() => setShown(i + 1), MO.draftLeadMs + i * gap)))
     return () => ids2.forEach((x) => window.clearTimeout(x))
   }, [drafts, open])
 
@@ -163,7 +167,7 @@ export default function BulkReply({ open, ids, alertId, onClose }: { open: boole
             <li key={`${ms[i]!.id}${tone}`} className="dk-pm-draft" data-id={ms[i]!.id}>
               <details open={shell.size !== 'sm' || i === 0}>
                 <summary>
-                  <b>{fill(L.to, { a: x.handle })}</b>
+                  <b>{fill(L.to, { a: shownHandle(x.handle).slice(1) })}</b>
                   <span className="dk-pm-note">{fill(L.lang, { l: x.lang.toUpperCase() })}</span>
                 </summary>
                 <p className="dk-pm-m-text" lang={x.lang}>

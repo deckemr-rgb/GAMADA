@@ -78,7 +78,9 @@
 .dk-pm-alert > .dk-btn { align-self: flex-start; }
 .dk-pm-pre-spark { height: 30px; }
 @media (prefers-reduced-motion: no-preference) {
-  .dk-pm-alert.is-active { animation: dk-pm-flip 240ms ease-out both; }
+  .dk-pm-alert.is-active { animation: dk-pm-flip var(--dur-panel) var(--ease-out) both; }
+  /* tab switch: the new tab's content fades in (opacity only; motion tokens) */
+  .dk-pm-pantauan, .dk-pm-reviews, .dk-pm-comp { animation: dk-pm-fade var(--dur-panel) var(--ease-out) both; }
 }
 @keyframes dk-pm-flip { from { transform: scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
 
@@ -122,7 +124,7 @@
 .dk-pm-rep-shop { stroke: var(--dk-eco-acc); stroke-width: 2.5; stroke-linejoin: round; }
 .dk-pm-rep-cat { stroke: var(--dk-muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
 @media (prefers-reduced-motion: no-preference) {
-  .dk-pm-rep-plot svg.is-draw { animation: dk-pm-fade 600ms ease-out 150ms both; }
+  .dk-pm-rep-plot svg.is-draw { animation: dk-pm-fade var(--dur-screen) var(--ease-out) var(--dur-fade) both; }
 }
 @keyframes dk-pm-fade { from { opacity: 0; } }
 .dk-pm-rep-mark { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--dk-danger); }
@@ -138,7 +140,7 @@
 .dk-pm-bar { display: grid; grid-template-columns: minmax(70px, 30%) minmax(0, 1fr) auto auto; align-items: center; gap: 8px; font: var(--dk-t13); }
 .dk-pm-bar-l { color: var(--dk-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dk-pm-bar-track { position: relative; height: 10px; border-radius: 5px; background: var(--dk-s2); overflow: hidden; }
-.dk-pm-bar-track i { position: absolute; inset: 0; transform-origin: left; background: var(--dk-eco-acc); border-radius: 5px; transition: transform 320ms ease-out; }
+.dk-pm-bar-track i { position: absolute; inset: 0; transform-origin: left; background: var(--dk-eco-acc); border-radius: 5px; transition: transform var(--dur-panel) var(--ease-out); }
 .dk-pm-bar-track b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--dk-text); }
 .dk-pm-bar-v { min-width: 2ch; text-align: right; color: var(--dk-text); }
 .dk-pm-bar-d { min-width: 4ch; text-align: right; font: var(--dk-t12); color: var(--dk-muted); }
@@ -242,3 +244,8 @@
 .dk-pm-src-body { display: grid; gap: 16px; min-width: 0; }
 /* channel tag: the shared own glyph before Instagram / X / TikTok (no logo, monochrome) */
 .dk-pm-chtag-ic { display: inline-block; vertical-align: -2px; margin-right: 4px; color: var(--dk-muted); flex: none; }
+
+/* ---------------------------------------------------------------- review photos (Tahap 13) */
+.dk-pm-rv-photo { width: 160px; max-width: 100%; margin: 8px 0 4px; }
+.dk-pm-rv-photo figcaption { margin-top: 4px; font: var(--dk-t12); color: var(--dk-faint); }
+.dk-pm-rv-art { display: block; width: 100%; height: 100%; }

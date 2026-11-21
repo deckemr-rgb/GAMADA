@@ -6,7 +6,7 @@
  * (lazy, needs the Usaha Pintar data). This module stays tiny: skeleton, role switch, ?focus= routing, missions.
  * All prices, forecasts and effects are SIMULATED.
  */
-import { Suspense, lazy, useEffect, useRef } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import type { DemoCanvasProps } from '../registry'
 import type { Mission } from '../../demo-kit/shell'
 import { useShell } from '../../demo-kit/shell'
@@ -77,7 +77,17 @@ function useFocusRoute(ready: boolean) {
   }, [focus, ready, clearFocus, toast, lang])
 }
 
+/** Mode Cerita plays on its own world (scope 'story', the canvas remounts): the shared view state starts clean on the
+ *  way in and out, so an open drawer or tab never crosses that border */
+let seenScope: string | null = null
+function syncScope() {
+  const sc = world.scope()
+  if (seenScope !== null && sc !== seenScope && (sc === 'story' || seenScope === 'story')) ui.set({ tab: 'ringkasan', commodity: '', market: '', detail: null, panel: 'none', op: null, warn: null, alert: null })
+  seenScope = sc
+}
+
 export default function Canvas(_props: DemoCanvasProps) {
+  useState(syncScope)
   const ready = useWorldReady(MODS)
   const { role } = useSession()
   const { setToastPlacement } = useShell()

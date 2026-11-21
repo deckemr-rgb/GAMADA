@@ -9,6 +9,7 @@ import type { BrandMention } from '../../demo-kit/world'
 import { BRAND_TOPIC } from '../../demo-kit/world/usaha-pintar'
 import { ChannelTag } from './ChannelTag'
 import { ReplyChip } from './ReplyChip'
+import { shownHandle } from './social'
 import { fill, tm, type Lang, type Strings } from './strings'
 
 export type StreamFilter = 'all' | 'shop' | 'neg' | 'comp'
@@ -28,7 +29,7 @@ export const MentionRow = memo(function MentionRow({ m, t, lang, shopId, highlig
   return (
     <li className={`dk-pm-m is-${m.sentiment}${highlight ? ' is-hl' : ''}`} data-id={m.id}>
       <div className="dk-pm-m-top">
-        <span className="dk-pm-m-author">@{m.author}</span>
+        <span className="dk-pm-m-author">{shownHandle(m.author)}</span>
         <ChannelTag channel={m.channel} lang={lang} />
         {!own && <span className="dk-pm-m-tag">{m.brand === 'kategori' ? t.category : `${t.competitor} · ${m.brand}`}</span>}
         <time className="dk-pm-m-time dk-num">{tm(m.at, lang)}</time>
@@ -83,7 +84,7 @@ export const Stream = memo(function Stream({ items, t, lang, shopId, compact }: 
     const top = fresh[0]
     if (top && now - lastSaid.current >= 10_000) {
       lastSaid.current = now
-      setSaid(fill(t.newMention, { a: top.author, s: t[top.sentiment].toLowerCase() }))
+      setSaid(fill(t.newMention, { a: shownHandle(top.author).slice(1), s: t[top.sentiment].toLowerCase() }))
     }
   }, [list, filter, t])
 

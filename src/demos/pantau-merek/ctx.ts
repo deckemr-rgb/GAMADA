@@ -6,6 +6,7 @@ import { WORLD, type WorldState } from '../../demo-kit/world'
 import { affectedOrders, brandKpi, brandTopics, competitorCompare, complaintClusters, mentionPlace, reputationAt } from '../../demo-kit/world/usaha-pintar'
 import { cardAlert, floodNotice, recovery, reviewSelection, shopOf } from './model'
 import { alertKecs } from './announce-text'
+import { shownHandle } from './social'
 
 export function brandCtx(s: WorldState, now: number) {
   const shop = shopOf(s)
@@ -16,7 +17,7 @@ export function brandCtx(s: WorldState, now: number) {
     .slice(0, 8)
     .map((id) => s.brandMentions.byId[id])
     .filter((m) => !!m)
-    .map((m) => ({ id: m!.id, author: m!.author, text: m!.text[m!.lang ?? 'id'], item: m!.item ?? null, order: m!.orderCode ?? null, desa: mentionPlace(s, m!).desa, daysLate: m!.daysLate ?? null, lang: m!.lang ?? 'id' }))
+    .map((m) => ({ id: m!.id, author: shownHandle(m!.author).slice(1), text: m!.text[m!.lang ?? 'id'], item: m!.item ?? null, order: m!.orderCode ?? null, desa: mentionPlace(s, m!).desa, daysLate: m!.daysLate ?? null, lang: m!.lang ?? 'id' }))
   const rec = recovery(s, now)
   return {
     product: 'pantau-merek' as const,

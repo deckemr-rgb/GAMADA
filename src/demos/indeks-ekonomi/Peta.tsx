@@ -13,6 +13,7 @@ import { econEvents, econFrame, econPulse, econSeries } from '../../demo-kit/wor
 import { MapLegend, MapView, StepScrubber, alertZones, choropleth, type MapLayer, type MapViewHandle } from '../../demo-kit/map'
 import { usePdStrings } from '../../demo-kit/i18n/pd'
 import { monthLabel, monthShort, nf, sgn, useT, type Lang } from './strings'
+import { BEZIER, DEMO_MOTION } from '../../lib/motion'
 import type { View } from './types'
 
 const loadFeed = () => import('./Feed')
@@ -173,7 +174,7 @@ export function TimelapseRank({ rows: list, selected, onPick, flash, title, lang
       const top = li.offsetTop
       next.set(id, top)
       const before = pos.current.get(id)
-      if (mode !== 'static' && mode !== 'reduced' && before != null && before !== top) li.animate([{ transform: `translateY(${before - top}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' })
+      if (mode !== 'static' && mode !== 'reduced' && before != null && before !== top) li.animate([{ transform: `translateY(${before - top}px)` }, { transform: 'none' }], { duration: DEMO_MOTION['indeks-ekonomi'].rankGlide * 1000, easing: `cubic-bezier(${BEZIER.out})` })
     }
     pos.current = next
   })

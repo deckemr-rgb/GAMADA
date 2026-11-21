@@ -2,9 +2,11 @@
  * demos/pantau-merek/replies.ts — personal reply drafts (simulated AI wording) from `replyInputs`: handle, item, order
  * code, desa / kecamatan, days late, rating. Three tones × five openings, actions and closings per language; draft i
  * of a batch takes entry i of each pool, and every sentence carries an entity field, so 5 drafts never share a
- * sentence. The language follows the review (EN reviews get EN replies).
+ * sentence. The language follows the review (EN reviews get EN replies). Indonesian drafts greet "Kak @<masked handle>"
+ * (the handle is masked as in the stream and the review list, Tahap 13 decision).
  */
 import type { BrandMention } from '../../demo-kit/world'
+import { shownHandle } from './social'
 
 export type Tone = 'empatik' | 'formal' | 'santai'
 type L = 'id' | 'en'
@@ -12,9 +14,9 @@ export interface ReplyIn { handle: string; item: string | null; orderCode: strin
 
 const OPEN: Record<L, Record<Tone, string[]>> = {
   id: {
-    empatik: ['Halo @{h}, mohon maaf sekali atas ketidaknyamanannya.', 'Kak @{h}, terima kasih sudah sabar menunggu dan mau bercerita.', '@{h}, kami ikut menyesal pesanan Anda belum sampai.', 'Salam @{h}, kami mengerti kekecewaan Anda.', 'Halo @{h}, maaf kami membuat Anda menunggu tanpa kabar.'],
-    formal: ['Yth. @{h}, terima kasih atas ulasan Anda.', 'Kepada @{h}, kami mohon maaf atas kendala ini.', 'Salam hormat @{h}, keluhan Anda sudah kami terima.', '@{h}, terima kasih telah menyampaikan masukan ini.', 'Yth. @{h}, kami telah memeriksa pesanan Anda.'],
-    santai: ['Halo @{h}! Waduh, maaf banget ya.', 'Hai @{h}, makasih udah kabarin kami.', '@{h}, duh, maaf ya bikin nunggu.', 'Halo @{h}, kami dengar keluhannya, nih.', 'Hai @{h}! Maaf ya, lagi seret banget minggu ini.'],
+    empatik: ['Halo Kak @{h}, mohon maaf sekali atas ketidaknyamanannya.', 'Kak @{h}, terima kasih sudah sabar menunggu dan mau bercerita.', 'Kak @{h}, kami ikut menyesal pesanan Kakak belum sampai.', 'Salam Kak @{h}, kami mengerti kekecewaan Kakak.', 'Halo Kak @{h}, maaf kami membuat Kakak menunggu tanpa kabar.'],
+    formal: ['Kak @{h} yang kami hormati, terima kasih atas ulasan Anda.', 'Kak @{h}, kami mohon maaf atas kendala ini.', 'Salam hormat Kak @{h}, keluhan Anda sudah kami terima.', 'Kak @{h}, terima kasih telah menyampaikan masukan ini.', 'Kak @{h} yang kami hormati, kami telah memeriksa pesanan Anda.'],
+    santai: ['Halo Kak @{h}! Waduh, maaf banget ya.', 'Hai Kak @{h}, makasih udah kabarin kami.', 'Kak @{h}, duh, maaf ya bikin nunggu.', 'Halo Kak @{h}, kami dengar keluhannya, nih.', 'Hai Kak @{h}! Maaf ya, lagi seret banget minggu ini.'],
   },
   en: {
     empatik: ['Hi @{h}, we are truly sorry for the trouble.', '@{h}, thank you for your patience and for telling us.', '@{h}, we are sorry your order has not arrived yet.', 'Hello @{h}, we understand how frustrating this is.', 'Hi @{h}, sorry we kept you waiting without news.'],
@@ -112,7 +114,8 @@ export function draftReply(x: ReplyIn, tone: Tone, i: number, sign: string, mark
   const l = x.lang
   const item = x.item ?? (l === 'id' ? 'pesanan Anda' : 'your order')
   const ref = x.orderCode ?? item
-  const v = { h: x.handle, item, order: x.orderCode ?? item, desa: x.desa || x.kec, kec: x.kec || x.desa, days: String(x.daysLate ?? 1), ref, market, topic: TOPIC[l][x.topic] }
+  // the customer's handle is masked in the draft as everywhere on screen (spec §7.3); 'Kak' keeps it personal
+  const v = { h: shownHandle(x.handle).slice(1), item, order: x.orderCode ?? item, desa: x.desa || x.kec, kec: x.kec || x.desa, days: String(x.daysLate ?? 1), ref, market, topic: TOPIC[l][x.topic] }
   const k = x.topic === 'pengiriman' || x.topic === 'stok' || x.topic === 'harga' ? x.topic : 'lain'
   const parts = [OPEN[l][tone][i % 5]!, MID[l][k][tone]]
   if (k === 'pengiriman') parts.push(ACT[l][i % 5]!)

@@ -2,12 +2,15 @@
  * KecDrawer — one kecamatan: 12-month index (TrendChart vs the kabupaten, markers for flood / programme / harvest
  * events), the sector mix, today's economic events, its markets (→ Sinyal Pasar ?focus=<market>:<commodity>) and
  * "Jelaskan" (Tanya ekonom). A hidden kecamatan (< 10 businesses) shows the hatch and the anonymity text only.
+ * Tahap 13: a kecamatan under an active flood alert shows the field photo of its harvest at risk (SimPhoto, AI
+ * illustration labelled SIMULASI; this drawer is a lazy chunk, so the photo never loads on a first visit).
  */
 import { useMemo } from 'react'
 import AppLink from '../../components/AppLink'
 import { DEMO_READY } from '../registry'
 import { demoHref } from '../../demo-kit/shell'
 import { Button, Drawer } from '../../demo-kit/ui'
+import { SimPhoto } from '../../demo-kit/media/SimPhoto'
 import { TrendChart, type ChartMarker } from '../../demo-kit/viz'
 import { rows, useClock, useSession, useWorld, world } from '../../demo-kit/world'
 import { econEvents, econFrame, econSectors, econSeries, priceBoard } from '../../demo-kit/world/pasar-daerah'
@@ -17,10 +20,21 @@ import { monthLabel, monthShort, nf, rpShort, sgn, useT } from './strings'
 import type { View } from './types'
 
 const S = {
-  id: { eyebrow: 'Kecamatan', idx: 'Indeks', d: 'vs bulan lalu', omzet: 'Omzet UMKM', biz: 'Usaha', trend: 'Indeks 12 bulan', kab: 'Kabupaten', sectors: 'Komposisi sektor', events: 'Kejadian hari ini', noEv: 'Belum ada kejadian ekonomi di kecamatan ini hari ini.', markets: 'Pasar di kecamatan ini', noMk: 'Tidak ada pasar terdata di kecamatan ini.', spSoon: 'Sinyal Pasar', explain: 'Jelaskan dengan AI', hidden: 'Kecamatan ini memiliki kurang dari 10 usaha terdaftar. Indeks, omzet, dan sektornya tidak ditampilkan di layar, briefing, maupun jawaban AI.', ask: (k: string) => `Jelaskan kecamatan ${k}`, src: 'Data simulasi · indeks dari omzet usaha terdaftar' },
-  en: { eyebrow: 'District', idx: 'Index', d: 'vs last month', omzet: 'MSME turnover', biz: 'Businesses', trend: '12-month index', kab: 'Regency', sectors: 'Sector mix', events: 'Events today', noEv: 'No economic event in this district today.', markets: 'Markets in this district', noMk: 'No market recorded in this district.', spSoon: 'Sinyal Pasar', explain: 'Explain with AI', hidden: 'This district has fewer than 10 registered businesses. Its index, turnover and sectors are not shown on screen, in the briefing or in AI answers.', ask: (k: string) => `Explain the district ${k}`, src: 'Simulated data · index from registered business turnover' },
+  id: { eyebrow: 'Kecamatan', idx: 'Indeks', d: 'vs bulan lalu', omzet: 'Omzet UMKM', biz: 'Usaha', trend: 'Indeks 12 bulan', kab: 'Kabupaten', sectors: 'Komposisi sektor', events: 'Kejadian hari ini', noEv: 'Belum ada kejadian ekonomi di kecamatan ini hari ini.', markets: 'Pasar di kecamatan ini', noMk: 'Tidak ada pasar terdata di kecamatan ini.', spSoon: 'Sinyal Pasar', explain: 'Jelaskan dengan AI', hidden: 'Kecamatan ini memiliki kurang dari 10 usaha terdaftar. Indeks, omzet, dan sektornya tidak ditampilkan di layar, briefing, maupun jawaban AI.', ask: (k: string) => `Jelaskan kecamatan ${k}`, src: 'Data simulasi · indeks dari omzet usaha terdaftar', photo: (k: string) => `Foto lapangan: sawah siap panen di Kec. ${k} yang kini masuk peringatan banjir. Panen yang tertunda menekan omzet bulan ini. Ilustrasi AI, simulasi.`, photoAlt: (k: string) => `Sawah menguning siap panen di Kec. ${k} (ilustrasi AI, simulasi)` },
+  en: { eyebrow: 'District', idx: 'Index', d: 'vs last month', omzet: 'MSME turnover', biz: 'Businesses', trend: '12-month index', kab: 'Regency', sectors: 'Sector mix', events: 'Events today', noEv: 'No economic event in this district today.', markets: 'Markets in this district', noMk: 'No market recorded in this district.', spSoon: 'Sinyal Pasar', explain: 'Explain with AI', hidden: 'This district has fewer than 10 registered businesses. Its index, turnover and sectors are not shown on screen, in the briefing or in AI answers.', ask: (k: string) => `Explain the district ${k}`, src: 'Simulated data · index from registered business turnover', photo: (k: string) => `Field photo: ripe rice fields in ${k}, now under a flood warning. A delayed harvest weighs on this month's turnover. AI illustration, simulated.`, photoAlt: (k: string) => `Ripe rice fields in ${k} (AI illustration, simulated)` },
 }
 const TONE: Record<string, ChartMarker['tone']> = { banjir: 'warn', program: 'ok', panen: 'info' }
+
+/** the offline / loading stand-in of the field photo: rice rows under a cloudy sky */
+function FieldArt({ label }: { label: string }) {
+  return (
+    <svg viewBox="0 0 160 90" role="img" aria-label={label} className="dk-ie-fieldart">
+      <rect width="160" height="90" fill="var(--dk-s2)" />
+      <path d="M0 48h160v42H0Z" fill="color-mix(in srgb, var(--dk-warn) 38%, var(--dk-s2))" />
+      <path d="M0 58c40-6 120-6 160 0M0 70c40-7 120-7 160 0M0 82c40-8 120-8 160 0" fill="none" stroke="color-mix(in srgb, var(--dk-pos) 45%, var(--dk-s2))" strokeWidth="2" />
+    </svg>
+  )
+}
 
 export default function KecDrawer({ view, kecId, onClose }: { view: View; kecId: string; onClose: () => void }) {
   const { lang } = useT()
@@ -53,6 +67,7 @@ export default function KecDrawer({ view, kecId, onClose }: { view: View; kecId:
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [markets, prices, kecId, Math.floor(now / 60)])
+  const flooded = useWorld((s) => rows(s.alerts).some((a) => a.kind === 'banjir' && a.status === 'aktif' && a.kecamatanIds.includes(kecId)))
   const hidden = series.hidden || frame.hidden.includes(kecId)
   const idx = frame.values[kecId] ?? null
   const delta = frame.rank.find((r) => r.kecId === kecId)?.delta ?? 0
@@ -69,6 +84,12 @@ export default function KecDrawer({ view, kecId, onClose }: { view: View; kecId:
           </div>
         ) : (
           <>
+            {flooded && (
+              <figure className="dk-ie-fieldphoto" data-ie="drawer-photo">
+                <SimPhoto id="ie-panen-padi" aspect={16 / 9} sizes="(max-width: 640px) 92vw, 440px" alt={L.photoAlt(name)} fallback={<FieldArt label={L.photoAlt(name)} />} />
+                <figcaption>{L.photo(name)}</figcaption>
+              </figure>
+            )}
             <dl className="dk-ie-stats">
               <div><dt>{L.idx}</dt><dd className="dk-num" data-ie="drawer-index">{idx != null ? nf(lang, idx, 1) : '–'}</dd></div>
               <div><dt>{L.d}</dt><dd className="dk-num">{sgn(lang, delta)}</dd></div>

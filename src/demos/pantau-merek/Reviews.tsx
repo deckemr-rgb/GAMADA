@@ -2,14 +2,18 @@
  * demos/pantau-merek/Reviews.tsx — Ulasan (lazy): the shop's reviews and mentions with filter chips, 44 px checkboxes
  * on unanswered complaints, "Pilih 5 dari lonjakan" and a sticky "Balas n terpilih" bar that opens the bulk reply
  * sheet (lazy). Replies sent show under each review (ReplyChip + text). `?focus=BM-…` selects and scrolls to a review.
+ * Tahap 13: some marketplace / map reviews carry the customer's photo (SimPhoto, AI illustration labelled SIMULASI,
+ * lazy manifest; this chunk only loads with the tab), and the customer's handle is masked (spec §7.3).
  */
 import { Suspense, lazy, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Chip, flashNewRow, motionMode } from '../../demo-kit/ui'
+import { SimPhoto } from '../../demo-kit/media/SimPhoto'
 import { intentProps, useShell } from '../../demo-kit/shell'
 import { world, type BrandMention } from '../../demo-kit/world'
 import { BRAND_TOPIC, brandStream, replyCandidates } from '../../demo-kit/world/usaha-pintar'
 import { ChannelTag } from './ChannelTag'
 import { ReplyChip } from './ReplyChip'
+import { shownHandle } from './social'
 import { Stars } from './Stream'
 import { afterPaint, cardAlert, reviewSelection, useBrand, useSelection } from './model'
 import { loadBulk } from './loaders'
@@ -37,6 +41,8 @@ const S = {
     more: 'Muat {n} lagi',
     spikeTag: 'lonjakan',
     order: 'pesanan {o}',
+    photo: 'Foto dari pelanggan',
+    photoAlt: { neg: 'Foto pelanggan: kemasan kiriman penyok (ilustrasi AI, simulasi)', pos: 'Foto pelanggan: barang yang diterima (ilustrasi AI, simulasi)' },
   },
   en: {
     title: 'Shop reviews & complaints',
@@ -55,7 +61,35 @@ const S = {
     more: 'Load {n} more',
     spikeTag: 'spike',
     order: 'order {o}',
+    photo: 'Photo from the customer',
+    photoAlt: { neg: 'Customer photo: a dented delivery box (AI illustration, simulated)', pos: 'Customer photo: the item as received (AI illustration, simulated)' },
   },
+}
+
+/** which reviews carry a customer photo: about one in five rated marketplace / map reviews about delivery or quality
+ *  (stable per mention id); a complaint shows the dented parcel, praise the item in hand */
+const h32 = (s: string) => {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
+  return h >>> 0
+}
+export function reviewPhoto(m: BrandMention): { id: string; tone: 'neg' | 'pos' } | null {
+  if (m.rating == null || (m.channel !== 'marketplace' && m.channel !== 'ulasan-peta')) return null
+  if (m.topic !== 'pengiriman' && m.topic !== 'kualitas') return null
+  if (m.sentiment === 'negatif') return h32(m.id) % 4 === 0 ? { id: 'pm-ulasan-kemasan-rusak', tone: 'neg' } : null
+  if (m.sentiment === 'positif' && m.topic === 'kualitas') return h32(m.id) % 3 === 0 ? { id: 'pm-ulasan-produk', tone: 'pos' } : null
+  return null
+}
+
+/** the offline / loading stand-in of a review photo: a parcel drawn in the photo box */
+function ParcelArt({ label }: { label: string }) {
+  return (
+    <svg viewBox="0 0 120 90" role="img" aria-label={label} className="dk-pm-rv-art">
+      <rect width="120" height="90" fill="var(--dk-s2)" />
+      <path d="M34 34 60 22l26 12v28L60 74 34 62Z" fill="color-mix(in srgb, var(--dk-warn) 30%, var(--dk-s3, var(--dk-s2)))" stroke="var(--dk-muted)" strokeWidth="1.5" />
+      <path d="M34 34 60 46l26-12M60 46v28" fill="none" stroke="var(--dk-muted)" strokeWidth="1.5" />
+    </svg>
+  )
 }
 
 const Card = memo(function Card({ m, lang, on, toggle, spike }: { m: BrandMention; lang: Lang; on: boolean; toggle: (id: string) => void; spike: boolean }) {
@@ -63,18 +97,19 @@ const Card = memo(function Card({ m, lang, on, toggle, spike }: { m: BrandMentio
   const t = STR[lang]
   const can = m.sentiment === 'negatif' && m.repliedAt == null
   const text = m.text[lang]
+  const photo = reviewPhoto(m)
   return (
     <li className={`dk-pm-rv is-${m.sentiment}${on ? ' is-on' : ''}`} data-id={m.id}>
       {can ? (
         <label className="dk-pm-rv-check">
-          <input type="checkbox" checked={on} onChange={() => toggle(m.id)} aria-label={fill(L.select, { a: m.author })} data-pm="select" />
+          <input type="checkbox" checked={on} onChange={() => toggle(m.id)} aria-label={fill(L.select, { a: shownHandle(m.author).slice(1) })} data-pm="select" />
         </label>
       ) : (
         <span className="dk-pm-rv-check is-none" aria-hidden="true" />
       )}
       <div className="dk-pm-rv-main">
         <div className="dk-pm-m-top">
-          <span className="dk-pm-m-author">@{m.author}</span>
+          <span className="dk-pm-m-author">{shownHandle(m.author)}</span>
           <ChannelTag channel={m.channel} lang={lang} />
           {spike && <span className="dk-pm-m-tag is-neg">{L.spikeTag}</span>}
           <time className="dk-pm-m-time dk-num">{tm(m.at, lang)}</time>
@@ -82,6 +117,12 @@ const Card = memo(function Card({ m, lang, on, toggle, spike }: { m: BrandMentio
         <p className="dk-pm-m-text" lang={m.lang === 'en' ? 'en' : lang}>
           {text}
         </p>
+        {photo && (
+          <figure className="dk-pm-rv-photo" data-pm="review-photo" data-photo={photo.id}>
+            <SimPhoto id={photo.id} aspect={4 / 3} sizes="160px" alt={L.photoAlt[photo.tone]} fallback={<ParcelArt label={L.photoAlt[photo.tone]} />} />
+            <figcaption>{L.photo}</figcaption>
+          </figure>
+        )}
         <div className="dk-pm-m-foot">
           <span className={`dk-pm-sent is-${m.sentiment}`}>
             <i aria-hidden="true" />

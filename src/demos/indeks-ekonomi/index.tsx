@@ -69,7 +69,8 @@ function useAutoplay(present: boolean) {
     }
     const tm = window.setTimeout(() => {
       const c = clock.get()
-      if (c.running || c.minutes !== 7 * 60 || world.status() !== 'ready') return
+      // Mode Cerita drives the clock of its own world
+      if (c.running || c.minutes !== 7 * 60 || world.status() !== 'ready' || world.scope() === 'story') return
       clock.play()
       try {
         window.sessionStorage.setItem(AUTOPLAY_KEY, '1')

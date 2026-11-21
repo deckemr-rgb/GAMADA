@@ -236,7 +236,7 @@ button.dk-ie-flood {
   height: 100%;
   background: var(--dk-accent);
   transform-origin: left;
-  transition: transform 0.35s ease;
+  transition: transform var(--dur-panel) var(--ease-out);
 }
 .dk-ie-rval {
   text-align: right;
@@ -801,3 +801,14 @@ button.dk-ie-head:focus-visible {
   flex-basis: 100%;
   margin: 0;
 }
+
+/* ---------------------------------------------------------------- Tahap 13 */
+/* tab switch: the new tab fades in (opacity only, motion tokens); reduced motion: no animation */
+@media (prefers-reduced-motion: no-preference) {
+  .dk-ie-panel > * { animation: dk-ie-tabin var(--dur-panel) var(--ease-out) both; }
+}
+@keyframes dk-ie-tabin { from { opacity: 0; } }
+/* field photo of a flooded district (KecDrawer, lazy) */
+.dk-ie-fieldphoto { margin: 4px 0 12px; }
+.dk-ie-fieldphoto figcaption { margin-top: 6px; font: var(--dk-t12); color: var(--dk-muted); }
+.dk-ie-fieldart { display: block; width: 100%; height: 100%; }

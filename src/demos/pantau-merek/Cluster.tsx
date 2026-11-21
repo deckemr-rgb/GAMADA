@@ -15,6 +15,7 @@ import { complaintClusters } from '../../demo-kit/world/usaha-pintar'
 import { DEMO_READY } from '../registry'
 import { ensureScenario } from './scenario'
 import { brandCtx } from './ctx'
+import { shownHandle } from './social'
 import Announce, { Published } from './Announce'
 import { useBrand, useNow } from './model'
 import { fill, nf, tm, useStr } from './strings'
@@ -137,7 +138,7 @@ export default function Cluster({
                     const m = s.brandMentions.byId[id]
                     return m ? (
                       <blockquote key={id} className="dk-pm-quote" cite={`#${id}`}>
-                        <span className="dk-sr">{L.sample}: </span>“{m.text[lang]}” <cite>@{m.author}</cite>
+                        <span className="dk-sr">{L.sample}: </span>“{m.text[lang]}” <cite>{shownHandle(m.author)}</cite>
                       </blockquote>
                     ) : null
                   })}

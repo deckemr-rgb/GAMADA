@@ -132,7 +132,7 @@ export default function Announce({ alertId, chat, onPublished }: { alertId: stri
         <legend className="dk-pm-k">{L.offer}</legend>
         <div className="dk-pm-chips">
           {OFFERS.map((o) => (
-            <Chip key={o} selected={offer === o} aria-current={offer === o} onToggle={() => setOffer(o)}>
+            <Chip key={o} selected={offer === o} aria-current={offer === o} onToggle={() => setOffer(o)} className={`dk-pm-offer is-${o}`}>
               {L.offers[o]}
             </Chip>
           ))}
