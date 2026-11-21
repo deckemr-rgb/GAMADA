@@ -214,11 +214,11 @@ Membuat ulang: buka media id di Canva, `create-design` (referensi = media id, "s
 - Prompt: "Realistic product photo: several folded batik cloths with generic floral and geometric patterns in brown, indigo and cream, stacked on a wooden table, soft natural light. No people, no faces, no text, no logos, no signs, no readable labels"
 
 ### tk-produk-kopi
-- Status: fallback SVG (belum dibangkitkan: kuota Canva generate-image masuk quota_cooldown setelah 23 gambar P1 pada 21 Nov 2026; prompt di bawah siap dipakai)
+- Status: dipakai
 - Grup/region: katalog-lokal / netral
 - Label: Ilustrasi AI (chip "Ilustrasi AI · SIMULASI" + watermark SIMULASI diagonal di piksel)
-- Sumber: —
-- Canva media id: —
+- Sumber: Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600
+- Canva media id: MAHbjAeGdao
 - Tanggal: 2026-11-21
 - Prompt: "Realistic product photo: roasted coffee beans in an open plain kraft paper bag with no label, some beans spilled on a wooden table, a small wooden scoop, warm light. No people, no faces, no text, no logos, no signs, no readable labels"
 

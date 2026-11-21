@@ -123,7 +123,7 @@ export const ASSETS = [
     ['Kain batik terlipat dengan motif generik (ilustrasi AI)', 'Folded batik cloth with a generic pattern (AI illustration)'],
     'Realistic product photo: several folded batik cloths with generic floral and geometric patterns in brown, indigo and cream, stacked on a wooden table, soft natural light.',
     { tail: PLAIN_TAIL }),
-  A('tk-produk-kopi', 'katalog-lokal', undefined, R43, W2, 2, null,
+  A('tk-produk-kopi', 'katalog-lokal', undefined, R43, W2, 2, 'MAHbjAeGdao',
     ['Biji kopi sangrai dalam kantong kraft polos (ilustrasi AI)', 'Roasted coffee beans in a plain kraft bag (AI illustration)'],
     'Realistic product photo: roasted coffee beans in an open plain kraft paper bag with no label, some beans spilled on a wooden table, a small wooden scoop, warm light.',
     { tail: PLAIN_TAIL }),
