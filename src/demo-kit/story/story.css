@@ -1,0 +1,229 @@
+/* story/story.css (lazy, with the player) — Mode Cerita dock. Kit tokens; motion = transform / opacity through the
+   motion tokens (ui/motion-tokens.css); no backdrop-filter. Owner: lane A. */
+.dk-story {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  /* above the product's drawers / dialogs (the story opens them), below toasts and tooltips */
+  z-index: calc(var(--dk-z-overlay, 80) + 1);
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(76vh, 640px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--dk-s1, #231b48);
+  color: var(--dk-fg, #f4f1ea);
+  border: 1px solid var(--dk-line, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+  animation: dk-story-in var(--dur-panel) var(--ease-out) both;
+}
+.dk-story.is-left {
+  right: auto;
+  left: 16px;
+}
+@keyframes dk-story-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+.dk-story-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dk-story-badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--dk-accent, #f2a37b);
+  color: var(--dk-on-accent, #1b1433);
+}
+.dk-story-title {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  line-height: 1.3;
+}
+.dk-story-title strong {
+  font-size: 14px;
+}
+.dk-story-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.dk-story-beat,
+.dk-story-step,
+.dk-story-note,
+.dk-story-caption,
+.dk-story-voice-note {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.dk-story-caption,
+.dk-story-note {
+  margin: 0;
+}
+.dk-story-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.dk-story-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--dk-accent, #f2a37b);
+  transform-origin: left center;
+  transition: transform var(--dur-panel) var(--ease-out);
+}
+.dk-story-media {
+  display: grid;
+  gap: 4px;
+  animation: dk-story-in var(--dur-screen) var(--ease-out) both;
+}
+/* a wide crop keeps the transcript in view (the file is the 4:3 original, cropped by object-fit) */
+.dk-story-photo {
+  aspect-ratio: 16 / 9 !important;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.dk-story-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dk-story-photo > svg,
+.dk-story-photo > .dk-sw-photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.dk-story-photo-fb {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  text-align: center;
+  font-size: 12px;
+  background: var(--dk-s2, #2b2152);
+}
+.dk-story-transcript {
+  display: grid;
+  gap: 6px;
+}
+.dk-story-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.dk-story-line {
+  display: grid;
+  gap: 2px;
+  opacity: 0.66;
+  animation: dk-story-in var(--dur-panel) var(--ease-out) both;
+  transition: opacity var(--dur-panel) var(--ease-out);
+}
+.dk-story-line.is-on {
+  opacity: 1;
+}
+.dk-story-lines.is-full .dk-story-line {
+  opacity: 0.9;
+  animation: none;
+}
+.dk-story-who {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dk-accent, #f2a37b);
+}
+.dk-story-line[data-speaker='narrator'] .dk-story-who {
+  color: inherit;
+  opacity: 0.8;
+}
+.dk-story-text {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.dk-story-full summary {
+  cursor: pointer;
+  font-size: 12px;
+  opacity: 0.85;
+}
+.dk-story-full .dk-story-lines {
+  margin-top: 6px;
+  max-height: 200px;
+  overflow: auto;
+}
+.dk-story-voice {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+.dk-story-ctrl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.dk-story-status {
+  margin: 0;
+  font-size: 13px;
+}
+/* the hook the story points at (a class on the product's own element: outline only, no layout change) */
+.dk-story-spot {
+  outline: 3px solid var(--dk-accent, #f2a37b) !important;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+@media (max-width: 640px) {
+  .dk-story {
+    left: 16px;
+    right: 16px;
+    bottom: 12px;
+    width: auto;
+    max-height: 52vh;
+    gap: 6px;
+    padding: 10px;
+  }
+  .dk-story.is-top {
+    top: 64px;
+    bottom: auto;
+  }
+  .dk-story-text {
+    font-size: 13px;
+  }
+  /* compact on a phone: the current line only (the rest is in "Transkrip lengkap"), a wider photo crop */
+  .dk-story-lines:not(.is-full) .dk-story-line:not(:last-child) {
+    display: none;
+  }
+  .dk-story-photo {
+    aspect-ratio: 21 / 9 !important;
+  }
+  .dk-story-voice-note {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-story,
+  .dk-story-line,
+  .dk-story-media {
+    animation-duration: var(--dur-fade);
+  }
+  .dk-story-bar > span {
+    transition-duration: var(--dur-fade);
+  }
+}

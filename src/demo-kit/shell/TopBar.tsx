@@ -15,6 +15,7 @@ import { useDemoStrings } from '../i18n'
 import { AiModeToggle, BackToProduct, ClockChip, ClockControl, FullscreenButton, LangToggle, ModeBadge, RegionSwitcher, ResetButton, RoleSwitcher, type HealthState } from './controls'
 import type { ShellSize } from './hooks'
 import { LazyTourBar, preloadPalette } from './lazy'
+import { StoryButton } from '../story/StoryButton'
 
 export const ecoShortName = (eco: EcoOrInti): string => ECOSYSTEMS[eco].name.replace(/^GAMADA\s+/, '')
 
@@ -145,6 +146,8 @@ export function TopBar({ product, size, health, onLiveUnavailable, rewinding, on
       <div className="dk-topbar-end">
         {tour ? tourSlot : (
           <>
+            {/* Tahap 13: Mode Cerita (renders only when the product ships src/demos/<slug>/story.ts) */}
+            <StoryButton product={product.slug} compact={size === 'sm'} />
             {lg && <LangToggle />}
             {lg && (
               <IconButton

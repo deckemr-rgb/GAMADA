@@ -64,8 +64,10 @@ export function missionProgress(product: ProductSlug): readonly string[] {
   return read(product)
 }
 
-/** Tick one mission (UI-only steps). No-op when already done. */
+/** Tick one mission (UI-only steps). No-op when already done, and while a Mode Cerita story plays (world scope
+ *  'story'): the story's scripted actions are not the visitor's progress. */
 export function markMission(product: ProductSlug, id: string): void {
+  if (world.scope() === 'story') return
   const cur = read(product)
   if (cur.includes(id)) return
   write(product, [...cur, id])
@@ -98,7 +100,7 @@ export function useMissionTracker(product: ProductSlug, missions: readonly Missi
     () =>
       onEvent('*', (e) => {
         const list = ref.current
-        if (!list?.length) return
+        if (!list?.length || world.scope() === 'story') return
         const done = read(product)
         const s = world.get()
         for (const m of list) {
