@@ -1,0 +1,35 @@
+[
+  {
+    "id": "7400000000000000001",
+    "text": "Bengawan Solo naik di Kanor Bojonegoro #banjir #bojonegoro",
+    "createTimeISO": "2026-11-20T13:10:00.000Z",
+    "webVideoUrl": "https://www.tiktok.com/@kanor.update.mock/video/7400000000000000001",
+    "authorMeta": {
+      "name": "kanor.update.mock",
+      "verified": false
+    },
+    "playCount": 120400,
+    "diggCount": 8800,
+    "commentCount": 412,
+    "shareCount": 1290,
+    "videoMeta": {
+      "duration": 27
+    }
+  },
+  {
+    "id": "7400000000000000002",
+    "text": "Resep sambal enak",
+    "createTimeISO": "2026-11-20T13:20:00.000Z",
+    "webVideoUrl": "https://www.tiktok.com/@kanor.update.mock/video/7400000000000000002",
+    "authorMeta": {
+      "name": "kanor.update.mock"
+    },
+    "playCount": 10,
+    "diggCount": 1,
+    "commentCount": 0,
+    "shareCount": 0,
+    "videoMeta": {
+      "duration": 15
+    }
+  }
+]

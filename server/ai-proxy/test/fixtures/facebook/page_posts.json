@@ -1,0 +1,36 @@
+{
+  "data": [
+    {
+      "id": "100000000000001_200000000000001",
+      "message": "Update banjir: debit Bengawan Solo di Bojonegoro naik. Warga Kanor dan Baureno diminta waspada.",
+      "created_time": "2026-11-20T12:30:00+0000",
+      "permalink_url": "https://www.facebook.com/infowargakanor.mock/posts/200000000000001",
+      "from": {
+        "id": "100000000000001",
+        "name": "Info Warga Kanor Mock"
+      },
+      "shares": {
+        "count": 41
+      },
+      "reactions": {
+        "summary": {
+          "total_count": 230
+        }
+      },
+      "comments": {
+        "summary": {
+          "total_count": 58
+        }
+      }
+    },
+    {
+      "id": "100000000000001_200000000000002",
+      "message": "Selamat hari guru untuk semua guru di Bojonegoro.",
+      "created_time": "2026-11-20T08:00:00+0000",
+      "from": {
+        "id": "100000000000001",
+        "name": "Info Warga Kanor Mock"
+      }
+    }
+  ]
+}

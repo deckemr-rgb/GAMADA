@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
+	<channel>
+		<lastBuildDate>Sat, 21 Nov 2026 06:53:34 +0700</lastBuildDate>
+		<title>Kanal Nusa Contoh | Berita Terkini Nasional</title>
+		<description>Portal fiktif untuk uji: berita terbaru seputar layanan publik dan peristiwa</description>
+		<atom:link href="https://www.kanalnusa-contoh.example/nasional" rel="self" type="application/rss+xml"/>
+		<link>https://www.kanalnusa-contoh.example/nasional</link>
+		<image>
+			<title>Kanal Nusa Contoh | Berita Terkini Nasional</title>
+			<link>https://www.kanalnusa-contoh.example/nasional</link>
+			<url>https://cdn.kanalnusa-contoh.example/kanal/images/gambar-uji-38.png</url>
+		</image>
+		<item>
+			<guid>https://www.kanalnusa-contoh.example/nasional/20261120173124-25-1429601/menteri-raih-penghargaan-berkat-reformasi-tata-kelola-sampah</guid>
+			<pubDate>Fri, 20 Nov 2026 18:31:25 +0700</pubDate>
+			<title><![CDATA[Menteri Raih Penghargaan Berkat Reformasi Tata Kelola Sampah]]></title>
+			<description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/visual/2026/11/20/gambar-uji-39.jpeg?w=360&amp;q=90"/> Seorang menteri koordinator meraih penghargaan media sebagai 'Tokoh Tata Kelola Sampah Berkelanjutan' atas upaya penanganan sampah.]]></description>
+			<link>https://www.kanalnusa-contoh.example/nasional/20261120173124-25-1429601/menteri-raih-penghargaan-berkat-reformasi-tata-kelola-sampah</link>
+		</item>
+    <item>
+			<guid>https://www.kanalnusa-contoh.example/nasional/20261120124112-20-1429393/modifikasi-cuaca-di-provinsi-ujung-barat-dimulai-hujan-digeser-ke-laut</guid>
+			<pubDate>Fri, 20 Nov 2026 14:14:29 +0700</pubDate>
+			<title><![CDATA[Modifikasi Cuaca di Provinsi Ujung Barat Dimulai, Hujan Digeser ke Laut]]></title>
+			<description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/visual/2026/10/19/gambar-uji-40.jpeg?w=360&amp;q=90"/> Pemerintah provinsi meluncurkan operasi modifikasi cuaca untuk mitigasi bencana. Hujan dialihkan ke laut untuk kurangi risiko banjir.]]></description>
+			<link>https://www.kanalnusa-contoh.example/nasional/20261120124112-20-1429393/modifikasi-cuaca-di-provinsi-ujung-barat-dimulai-hujan-digeser-ke-laut</link>
+		</item>
+    <item>
+			<guid>https://www.kanalnusa-contoh.example/nasional/20261119205435-25-1429211/pemkot-tuntaskan-perbaikan-jalan-sepanjang-52-km</guid>
+			<pubDate>Thu, 19 Nov 2026 21:10:13 +0700</pubDate>
+			<title><![CDATA[Pemkot Tuntaskan Perbaikan Jalan Sepanjang 52 Km]]></title>
+			<description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/visual/2026/11/19/gambar-uji-41.jpeg?w=360&amp;q=90"/> Pemerintah kota menuntaskan perbaikan ruas sepanjang 52 kilometer tahun ini dan menyiapkan perawatan rutin tahun depan.]]></description>
+			<link>https://www.kanalnusa-contoh.example/nasional/20261119205435-25-1429211/pemkot-tuntaskan-perbaikan-jalan-sepanjang-52-km</link>
+		</item>
+    <item>
+			<guid>https://www.kanalnusa-contoh.example/nasional/20261120102334-25-1429324/kementerian-raih-penghargaan-atas-penguatan-layanan-dan-kendali-inflasi</guid>
+			<pubDate>Fri, 20 Nov 2026 10:38:34 +0700</pubDate>
+			<title><![CDATA[Kementerian Raih Penghargaan atas Penguatan Layanan dan Kendali Inflasi]]></title>
+			<description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/visual/2026/11/20/gambar-uji-42.jpeg?w=360&amp;q=90"/> Kementerian menerima penghargaan atas penguatan layanan pemerintahan daerah dan pengendalian inflasi.]]></description>
+			<link>https://www.kanalnusa-contoh.example/nasional/20261120102334-25-1429324/kementerian-raih-penghargaan-atas-penguatan-layanan-dan-kendali-inflasi</link>
+		</item>
+    <item>
+			<guid>https://www.kanalnusa-contoh.example/nasional/20261120222219-32-1429712/partai-koalisi-sebut-pertemuan-ketua-umum-digelar-pekan-depan</guid>
+			<pubDate>Fri, 20 Nov 2026 22:47:09 +0700</pubDate>
+			<title><![CDATA[Partai Koalisi Sebut Pertemuan Ketua Umum Digelar Pekan Depan]]></title>
+			<description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/visual/2026/11/20/gambar-uji-43.jpeg?w=360&amp;q=90"/> Sejumlah partai koalisi menyebut pertemuan para ketua umum akan digelar pekan depan untuk membahas agenda bersama.]]></description>
+			<link>https://www.kanalnusa-contoh.example/nasional/20261120222219-32-1429712/partai-koalisi-sebut-pertemuan-ketua-umum-digelar-pekan-depan</link>
+		</item>
+    <item>
+			<guid>https://www.kanalnusa-contoh.example/nasional/20261120202650-22-1429684/foto-kebakaran-di-permukiman-warga-adat-puluhan-kk-terdampak</guid>
+			<pubDate>Fri, 20 Nov 2026 22:09:49 +0700</pubDate>
+			<title><![CDATA[FOTO: Kebakaran di Permukiman Warga Adat, Puluhan KK Terdampak]]></title>
+			<description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/visual/2026/11/20/gambar-uji-44.jpeg?w=360&amp;q=90"/> Kebakaran melanda permukiman warga adat di pegunungan. Puluhan kepala keluarga kehilangan tempat tinggal.]]></description>
+			<link>https://www.kanalnusa-contoh.example/nasional/20261120202650-22-1429684/foto-kebakaran-di-permukiman-warga-adat-puluhan-kk-terdampak</link>
+		</item>
+  </channel>
+</rss>

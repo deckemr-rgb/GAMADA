@@ -1,0 +1,37 @@
+{
+  "kind": "youtube#videoListResponse",
+  "items": [
+    {
+      "kind": "youtube#video",
+      "id": "zzMockBjn01",
+      "snippet": {
+        "defaultAudioLanguage": "id"
+      },
+      "contentDetails": {
+        "duration": "PT4M13S"
+      },
+      "statistics": {
+        "viewCount": "18234",
+        "likeCount": "512",
+        "favoriteCount": "0",
+        "commentCount": "87"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "id": "zzMockBjn02",
+      "snippet": {
+        "defaultAudioLanguage": "jv"
+      },
+      "contentDetails": {
+        "duration": "PT1M58S"
+      },
+      "statistics": {
+        "viewCount": "2410",
+        "likeCount": "96",
+        "favoriteCount": "0",
+        "commentCount": "31"
+      }
+    }
+  ]
+}

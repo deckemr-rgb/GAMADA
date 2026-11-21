@@ -1,0 +1,44 @@
+{
+  "articles": [
+    {
+      "url": "https://kabar-priangan.example/bandung/berita-uji-1",
+      "url_mobile": "",
+      "title": "Banjir genangi Jalan Soekarno-Hatta Bandung usai hujan deras semalam",
+      "seendate": "20261120T203000Z",
+      "socialimage": "",
+      "domain": "kabar-priangan.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    },
+    {
+      "url": "https://warta-cikapundung.example/bandung/berita-uji-2",
+      "url_mobile": "",
+      "title": "Hujan deras semalam, banjir genangi Jalan Soekarno-Hatta Bandung",
+      "seendate": "20261120T214500Z",
+      "socialimage": "",
+      "domain": "warta-cikapundung.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    },
+    {
+      "url": "https://info-jabar.example/bandung/berita-uji-3",
+      "url_mobile": "",
+      "title": "Jalan Soekarno-Hatta Bandung tergenang banjir usai hujan deras semalam",
+      "seendate": "20261120T224000Z",
+      "socialimage": "",
+      "domain": "info-jabar.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    },
+    {
+      "url": "https://warta-parahyangan.example/bandung/berita-uji-sunda",
+      "url_mobile": "",
+      "title": "Banjir di Gedebage teh parah deui, warga nyuhunkeun bantuan",
+      "seendate": "20261120T213000Z",
+      "socialimage": "",
+      "domain": "warta-parahyangan.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    }
+  ]
+}

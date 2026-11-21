@@ -1,0 +1,21 @@
+{
+  "about": "Fake citizen handles / names used in the synthetic fixtures (no real person). Lane A scans every table for them; lane B checks that no adapter output contains them. Provenance: every file under test/fixtures is SYNTHETIC. rss/*.xml and factcheck/pemeriksa-*.xml replicate the wire format of the real feeds listed in adapters/feeds.ts (namespaces, element order, CDATA / HTML-in-description, entity encoding, date formats) but every headline, teaser, link and image is invented and belongs to a fictional outlet on a .example domain (adapters/mock.ts MOCK_CATALOG); officials appear by title only. gdelt/, factcheck/google-claims.json, youtube/, brave/, threads/, instagram/, facebook/, reddit/, x/ and apify/ are shape-faithful examples written from the official API references: fictional ids, .example domains and fake handles only. No publisher content is stored in the repository.",
+  "handles": [
+    "warga.kanor.uji88",
+    "mbak.uji.bjn",
+    "cak_uji_kalitidu",
+    "arek.uji.bjn21",
+    "bjn_lurker_mock",
+    "someone_else_mock",
+    "kanor.update.mock",
+    "mock.user.bjn",
+    "mock.ig.user",
+    "infowargakanor.mock",
+    "Info Warga Kanor Mock",
+    "Vlog Warga Kanor Uji",
+    "Kabar Kalitidu Uji Channel",
+    "UCmockBjnWarga0000000001",
+    "UCmockBjnWarga0000000002",
+    "uji-catatan-fiktif"
+  ]
+}

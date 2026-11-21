@@ -1,0 +1,112 @@
+{
+  "kind": "youtube#searchListResponse",
+  "regionCode": "ID",
+  "pageInfo": {
+    "totalResults": 3,
+    "resultsPerPage": 3
+  },
+  "items": [
+    {
+      "kind": "youtube#searchResult",
+      "etag": "mock",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "zzMockBjn01"
+      },
+      "snippet": {
+        "publishedAt": "2026-11-20T22:14:05Z",
+        "channelId": "UCmockBjnWarga0000000001",
+        "title": "Air Bengawan Solo naik di Kanor, warga pantau tanggul &#39;malam ini&#39;",
+        "description": "Rekaman warga di Kanor, Bojonegoro. Air Bengawan Solo naik sejak siang, warga berjaga di tanggul. Info dari @warga.kanor.uji88 dan relawan desa.",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/zzMockBjn01/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/zzMockBjn01/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/zzMockBjn01/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Vlog Warga Kanor Uji",
+        "liveBroadcastContent": "none",
+        "publishTime": "2026-11-20T22:14:05Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "mock",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "zzMockBjn02"
+      },
+      "snippet": {
+        "publishedAt": "2026-11-20T16:40:00Z",
+        "channelId": "UCmockBjnWarga0000000002",
+        "title": "Jalan rusak di Kalitidu makin parah setelah hujan",
+        "description": "Kondisi jalan di Kalitidu, Bojonegoro, berlubang dan tergenang. Warga berharap segera diperbaiki.",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/zzMockBjn02/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/zzMockBjn02/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/zzMockBjn02/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Kabar Kalitidu Uji Channel",
+        "liveBroadcastContent": "none",
+        "publishTime": "2026-11-20T16:40:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "mock",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "zzMockBjn03"
+      },
+      "snippet": {
+        "publishedAt": "2026-11-21T12:00:00Z",
+        "channelId": "UCmockBjnWarga0000000001",
+        "title": "Siaran langsung pantauan banjir Bojonegoro",
+        "description": "Jadwal siaran.",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/zzMockBjn03/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/zzMockBjn03/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/zzMockBjn03/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Vlog Warga Kanor Uji",
+        "liveBroadcastContent": "upcoming",
+        "publishTime": "2026-11-21T12:00:00Z"
+      }
+    }
+  ]
+}

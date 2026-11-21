@@ -1,0 +1,44 @@
+{
+  "articles": [
+    {
+      "url": "https://kabar-minang.example/padang/berita-uji-1",
+      "url_mobile": "",
+      "title": "Banjir rendam permukiman warga di Koto Tangah Padang usai hujan deras",
+      "seendate": "20261120T200000Z",
+      "socialimage": "",
+      "domain": "kabar-minang.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    },
+    {
+      "url": "https://warta-kuranji.example/padang/berita-uji-2",
+      "url_mobile": "",
+      "title": "Permukiman warga Koto Tangah Padang terendam banjir usai hujan deras",
+      "seendate": "20261120T211500Z",
+      "socialimage": "",
+      "domain": "warta-kuranji.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    },
+    {
+      "url": "https://info-sumbar.example/padang/berita-uji-3",
+      "url_mobile": "",
+      "title": "Hujan deras, banjir rendam permukiman warga di Koto Tangah Padang",
+      "seendate": "20261120T223000Z",
+      "socialimage": "",
+      "domain": "info-sumbar.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    },
+    {
+      "url": "https://kaba-ranah.example/padang/berita-uji-minang",
+      "url_mobile": "",
+      "title": "Jalan di Kuranji rusak, baa ko pamarintah indak lai mampaelok",
+      "seendate": "20261120T213000Z",
+      "socialimage": "",
+      "domain": "kaba-ranah.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    }
+  ]
+}

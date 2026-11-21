@@ -1,0 +1,37 @@
+{
+  "kind": "Listing",
+  "data": {
+    "after": null,
+    "children": [
+      {
+        "kind": "t3",
+        "data": {
+          "id": "mock1bj",
+          "title": "Ada yang tahu kondisi banjir di Bojonegoro hari ini?",
+          "selftext": "Mau pulang ke Kalitidu besok, jalan lewat Bengawan Solo aman? Tanya juga ke u/bjn_lurker_mock.",
+          "author": "bjn_lurker_mock",
+          "subreddit": "kotacontoh",
+          "permalink": "/r/kotacontoh/comments/mock1bj/ada_yang_tahu_kondisi_banjir/",
+          "created_utc": 1795206000,
+          "score": 34,
+          "num_comments": 12,
+          "over_18": false
+        }
+      },
+      {
+        "kind": "t3",
+        "data": {
+          "id": "mock2bj",
+          "title": "NSFW thread",
+          "selftext": "",
+          "author": "someone_else_mock",
+          "subreddit": "x",
+          "created_utc": 1795206000,
+          "score": 1,
+          "num_comments": 0,
+          "over_18": true
+        }
+      }
+    ]
+  }
+}

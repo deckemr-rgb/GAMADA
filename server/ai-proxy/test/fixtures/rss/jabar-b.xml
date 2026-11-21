@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <lastBuildDate>Sat, 21 Nov 2026 06:51:46 +0700</lastBuildDate>
+    <title>Www - Warta Kilat Contoh</title>
+    <description>Kumpulan berita uji seputar peristiwa dan layanan publik di Jawa Barat (fiktif)</description>
+    <link>https://www.wartakilat-contoh.example/jabar</link>
+    <atom:link href="https://www.wartakilat-contoh.example/jabar" rel="self" type="application/rss+xml"/>
+    <image>
+      <title>Www - Warta Kilat Contoh</title>
+      <link>https://www.wartakilat-contoh.example/jabar</link>
+      <url>https://cdn.gambar-contoh.example/aset/images/gambar-uji-62.ico?v=0eb5e24e</url>
+    </image>
+    
+
+    <item>
+      <guid>https://www.wartakilat-contoh.example/jabar/berita/d-8759645/cuaca-bandung-jumat-20-november-2026-waspadai-hujan-disertai-petir</guid>
+      <pubDate>Fri, 20 Nov 2026 04:00:46 +0700</pubDate>
+      <title><![CDATA[Cuaca Bandung Jumat 20 November 2026: Waspadai Hujan Disertai Petir]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2025/11/04/gambar-uji-63.jpeg?w=360&q=90"/> Waspadai potensi hujan di kabupaten dan kota Bandung pada 20 November 2026. Hujan sedang disertai petir diperkirakan turun siang hingga sore.]]></description>
+      <link>https://www.wartakilat-contoh.example/jabar/berita/d-8759645/cuaca-bandung-jumat-20-november-2026-waspadai-hujan-disertai-petir</link>
+    </item>
+    <item>
+      <guid>https://www.wartakilat-contoh.example/jabar/wisata/d-8760288/wajah-baru-saluran-irigasi-kota-tetangga-jadi-wisata-air</guid>
+      <pubDate>Fri, 20 Nov 2026 06:30:17 +0700</pubDate>
+      <title><![CDATA[Wajah Baru Saluran Irigasi Kota Tetangga Jadi Wisata Air]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/11/19/gambar-uji-64.webp?w=360&q=90"/> Saluran irigasi di kota tetangga kini dilengkapi perahu wisata dan jembatan penyeberangan baru. Destinasi wisata air ini juga direncanakan jadi jalur transportasi.]]></description>
+      <link>https://www.wartakilat-contoh.example/jabar/wisata/d-8760288/wajah-baru-saluran-irigasi-kota-tetangga-jadi-wisata-air</link>
+    </item>
+    <item>
+      <guid>https://www.wartakilat-contoh.example/jabar/cirebon-raya/d-8761941/prakiraan-cuaca-kota-pesisir-hari-ini-sabtu-21-november-2026</guid>
+      <pubDate>Sat, 21 Nov 2026 04:00:19 +0700</pubDate>
+      <title><![CDATA[Prakiraan Cuaca Kota Pesisir Hari Ini, Sabtu 21 November 2026]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/07/03/gambar-uji-65.jpeg?w=360&q=90"/> Prakiraan cuaca kota pesisir hari ini: hujan ringan pagi hari, berawan pada siang hari.]]></description>
+      <link>https://www.wartakilat-contoh.example/jabar/cirebon-raya/d-8761941/prakiraan-cuaca-kota-pesisir-hari-ini-sabtu-21-november-2026</link>
+    </item>
+    <item>
+      <guid>https://www.wartakilat-contoh.example/jabar/berita/d-8761930/cuaca-bandung-sabtu-21-november-2026-hujan-ringan-sejak-sore</guid>
+      <pubDate>Sat, 21 Nov 2026 03:00:18 +0700</pubDate>
+      <title><![CDATA[Cuaca Bandung Sabtu 21 November 2026: Hujan Ringan Sejak Sore]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/10/12/gambar-uji-66.jpeg?w=360&q=90"/> Prakiraan cuaca Bandung hari ini: berawan pada pagi hari dan hujan ringan sejak sore.]]></description>
+      <link>https://www.wartakilat-contoh.example/jabar/berita/d-8761930/cuaca-bandung-sabtu-21-november-2026-hujan-ringan-sejak-sore</link>
+    </item>
+    <item>
+      <guid>https://www.wartakilat-contoh.example/jabar/berita/d-8762064/pohon-bugenvil-di-jalan-taman-kota-spot-foto-yang-mendadak-viral-di-bandung</guid>
+      <pubDate>Fri, 20 Nov 2026 16:45:25 +0700</pubDate>
+      <title><![CDATA[Pohon Bugenvil di Jalan Taman Kota, Spot Foto yang Mendadak Viral di Bandung]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/11/20/gambar-uji-67.jpeg?w=360&q=90"/> Deretan pohon bugenvil yang berbunga lebat di sebuah taman kota Bandung mendadak ramai dikunjungi warga untuk berfoto.]]></description>
+      <link>https://www.wartakilat-contoh.example/jabar/berita/d-8762064/pohon-bugenvil-di-jalan-taman-kota-spot-foto-yang-mendadak-viral-di-bandung</link>
+    </item>
+    <item>
+      <guid>https://www.wartakilat-contoh.example/jabar/cirebon-raya/d-8762237/lembaga-zakat-kabupaten-tetangga-raih-4-penghargaan-dari-zakat-produktif-hingga-digital</guid>
+      <pubDate>Fri, 20 Nov 2026 23:30:33 +0700</pubDate>
+      <title><![CDATA[Lembaga Zakat Kabupaten Tetangga Raih 4 Penghargaan, dari Zakat Produktif hingga Digital]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/11/20/gambar-uji-68.jpeg?w=360&q=90"/> Lembaga zakat kabupaten tetangga meraih empat penghargaan tingkat provinsi, mulai dari zakat produktif hingga layanan digital.]]></description>
+      <link>https://www.wartakilat-contoh.example/jabar/cirebon-raya/d-8762237/lembaga-zakat-kabupaten-tetangga-raih-4-penghargaan-dari-zakat-produktif-hingga-digital</link>
+    </item>
+  </channel>
+</rss>

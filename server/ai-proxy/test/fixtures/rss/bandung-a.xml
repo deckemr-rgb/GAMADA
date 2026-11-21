@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	 xmlns:media="http://search.yahoo.com/mrss/" >
+<channel>
+	<title>lintaspasundan.example</title>
+	<atom:link href="https://lintaspasundan.example/feed/" rel="self" type="application/rss+xml" />
+	<link>https://lintaspasundan.example</link>
+	<description>Lintas Pasundan Contoh (fiktif, untuk uji)</description>
+	<lastBuildDate>Fri, 20 Nov 2026 22:39:45 +0700</lastBuildDate>
+	<language>id</language>
+	<sy:updatePeriod>hourly</sy:updatePeriod>
+	<sy:updateFrequency>1</sy:updateFrequency>
+	
+<image>
+	<url>https://assets.lintaspasundan.example/main/2022/02/gambar-uji-69.png</url>
+	<title>lintaspasundan.example</title>
+	<link>https://lintaspasundan.example</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Sepekan Diguyur Hujan Deras, Banjir Berulang di Bandung Jadi Alarm Pembenahan Tata Kota</title>
+		<link>https://lintaspasundan.example/berita/2026/11/20/sepekan-diguyur-hujan-deras-banjir-berulang-di-bandung-jadi-alarm-pembenahan-tata-kota/</link>
+		<pubDate>Fri, 20 Nov 2026 16:47:33 +0700</pubDate>
+		<category><![CDATA[Berita]]></category>
+		<category><![CDATA[bandung]]></category>
+		<category><![CDATA[Banjir]]></category>
+		<category><![CDATA[hujan deras]]></category>
+		<category><![CDATA[tata kota]]></category>
+		<guid isPermaLink="false">https://lintaspasundan.example/berita/2026/11/20/sepekan-diguyur-hujan-deras-banjir-berulang-di-bandung-jadi-alarm-pembenahan-tata-kota/</guid>
+		<description><![CDATA[<img width="1200" height="675" src="https://assets.lintaspasundan.example/main/2026/11/gambar-uji-70.webp"    > LINTAS PASUNDAN &#8211; Hujan dengan intensitas tinggi yang mengguyur Kota Bandung dalam sepekan terakhir kembali memperlihatkan persoalan drainase yang...]]></description></item>
+    <item>
+		<title>Kampus Kesehatan Dorong Hidup Sehat dan Olahan Ubi Bagi Warga Desa Binaan</title>
+		<link>https://lintaspasundan.example/berita/2026/11/20/kampus-kesehatan-dorong-hidup-sehat-dan-olahan-ubi-bagi-warga-desa-binaan/</link>
+		<pubDate>Fri, 20 Nov 2026 13:09:38 +0700</pubDate>
+		<category><![CDATA[Berita]]></category>
+		<category><![CDATA[Desa Binaan]]></category>
+		<category><![CDATA[sehat]]></category>
+		<category><![CDATA[ubi]]></category>
+		<category><![CDATA[Kampus Kesehatan]]></category>
+		<category><![CDATA[Tag Uji 1]]></category>
+		<category><![CDATA[Warga]]></category>
+		<guid isPermaLink="false">https://lintaspasundan.example/berita/2026/11/20/kampus-kesehatan-dorong-hidup-sehat-dan-olahan-ubi-bagi-warga-desa-binaan/</guid>
+		<description><![CDATA[<img width="1200" height="675" src="https://assets.lintaspasundan.example/main/2026/11/gambar-uji-71.webp"    > LINTAS PASUNDAN &#8211; Sebuah desa di Kabupaten Bandung resmi ditetapkan sebagai desa binaan kampus kesehatan melalui surat...]]></description></item>
+    <item>
+		<title>Perusahaan Gas Perkuat Infrastruktur dan Ekspansi Pasar Gas Bumi melalui Enam Inisiatif</title>
+		<link>https://lintaspasundan.example/berita/2026/11/20/perusahaan-gas-perkuat-infrastruktur-dan-ekspansi-pasar-gas-bumi-melalui-enam-inisiatif/</link>
+		<pubDate>Fri, 20 Nov 2026 18:36:35 +0700</pubDate>
+		<category><![CDATA[Berita]]></category>
+		<guid isPermaLink="false">https://lintaspasundan.example/berita/2026/11/20/perusahaan-gas-perkuat-infrastruktur-dan-ekspansi-pasar-gas-bumi-melalui-enam-inisiatif/</guid>
+		<description><![CDATA[<img width="1200" height="675" src="https://assets.lintaspasundan.example/main/2026/11/gambar-uji-72.webp"    > LINTAS PASUNDAN &#8211; Sebuah perusahaan gas memperkuat infrastruktur jaringan dan memperluas pasar gas bumi untuk rumah tangga dan industri...]]></description></item>
+    <item>
+		<title>615 Wisudawan Perguruan Tinggi Kesehatan Terima Tabungan Umrah</title>
+		<link>https://lintaspasundan.example/berita/2026/11/20/615-615-wisudawan-perguruan-tinggi-kesehatan-terima-tabungan-umrah/</link>
+		<pubDate>Fri, 20 Nov 2026 10:03:19 +0700</pubDate>
+		<category><![CDATA[Berita]]></category>
+		<category><![CDATA[Wisuda]]></category>
+		<category><![CDATA[Tag Uji 1]]></category>
+		<category><![CDATA[Tag Uji 3]]></category>
+		<category><![CDATA[Tag Uji 4]]></category>
+		<guid isPermaLink="false">https://lintaspasundan.example/berita/2026/11/20/615-615-wisudawan-perguruan-tinggi-kesehatan-terima-tabungan-umrah/</guid>
+		<description><![CDATA[<img width="1200" height="675" src="https://assets.lintaspasundan.example/main/2026/11/gambar-uji-73.webp"    > LINTAS PASUNDAN &#8211; Sebanyak 615 wisudawan sebuah perguruan tinggi kesehatan di Bandung menerima tabungan umrah dari mitra kampus...]]></description></item>
+    <item>
+		<title>Organisasi Mahasiswa Serukan Delapan Poin di Gedung Bersejarah Bandung</title>
+		<link>https://lintaspasundan.example/berita/2026/11/20/organisasi-mahasiswa-serukan-delapan-poin-di-gedung-bersejarah-bandung/</link>
+		<pubDate>Fri, 20 Nov 2026 20:01:53 +0700</pubDate>
+		<category><![CDATA[Berita]]></category>
+		<category><![CDATA[Mahasiswa]]></category>
+		<category><![CDATA[Tag Uji 1]]></category>
+		<category><![CDATA[Tag Uji 3]]></category>
+		<guid isPermaLink="false">https://lintaspasundan.example/berita/2026/11/20/organisasi-mahasiswa-serukan-delapan-poin-di-gedung-bersejarah-bandung/</guid>
+		<description><![CDATA[<img width="1200" height="675" src="https://assets.lintaspasundan.example/main/2026/11/gambar-uji-74.webp"    > LINTAS PASUNDAN &#8211; Sebuah organisasi mahasiswa menyampaikan delapan poin seruan dalam acara di gedung bersejarah di Bandung…]]></description></item>
+    
+  </channel>
+</rss>

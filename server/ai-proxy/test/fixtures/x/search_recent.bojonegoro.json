@@ -1,0 +1,71 @@
+{
+  "data": [
+    {
+      "id": "1990000000000000001",
+      "text": "Info: tinggi muka air Bengawan Solo di Bojonegoro siaga 1. Warga bantaran diminta waspada.",
+      "created_at": "2026-11-20T21:40:00.000Z",
+      "author_id": "501",
+      "lang": "in",
+      "public_metrics": {
+        "like_count": 410,
+        "reply_count": 52,
+        "retweet_count": 260,
+        "quote_count": 14,
+        "impression_count": 48210
+      }
+    },
+    {
+      "id": "1990000000000000002",
+      "text": "Tanggul Kanor katanya jebol?? cek dulu @cak_uji_kalitidu",
+      "created_at": "2026-11-20T21:55:00.000Z",
+      "author_id": "502",
+      "lang": "in",
+      "public_metrics": {
+        "like_count": 33,
+        "reply_count": 9,
+        "retweet_count": 21,
+        "quote_count": 2,
+        "impression_count": 0
+      }
+    },
+    {
+      "id": "1990000000000000003",
+      "text": "Bojonegoro banjir? semoga aman semua",
+      "created_at": "2026-11-20T22:05:00.000Z",
+      "author_id": "503",
+      "lang": "in",
+      "public_metrics": {
+        "like_count": 4,
+        "reply_count": 1,
+        "retweet_count": 0,
+        "quote_count": 0
+      }
+    }
+  ],
+  "includes": {
+    "users": [
+      {
+        "id": "501",
+        "username": "contoh_pemda_mock",
+        "name": "Contoh Akun Instansi (mock)",
+        "verified_type": "government"
+      },
+      {
+        "id": "502",
+        "username": "warga.kanor.uji88",
+        "name": "Warga Kanor (uji)",
+        "verified_type": "blue"
+      },
+      {
+        "id": "503",
+        "username": "arek.uji.bjn21",
+        "name": "Arek Bojonegoro (uji)"
+      }
+    ]
+  },
+  "meta": {
+    "result_count": 3,
+    "newest_id": "1990000000000000003",
+    "oldest_id": "1990000000000000001"
+  }
+}

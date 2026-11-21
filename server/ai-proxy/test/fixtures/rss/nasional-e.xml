@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	xmlns:georss="http://www.georss.org/georss" xmlns:geo="http://www.w3.org/2003/01/geo/wgs84_pos#" xmlns:media="http://search.yahoo.com/mrss/"
+>
+
+<channel>
+	<title>Harian Umat Contoh RSS Feed</title>
+	<atom:link href="https://harianumat-contoh.example/rss" rel="self" type="application/rss+xml"/>
+	<link>https://www.harianumat-contoh.example</link>
+	<description></description>
+<lastBuildDate>Sat, 21 Nov 2026 06:55:00 +0700</lastBuildDate>
+
+	<generator>https://www.harianumat-contoh.example/</generator>
+	<language>id</language>
+	<sy:updatePeriod>hourly</sy:updatePeriod>
+	<sy:updateFrequency>1</sy:updateFrequency>
+	<image>
+		<url>https://static.harianumat-contoh.example/files/images/gambar-uji-51.png</url>
+		<title>Harian Umat Contoh RSS Feed</title>
+		<link>https://www.harianumat-contoh.example</link>
+	</image>
+	
+		<item>
+		<title>Menjajal Kereta Cepat, dari Kota Gudeg ke Bandung Dalam Sehari Lewat Konektivitas Antarmoda</title>
+		<link>https://jogja.harianumat-contoh.example/berita/totq6c291/menjajal-kereta-cepat-dari-kota-gudeg-ke-bandung-dalam-sehari-lewat-konektivitas-antarmoda</link>
+		<comments>https://jogja.harianumat-contoh.example/berita/totq6c291/menjajal-kereta-cepat-dari-kota-gudeg-ke-bandung-dalam-sehari-lewat-konektivitas-antarmoda</comments>
+		<pubDate>Sat, 21 Nov 2026 06:20:36 +0700</pubDate>
+		<category><![CDATA[Lesehan]]></category>
+		<guid isPermaLink="false">https://jogja.harianumat-contoh.example/berita/totq6c291/menjajal-kereta-cepat-dari-kota-gudeg-ke-bandung-dalam-sehari-lewat-konektivitas-antarmoda</guid>
+		<description><![CDATA[BANDUNG --&nbsp;Perjalanan menuju Bandung kini bisa ditempuh dengan kombinasi beberapa moda kereta. Penumpang dapat memulai perjalanan dengan kereta jarak jauh,...]]></description>
+	</item>
+    <item>
+		<title>Pabrikan Siapkan Mobil Keluarga Terjangkau untuk Pasar Indonesia pada 2027 </title>
+		<link>https://ekonomi.harianumat-contoh.example/berita/totqjk348/pabrikan-siapkan-mobil-keluarga-terjangkau-untuk-pasar-indonesia-pada-2027</link>
+		<comments>https://ekonomi.harianumat-contoh.example/berita/totqjk348/pabrikan-siapkan-mobil-keluarga-terjangkau-untuk-pasar-indonesia-pada-2027</comments>
+		<pubDate>Sat, 21 Nov 2026 06:28:32 +0700</pubDate>
+		<category><![CDATA[Otomotif]]></category>
+		<guid isPermaLink="false">https://ekonomi.harianumat-contoh.example/berita/totqjk348/pabrikan-siapkan-mobil-keluarga-terjangkau-untuk-pasar-indonesia-pada-2027</guid>
+		<description><![CDATA[TANGERANG &mdash; Sebuah pabrikan otomotif menyiapkan mobil keluarga baru dengan harga lebih terjangkau untuk pasar nasional pada 2027. Model tersebut menjadi bagian dari strategi...]]></description>
+	</item>
+    <item>
+		<title>Ribuan Pecinta Motor Besar Padati Jambore 2026, Panitia: Teruslah Rawat Persaudaraan</title>
+		<link>https://jogja.harianumat-contoh.example/berita/totqyt291/ribuan-pecinta-motor-besar-padati-jambore-2026-panitia-teruslah-rawat-persaudaraan</link>
+		<comments>https://jogja.harianumat-contoh.example/berita/totqyt291/ribuan-pecinta-motor-besar-padati-jambore-2026-panitia-teruslah-rawat-persaudaraan</comments>
+		<pubDate>Sat, 21 Nov 2026 06:37:41 +0700</pubDate>
+		<category><![CDATA[Lesehan]]></category>
+		<guid isPermaLink="false">https://jogja.harianumat-contoh.example/berita/totqyt291/ribuan-pecinta-motor-besar-padati-jambore-2026-panitia-teruslah-rawat-persaudaraan</guid>
+		<description><![CDATA[YOGYAKARTA &mdash; Ribuan pecinta motor besar dari berbagai daerah di tanah air memadati jambore tahunan. Panitia mengajak peserta merawat...]]></description>
+	</item>
+    <item>
+		<title>Pelatih Puji Mentalitas Skuad Timnas Remaja Usai Tuntaskan Kualifikasi Piala Asia </title>
+		<link>https://news.harianumat-contoh.example/berita/totpsu348/pelatih-puji-mentalitas-skuad-timnas-remaja-usai-tuntaskan-kualifikasi-piala-asia</link>
+		<comments>https://news.harianumat-contoh.example/berita/totpsu348/pelatih-puji-mentalitas-skuad-timnas-remaja-usai-tuntaskan-kualifikasi-piala-asia</comments>
+		<pubDate>Sat, 21 Nov 2026 06:12:30 +0700</pubDate>
+		<category><![CDATA[Sport]]></category>
+		<guid isPermaLink="false">https://news.harianumat-contoh.example/berita/totpsu348/pelatih-puji-mentalitas-skuad-timnas-remaja-usai-tuntaskan-kualifikasi-piala-asia</guid>
+		<description><![CDATA[JAKARTA &mdash; Pelatih tim nasional remaja memuji mentalitas para pemain setelah menuntaskan babak kualifikasi dengan hasil...]]></description>
+	</item>
+    <item>
+		<title>Pabrikan Lengkapi Pilihan SUV Bensin, Ditawarkan Rp 409,9 Juta di Pameran 2026</title>
+		<link>https://ekonomi.harianumat-contoh.example/berita/totosl348/pabrikan-lengkapi-pilihan-suv-bensin-ditawarkan-rp-409-9-juta-di-pameran-2026</link>
+		<comments>https://ekonomi.harianumat-contoh.example/berita/totosl348/pabrikan-lengkapi-pilihan-suv-bensin-ditawarkan-rp-409-9-juta-di-pameran-2026</comments>
+		<pubDate>Sat, 21 Nov 2026 05:50:45 +0700</pubDate>
+		<category><![CDATA[Otomotif]]></category>
+		<guid isPermaLink="false">https://ekonomi.harianumat-contoh.example/berita/totosl348/pabrikan-lengkapi-pilihan-suv-bensin-ditawarkan-rp-409-9-juta-di-pameran-2026</guid>
+		<description><![CDATA[TANGERANG --&nbsp;Sebuah pabrikan melengkapi jajaran SUV bensin untuk memperluas pasar di dalam negeri. Model baru ini dipamerkan...]]></description>
+	</item>
+    <item>
+		<title>Semifinal Turnamen Bulu Tangkis 2026: Indonesia Kirim Empat Wakil </title>
+		<link>https://news.harianumat-contoh.example/berita/totrh4348/semifinal-turnamen-bulu-tangkis-2026-indonesia-kirim-empat-wakil</link>
+		<comments>https://news.harianumat-contoh.example/berita/totrh4348/semifinal-turnamen-bulu-tangkis-2026-indonesia-kirim-empat-wakil</comments>
+		<pubDate>Sat, 21 Nov 2026 06:55:00 +0700</pubDate>
+		<category><![CDATA[Sport]]></category>
+		<guid isPermaLink="false">https://news.harianumat-contoh.example/berita/totrh4348/semifinal-turnamen-bulu-tangkis-2026-indonesia-kirim-empat-wakil</guid>
+		<description><![CDATA[KOWLOON &mdash; Indonesia meloloskan empat wakil ke semifinal turnamen bulu tangkis internasional. Ganda putra akan menghadapi...]]></description>
+	</item>
+  </channel>
+</rss>

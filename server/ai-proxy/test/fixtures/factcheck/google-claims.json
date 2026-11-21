@@ -1,0 +1,56 @@
+{
+  "claims": [
+    {
+      "text": "Tanggul Bengawan Solo di Kanor jebol malam ini",
+      "claimant": "Unggahan media sosial",
+      "claimDate": "2026-11-20T12:00:00Z",
+      "claimReview": [
+        {
+          "publisher": {
+            "name": "Contoh Cek Fakta",
+            "site": "pemeriksa-contoh.example"
+          },
+          "url": "https://pemeriksa-contoh.example/2026/11/21/tanggul-kanor",
+          "title": "Klaim tanggul Bengawan Solo di Kanor jebol tidak sesuai fakta",
+          "reviewDate": "2026-11-20T23:00:00Z",
+          "textualRating": "Salah",
+          "languageCode": "id"
+        }
+      ]
+    },
+    {
+      "text": "Pintu air dibuka sehingga Bojonegoro akan banjir besar",
+      "claimant": "Pesan berantai",
+      "claimDate": "2026-11-19T08:00:00Z",
+      "claimReview": [
+        {
+          "publisher": {
+            "name": "Contoh Cek Fakta",
+            "site": "pemeriksa-contoh.example"
+          },
+          "url": "https://pemeriksa-contoh.example/2026/11/20/pintu-air",
+          "title": "Pintu air dibuka bertahap, bukan tanda banjir besar",
+          "reviewDate": "2026-11-20T03:00:00Z",
+          "textualRating": "Sebagian benar",
+          "languageCode": "id"
+        }
+      ]
+    },
+    {
+      "text": "Video banjir lama disebar ulang sebagai kejadian hari ini",
+      "claimReview": [
+        {
+          "publisher": {
+            "name": "Example Fact Desk",
+            "site": "factdesk.example"
+          },
+          "url": "http://factdesk.example/old-flood-video",
+          "title": "Old flood video shared as new",
+          "reviewDate": "2026-11-18T10:00:00Z",
+          "textualRating": "Misleading",
+          "languageCode": "en"
+        }
+      ]
+    }
+  ]
+}

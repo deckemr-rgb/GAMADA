@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	xmlns:media="http://search.yahoo.com/mrss/" >
+
+<channel>
+	<title>KlikRanah.example &#8211; Media Contoh</title>
+	<atom:link href="https://klikranah.example/feed/" rel="self" type="application/rss+xml" />
+	<link>https://klikranah.example</link>
+	<description>Portal berita fiktif untuk uji. Diperbarui setiap hari</description>
+	<lastBuildDate>Fri, 20 Nov 2026 14:05:09 +0000</lastBuildDate>
+	<language>id</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+
+<image>
+	<url>https://klikranah.example/wp-content/uploads/2022/01/gambar-uji-76.png</url>
+	<title>KlikRanah.example &#8211; Media Contoh</title>
+	<link>https://klikranah.example</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Pemko Padang Benahi Pelayanan Bus Kota, 150 Awak Bus Diberi Pengarahan</title>
+		<link>https://klikranah.example/pemko-padang-benahi-pelayanan-bus-kota-150-awak-bus-diberi-pengarahan/</link>
+					<comments>https://klikranah.example/pemko-padang-benahi-pelayanan-bus-kota-150-awak-bus-diberi-pengarahan/#respond</comments>
+		<pubDate>Fri, 20 Nov 2026 13:26:43 +0000</pubDate>
+				<category><![CDATA[News]]></category>
+		<category><![CDATA[Pemko Padang]]></category>
+		<category><![CDATA[Transportasi]]></category>
+		<guid isPermaLink="false">https://klikranah.example/?p=217005</guid>
+
+					<description><![CDATA[<div>…]]></description>
+		
+					<wfw:commentRss>https://klikranah.example/pemko-padang-benahi-pelayanan-bus-kota-150-awak-bus-diberi-pengarahan/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+    <item>
+		<title>Pengusaha Mancanegara Jajaki Kerja Sama dengan UMKM Padang, Bidik Pasar Ekspor</title>
+		<link>https://klikranah.example/pengusaha-mancanegara-jajaki-kerja-sama-dengan-umkm-padang-bidik-pasar-ekspor/</link>
+					<comments>https://klikranah.example/pengusaha-mancanegara-jajaki-kerja-sama-dengan-umkm-padang-bidik-pasar-ekspor/#respond</comments>
+		<pubDate>Fri, 20 Nov 2026 09:14:49 +0000</pubDate>
+				<category><![CDATA[News]]></category>
+		<category><![CDATA[Pemko Padang]]></category>
+		<category><![CDATA[Ekonomi]]></category>
+		<guid isPermaLink="false">https://klikranah.example/?p=216983</guid>
+
+					<description><![CDATA[<div>…]]></description>
+		
+					<wfw:commentRss>https://klikranah.example/pengusaha-mancanegara-jajaki-kerja-sama-dengan-umkm-padang-bidik-pasar-ekspor/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+    <item>
+		<title>BPBD Padang Catat 12 Kejadian Pohon Tumbang Akibat Cuaca Buruk</title>
+		<link>https://klikranah.example/bpbd-padang-catat-12-kejadian-pohon-tumbang-akibat-cuaca-buruk/</link>
+					<comments>https://klikranah.example/bpbd-padang-catat-12-kejadian-pohon-tumbang-akibat-cuaca-buruk/#respond</comments>
+		<pubDate>Fri, 20 Nov 2026 09:30:39 +0000</pubDate>
+				<category><![CDATA[News]]></category>
+		<category><![CDATA[Pemko Padang]]></category>
+		<category><![CDATA[Bencana]]></category>
+		<category><![CDATA[Tag Uji 3]]></category>
+		<guid isPermaLink="false">https://klikranah.example/?p=216977</guid>
+
+					<description><![CDATA[<div>…]]></description>
+		
+					<wfw:commentRss>https://klikranah.example/bpbd-padang-catat-12-kejadian-pohon-tumbang-akibat-cuaca-buruk/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+    <item>
+		<title>Kabar Baik, Pembangunan Kembali Irigasi Nagari Rampung Lebih Cepat</title>
+		<link>https://klikranah.example/kabar-baik-pembangunan-kembali-irigasi-nagari-rampung-lebih-cepat/</link>
+					<comments>https://klikranah.example/kabar-baik-pembangunan-kembali-irigasi-nagari-rampung-lebih-cepat/#respond</comments>
+		<pubDate>Fri, 20 Nov 2026 09:05:25 +0000</pubDate>
+				<category><![CDATA[News]]></category>
+		<category><![CDATA[Pertanian]]></category>
+		<category><![CDATA[Tag Uji 2]]></category>
+		<guid isPermaLink="false">https://klikranah.example/?p=216980</guid>
+
+					<description><![CDATA[<div>…]]></description>
+		
+					<wfw:commentRss>https://klikranah.example/kabar-baik-pembangunan-kembali-irigasi-nagari-rampung-lebih-cepat/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+    <item>
+		<title>Nasabah Bank Perkreditan yang Ditutup Tak Perlu Khawatir, Klaim Simpanan Diproses</title>
+		<link>https://klikranah.example/nasabah-bank-perkreditan-yang-ditutup-tak-perlu-khawatir-klaim-simpanan-diproses/</link>
+					<comments>https://klikranah.example/nasabah-bank-perkreditan-yang-ditutup-tak-perlu-khawatir-klaim-simpanan-diproses/#respond</comments>
+		<pubDate>Fri, 20 Nov 2026 14:05:09 +0000</pubDate>
+				<category><![CDATA[News]]></category>
+		<category><![CDATA[Ekonomi]]></category>
+		<category><![CDATA[Tag Uji 2]]></category>
+		<guid isPermaLink="false">https://klikranah.example/?p=217012</guid>
+
+					<description><![CDATA[<div>…]]></description>
+		
+					<wfw:commentRss>https://klikranah.example/nasabah-bank-perkreditan-yang-ditutup-tak-perlu-khawatir-klaim-simpanan-diproses/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+    <item>
+		<title>Pemprov Sumbar Ajukan Kenaikan Upah Minimum 2027</title>
+		<link>https://klikranah.example/pemprov-sumbar-ajukan-kenaikan-upah-minimum-2027/</link>
+					<comments>https://klikranah.example/pemprov-sumbar-ajukan-kenaikan-upah-minimum-2027/#respond</comments>
+		<pubDate>Fri, 20 Nov 2026 13:39:41 +0000</pubDate>
+				<category><![CDATA[News]]></category>
+		<category><![CDATA[Ekonomi]]></category>
+		<category><![CDATA[Tag Uji 2]]></category>
+		<category><![CDATA[Tag Uji 3]]></category>
+		<guid isPermaLink="false">https://klikranah.example/?p=217009</guid>
+
+					<description><![CDATA[<div>…]]></description>
+		
+					<wfw:commentRss>https://klikranah.example/pemprov-sumbar-ajukan-kenaikan-upah-minimum-2027/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+  </channel>
+</rss>

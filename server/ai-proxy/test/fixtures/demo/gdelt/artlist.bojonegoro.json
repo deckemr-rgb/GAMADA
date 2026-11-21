@@ -1,0 +1,84 @@
+{
+  "articles": [
+    {
+      "url": "https://suaraledok.example/2026/11/19/proyek-migas-lapangan-barat-di-bojonegoro-akan-dimulai-juli-2027/",
+      "url_mobile": "",
+      "title": "Proyek Migas Lapangan Barat di Bojonegoro akan Dimulai Juli 2027",
+      "seendate": "20261119T141500Z",
+      "socialimage": "",
+      "domain": "suaraledok.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    },
+    {
+      "url": "https://jatim.kantorberita-contoh.example/berita/1115279/pemkab-bojonegoro-terima-penghargaan-bidang-kesehatan",
+      "url_mobile": "",
+      "title": "Pemkab Bojonegoro terima penghargaan bidang kesehatan",
+      "seendate": "20261104T110000Z",
+      "socialimage": "",
+      "domain": "jatim.kantorberita-contoh.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    },
+    {
+      "url": "https://kabarbengawan.example/2026/11/12/bursa-kerja-ketiga-tahun-2026-ada-ribuan-lowongan",
+      "url_mobile": "",
+      "title": "Bursa Kerja Ketiga Tahun 2026, Ada Ribuan Lowongan",
+      "seendate": "20261112T000000Z",
+      "socialimage": "",
+      "domain": "kabarbengawan.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    },
+    {
+      "url": "https://example.org/foreign-language-item",
+      "url_mobile": "",
+      "title": "Bojonegoro oil field update",
+      "seendate": "20261120T100000Z",
+      "socialimage": "",
+      "domain": "example.org",
+      "language": "Malay",
+      "sourcecountry": "Malaysia"
+    },
+    {
+      "url": "https://kabar-bengawan.example/bojonegoro/berita-uji-1",
+      "url_mobile": "",
+      "title": "Tanggul Bengawan Solo di Kanor retak, warga diminta waspada banjir",
+      "seendate": "20261120T213000Z",
+      "socialimage": "",
+      "domain": "kabar-bengawan.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    },
+    {
+      "url": "https://warta-kanor.example/bojonegoro/berita-uji-2",
+      "url_mobile": "",
+      "title": "Warga Kanor diminta waspada banjir, tanggul Bengawan Solo retak",
+      "seendate": "20261120T221500Z",
+      "socialimage": "",
+      "domain": "warta-kanor.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    },
+    {
+      "url": "https://info-jatim.example/bojonegoro/berita-uji-3",
+      "url_mobile": "",
+      "title": "Tanggul Bengawan Solo retak di Kanor, BPBD minta warga waspada banjir",
+      "seendate": "20261120T230000Z",
+      "socialimage": "",
+      "domain": "info-jatim.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    },
+    {
+      "url": "https://kabar-ledok.example/bojonegoro/berita-uji-jawa",
+      "url_mobile": "",
+      "title": "Tanggule jebol neng Kanor, warga podo ngungsi menyang balai desa",
+      "seendate": "20261120T213000Z",
+      "socialimage": "",
+      "domain": "kabar-ledok.example",
+      "language": "Indonesian",
+      "sourcecountry": "Indonesia"
+    }
+  ]
+}

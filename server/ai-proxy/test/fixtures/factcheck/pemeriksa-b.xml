@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>Pemeriksa B</title>
+    <link/>
+    <description>Pemeriksa fakta fiktif B, dipakai hanya untuk uji.</description>
+    <atom:link href="" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Salah, Pemerintah Daerah Minta Program Makan Bergizi Dihentikan</title>
+      <link>http://pemeriksa-b.example/focus/37497</link>
+      <guid isPermaLink="false">37497</guid>
+    </item>
+    <item>
+      <title>Cek Fakta: Tidak Benar Video Gubernur Gabung Partai Baru</title>
+      <link>http://pemeriksa-b.example/focus/37496</link>
+      <guid isPermaLink="false">37496</guid>
+    </item>
+    <item>
+      <title>Keliru, Video Presiden Minta Gubernur Jadi Wakil Presiden</title>
+      <link>http://pemeriksa-b.example/focus/37495</link>
+      <guid isPermaLink="false">37495</guid>
+    </item>
+    <item>
+      <title>Cek Fakta: Hoaks Video Menteri Mencari Nasabah Koperasi Desa</title>
+      <link>http://pemeriksa-b.example/focus/37494</link>
+      <guid isPermaLink="false">37494</guid>
+    </item>
+    <item>
+      <title>Cek Fakta: Hoaks Tautan Pendaftaran Bantuan Alat Pertanian 2026</title>
+      <link>http://pemeriksa-b.example/focus/37493</link>
+      <guid isPermaLink="false">37493</guid>
+    </item>
+    <item>
+      <title>Hoaks, Video Massa Tuntut Kabinet Mundur Usai Rapat Paripurna</title>
+      <link>http://pemeriksa-b.example/focus/37492</link>
+      <guid isPermaLink="false">37492</guid>
+    </item>
+    <item>
+      <title>Cek Fakta: Hoaks Tautan Undian Berhadiah Aplikasi Perbankan 2026</title>
+      <link>http://pemeriksa-b.example/focus/37491</link>
+      <guid isPermaLink="false">37491</guid>
+    </item>
+    <item>
+      <title>Cek Fakta: Hoaks Video Kepala Daerah Siap Beli Koin Kuno</title>
+      <link>http://pemeriksa-b.example/focus/37490</link>
+      <guid isPermaLink="false">37490</guid>
+    </item>
+    <item>
+      <title>[SALAH] Foto Kereta Terguling di Perlintasan Tengah Kota</title>
+      <link>http://pemeriksa-b.example/focus/37489</link>
+      <guid isPermaLink="false">37489</guid>
+    </item>
+    <item>
+      <title>[SALAH] Pemerintah Hentikan Program Makan Bergizi, Dana Dialihkan ke Pendidikan</title>
+      <link>http://pemeriksa-b.example/focus/37488</link>
+      <guid isPermaLink="false">37488</guid>
+    </item>
+  </channel>
+</rss>

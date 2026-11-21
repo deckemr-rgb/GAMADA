@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <lastBuildDate>Sat, 21 Nov 2026 06:53:13 +0700</lastBuildDate>
+    <title>Www - Warta Kilat Contoh</title>
+    <description>Kumpulan berita uji seputar peristiwa dan layanan publik di Jawa Timur (fiktif)</description>
+    <link>https://www.wartakilat-contoh.example/jatim</link>
+    <atom:link href="https://www.wartakilat-contoh.example/jatim" rel="self" type="application/rss+xml"/>
+    <image>
+      <title>Www - Warta Kilat Contoh</title>
+      <link>https://www.wartakilat-contoh.example/jatim</link>
+      <url>https://cdn.gambar-contoh.example/aset/images/gambar-uji-55.ico?v=0eb5e24e</url>
+    </image>
+    
+
+    <item>
+      <guid>https://www.wartakilat-contoh.example/jatim/berita/d-8761604/ramai-ramai-warga-mural-jalan-raya-sambut-gerak-jalan-tahunan</guid>
+      <pubDate>Fri, 20 Nov 2026 18:00:19 +0700</pubDate>
+      <title><![CDATA[Ramai-ramai Warga Mural Jalan Raya Sambut Gerak Jalan Tahunan]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/11/20/gambar-uji-56.jpeg?w=360&q=90"/> Ratusan warga meramaikan jalan raya kota dengan mural untuk menyambut gerak jalan tahunan. Kegiatan dilakukan malam hari]]></description>
+      <link>https://www.wartakilat-contoh.example/jatim/berita/d-8761604/ramai-ramai-warga-mural-jalan-raya-sambut-gerak-jalan-tahunan</link>
+    </item>
+    <item>
+      <guid>https://www.wartakilat-contoh.example/jatim/berita/d-8760918/cek-jadwal-pencairan-bansos-dan-bantuan-beras-november-2026</guid>
+      <pubDate>Fri, 20 Nov 2026 15:30:43 +0700</pubDate>
+      <title><![CDATA[Cek Jadwal Pencairan Bansos dan Bantuan Beras November 2026]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/08/23/gambar-uji-57.jpeg?w=360&q=90"/> Cek jadwal bansos November 2026 untuk bantuan tunai dan bantuan beras 10 kg. Simak nominal, syarat, serta cara mengecek penerimanya.]]></description>
+      <link>https://www.wartakilat-contoh.example/jatim/berita/d-8760918/cek-jadwal-pencairan-bansos-dan-bantuan-beras-november-2026</link>
+    </item>
+    <item>
+      <guid>https://www.wartakilat-contoh.example/jatim/berita/d-8761901/pantauan-lalu-lintas-saat-unjuk-rasa-buruh-di-jalan-protokol-kota</guid>
+      <pubDate>Fri, 20 Nov 2026 15:25:04 +0700</pubDate>
+      <title><![CDATA[Pantauan Lalu Lintas Saat Unjuk Rasa Buruh di Jalan Protokol Kota]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/11/20/gambar-uji-58.jpeg?w=360&q=90"/> Arus lalu lintas di pusat kota dialihkan saat unjuk rasa buruh berlangsung. Polisi menyiapkan jalur alternatif.]]></description>
+      <link>https://www.wartakilat-contoh.example/jatim/berita/d-8761901/pantauan-lalu-lintas-saat-unjuk-rasa-buruh-di-jalan-protokol-kota</link>
+    </item>
+    <item>
+      <guid>https://www.wartakilat-contoh.example/jatim/berita/d-8761550/warga-kota-sambat-air-bersih-dari-pipa-utilitas-mampet</guid>
+      <pubDate>Fri, 20 Nov 2026 14:30:37 +0700</pubDate>
+      <title><![CDATA[Warga Kota Sambat Air Bersih dari Pipa Utilitas Mampet]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/11/20/gambar-uji-59.jpeg?w=360&q=90"/> Warga di beberapa kelurahan mengeluhkan air bersih dari pipa utilitas kota mampet sejak dua hari terakhir.]]></description>
+      <link>https://www.wartakilat-contoh.example/jatim/berita/d-8761550/warga-kota-sambat-air-bersih-dari-pipa-utilitas-mampet</link>
+    </item>
+    <item>
+      <guid>https://www.wartakilat-contoh.example/jatim/bisnis/d-8761417/harga-emas-di-toko-perhiasan-hari-ini-turun</guid>
+      <pubDate>Fri, 20 Nov 2026 11:25:36 +0700</pubDate>
+      <title><![CDATA[Harga Emas di Toko Perhiasan Hari Ini Turun]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/07/06/gambar-uji-60.png?w=360&q=90"/> Harga emas batangan di toko perhiasan kota turun dibanding kemarin. Simak rincian per gram.]]></description>
+      <link>https://www.wartakilat-contoh.example/jatim/bisnis/d-8761417/harga-emas-di-toko-perhiasan-hari-ini-turun</link>
+    </item>
+    <item>
+      <guid>https://www.wartakilat-contoh.example/jatim/berita/d-8762218/informasi-terbaru-bantuan-tahap-4-kapan-cair-dan-cara-cek-penerima</guid>
+      <pubDate>Fri, 20 Nov 2026 20:30:50 +0700</pubDate>
+      <title><![CDATA[Informasi Terbaru Bantuan Tahap 4, Kapan Cair dan Cara Cek Penerima]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/10/14/gambar-uji-61.jpeg?w=360&q=90"/> Bantuan tahap 4 dijadwalkan cair akhir bulan. Penerima bisa mengecek status dengan menyiapkan nomor KTP.]]></description>
+      <link>https://www.wartakilat-contoh.example/jatim/berita/d-8762218/informasi-terbaru-bantuan-tahap-4-kapan-cair-dan-cara-cek-penerima</link>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+            <rss version="2.0"
+                xmlns:content="http://purl.org/rss/1.0/modules/content/"
+                xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+                xmlns:dc="http://purl.org/dc/elements/1.1/"
+                xmlns:atom="http://www.w3.org/2005/Atom"
+                xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+                xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+                xmlns:georss="http://www.georss.org/georss"
+                xmlns:geo="http://www.w3.org/2003/01/geo/wgs84_pos#">
+                <channel>
+                    <title>Kabar Bengawan Contoh</title>
+                    <atom:link href="https://kabarbengawan.example/rss" rel="self" type="application/rss+xml" />
+                    <link>https://kabarbengawan.example</link>
+                    <description><![CDATA[Berita lokal (fiktif, untuk uji)]]></description>
+                    <lastBuildDate>Fri, 20 Nov 2026 14:00:00 +0700</lastBuildDate>
+                    <image>
+                        <url>https://kabarbengawan.example/assets/img/gambar-uji-53.png</url>
+                        <title>Kabar Bengawan Contoh</title>
+                        <link>https://kabarbengawan.example</link>
+                    </image>
+                    <item>
+                            <title>BPBD Bojonegoro Salurkan 3 Juta Liter Air Bersih untuk Desa Terdampak Kekeringan</title>
+                            <link>https://kabarbengawan.example/2026/09/25/bpbd-bojonegoro-salurkan-3-juta-liter-air-bersih-untuk-desa-terdampak-kekeringan</link>
+                            <guid>https://kabarbengawan.example/2026/09/25/bpbd-bojonegoro-salurkan-3-juta-liter-air-bersih-untuk-desa-terdampak-kekeringan</guid>
+                            <description><![CDATA[Sebanyak 600 tangki air bersih telah disalurkan BPBD Kabupaten Bojonegoro kepada desa yang terdampak kekeringan sejak Juli. Bantuan sudah menjangkau puluhan desa di belasan kecamatan, lebih banyak dibandingkan tahun lalu.]]></description>
+                            <category>Infografis</category>
+                            <pubDate>Fri, 25 Sep 2026 10:00:00 +0700</pubDate>
+                        </item>
+    <item>
+                            <title>Bursa Kerja Ketiga Tahun 2026, Ada Ribuan Lowongan</title>
+                            <link>https://kabarbengawan.example/2026/11/12/bursa-kerja-ketiga-tahun-2026-ada-ribuan-lowongan</link>
+                            <guid>https://kabarbengawan.example/2026/11/12/bursa-kerja-ketiga-tahun-2026-ada-ribuan-lowongan</guid>
+                            <description><![CDATA[Puluhan perusahaan dari berbagai sektor dijadwalkan ikut Bursa Kerja Kabupaten Bojonegoro dengan ribuan lowongan. Kegiatan digelar Kamis (26/11/2026), mulai pukul 09.00 hingga 14.00 WIB di gedung olahraga di Jalan Veteran.]]></description>
+                            <category>Info &amp; Iklan</category>
+                            <pubDate>Thu, 12 Nov 2026 06:00:00 +0700</pubDate>
+                        </item>
+    <item>
+                            <title>Lomba Esai 2026 “Sejarah Desa di Bojonegoro” Dibuka, Total Hadiah Rp10 Juta</title>
+                            <link>https://kabarbengawan.example/2026/09/16/lomba-esai-2026-sejarah-desa-di-bojonegoro-dibuka-total-hadiah-rp10-juta</link>
+                            <guid>https://kabarbengawan.example/2026/09/16/lomba-esai-2026-sejarah-desa-di-bojonegoro-dibuka-total-hadiah-rp10-juta</guid>
+                            <description><![CDATA[Dinas kebudayaan Kabupaten Bojonegoro membuka lomba esai bertema “Menelusuri Jejak Desa”. Lomba terbuka bagi umum dan menjadi ruang berbagi cerita tentang desa masing-masing.]]></description>
+                            <category>Infotorial</category>
+                            <pubDate>Wed, 16 Sep 2026 10:00:00 +0700</pubDate>
+                        </item>
+    <item>
+                        <title>Lebih dari 1 Juta Liter Air Bersih Disalurkan ke 200 Titik di Bojonegoro, Warga Masih Membutuhkan</title>
+                        <link>https://kabarbengawan.example/2026/11/17/lebih-dari-1-juta-liter-air-bersih-disalurkan-ke-200-titik-di-bojonegoro-warga-masih-membutuhkan</link>
+                        <guid>https://kabarbengawan.example/2026/11/17/lebih-dari-1-juta-liter-air-bersih-disalurkan-ke-200-titik-di-bojonegoro-warga-masih-membutuhkan</guid>
+                        <description><![CDATA[Dampak kemarau panjang masih dirasakan warga di Kabupaten Bojonegoro. Meski sudah memasuki awal musim penghujan, hujan yang belum merata membuat sebagian sumur warga masih kering.]]></description>
+                        <category>Berita Terkini</category>
+                        <pubDate>Tue, 17 Nov 2026 17:00:00 +0700</pubDate>
+                    </item>
+    <item>
+                            <title>Bupati Beri Hadiah Utama Saat Jalan Sehat Bersarung Hari Santri di Bojonegoro</title>
+                            <link>https://kabarbengawan.example/2026/10/25/bupati-beri-hadiah-utama-saat-jalan-sehat-bersarung-hari-santri-di-bojonegoro</link>
+                            <guid>https://kabarbengawan.example/2026/10/25/bupati-beri-hadiah-utama-saat-jalan-sehat-bersarung-hari-santri-di-bojonegoro</guid>
+                            <description><![CDATA[Ribuan peserta jalan sehat bersarung memadati alun-alun dalam rangkaian Hari Santri 2026 di Bojonegoro. Hadiah utama diserahkan langsung oleh Bupati.]]></description>
+                            <category>Info &amp; Iklan</category>
+                            <pubDate>Sun, 25 Oct 2026 13:00:00 +0700</pubDate>
+                        </item>
+    <item>
+                        <title>Perkemahan Pelajar di Bojonegoro, Peserta Dilatih Mandiri dan Cinta Tanah Air</title>
+                        <link>https://kabarbengawan.example/2026/11/20/perkemahan-pelajar-di-bojonegoro-peserta-dilatih-mandiri-dan-cinta-tanah-air</link>
+                        <guid>https://kabarbengawan.example/2026/11/20/perkemahan-pelajar-di-bojonegoro-peserta-dilatih-mandiri-dan-cinta-tanah-air</guid>
+                        <description><![CDATA[Sebanyak 60 pelajar SMA, SMK, dan MA di Kabupaten Bojonegoro mengikuti perkemahan akhir pekan yang dibuka Jumat (20/11/2026). Kegiatan ini melatih disiplin dan kemandirian.]]></description>
+                        <category>Berita Terkini</category>
+                        <pubDate>Fri, 20 Nov 2026 14:00:00 +0700</pubDate>
+                    </item>
+  </channel>
+</rss>

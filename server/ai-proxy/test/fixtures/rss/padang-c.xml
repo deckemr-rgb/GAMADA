@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>RanahKito.example</title>
+	<atom:link href="https://ranahkito.example/feed/" rel="self" type="application/rss+xml" />
+	<link>https://ranahkito.example</link>
+	<description>Berita Sumatra Barat (fiktif, untuk uji)</description>
+	<lastBuildDate>Fri, 20 Nov 2026 15:23:52 +0000</lastBuildDate>
+	<language>id</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://i0.wp-cdn-contoh.example/ranahkito.example/wp-content/uploads/2020/02/gambar-uji-77.png</url>
+	<title>RanahKito.example</title>
+	<link>https://ranahkito.example</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Pembangunan Jalan dan Jembatan Ditarget Rampung Akhir 2026, Jalur Antarkabupaten Ditutup Sementara</title>
+		<link>https://ranahkito.example/pembangunan-jalan-dan-jembatan-ditarget-rampung-akhir-2026-jalur-antarkabupaten-ditutup-sementara/</link>
+					<comments>https://ranahkito.example/pembangunan-jalan-dan-jembatan-ditarget-rampung-akhir-2026-jalur-antarkabupaten-ditutup-sementara/#respond</comments>
+		<pubDate>Sun, 15 Nov 2026 02:51:49 +0000</pubDate>
+				<category><![CDATA[Berita]]></category>
+		<category><![CDATA[Infrastruktur]]></category>
+		<category><![CDATA[Jalan]]></category>
+		<category><![CDATA[Sumatera Barat]]></category>
+		<guid isPermaLink="false">https://ranahkito.example/pembangunan-jalan-dan-jembatan-ditarget-rampung-akhir-2026-jalur-antarkabupaten-ditutup-sementara/</guid>
+
+					<description><![CDATA[…]]></description>
+					
+					<wfw:commentRss>https://ranahkito.example/pembangunan-jalan-dan-jembatan-ditarget-rampung-akhir-2026-jalur-antarkabupaten-ditutup-sementara/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+    <item>
+		<title>Pemprov Sumbar Juara Inovasi Digital Kategori Layanan Warga 2026</title>
+		<link>https://ranahkito.example/pemprov-sumbar-juara-inovasi-digital-kategori-layanan-warga-2026/</link>
+		<pubDate>Fri, 20 Nov 2026 13:06:54 +0000</pubDate>
+				<category><![CDATA[Berita]]></category>
+		<category><![CDATA[Pemerintahan]]></category>
+		<category><![CDATA[Sumatera Barat]]></category>
+		<guid isPermaLink="false">https://ranahkito.example/?p=249430</guid>
+
+					<description><![CDATA[…]]></description>
+					
+		
+		
+			</item>
+    <item>
+		<title>Pemko Padang Bentuk Forum Pemuda Pembauran, Perkuat Harmoni Lintas Etnis</title>
+		<link>https://ranahkito.example/pemko-padang-bentuk-forum-pemuda-pembauran-perkuat-harmoni-lintas-etnis/</link>
+					<comments>https://ranahkito.example/pemko-padang-bentuk-forum-pemuda-pembauran-perkuat-harmoni-lintas-etnis/#respond</comments>
+		<pubDate>Sun, 15 Nov 2026 01:34:03 +0000</pubDate>
+				<category><![CDATA[Berita]]></category>
+		<category><![CDATA[Pemko Padang]]></category>
+		<category><![CDATA[Tag Uji 2]]></category>
+		<category><![CDATA[Tag Uji 3]]></category>
+		<guid isPermaLink="false">https://ranahkito.example/pemko-padang-bentuk-forum-pemuda-pembauran-perkuat-harmoni-lintas-etnis/</guid>
+
+					<description><![CDATA[…]]></description>
+					
+					<wfw:commentRss>https://ranahkito.example/pemko-padang-bentuk-forum-pemuda-pembauran-perkuat-harmoni-lintas-etnis/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+    <item>
+		<title>Investasi Sumbar Tumbuh 25 Persen, Serap Ribuan Tenaga Kerja</title>
+		<link>https://ranahkito.example/investasi-sumbar-tumbuh-25-persen-serap-ribuan-tenaga-kerja/</link>
+		<pubDate>Fri, 20 Nov 2026 15:08:35 +0000</pubDate>
+				<category><![CDATA[Berita]]></category>
+		<category><![CDATA[Ekonomi]]></category>
+		<category><![CDATA[Sumatera Barat]]></category>
+		<category><![CDATA[Tag Uji 3]]></category>
+		<guid isPermaLink="false">https://ranahkito.example/?p=249441</guid>
+
+					<description><![CDATA[…]]></description>
+					
+		
+		
+			</item>
+    <item>
+		<title>Hadapi Tim Tamu, Pelatih Pastikan Klub Sepak Bola Padang Bidik Tiga Poin</title>
+		<link>https://ranahkito.example/hadapi-tim-tamu-pelatih-pastikan-klub-sepak-bola-padang-bidik-tiga-poin/</link>
+		<pubDate>Fri, 20 Nov 2026 13:55:22 +0000</pubDate>
+				<category><![CDATA[Berita]]></category>
+		<category><![CDATA[Olahraga]]></category>
+		<category><![CDATA[Tag Uji 2]]></category>
+		<category><![CDATA[Tag Uji 3]]></category>
+		<guid isPermaLink="false">https://ranahkito.example/?p=249433</guid>
+
+					<description><![CDATA[…]]></description>
+					
+		
+		
+			</item>
+    <item>
+		<title>Gubernur Minta Dukungan Usulan Gelar Pahlawan Nasional untuk Tokoh Daerah</title>
+		<link>https://ranahkito.example/gubernur-minta-dukungan-usulan-gelar-pahlawan-nasional-untuk-tokoh-daerah/</link>
+		<pubDate>Fri, 20 Nov 2026 15:23:50 +0000</pubDate>
+				<category><![CDATA[Berita]]></category>
+		<category><![CDATA[Pemerintahan]]></category>
+		<category><![CDATA[Sumatera Barat]]></category>
+		<category><![CDATA[Tag Uji 3]]></category>
+		<guid isPermaLink="false">https://ranahkito.example/?p=249444</guid>
+
+					<description><![CDATA[…]]></description>
+					
+		
+		
+			</item>
+  </channel>
+</rss>

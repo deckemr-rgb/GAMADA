@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/">
+  <channel>
+    <title>Pekan Warta Contoh Berita Nasional Terbaru RSS</title>
+    <link>https://rss.pekanwarta-contoh.example/nasional</link>
+    <description>Pekan Warta Contoh Nasional - portal fiktif untuk uji: pemerintahan, hukum, pendidikan, dan peristiwa</description>
+    <language>id</language>
+    <item>
+      <title>Kereta Ringan Pastikan Operasional Normal Usai Penanganan Rembesan Air di Stasiun</title>
+      <img>https://statik.pekanwarta-contoh.example/data/2026/11/15/id_1494444/gambar-uji-45.jpg</img>
+      <link>https://nasional.pekanwarta-contoh.example/read/2123666/kereta-ringan-pastikan-operasional-normal-usai-penanganan-rembesan-air-di-stasiun</link>
+      <pubDate>Sun, 15 Nov 2026 11:27:44 +0700</pubDate>
+      <description><![CDATA[Operator kereta ringan melakukan penanganan preventif dan pemeriksaan fasilitas akibat rembesan air di stasiun, sementara perjalanan tetap berjalan normal.]]></description>
+    </item>
+    <item>
+      <title>Operator Tol dan Badan Statistik Perkuat Integrasi Data Lalu Lintas Jalan Tol</title>
+      <img>https://statik.pekanwarta-contoh.example/data/2026/11/08/id_1493804/gambar-uji-46.jpg</img>
+      <link>https://nasional.pekanwarta-contoh.example/read/2123195/operator-tol-dan-badan-statistik-perkuat-integrasi-data-lalu-lintas-jalan-tol</link>
+      <pubDate>Sun, 8 Nov 2026 10:54:24 +0700</pubDate>
+      <description><![CDATA[Operator tol dan badan statistik memperkuat integrasi data lalu lintas untuk meningkatkan akurasi prediksi mobilitas antarwilayah.]]></description>
+    </item>
+    <item>
+      <title>DPRD Kota Bandung Perkuat Regulasi Pengelolaan Aset Daerah</title>
+      <img>https://statik.pekanwarta-contoh.example/data/2026/10/25/id_1492646/gambar-uji-47.jpg</img>
+      <link>https://nasional.pekanwarta-contoh.example/read/2122311/dprd-kota-bandung-perkuat-regulasi-pengelolaan-aset-daerah</link>
+      <pubDate>Sun, 25 Oct 2026 14:53:17 +0700</pubDate>
+      <description><![CDATA[DPRD Kota Bandung memperkuat tata kelola aset daerah dan meningkatkan akuntabilitas lewat pembaruan peraturan daerah tentang pengelolaan aset.]]></description>
+    </item>
+    <item>
+      <title>Tegaskan Komitmen Pembangunan Inklusif, Gubernur Raih Penghargaan Pemberdayaan Perempuan</title>
+      <img>https://statik.pekanwarta-contoh.example/data/2026/09/14/id_1489082/gambar-uji-48.jpg</img>
+      <link>https://nasional.pekanwarta-contoh.example/read/2119552/tegaskan-komitmen-pembangunan-inklusif-gubernur-raih-penghargaan-pemberdayaan-perempuan</link>
+      <pubDate>Mon, 14 Sep 2026 19:24:09 +0700</pubDate>
+      <description><![CDATA[Gubernur menerima penghargaan pemberdayaan perempuan atas program pelatihan kerja dan pendampingan usaha bagi perempuan kepala keluarga.]]></description>
+    </item>
+    <item>
+      <title>DPRD Fasilitasi Relokasi Pedagang Tanaman Hias di Jalan Protokol</title>
+      <img>https://statik.pekanwarta-contoh.example/data/2026/09/14/id_1489076/gambar-uji-49.jpg</img>
+      <link>https://nasional.pekanwarta-contoh.example/read/2119546/dprd-fasilitasi-relokasi-pedagang-tanaman-hias-di-jalan-protokol</link>
+      <pubDate>Mon, 14 Sep 2026 18:54:16 +0700</pubDate>
+      <description><![CDATA[DPRD memfasilitasi pertemuan pedagang tanaman hias dan pemerintah kota untuk mencari lokasi berjualan yang baru.]]></description>
+    </item>
+    <item>
+      <title>Tiga Juara untuk Kota Pahlawan</title>
+      <img>https://statik.pekanwarta-contoh.example/data/2026/09/14/id_1489045/gambar-uji-50.jpg</img>
+      <link>https://nasional.pekanwarta-contoh.example/read/2119555/tiga-juara-untuk-kota-pahlawan</link>
+      <pubDate>Mon, 14 Sep 2026 08:00:00 +0700</pubDate>
+      <description><![CDATA[Kota Pahlawan meraih tiga penghargaan lingkungan, termasuk untuk program pengelolaan sampah berbasis warga.]]></description>
+    </item>
+  </channel>
+</rss>

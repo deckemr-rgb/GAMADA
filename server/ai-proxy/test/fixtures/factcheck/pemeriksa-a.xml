@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>PemeriksaA.example</title>
+    <link/>
+    <description>Situs pemeriksa fakta fiktif A, dipakai hanya untuk uji. Isinya klaim karangan, bukan hasil pemeriksaan nyata.</description>
+    <atom:link href="" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>[SALAH] Foto Kereta Terguling di Perlintasan Tengah Kota</title>
+      <link>https://pemeriksa-a.example/articles/37489-salah-foto-kereta-terguling-di-perlintasan-tengah-kota</link>
+      <guid isPermaLink="false">37489</guid>
+    </item>
+    <item>
+      <title>[SALAH] Pemerintah Hentikan Program Makan Bergizi, Dana Dialihkan ke Pendidikan</title>
+      <link>https://pemeriksa-a.example/articles/37488-salah-pemerintah-hentikan-program-makan-bergizi-dana-dialihkan-ke-pendidikan</link>
+      <guid isPermaLink="false">37488</guid>
+    </item>
+    <item>
+      <title>[SALAH] Video "Kapal Tanker Terbakar di Selat Pagi Ini"</title>
+      <link>https://pemeriksa-a.example/articles/37487-salah-video-kapal-tanker-terbakar-di-selat-pagi-ini</link>
+      <guid isPermaLink="false">37487</guid>
+    </item>
+    <item>
+      <title>[SALAH] Foto Aksi Jutaan Orang Memadati Lapangan Ibu Kota</title>
+      <link>https://pemeriksa-a.example/articles/37484-salah-foto-aksi-jutaan-orang-memadati-lapangan-ibu-kota</link>
+      <guid isPermaLink="false">37484</guid>
+    </item>
+    <item>
+      <title>[SALAH] Kartu Jaminan Kesehatan Akan Diganti Kartu Klinik Desa</title>
+      <link>https://pemeriksa-a.example/articles/37483-salah-kartu-jaminan-kesehatan-akan-diganti-kartu-klinik-desa</link>
+      <guid isPermaLink="false">37483</guid>
+    </item>
+    <item>
+      <title>[SALAH] Indonesia Resmi Larang Ekspor Semua Hasil Tambang Mulai Bulan Depan</title>
+      <link>https://pemeriksa-a.example/articles/37482-salah-indonesia-resmi-larang-ekspor-semua-hasil-tambang-mulai-bulan-depan</link>
+      <guid isPermaLink="false">37482</guid>
+    </item>
+    <item>
+      <title>[SALAH] Pejabat Tinggi Diperiksa Jadi Saksi di Markas Besar</title>
+      <link>https://pemeriksa-a.example/articles/37480-salah-pejabat-tinggi-diperiksa-jadi-saksi-di-markas-besar</link>
+      <guid isPermaLink="false">37480</guid>
+    </item>
+    <item>
+      <title>[SALAH] Anggota Dewan Terdaftar sebagai Penerima Bantuan Keluarga Miskin</title>
+      <link>https://pemeriksa-a.example/articles/37479-salah-anggota-dewan-terdaftar-sebagai-penerima-bantuan-keluarga-miskin</link>
+      <guid isPermaLink="false">37479</guid>
+    </item>
+    <item>
+      <title>[SALAH] Video "Gubernur Ikuti Pencalonan Wakil Presiden"</title>
+      <link>https://pemeriksa-a.example/articles/37478-salah-video-gubernur-ikuti-pencalonan-wakil-presiden</link>
+      <guid isPermaLink="false">37478</guid>
+    </item>
+    <item>
+      <title>[SALAH] Presiden Resmi Melantik Menteri Baru Pagi Ini</title>
+      <link>https://pemeriksa-a.example/articles/37473-salah-presiden-resmi-melantik-menteri-baru-pagi-ini</link>
+      <guid isPermaLink="false">37473</guid>
+    </item>
+  </channel>
+</rss>

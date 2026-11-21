@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <lastBuildDate>Sat, 21 Nov 2026 06:49:18 +0700</lastBuildDate>
+    <title>News - Warta Kilat Contoh</title>
+    <description>Berita uji dari portal fiktif: peristiwa, layanan publik, dan liputan khusus</description>
+    <link>https://news.wartakilat-contoh.example/</link>
+    <atom:link href="https://news.wartakilat-contoh.example/" rel="self" type="application/rss+xml"/>
+    <image>
+      <title>News - Warta Kilat Contoh</title>
+      <link>https://news.wartakilat-contoh.example/</link>
+      <url>https://akcdn.gambar-contoh.example/logo_tematik/gambar-uji-31.png</url>
+    </image>
+    
+
+    <item>
+      <guid>https://news.wartakilat-contoh.example/berita/d-8762583/pemerintah-teken-kerja-sama-pengelolaan-sampah-dengan-negara-mitra</guid>
+      <pubDate>Fri, 20 Nov 2026 22:38:49 +0700</pubDate>
+      <title><![CDATA[Pemerintah Teken Kerja Sama Pengelolaan Sampah dengan Negara Mitra]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/11/20/gambar-uji-32.jpeg?w=360&q=90"/> Pemerintah dan negara mitra sepakat memperkuat kerja sama pengelolaan sampah dan ekonomi sirkular 2026-2030 untuk menekan emisi.]]></description>
+      <link>https://news.wartakilat-contoh.example/berita/d-8762583/pemerintah-teken-kerja-sama-pengelolaan-sampah-dengan-negara-mitra</link>
+    </item>
+    <item>
+      <guid>https://news.wartakilat-contoh.example/berita/d-8762509/kebakaran-landa-permukiman-di-kampung-adat-pegunungan</guid>
+      <pubDate>Fri, 20 Nov 2026 21:09:31 +0700</pubDate>
+      <title><![CDATA[Kebakaran Landa Permukiman di Kampung Adat Pegunungan]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/11/20/gambar-uji-33.jpeg?w=360&q=90"/> Kebakaran cukup besar terjadi di permukiman kampung adat di daerah pegunungan. Puluhan rumah dan lumbung ikut terbakar.]]></description>
+      <link>https://news.wartakilat-contoh.example/berita/d-8762509/kebakaran-landa-permukiman-di-kampung-adat-pegunungan</link>
+    </item>
+    <item>
+      <guid>https://news.wartakilat-contoh.example/berita/d-8762454/delegasi-pulang-dari-lawatan-luar-negeri-bawa-komitmen-investasi</guid>
+      <pubDate>Fri, 20 Nov 2026 20:02:48 +0700</pubDate>
+      <title><![CDATA[Delegasi Pulang dari Lawatan Luar Negeri, Bawa Komitmen Investasi]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/11/20/gambar-uji-34.jpeg?w=360&q=90"/> Delegasi pemerintah kembali ke tanah air dengan membawa komitmen investasi dari sejumlah negara mitra.]]></description>
+      <link>https://news.wartakilat-contoh.example/berita/d-8762454/delegasi-pulang-dari-lawatan-luar-negeri-bawa-komitmen-investasi</link>
+    </item>
+    <item>
+      <guid>https://news.wartakilat-contoh.example/berita/d-8762449/dlh-pakai-cairan-fermentasi-pulihkan-air-drainase-merah-di-kawasan-industri</guid>
+      <pubDate>Fri, 20 Nov 2026 19:57:38 +0700</pubDate>
+      <title><![CDATA[DLH Pakai Cairan Fermentasi Pulihkan Air Drainase Merah di Kawasan Industri]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/11/18/gambar-uji-35.jpeg?w=360&q=90"/> DLH menggunakan cairan fermentasi organik untuk memulihkan air drainase yang berubah merah di sekitar kawasan industri.]]></description>
+      <link>https://news.wartakilat-contoh.example/berita/d-8762449/dlh-pakai-cairan-fermentasi-pulihkan-air-drainase-merah-di-kawasan-industri</link>
+    </item>
+    <item>
+      <guid>https://news.wartakilat-contoh.example/berita/d-8762387/kondisi-permukiman-adat-rata-dengan-tanah-imbas-kebakaran</guid>
+      <pubDate>Fri, 20 Nov 2026 19:17:06 +0700</pubDate>
+      <title><![CDATA[Kondisi Permukiman Adat Rata dengan Tanah Imbas Kebakaran]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/11/20/gambar-uji-36.jpeg?w=360&q=90"/> Permukiman kampung adat di pegunungan rata dengan tanah setelah kebakaran semalam. Warga mengungsi ke rumah kerabat.]]></description>
+      <link>https://news.wartakilat-contoh.example/berita/d-8762387/kondisi-permukiman-adat-rata-dengan-tanah-imbas-kebakaran</link>
+    </item>
+    <item>
+      <guid>https://news.wartakilat-contoh.example/berita/d-8762102/kementerian-tegaskan-dapur-program-gizi-dilarang-gunakan-beras-bantuan</guid>
+      <pubDate>Fri, 20 Nov 2026 17:55:53 +0700</pubDate>
+      <title><![CDATA[Kementerian Tegaskan Dapur Program Gizi Dilarang Gunakan Beras Bantuan]]></title>
+      <description><![CDATA[ <img src="https://akcdn.gambar-contoh.example/community/media/visual/2026/11/20/gambar-uji-37.jpeg?w=360&q=90"/> Kementerian menegaskan dapur program gizi dilarang memakai beras bantuan pemerintah dan minyak goreng bersubsidi.]]></description>
+      <link>https://news.wartakilat-contoh.example/berita/d-8762102/kementerian-tegaskan-dapur-program-gizi-dilarang-gunakan-beras-bantuan</link>
+    </item>
+  </channel>
+</rss>

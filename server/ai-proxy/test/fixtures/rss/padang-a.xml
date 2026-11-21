@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>KabaNagari.example</title>
+	<atom:link href="https://kabanagari.example/feed/" rel="self" type="application/rss+xml" />
+	<link>https://kabanagari.example/</link>
+	<description>Berita uji - kabar nagari fiktif</description>
+	<lastBuildDate>Fri, 20 Nov 2026 14:48:26 +0000</lastBuildDate>
+	<language>id</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.0.4</generator>
+
+<image>
+	<url>https://i0.wp-cdn-contoh.example/kabanagari.example/wp-content/uploads/2019/01/gambar-uji-75.png?fit=32%2C32&#038;ssl=1</url>
+	<title>KabaNagari.example</title>
+	<link>https://kabanagari.example/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+<site xmlns="com-wordpress:feed-additions:1">159480384</site>	<item>
+		<title>Jaringan Irigasi Tersier Bantu Petani di Pesisir Atasi Kesulitan Air</title>
+		<link>https://kabanagari.example/jaringan-irigasi-tersier-bantu-petani-di-pesisir-atasi-kesulitan-air/</link>
+		<pubDate>Fri, 20 Nov 2026 08:49:19 +0000</pubDate>
+				<category><![CDATA[Berita]]></category>
+		<category><![CDATA[Pertanian]]></category>
+		<category><![CDATA[Pemulihan]]></category>
+		<guid isPermaLink="false">https://kabanagari.example/?p=265590</guid>
+
+					<description><![CDATA[<p>Kaba Nagari Contoh – Petani di sebuah nagari di pesisir selatan kini mulai merasakan kemudahan mendapatkan air untuk mengelola sawah. Pembangunan jaringan irigasi tersier menjadi solusi atas persoalan pengairan yang selama ini dihadapi petani. Sebelum jaringan dibangun, sebagian lahan di nag…]]></description>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">265590</post-id>	</item>
+    <item>
+		<title>Irigasi Rampung, Warga Nagari di Dataran Tinggi Berharap Sawah Kembali Produktif</title>
+		<link>https://kabanagari.example/irigasi-rampung-warga-nagari-di-dataran-tinggi-berharap-sawah-kembali-produktif/</link>
+		<pubDate>Fri, 20 Nov 2026 07:34:48 +0000</pubDate>
+				<category><![CDATA[Berita]]></category>
+		<category><![CDATA[Pertanian]]></category>
+		<category><![CDATA[Pemulihan]]></category>
+		<guid isPermaLink="false">https://kabanagari.example/?p=265583</guid>
+
+					<description><![CDATA[<p>Kaba Nagari Contoh – Rampungnya pembangunan saluran irigasi di sebuah jorong di dataran tinggi membawa harapan baru bagi warga yang terdampak banjir bandang. Namun warga masih menunggu perbaikan lanjutan agar air dapat kembal…]]></description>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">265583</post-id>	</item>
+    <item>
+		<title>Peringatan Dini Hujan Lebat di Sumbar hingga 22 November 2026</title>
+		<link>https://kabanagari.example/peringatan-dini-hujan-lebat-di-sumbar-hingga-22-november-2026/</link>
+		<pubDate>Fri, 20 Nov 2026 05:11:00 +0000</pubDate>
+				<category><![CDATA[Berita]]></category>
+		<category><![CDATA[Cuaca]]></category>
+		<guid isPermaLink="false">https://kabanagari.example/?p=265578</guid>
+
+					<description><![CDATA[<p>Kaba Nagari Contoh – Badan cuaca mengeluarkan peringatan dini hujan lebat disertai angin kencang untuk sejumlah daerah di Sumatera Barat hingga 22 November 2026. Warga diminta waspada di daerah rawan…]]></description>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">265578</post-id>	</item>
+    <item>
+		<title>3.216 Siswa dari 20 Sekolah Kunjungi Kampus Negeri di Padang, Kenali Program Studi</title>
+		<link>https://kabanagari.example/3-3-216-siswa-dari-20-sekolah-kunjungi-kampus-negeri-di-padang-kenali-program-studi/</link>
+		<pubDate>Fri, 20 Nov 2026 06:36:00 +0000</pubDate>
+				<category><![CDATA[Berita]]></category>
+		<category><![CDATA[Pendidikan]]></category>
+		<guid isPermaLink="false">https://kabanagari.example/?p=265596</guid>
+
+					<description><![CDATA[<p>Kaba Nagari Contoh – Sebanyak 3.216 siswa mengunjungi kampus negeri di Padang untuk mengenal program studi dan jalur masuk perguruan tinggi. Kunjungan berlangsung sepanjang hari dengan pameran…]]></description>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">265596</post-id>	</item>
+    <item>
+		<title>Cerita Pendek: Lima Kursi di Lapau</title>
+		<link>https://kabanagari.example/cerita-pendek-lima-kursi-di-lapau/</link>
+		<pubDate>Fri, 20 Nov 2026 10:19:39 +0000</pubDate>
+				<category><![CDATA[Cerpen]]></category>
+		<category><![CDATA[Tag Uji 1]]></category>
+		<category><![CDATA[Tag Uji 2]]></category>
+		<guid isPermaLink="false">https://kabanagari.example/?p=265599</guid>
+
+					<description><![CDATA[<p>Kaba Nagari Contoh – Di lapau ujung jorong itu ada lima kursi kayu, dan setiap kursi punya pemiliknya sendiri. Pagi itu satu kursi kosong, dan semua orang pura-pura tidak melihatnya…]]></description>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">265599</post-id>	</item>
+  </channel>
+</rss>
