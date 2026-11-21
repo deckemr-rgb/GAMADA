@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Chip, Drawer, Icon, Segmented, Skeleton, dropChips } from '../../demo-kit/ui'
 import { useAiChat, type Structured } from '../../demo-kit/ai/chat'
 import { useShell } from '../../demo-kit/shell'
+import { SimPhoto } from '../../demo-kit/media/SimPhoto'
 import { clock, emit, useSession, useWorld, world, type WorldState } from '../../demo-kit/world'
 import { radarCtx } from './ctx'
 import { afterPaint, approvalFor, recordClarAudit, useDeferredOpen } from './model'
@@ -16,6 +17,7 @@ import { clockWib } from '../../demo-kit/viz/format'
 import { clarification, type ClarificationData } from './clarify-text'
 import { CHANNELS, CHANNEL_LABEL, TONES, type Channel, type Tone } from './strings'
 import './scenario'
+import './attach.css'
 
 /** real ms the simulated drafting may take before the rest of the draft is shown at once */
 const DRAFT_CAP_MS = 1300
@@ -65,6 +67,9 @@ const S = {
     publishBusy: 'Menyusun draf…',
     submit: 'Ajukan persetujuan & terbitkan (simulasi)',
     releasedAs: 'Rilis atas nama Diskominfo, tanpa kutipan Kepala Daerah.',
+    attach: 'Lampiran foto pembanding',
+    attachCap: 'Kamera pos pantau {dam}, {t}: muka air {v} m, di bawah batas siaga {s} m.',
+    attachNote: 'Foto ikut terbit bersama caption dan rilis. Ilustrasi AI berwatermark SIMULASI, bukan foto kamera sungguhan.',
     waiting: 'Menunggu persetujuan…',
     auditWait: 'Jejak persetujuan: disusun {d} · menunggu persetujuan {a} · draf v{v}.',
     auditAsking: 'Jejak persetujuan: disusun {d} pukul {t} · diajukan ke {a}, menunggu jawaban… · draf v{v}.',
@@ -113,6 +118,9 @@ const S = {
     publishBusy: 'Drafting…',
     submit: 'Send for approval & publish (simulated)',
     releasedAs: 'Released in the Comms Office’s name, no quote of the Regional Head.',
+    attach: 'Attached comparison photo',
+    attachCap: '{dam} gauge camera, {t}: level {v} m, below the {s} m watch mark.',
+    attachNote: 'The photo goes out with the caption and the release. AI illustration watermarked SIMULASI, not real camera footage.',
     waiting: 'Waiting for approval…',
     auditWait: 'Approval trail: drafted by the {d} · awaiting approval by the {a} · draft v{v}.',
     auditAsking: 'Approval trail: drafted by the {d} at {t} · sent to the {a}, awaiting an answer… · draft v{v}.',
@@ -173,6 +181,10 @@ export default function Clarify({ open, mode, hoaxId, onClose }: { open: boolean
   const shell = useShell()
   const hoaxes = useWorld(selRole)
   const alert = hoaxes.byId[hoaxId]
+  // the dam gauge behind the counter-evidence: its camera still goes out with the clarification (Tahap 13)
+  const damG = useWorld((x) => x.gauges.byId[x.meta.facts.hoax.gaugeId])
+  const damName = useWorld((x) => (lang === 'en' ? (x.meta.facts.hoax.damNameEn ?? x.meta.facts.hoax.damName) : x.meta.facts.hoax.damName))
+  const dam = damG ? { g: damG, name: damName } : null
   const [tone, setTone] = useState<Tone>(mode === 'approve' ? 'menenangkan' : 'menenangkan')
   const [channels, setChannels] = useState<Channel[]>(['situs-resmi', 'medsos-resmi', 'grup-wa'])
   const chat = useAiChat('radar-isu', {
@@ -430,6 +442,18 @@ export default function Clarify({ open, mode, hoaxId, onClose }: { open: boolean
                 ))}
               </ol>
             </section>
+            {dam && (
+              <section className="dk-ri-draft-sec" data-ri="attach">
+                <header className="dk-ri-draft-h">
+                  <h3 className="dk-ri-sec-t">{T.attach}</h3>
+                </header>
+                <figure className="dk-ri-attach">
+                  <SimPhoto id="ri-bendungan-normal" fallback={<span className="dk-ri-attach-fb" />} alt={dam.name} aspect={3 / 2} sizes="(max-width: 640px) 80vw, 280px" exif={{ at: clockWib(dam.g.updatedAt, lang), place: dam.name }} />
+                  <figcaption>{fill(T.attachCap, { dam: dam.name, t: clockWib(dam.g.updatedAt, lang), v: dam.g.level.toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), s: dam.g.siaga.toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB') })}</figcaption>
+                </figure>
+                <p className="dk-ri-note">{T.attachNote}</p>
+              </section>
+            )}
             <p className="dk-ri-note">
               {T.simData}
               {!head && ` ${T.releasedAs}`}

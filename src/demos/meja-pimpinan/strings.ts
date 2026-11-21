@@ -98,6 +98,7 @@ export const S = {
   update1: { id: '1 pembaruan sejak briefing disusun', en: '1 update since the briefing was composed' },
   openIn: { id: 'Buka di {p}', en: 'Open in {p}' },
   itemInstruct: { id: 'Instruksikan', en: 'Instruct' },
+  itemEvidence: { id: 'Bukti foto', en: 'Photo evidence' },
   itemInstructAria: { id: 'Beri instruksi dari butir {n}', en: 'Issue an instruction from item {n}' },
   listen: { id: 'Dengarkan briefing', en: 'Listen to briefing' },
   listenLen: { id: '±{m} mnt', en: '≈ {m} min' },

@@ -1,0 +1,18 @@
+/* radar-isu/attach.css — the clarification's attached comparison photo (lazy, with Clarify.tsx) */
+.dk-ri-attach {
+  display: grid;
+  gap: 6px;
+  max-width: 320px;
+  margin: 0;
+}
+.dk-ri-attach figcaption {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--dk-text);
+}
+.dk-ri-attach-fb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #a9bccf 0 36%, #5d7f93 36% 60%, #6f7c6a 60%);
+}

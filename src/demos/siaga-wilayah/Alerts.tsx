@@ -4,7 +4,7 @@
  * warga"), the live flood reports from Sapa Warga and the shelters. Role: Kepala Daerah gets an executive summary,
  * Dinas Pertanian reads (no send control is rendered for it).
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { ROLES } from '../../content/products'
 import { Button, EmptyState, Icon, flashNewRow } from '../../demo-kit/ui'
 import { currentRegion, emit, naturalEventsOn, onEvent, rows, useClock, useSession, useWorld, world, type Alert, type Complaint, type RegionalLang, type WorldState } from '../../demo-kit/world'
@@ -12,6 +12,10 @@ import AppLink from '../../components/AppLink'
 import { FC_T0, RIVER_CREST_AT, SHELTER_SHARE, allGauges, canSend, clockText, confirmedIds, dayPart, floodAlerts, floodClusterSize, floodReports, gaugeName, gaugeNow, levelState, phonesReached, productHref, riverLevelAt, shelterOcc, shelters, swRole } from './data'
 import { S, levelKey, nf, useT, type Bi } from './strings'
 import { mapRef, revealMap, ui, useUi } from './ui'
+
+/* Tahap 13: the gauge camera still and the field teams' ETAs load on the click / once a warning is out (lazy) */
+const Cctv = lazy(() => import('./Cctv'))
+const Response = lazy(() => import('./Response'))
 
 const rainSummary = (s: WorldState) => {
   const c = rows(s.rainCells)
@@ -29,6 +33,7 @@ export function Alerts({ sm = false }: { sm?: boolean }) {
       {role === 'kepala-daerah' && !sm && <Exec />}
       <Situation />
       <AlertList role={role} />
+      <Teams />
       <Reports />
       <Shelters />
       {role === 'pertanian' && <p className="dk-sg-note">{t('readOnly')}</p>}
@@ -94,6 +99,7 @@ function Situation() {
   const flash = useUi((s) => s.flash)
   const g = gauges.find((x) => x.id === pick) ?? gauges[0] ?? null
   const boxRef = useRef<HTMLDivElement>(null)
+  const [cam, setCam] = useState(false)
   // arrival with ?focus=<gauge id> (Radar Isu: the dam as evidence): bring the curve into view and flash it
   useEffect(() => {
     if (!flash || !g || flash !== g.id || !boxRef.current) return
@@ -177,6 +183,16 @@ function Situation() {
             <circle cx={x(hist.length - 1)} cy={y(now.level)} r="3" className="is-now" />
           </svg>
           <p className="dk-sg-fine">{river ? t('gaugeSimFc') : t('gaugeSim')}</p>
+          {river && (
+            <Button size="sm" variant="ghost" icon="eye" aria-expanded={cam} onClick={() => setCam((v) => !v)} data-sw="cctv">
+              {t(cam ? 'cctvOff' : 'cctvOn')}
+            </Button>
+          )}
+          {river && cam && (
+            <Suspense fallback={null}>
+              <Cctv gauge={g} />
+            </Suspense>
+          )}
           {g.kind === 'waduk' && (
             <AppLink to={productHref('radar-isu', session)} className="dk-sg-link">
               {t('gaugeDamUse')} →
@@ -287,6 +303,16 @@ function AlertRow({ a, lang, canSend: send }: { a: Alert; lang: 'id' | 'en'; can
   )
 }
 
+/** the field teams once a warning went out (the lazy card fetches on that moment, never on a first load) */
+function Teams() {
+  const sent = useWorld((s) => floodAlerts(s).some((a) => !!a.broadcast))
+  return sent ? (
+    <Suspense fallback={null}>
+      <Response />
+    </Suspense>
+  ) : null
+}
+
 /* ------------------------------------------------------------------ flood reports from Sapa Warga */
 function Reports() {
   const { lang, t } = useT()
@@ -367,7 +393,7 @@ function Reports() {
         <p className="dk-sg-muted">{t('reportsNone')}</p>
       )}
       {reports.length > 6 && (
-        <Button size="sm" variant="ghost" icon={more ? 'chevronUp' : 'chevronDown'} aria-expanded={more} onClick={() => setMore((v) => !v)}>
+        <Button size="sm" variant="ghost" icon={more ? 'chevronUp' : 'chevronDown'} aria-expanded={more} onClick={() => setMore((v) => !v)} data-sw="reports-more">
           {more ? t('reportsLess') : t('reportsAll', { n: reports.length })}
         </Button>
       )}

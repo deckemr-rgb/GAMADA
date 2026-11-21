@@ -11,6 +11,7 @@ import AppLink from '../../components/AppLink'
 import { demoHref, useShell } from '../../demo-kit/shell'
 import { Button, Icon, animatePose, motionMode, type IconName } from '../../demo-kit/ui'
 import { useSession, useWorld, type Briefing as BriefingT } from '../../demo-kit/world'
+import { DEMO, DEMO_MOTION, EASE } from '../../lib/motion'
 import { MP, dayPart, mpBriefingItems, refId, sameItems, useNow, withControls } from './data'
 import type { InstructionPreset } from './index'
 import { nf, tr, trf, type Bi } from './strings'
@@ -27,7 +28,7 @@ export interface ShownItem {
   focus: string | null
 }
 
-export function Briefing({ briefing, assembling, fresh, onFreshDone, onCompose, onInstruct, onListened, leader, hotspot }: {
+export function Briefing({ briefing, assembling, fresh, onFreshDone, onCompose, onInstruct, onListened, onEvidence, leader, hotspot }: {
   briefing: BriefingT | null
   assembling: string[] | null
   fresh: boolean
@@ -35,6 +36,8 @@ export function Briefing({ briefing, assembling, fresh, onFreshDone, onCompose, 
   onCompose: () => void
   onInstruct?: (p: InstructionPreset) => void
   onListened: () => void
+  /** an item citing a cluster / complaints with photos: "Bukti foto" opens them over the map */
+  onEvidence?: (refs: string[]) => void
   leader: Bi
   /** desktop: the start hint points at this panel's compose button while no briefing exists */
   hotspot?: boolean
@@ -62,6 +65,14 @@ export function Briefing({ briefing, assembling, fresh, onFreshDone, onCompose, 
     for (const c of cur) m.set(c.source, (m.get(c.source) ?? 0) + 1)
     return [...m.entries()]
   }, [cur])
+  // the items whose cited cluster / complaints carry a citizen photo ("Bukti foto"), as a key string ("0,2")
+  const withPhoto = useWorld((s) =>
+    shown
+      .map((it, i) => (it.refs.some((r) => (r.startsWith('clusters:') ? s.clusters.byId[r.slice(9)]?.complaintIds.some((c) => !!s.complaints.byId[c]?.photo) : r.startsWith('complaints:') && !!s.complaints.byId[r.slice(11)]?.photo)) ? i : -1))
+      .filter((i) => i >= 0)
+      .join(','),
+  )
+  const evSet = useMemo(() => new Set(withPhoto.split(',')), [withPhoto])
   const updates = useMemo(() => (briefing ? cur.filter((c) => !briefing.items.some((b) => b.title.id === c.title.id)).length : 0), [briefing, cur])
   const sources = useMemo(() => new Set(shown.map((i) => i.source)).size, [shown])
   // the title follows the world time ("Briefing Pagi" in the morning, "Briefing Sore" at 16.00)
@@ -100,8 +111,8 @@ export function Briefing({ briefing, assembling, fresh, onFreshDone, onCompose, 
     if (mode === 'static') return onFreshDone()
     const tw =
       mode === 'reduced'
-        ? animatePose(cards, { opacity: 0 }, { opacity: 1 }, { duration: 0.15, onComplete: onFreshDone })
-        : animatePose(cards, { y: 14, opacity: 0 }, { y: 0, opacity: 1 }, { duration: 0.42, stagger: MP.cardStagger, ease: 'power3.out', onComplete: onFreshDone })
+        ? animatePose(cards, { opacity: 0 }, { opacity: 1 }, { duration: DEMO.reducedFade, onComplete: onFreshDone })
+        : animatePose(cards, { y: 14, opacity: 0 }, { y: 0, opacity: 1 }, { duration: DEMO_MOTION['meja-pimpinan'].cardIn, stagger: MP.cardStagger, ease: EASE.out, onComplete: onFreshDone })
     return () => tw.kill()
     // only when a new briefing lands
   }, [briefing?.id, fresh])
@@ -168,7 +179,7 @@ export function Briefing({ briefing, assembling, fresh, onFreshDone, onCompose, 
         ) : (
           <ol ref={listRef} className="dk-mp-items" aria-live="polite">
             {shown.map((it, i) => (
-              <li key={`${briefing.id}-${i}`} className={`dk-mp-item${i === active ? ' is-reading' : ''}`} aria-current={i === active ? 'true' : undefined} data-source={it.source}>
+              <li key={`${briefing.id}-${i}`} className={`dk-mp-item${i === active ? ' is-reading' : ''}`} aria-current={i === active ? 'true' : undefined} data-source={it.source} data-ref={it.refs[0]?.split(':')[0]}>
                 <span className="dk-mp-num dk-num" aria-hidden="true">
                   {i + 1}
                 </span>
@@ -181,8 +192,14 @@ export function Briefing({ briefing, assembling, fresh, onFreshDone, onCompose, 
                       {PRODUCT_BY_SLUG[it.source].name}
                       <Icon name="arrowUpRight" size={12} />
                     </AppLink>
+                    {onEvidence && evSet.has(String(i)) && (
+                      <button type="button" className="dk-mp-itemact" onClick={() => onEvidence(it.refs)} data-mp="evidence">
+                        <Icon name="camera" size={12} />
+                        {tr('itemEvidence', lang)}
+                      </button>
+                    )}
                     {onInstruct && (
-                      <button type="button" className="dk-mp-itemact" onClick={() => onInstruct({ item: { title: it.title, source: it.source, refs: it.refs } })} aria-label={trf('itemInstructAria', lang, { n: i + 1 })}>
+                      <button type="button" className="dk-mp-itemact" onClick={() => onInstruct({ item: { title: it.title, source: it.source, refs: it.refs } })} aria-label={trf('itemInstructAria', lang, { n: i + 1 })} data-mp="item-instruct">
                         <Icon name="send" size={12} />
                         {tr('itemInstruct', lang)}
                       </button>

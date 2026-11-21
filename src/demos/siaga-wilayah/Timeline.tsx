@@ -190,7 +190,7 @@ export function Timeline() {
   const loading = hour > 0 && !desaReady
 
   return (
-    <div className="dk-sg-timeline">
+    <div className="dk-sg-timeline" data-sg-h={hour >= 6 ? 6 : undefined}>
       {awasNoAlert && gn && (
         <p ref={awasRef} className="dk-sg-awasbar" role="status">
           <Icon name="alert" size={16} />

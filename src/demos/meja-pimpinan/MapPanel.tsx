@@ -78,10 +78,15 @@ function topDistrict(s: WorldState, now: Minutes, cats: Set<string> | null) {
 
 /* Tahap 13 drill-down: a cluster marker opens the photo evidence of its complaints (lazy chunk from Sapa Warga) */
 const ClusterEvidence = lazy(() => import('../sapa-warga/evidence').then((m) => ({ default: m.ClusterEvidence })))
+/* a briefing item that cites complaints: their photos (lazy, on the item's "Bukti foto") */
+const PhotoEvidence = lazy(() => import('./PhotoEvidence'))
 
-export function MapPanel({ selected, onSelect, onReady, onFly, note, onNoteDone, opdId, overlay, phone, evidence: evidenceFocus }: {
-  /** a cluster id whose photo evidence opens over the map (cross-product arrival) */
+export function MapPanel({ selected, onSelect, onReady, onFly, note, onNoteDone, opdId, overlay, phone, evidence: evidenceFocus, onEvidenceClose }: {
+  /** a cluster id whose photo evidence opens over the map (cross-product arrival, a briefing item's "Bukti foto"), or
+   *  `complaints:<id>|<id>…` for an item that cites complaints */
   evidence?: string | null
+  /** the evidence card was closed (the canvas forgets its request, so the same item can open it again) */
+  onEvidenceClose?: () => void
   selected: string | null
   onSelect: (id: string | null) => void
   onReady: (h: MapViewHandle) => void
@@ -104,6 +109,10 @@ export function MapPanel({ selected, onSelect, onReady, onFly, note, onNoteDone,
   const onMarker = useCallback((layer: string, id: string) => {
     if (layer === 'clusters') setEvidence(id)
   }, [])
+  const closeEv = () => {
+    setEvidence(null)
+    onEvidenceClose?.()
+  }
   const evHref = useCallback((focus: string) => withControls(demoHref('sapa-warga', session, focus)), [session])
   // the map works on hourly windows: the layers change when the data changes, not every world minute
   const now = useNow(60)
@@ -270,7 +279,11 @@ export function MapPanel({ selected, onSelect, onReady, onFly, note, onNoteDone,
         {evidence && (
           <div className="dk-mp-evidence">
             <Suspense fallback={null}>
-              <ClusterEvidence clusterId={evidence} onClose={() => setEvidence(null)} hrefOf={evHref} />
+              {evidence.startsWith('complaints:') ? (
+                <PhotoEvidence ids={evidence.slice(11).split('|')} onClose={closeEv} hrefOf={evHref} />
+              ) : (
+                <ClusterEvidence clusterId={evidence} onClose={closeEv} hrefOf={evHref} />
+              )}
             </Suspense>
           </div>
         )}

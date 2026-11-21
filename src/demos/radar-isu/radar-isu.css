@@ -1910,3 +1910,21 @@ body:has(.dk-ri-hoax:not(.is-idle)) .dk-hotspot-label {
 .dk-ri-hoax.is-idle:not(.is-row) > .dk-ri-hoax-act {
   margin-top: 22px;
 }
+
+/* Tahap 13 motion: the lazy tabs (Analisis Mendalam, Laporan) fade in on a switch instead of popping in (opacity only,
+   token timing; the Live tab is the first screen and paints at once) */
+.dk-ri-body > .dk-ri-deep,
+.dk-ri-body > .dk-ri-report {
+  animation: dk-ri-tab-in var(--dur-crossfade, 350ms) var(--ease-out, ease-out) both;
+}
+@keyframes dk-ri-tab-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-ri-body > .dk-ri-deep,
+  .dk-ri-body > .dk-ri-report {
+    animation-duration: var(--dur-fade, 150ms);
+  }
+}

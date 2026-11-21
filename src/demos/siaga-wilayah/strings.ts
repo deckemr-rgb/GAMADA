@@ -135,6 +135,8 @@ export const S = {
   gaugeOf: { id: '{v} m · siaga {s} m · awas {a} m', en: '{v} m · watch {s} m · warning {a} m' },
   gaugeRiver: { id: 'Sungai (pos kota)', en: 'River (town gauge)' },
   gaugeNormal: { id: 'Normal', en: 'Normal' },
+  cctvOn: { id: 'Lihat kamera pos pantau', en: 'View the gauge camera' },
+  cctvOff: { id: 'Tutup kamera', en: 'Close the camera' },
   gaugeDamUse: { id: 'Radar Isu memakai data ini untuk meluruskan isu bendungan', en: 'Radar Isu uses this reading to correct dam rumours' },
   lGauges: { id: 'Pos pantau tinggi air', en: 'Water-level gauges' },
   lGaugesHint: { id: 'lokasi nyata, pembacaan simulasi', en: 'real sites, simulated readings' },

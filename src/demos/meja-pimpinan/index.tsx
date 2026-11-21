@@ -164,7 +164,8 @@ const FAST_UNTIL = 7 * 60 + 30
 const AUTOPLAY_KEY = 'gamada:mp:autoplay'
 function useAutoplay(present: boolean) {
   useEffect(() => {
-    if (present || motionMode() !== 'full') return
+    // Mode Cerita keeps its clock where the story sets it
+    if (present || motionMode() !== 'full' || world.scope() === 'story') return
     let done = false
     try {
       done = window.sessionStorage.getItem(AUTOPLAY_KEY) === '1'
@@ -351,6 +352,18 @@ export default function MejaPimpinan({ product }: DemoCanvasProps) {
   }, [compose, switching])
 
   const openInstruct = useCallback((preset?: InstructionPreset) => setDlg({ kind: 'instruct', ...(preset ? { preset } : {}) }), [])
+  /* a briefing item's "Bukti foto": the citizens' photos behind it over the map (drill-down from the summary to the
+     evidence): a cluster's through Sapa Warga's cluster card, a list of complaints through PhotoEvidence */
+  const openEvidence = useCallback((refs: string[]) => {
+    const s = world.get()
+    const r0 = refs[0] ?? ''
+    const cl = r0.startsWith('clusters:') ? s.clusters.byId[r0.slice(9)] : undefined
+    const ids = refs.filter((r) => r.startsWith('complaints:')).map((r) => r.slice(11))
+    const kec = cl?.kecamatanId ?? s.complaints.byId[ids.find((id) => s.complaints.byId[id]?.photo) ?? ids[0] ?? '']?.kecamatanId
+    if (kec) flyTo(kec, true)
+    setEvCluster(cl ? cl.id : ids.length ? `complaints:${ids.join('|')}` : null)
+  }, [flyTo])
+  const closeEvidence = useCallback(() => setEvCluster(null), [])
   const openScorecard = useCallback((opdId: string) => setDlg({ kind: 'scorecard', opdId }), [])
   const close = useCallback(() => setDlg(null), [])
 
@@ -440,7 +453,7 @@ export default function MejaPimpinan({ product }: DemoCanvasProps) {
           </Button>
         )}
         {canInstruct && (
-          <Button variant="primary" size={phone ? 'md' : 'sm'} icon="spark" onClick={compose} busy={!!assembling} data-hotspot={phone ? 'briefing' : undefined}>
+          <Button variant="primary" size={phone ? 'md' : 'sm'} icon="spark" onClick={compose} busy={!!assembling} data-hotspot={phone ? 'briefing' : undefined} data-mp="compose">
             {composeLabel}
           </Button>
         )}
@@ -461,6 +474,7 @@ export default function MejaPimpinan({ product }: DemoCanvasProps) {
       onCompose={compose}
       onInstruct={canInstruct ? openInstruct : undefined}
       onListened={onListened}
+      onEvidence={openEvidence}
       leader={leader}
       hotspot={!phone}
     />
@@ -481,7 +495,7 @@ export default function MejaPimpinan({ product }: DemoCanvasProps) {
     <div className="dk-mp-phone">
       {top}
       <Kpis role={role} opdId={opdScope} compact />
-      <MapPanel selected={selKec} onSelect={setSelKec} onReady={onMapReady} onFly={flyTo} note={note} onNoteDone={onNoteDone} opdId={isOpd ? opdScope : null} evidence={evCluster} phone />
+      <MapPanel selected={selKec} onSelect={setSelKec} onReady={onMapReady} onFly={flyTo} note={note} onNoteDone={onNoteDone} opdId={isOpd ? opdScope : null} evidence={evCluster} onEvidenceClose={closeEvidence} phone />
       <div ref={tabsRef} className="dk-mp-tabs">
       <Suspense fallback={<div className="dk-mp-tabbody">{briefingPanel}</div>}>
       <Tabs
@@ -506,7 +520,7 @@ export default function MejaPimpinan({ product }: DemoCanvasProps) {
       <div className={`dk-mp-screen${wall ? ' is-wall' : ' is-stack'}`}>
         {top}
         <Kpis role={role} opdId={opdScope} />
-        <MapPanel selected={selKec} onSelect={setSelKec} onReady={onMapReady} onFly={flyTo} note={note} onNoteDone={onNoteDone} opdId={isOpd ? opdScope : null} evidence={evCluster} overlay={wall ? hoaxBanner : null} />
+        <MapPanel selected={selKec} onSelect={setSelKec} onReady={onMapReady} onFly={flyTo} note={note} onNoteDone={onNoteDone} opdId={isOpd ? opdScope : null} evidence={evCluster} onEvidenceClose={closeEvidence} overlay={wall ? hoaxBanner : null} />
         <div className="dk-mp-right">
           <div className="dk-mp-cell dk-mp-cell--brief">{briefingPanel}</div>
           <div className="dk-mp-cell dk-mp-cell--ask">{ask}</div>

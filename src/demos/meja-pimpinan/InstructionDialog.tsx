@@ -5,6 +5,7 @@
  * task per agency in Naskah Pintar (chain C7). The dialog then shows exactly what was created, read back from the
  * world, with a link to the letter in Naskah Pintar.
  */
+import { DEMO_MOTION, EASE } from '../../lib/motion'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../lib/i18n'
 import { PRODUCT_BY_SLUG } from '../../content/products'
@@ -112,7 +113,7 @@ export default function InstructionDialog({ open, onClose, preset: given }: { op
   const stepsRef = useRef<HTMLOListElement>(null)
   useLayoutEffect(() => {
     if (state !== 'sent' || !stepsRef.current || motionMode() === 'static') return
-    const tw = animatePose(Array.from(stepsRef.current.children), { x: -8, opacity: 0 }, { x: 0, opacity: 1 }, { duration: 0.3, stagger: 0.18, ease: 'power2.out' })
+    const tw = animatePose(Array.from(stepsRef.current.children), { x: -8, opacity: 0 }, { x: 0, opacity: 1 }, { duration: DEMO_MOTION['meja-pimpinan'].sentStep, stagger: DEMO_MOTION['meja-pimpinan'].sentStagger, ease: EASE.out })
     return () => tw.kill()
   }, [state])
 
@@ -134,7 +135,7 @@ export default function InstructionDialog({ open, onClose, preset: given }: { op
             <Button variant="ghost" onClick={() => { setState('edit'); setResult(null); setPick(null); setText({ id: '', en: '' }); setOpds([]) }}>
               {D.another[lang]}
             </Button>
-            <Button variant="primary" onClick={onClose}>
+            <Button variant="primary" onClick={onClose} data-mp="ins-done">
               {D.done[lang]}
             </Button>
           </>

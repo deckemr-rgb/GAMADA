@@ -173,8 +173,8 @@ function Overlays() {
 const AUTOPLAY_KEY = 'gamada:sg:autoplay'
 function useAutoplay(present: boolean) {
   useEffect(() => {
-    // tests drive the clock themselves (?e2e=1)
-    if (present || motionMode() !== 'full' || new URLSearchParams(window.location.search).get('e2e') === '1') return
+    // tests drive the clock themselves (?e2e=1); Mode Cerita keeps its clock where the story sets it
+    if (present || motionMode() !== 'full' || world.scope() === 'story' || new URLSearchParams(window.location.search).get('e2e') === '1') return
     let done = false
     try {
       done = window.sessionStorage.getItem(AUTOPLAY_KEY) === '1'
