@@ -25,6 +25,7 @@ import { makeNamer, makeRng, mulberry32, hashString, streamRng, groupWeights, pe
 import { formatId, nextId, type Seq } from './ids'
 import { makeNik as makeSpecimenNik } from '../docs/nik'
 import { scoreOf, computeScore } from './score'
+import { photoRefFor } from './photos'
 import { DAY_MIN, HOUR_RHYTHM, WORLD, clamp, picOf, emptyTable, isoDay, monthOf, offsetKm, pad, round, roundCoord, tableFrom } from './util'
 
 export { mulberry32, hashString, makeRng, streamRng, groupWeights, personName, makeNamer }
@@ -212,7 +213,8 @@ export function generateWorld(pack: RegionPack, seed: number, opts: { day?: stri
       citizenId: c.id, category, channel: rq.weighted([['wa', 55], ['web', 20], ['telepon', 10], ['voice', 15]] as const),
       text, lang, summary, kecamatanId: pl.kecamatanId, desaId: pl.desaId, coord: pl.coord,
       urgency: urgency ?? (category === 'banjir' || category === 'pohon-tumbang' ? 'tinggi' : atLeastMedium(category, rq.weighted([['rendah', 35], ['sedang', 50], ['tinggi', 15]] as const))),
-      at, clusterId: null, templateId, photo: rq.chance(0.45),
+      // Tahap 13: the same draw as before; a photo of a category with a scene becomes a ref (world/photos.ts)
+      at, clusterId: null, templateId, photo: rq.chance(0.45) && (photoRefFor(category, pack.id, drafts.length, { takenAt: at, coord: pl.coord }) ?? true),
     }
   }
   // today: overnight rain → a few flood reports (fewer than the cluster rule, so the demo can form the cluster live)

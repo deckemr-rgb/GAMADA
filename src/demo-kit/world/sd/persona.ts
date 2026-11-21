@@ -6,6 +6,7 @@
 import type { Bi, Citizen, EventMap, LngLat, WorldState } from '../types'
 import type { RegionPack } from '../../region/types'
 import { DAY_MIN, offsetKm, rows } from '../util'
+import { photoRefFor } from '../photos'
 
 /** Siti's voice note: the pack's flood template about an embankment (else its first flood template) */
 export function sitiVoiceSample(pack: RegionPack | null): { id: string; text: string; lang: string; translation: Bi } | null {
@@ -60,6 +61,6 @@ export function neighbourComplaintPayload(s: WorldState, center: LngLat, kecamat
   const t = texts[(n + Math.max(0, k)) % texts.length]!
   return {
     citizenId: c.id, category: 'banjir', channel: n % 2 ? 'web' : 'wa', text: t.id, lang: 'id', summary: t,
-    kecamatanId, desaId, coord: offsetKm(center, ((n % 5) - 2) * 0.07, ((n % 3) - 1) * 0.08), urgency: 'tinggi', photo: n % 2 === 0,
+    kecamatanId, desaId, coord: offsetKm(center, ((n % 5) - 2) * 0.07, ((n % 3) - 1) * 0.08), urgency: 'tinggi', photo: n % 2 === 0 && (photoRefFor('banjir', s.regionId, n / 2) ?? true),
   }
 }

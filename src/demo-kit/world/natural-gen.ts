@@ -9,6 +9,7 @@ import { HOAX_OFFSETS, hoaxDam, hoaxPost } from './scenario-texts'
 import { hashString, makeRng, type Rng } from './prng'
 import { NATURAL, naturalBoost } from './natural'
 import { DAY_MIN, HOUR_RHYTHM, WORLD, clamp, offsetKm, round, rows } from './util'
+import { photoRefFor } from './photos'
 
 /**
  * Natural events are background noise: nobody pressed anything, so they are emitted with source 'clock' (the shell
@@ -69,10 +70,13 @@ export function naturalEventsAt(s: WorldState, minute: number): AnyFollowUp[] {
     const t = r.pick(fresh.length ? fresh : oldest)
     const filled = fillComplaint(t, desa, makeRng(hashString(`${s.seed}|natural-detail|${minute}`)))
     const u = category === 'banjir' ? 'tinggi' : r.weighted([['rendah', 35], ['sedang', 50], ['tinggi', 15]] as const)
+    // the draw order of the rng stays as before Tahap 13 (urgency, channel, coord, photo)
+    const channel = r.weighted([['wa', 55], ['web', 20], ['telepon', 10], ['voice', 15]] as const)
+    const at = offsetKm(c.coord, r.float(-0.3, 0.3), r.float(-0.3, 0.3))
     out.push(fu('complaint.created', {
-      citizenId: c.id, category, channel: r.weighted([['wa', 55], ['web', 20], ['telepon', 10], ['voice', 15]] as const), text: filled.id, lang: 'id',
-      summary: filled, kecamatanId: c.kecamatanId, desaId: c.desaId, coord: offsetKm(c.coord, r.float(-0.3, 0.3), r.float(-0.3, 0.3)),
-      urgency: category === 'pungli' && u === 'rendah' ? 'sedang' : u, photo: r.chance(0.4),
+      citizenId: c.id, category, channel, text: filled.id, lang: 'id',
+      summary: filled, kecamatanId: c.kecamatanId, desaId: c.desaId, coord: at,
+      urgency: category === 'pungli' && u === 'rendah' ? 'sedang' : u, photo: r.chance(0.4) && (photoRefFor(category, s.regionId, minute, { takenAt: minute, coord: at }) ?? true),
     }, 'sapa-warga'))
   }
 

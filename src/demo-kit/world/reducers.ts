@@ -38,6 +38,7 @@ export const REDUCERS: ReducerMap = {
           ...t, status: p.status, opdId: p.opdId ?? t.opdId, updatedAt: e.at,
           closedAt: p.status === 'selesai' ? (same && t.closedAt !== null ? t.closedAt : e.at) : null,
           rating: p.rating ?? t.rating,
+          ...(p.afterPhoto ? { afterPhoto: p.afterPhoto } : {}),
           history: same && p.status === 'selesai' ? t.history : [...t.history, { at: e.at, status: p.status, ...(p.note ? { note: p.note } : {}) }],
         }
       }),

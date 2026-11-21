@@ -7,8 +7,12 @@
 import type { WorldState } from './types'
 import { WORLD } from './util'
 
-/** which world: the visitor's own sandbox world, or the tour's separate world (Tahap 5) */
-export type WorldScope = 'default' | 'tour'
+/**
+ * which world: the visitor's own sandbox world, the tour's separate world (Tahap 5), or a Mode Cerita run (Tahap 13,
+ * demo-kit/story): 'story' is generated fresh every time and NEVER persisted, so a story can never touch the
+ * visitor's saved world.
+ */
+export type WorldScope = 'default' | 'tour' | 'story'
 
 export interface Persisted {
   format: 'gamada-world'
@@ -36,6 +40,7 @@ function idb(): Promise<Idb | null> {
 
 export async function loadPersisted(regionId: string, seed: number, scope: WorldScope = 'default'): Promise<Persisted | null> {
   try {
+    if (scope === 'story') return null
     const db = await idb()
     if (!db) return null
     const v = (await db.get(persistKey(regionId, seed, scope))) as Persisted | undefined
@@ -48,6 +53,7 @@ export async function loadPersisted(regionId: string, seed: number, scope: World
 
 export async function savePersisted(p: Persisted): Promise<boolean> {
   try {
+    if (p.scope === 'story') return false
     const db = await idb()
     if (!db) return false
     await db.set(persistKey(p.state.regionId, p.state.seed, p.scope ?? 'default'), p)

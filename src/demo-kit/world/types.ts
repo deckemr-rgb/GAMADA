@@ -45,6 +45,22 @@ export interface Citizen {
 }
 
 export type ComplaintChannel = 'wa' | 'web' | 'telepon' | 'voice'
+
+/** the SVG scene a citizen photo falls back to (the scenes of src/demos/sapa-warga/photos.tsx) */
+export type PhotoScene = 'genangan' | 'air-rumah' | 'lampu' | 'lubang' | 'sesudah' | 'surut'
+/**
+ * Tahap 13 (docs/build/tahap13-contract.md §3): a reference to an evidence photo, never an image URL. `id` is a media
+ * manifest id (src/demo-kit/media/manifest.ts, lazy); an id the manifest does not know, a failed load or an offline
+ * visitor shows the SVG `scene` instead. Built by `photoRefFor` (world/photos.ts).
+ */
+export interface PhotoRef {
+  /** manifest id, e.g. 'sw-genangan-bojonegoro' (the resolver falls back to 'sw-genangan', then to the scene) */
+  id: string
+  scene: PhotoScene
+  /** EXIF-style chip: capture minute and place (absent: the complaint's `at` / `coord`) */
+  takenAt?: Minutes
+  coord?: LngLat
+}
 export type Urgency = 'rendah' | 'sedang' | 'tinggi'
 
 export interface Complaint {
@@ -67,7 +83,11 @@ export interface Complaint {
   ticketId: string
   clusterId: string | null
   templateId?: string
-  photo?: boolean
+  /**
+   * the citizen's evidence photo (Tahap 13): a PhotoRef, or `true` for a photo without a scene (and in worlds saved
+   * before version 9). Read it with `photoRefOf` (world/photos.ts); a truthy check still means "has a photo".
+   */
+  photo?: boolean | PhotoRef
   /** read in GAMADA Inti Kanal (chat.read) */
   readAt?: Minutes
 }
@@ -85,6 +105,8 @@ export interface Ticket {
   closedAt: Minutes | null
   rating: number | null
   history: { at: Minutes; status: TicketStatus; note?: string }[]
+  /** Tahap 13: the field crew's "sesudah ditangani" photo (set by ticket.statusChanged { afterPhoto }) */
+  afterPhoto?: PhotoRef
 }
 
 export interface ComplaintCluster {
@@ -1441,10 +1463,10 @@ export interface EventMap {
     coord: LngLat
     urgency?: Urgency
     templateId?: string
-    photo?: boolean
+    photo?: boolean | PhotoRef
   }
   'complaint.clustered': { clusterId?: string; category: ComplaintCategory; kecamatanId: string; desaId: string; center: LngLat; radiusKm: number; complaintIds: string[] }
-  'ticket.statusChanged': { ticketId: string; status: TicketStatus; note?: string; rating?: number; opdId?: string }
+  'ticket.statusChanged': { ticketId: string; status: TicketStatus; note?: string; rating?: number; opdId?: string; afterPhoto?: PhotoRef }
   /** a message reaches citizens' phones (alerts, ticket updates, queue tickets) */
   'citizen.notified': { id?: string; to: string[]; kind: CitizenMessage['kind']; text: Bi; refs?: EntityRef[]; channel?: CitizenMessage['channel'] }
   'service.booked': { id?: string; code?: string; serviceId: string; citizenId?: string | null; slotAt: Minutes; channel?: Booking['channel'] }
