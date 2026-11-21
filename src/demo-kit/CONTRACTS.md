@@ -1215,3 +1215,63 @@ Tailwind arbitrary variant matched in `tests/e2e/tahap7/inp.spec.ts`, not from t
   (GitHub Pages) or inside the guided tour (`?world=tour`).
 - Frame-bar badge on phones (≤ 640 px): the badge row sits under the address bar (`live/badge.css`), so the whole text
   is readable; the tahap12 e2e asserts `scrollWidth <= clientWidth` at 375 and 768.
+
+## Tahap 13 (2026-11-21): Mode Cerita, realistic photos, photo refs (plan `docs/build/tahap13-plan.md`, lane contract `docs/build/tahap13-contract.md`)
+- **Mode Cerita (`demo-kit/story/`)**: a product adds `src/demos/<slug>/story.ts` (`export default defineStory({...})`,
+  `story/define.ts`); `story/registry.ts` finds it with `import.meta.glob` (one lazy chunk per story, no shared file to
+  edit). `registry.ts` exports only `storyLoader(slug)` and `loadPlayer()` (through the one-hop `story/launch.ts`, so the
+  player's dependency list stays out of the first load). `StoryButton` ("Putar cerita", eager; with `registry.ts` in the
+  `demo-core` group of `vite.config.ts`) sits in the TopBar end group (not in `mode="tour"`) and
+  renders only when the product has a story; `?cerita=1` = a click on mount. Everything else (runner, Player, snapshot,
+  voice, strings, story.css) is lazy. Steps: the tour's `setClock | world | focus | click | type | ai | wait` plus
+  `say | photo | beat | role | await (until | sel | event) | run` (`story/types.ts`). Own runner (`story/runner.ts`):
+  one gsap.ticker listener while playing, virtual clock × rate; it shares only `tour/exec.ts` (it sets the exec stage
+  root to the `.dk-shell` while playing) and, for `world` / `await until`, the lazy `tour/world-steps`.
+- **Snapshot / restore (`story/snapshot.ts`)**: before a story the visitor's href, session, clock, `exportWorld()` and
+  the script's `storageKeys` are saved; the session switches to the world scope **`'story'`** (`WorldScope` gains it;
+  `persist.ts` never loads or saves it, so it is generated fresh), which reloads the world and remounts the canvas.
+  Afterwards (done, "Ambil alih", ×, Esc) everything is put back; when the reloaded world is not the saved one (no
+  IndexedDB) the in-memory export is imported. A region switch during a story stops it and keeps the new region.
+  `storageKeys` take a `*` suffix and a `local:` prefix; the kit always guards `local:gamada:demo:missions:*`,
+  `gamada:demo:hotspot:*` and `gamada:ai-traces`. Guarded keys read/write in memory only while a story plays (they
+  start empty; the visitor's values are never written). A demo that must not touch its own storage during a story
+  checks `world.scope() === 'story'` (free, no import of `story/state.ts`, which is lazy-only now). "Coba ini"
+  missions (`shell/missions.ts`) do not tick while the scope is `'story'`.
+- **story.ts import rule**: a `story.ts` imports only `defineStory` (and types). Importing the world barrel crashed every
+  demo in a production build (chunk cycle: `WORLD` undefined in `demo-gen`); importing product modules splits the
+  product's own first-load chunk. Read the world with `ctx.world.get()` / `ctx.world.settled()`; run-time selectors go
+  through `ctx.click(sel)` / `ctx.focus(sel)`; `ctx.phone()` is true on the < 640 px tab layout. `StoryScript` also has
+  `audioLangs?: Lang[]` (only those languages fetch recorded audio) and `fallbackArt?(scene, label)`; `PhotoStep.asset`
+  may contain `{region}`. `STORY.rates` = `[1, 1.5]`; the replay button is "Ulangi" / "Replay"; under `?e2e=1`
+  `runner.setRate` accepts any rate > 0 (tests use 3). `await {event}` also catches an event emitted by the step just
+  before it (each await consumes one).
+- **Voice**: `story/voice.ts`, speechSynthesis OFF by default (player toggle, localStorage `gamada:story:voice`);
+  `say.audio` is the Tahap 15 slot (`audioUrl(slug, lang, id)` = `/audio/demo/<slug>/<lang>/<id>.opus`, not fetched yet).
+- **Photos (`media/photo-types.ts`, `media/SimPhoto.tsx`, lazy `media/manifest.ts`)**: `MediaAsset` (id, group, kind
+  photo|scan, region?, widths, formats avif|webp, aspect, alt Bi, label ilustrasi-ai|ilustrasi|foto-stok, credit,
+  bytes?); files `public/media/<group>/<id>-<w>.<fmt>` via `mediaUrl` (`withBase`). `SimPhoto {id, fallback, …}`:
+  picture + srcset, lazy, aspect box, SIMULASI + label chips, optional EXIF chip, the caller's SVG `fallback` while the
+  manifest loads, for unknown ids, on error and offline. `resolveMedia` falls back from `<id>-<region>` to `<id>`.
+  Exported from the media barrel (the manifest only through `loadMediaManifest()`).
+- **World**: `PhotoRef {id, scene, takenAt?, coord?}`; `Complaint.photo?: boolean | PhotoRef` (truthy still = "has a
+  photo"; read with `photoRefOf`); `Ticket.afterPhoto?` set by `ticket.statusChanged { afterPhoto }`. `world/photos.ts`
+  (barrel): `photoRefFor(category, regionId, n, at?)`, `photoId(scene, regionId)` = `sw-<scene>-<regionId>`,
+  `afterSceneOf`, `CATEGORY_SCENE`, `hasPhoto`. seed / natural / persona neighbours give refs without new rng draws.
+  **`WORLD.version` 9.** Self-test `world/__tests__/photos.selftest.ts`.
+- **Motion CSS bridge**: `motion.ts` `BEZIER` (shared by `EASE` and CSS), `CSS_MOTION`, `STORY`, `DEMO_MOTION` (one
+  block per slug + `kit`: a lane edits only its own line). `ui/motion-tokens.css` (generated, `@import`ed by
+  `ui/tokens.css`, on `:root`): `--dur-*` (ms) and `--ease-*` (cubic-bezier). `npx tsx
+  src/lib/__tests__/motion-css.selftest.ts [--write]` checks / regenerates it.
+- **Sapa Warga hooks for scripts** (`data-sw`, kept stable): `persona-<k>`, `quick-photo`, `quick-voice`, `send`,
+  `loc-pin` (newest location bubble), `photo-bubble`, `ticket-card` + `ai-class` (system reply), `verify`, `forward`,
+  `officer-eta` (`data-phase` = menuju | tiba | menangani), `officer-route`, `process`, `after-photo`, `finish`,
+  `after-bubble`, `photo-before` / `photo-after` (drawer), `rate-<n>`, `neighbour`, `cluster`, plus the classes
+  `.dk-sw-staged`, `.dk-sw-detail`, `.dk-inbox-li[data-id]`, `.dk-sw-clmore .dk-sw-links`. The phone threads
+  (`gamada:sw-convs:<region>:<seed>`) are neither read nor written in scope `'story'`. On a 1440 screen the ticket
+  drawer's scrim covers the phone: close it before clicking `rate-<n>`.
+- **Shared evidence chunk** `src/demos/sapa-warga/evidence.tsx` (lazy; `ComplaintEvidence`, `ClusterEvidence`,
+  `RadarEvidence`, `EvidencePhoto`) is used by Siaga Wilayah, Meja Pimpinan and Radar Isu; reuse it instead of copying.
+  `ui/ChatStamp.tsx` (bubble time + ticks) is rendered and re-exported by `ui/Chat.tsx`.
+- **SimPhoto `aspect`**: given, it fixes the box and the photo cover-fills it; absent, the asset's own ratio is used.
+  Every file carries a burnt-in chip bottom right ("Ilustrasi AI · SIMULASI"): keep UI off that corner. Photo list and
+  how part-2 lanes use it: `docs/build/tahap13-contract.md` §9.
