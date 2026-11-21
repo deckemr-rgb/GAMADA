@@ -43,9 +43,21 @@ export interface AppOptions {
   getIp?: (c: Context) => string | undefined
   /** default for TRUST_PROXY when the env does not set it */
   trustProxyDefault?: boolean
+  /**
+   * Mounts the Radar Isu live collector (/api/radar/*). Only the Node/Docker entry (node.ts) passes it, so
+   * node:sqlite and the scheduler never reach a serverless bundle. Without it /api/radar/health answers
+   * { radar: false, reason: 'serverless' } and every other /api/radar/* route 503 radar_off.
+   */
+  mountRadar?: (app: Hono<AppEnv>, env: ProxyEnv, host: RadarHost) => void
 }
 
-type AppEnv = { Variables: { reqId: string } }
+export type AppEnv = { Variables: { reqId: string } }
+
+/** what the radar routes borrow from the app: the client IP rule and the origin allow-list */
+export interface RadarHost {
+  clientIp: (c: Context) => string
+  originOk: (origin: string) => boolean
+}
 
 type ErrBody = { error: { code: string; message: string; retryable: boolean; issues?: string[] } }
 
@@ -107,14 +119,26 @@ export function createApp(env: ProxyEnv, opts: AppOptions = {}) {
       maxAge: 600,
     }),
   )
+  app.use(
+    '/api/radar/*',
+    cors({
+      origin: (origin) => (origin && originOk(origin) ? origin : null),
+      allowMethods: ['GET', 'POST', 'OPTIONS'],
+      allowHeaders: ['Content-Type', 'Authorization', 'X-Request-Id', 'Last-Event-ID'],
+      exposeHeaders: ['X-Request-Id', 'Retry-After'],
+      maxAge: 600,
+    }),
+  )
   // CORS only stops browsers from READING; refuse foreign-origin POSTs outright.
-  app.use('/api/ai/*', async (c, next) => {
+  const refuseForeignPost = async (c: Context, next: () => Promise<void>) => {
     const origin = c.req.header('origin')
     if (c.req.method === 'POST' && origin && !originOk(origin)) {
       return fail(c, 403, 'origin_not_allowed', 'Origin is not in ALLOWED_ORIGINS.')
     }
     await next()
-  })
+  }
+  app.use('/api/ai/*', refuseForeignPost)
+  app.use('/api/radar/*', refuseForeignPost)
 
   const reqIdOf = (c: Context<AppEnv>) => c.get('reqId') ?? '-'
 
@@ -358,6 +382,16 @@ export function createApp(env: ProxyEnv, opts: AppOptions = {}) {
     },
   )
 
+  /* ---------------------------------------------------------------- radar (Tahap 12) */
+
+  if (opts.mountRadar) {
+    opts.mountRadar(app, env, { clientIp, originOk })
+  } else {
+    // serverless entries: no scheduler, no long-lived SSE, no file database → the site stays on Simulasi
+    app.get('/api/radar/health', (c) => c.json(radarOffHealth('serverless')))
+    app.all('/api/radar/*', (c) => fail(c, 503, 'radar_off', 'The live radar runs only on the Node/Docker deployment.'))
+  }
+
   app.notFound((c) => fail(c, 404, 'not_found', 'Unknown endpoint.'))
   app.onError((err, c) => {
     console.error(JSON.stringify({ svc: 'ai-proxy', error: err.name, reqId: reqIdOf(c) }))
@@ -390,3 +424,20 @@ export function toBase64(bytes: Uint8Array): string {
 }
 
 export type ProxyApp = ReturnType<typeof createApp>
+
+/** /api/radar/health without a collector (shape of RadarHealth in collect/types.ts; kept import-free here) */
+export function radarOffHealth(reason: string, now = Date.now()) {
+  return {
+    radar: false,
+    mode: 'off' as const,
+    version: 1 as const,
+    presenter: false,
+    publicCache: false,
+    regions: [] as string[],
+    sources: { total: 0, live: 0 },
+    lastCollectedAt: null,
+    retentionDays: 30,
+    serverTime: `${new Date(now + 7 * 3600_000).toISOString().slice(0, 19)}+07:00`,
+    reason,
+  }
+}

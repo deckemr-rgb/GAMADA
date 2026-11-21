@@ -3,18 +3,20 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "GAMADA Demo Kit AI proxy (Hono): /api/ai/health, /api/ai/chat (SSE), /api/ai/extract",
+  "description": "GAMADA Demo Kit AI proxy (Hono): /api/ai/health, /api/ai/chat (SSE), /api/ai/extract; Radar Isu live collector /api/radar/* (Node entry only)",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/node.ts",
     "build": "tsc -p tsconfig.build.json",
-    "start": "node --env-file-if-exists=.env dist/src/node.js",
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning dist/src/node.js",
     "typecheck": "tsc --noEmit",
-    "test": "tsx test/selftest.ts",
+    "test": "tsx test/selftest.ts && npm run test:radar",
+    "test:radar": "tsx test/collect.selftest.ts && tsx test/adapters.selftest.ts && tsx test/enrich.selftest.ts",
+    "test:collect": "tsx test/collect.selftest.ts",
     "dev:mock": "tsx watch src/node.ts --mock",
-    "start:mock": "node dist/src/node.js --mock"
+    "start:mock": "node --disable-warning=ExperimentalWarning dist/src/node.js --mock"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.9.0",

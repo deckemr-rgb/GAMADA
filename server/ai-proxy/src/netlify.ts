@@ -13,4 +13,4 @@ export default async function handler(req: Request): Promise<Response> {
   return app.fetch(req)
 }
 
-export const config = { path: '/api/ai/*' }
+export const config = { path: ['/api/ai/*', '/api/radar/*'] }
