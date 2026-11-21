@@ -1,8 +1,9 @@
 /**
  * naskah-pintar/trail.ts — the history of each letter handled in this session ("Riwayat surat"), kept outside the
  * letter component so reopening a letter shows the same steps (read by the AI, submitted, approved, tasks, link).
- * Keyed by world day + letter id; tiny and React-free (the day script writes to it too).
+ * Keyed by world scope + day + letter id; tiny and React-free (the day script writes to it too).
  */
+import { sk, track } from './scope'
 export interface Trail {
   readAt: number | null
   /** OCR confidence range of the AI reading (%), when it was read */
@@ -18,8 +19,9 @@ export interface Trail {
 
 export const EMPTY_TRAIL: Trail = { readAt: null, conf: null, submittedAt: null, edited: false, made: 0, madeIds: [], linkedNo: null, viaInstrAt: null }
 
-const trails = new Map<string, Trail>()
-const key = (day: string, letterId: string) => `${day}:${letterId}`
+const trails = track(new Map<string, Trail>())
+/* per world scope: a story's trail never shows in the visitor's sandbox (scope.ts) */
+const key = (day: string, letterId: string) => sk(`${day}:${letterId}`)
 
 export function getTrail(day: string, letterId: string): Trail {
   return trails.get(key(day, letterId)) ?? EMPTY_TRAIL

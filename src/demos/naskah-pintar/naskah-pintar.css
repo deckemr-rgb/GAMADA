@@ -1139,3 +1139,21 @@ html[data-dk-calm] .dk-np-summary.is-streaming::after {
     min-height: calc(60vh + 76px);
   }
 }
+
+/* Tahap 13 · tab change: the Surat Masuk / Tindak Lanjut panel fades in when it becomes visible (opacity only; a
+   hidden Activity is display:none, so showing it restarts the animation). Motion tokens from src/lib/motion.ts. */
+.dk-np-letters,
+.dk-np-follow {
+  animation: dk-np-tabin var(--dur-crossfade) var(--ease-out) both;
+}
+@keyframes dk-np-tabin {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-np-letters,
+  .dk-np-follow {
+    animation: none;
+  }
+}

@@ -53,6 +53,15 @@ const AUTOPLAY_KEY = 'gamada:ab:autoplay'
 
 /** screened packages whose procurement.flagged has not been processed yet (world.get() does not show them) */
 const pending = new Set<string>()
+/* a story (Mode Cerita) plays on its own world with the same package ids: its screening marks never reach the
+   visitor's world, and the visitor's never reach the story */
+let scopeNow = world.scope()
+world.subscribe(() => {
+  if (world.scope() === scopeNow) return
+  scopeNow = world.scope()
+  pending.clear()
+  prelimBefore.clear()
+})
 
 /** one open, not yet analysed package (the riskiest first) -> procurement.flagged; false when none is left */
 function screenOne(at: number): boolean {

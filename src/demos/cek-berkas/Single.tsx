@@ -5,7 +5,8 @@
  * Live mode adds "Unggah dokumen sendiri" (lazy UploadOwn, consent first, not stored). "Tanya AI" is lazy (AskAi).
  */
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react'
-import { DocArt, DocViewer, ExtractPanel, TamperToggle, VERDICT_LABEL, getSample, readPrompt, simulateExtract, verdictOf, type SampleDoc, type VerdictResult } from '../../demo-kit/docs'
+import { DocArt, DocViewer, ExtractPanel, TamperToggle, VERDICT_LABEL, readPrompt, simulateExtract, verdictOf, type SampleDoc, type VerdictResult } from '../../demo-kit/docs'
+import { cbSample, usePermitFile } from './extra'
 import type { Extracted } from '../../demo-kit/ai/types'
 import { dismissHotspot, useShell } from '../../demo-kit/shell'
 import { Button, Icon, LoadingText, motionMode } from '../../demo-kit/ui'
@@ -75,8 +76,10 @@ export default function Single({ role, pick, onPick }: { role: CekRole; pick: st
   // the specimens speak the active region (province, kota / kabupaten, kecamatan, kelurahan, NIK area codes)
   const regionId = useWorld(regionIdOf)
   const swap = useMemo(() => (regionId ? swapFor(currentRegion()) : null), [regionId])
-  const docs = useMemo(() => GALLERY[role].map((id) => regionalDoc(getSample(id), swap)).filter((d): d is SampleDoc => !!d), [role, swap])
-  const doc = regionalDoc(getSample(pick), swap) ?? docs[0]!
+  // the business permit file (NPWP card, deed) is its own chunk: loaded at the licensing desk only (extra.ts)
+  const permit = usePermitFile(GALLERY[role].some((id) => !!id && /^(npwp|akta)-/.test(id)))
+  const docs = useMemo(() => GALLERY[role].map((id) => regionalDoc(cbSample(id), swap)).filter((d): d is SampleDoc => !!d), [role, swap, permit]) // eslint-disable-line react-hooks/exhaustive-deps
+  const doc = regionalDoc(cbSample(pick), swap) ?? docs[0]!
   // the kit localises presence values ('ada' → 'present') and formats Rupiah for amount fields only
   const extracted = useMemo(() => regionalExtract(localise(simulateExtract(doc, { lang }), lang), swap), [doc, lang, swap])
   const total = extracted.fields.length
@@ -295,7 +298,11 @@ export default function Single({ role, pick, onPick }: { role: CekRole; pick: st
           {own ? (
             <Panel extracted={own.extracted} showVerdict={false} className="dk-cb-xp" />
           ) : (
-            <Panel extracted={reveal ? listed : null} revealed={shown} activeKey={active} onFieldFocus={setActive} emptyText={readPrompt(t.verify, lang)} showVerdict={false} className="dk-cb-xp" />
+            /* a click on a field row (also a keyboard Enter or a synthetic click) marks its box on the document, as
+               hover and focus do */
+            <div className="dk-cb-xpwrap" onClick={(e) => pickRow(e.target, reveal ? listed.fields : [], setActive)}>
+              <Panel extracted={reveal ? listed : null} revealed={shown} activeKey={active} onFieldFocus={setActive} emptyText={readPrompt(t.verify, lang)} showVerdict={false} className="dk-cb-xp" />
+            </div>
           )}
           {!own && !reveal && <CheckPreview checks={extracted.checks ?? []} fields={total} lang={lang} />}
           {!own && done && (
@@ -340,7 +347,15 @@ export default function Single({ role, pick, onPick }: { role: CekRole; pick: st
 
 /* ------------------------------------------------------------------ gallery */
 
-const KIND_ICON: Record<string, 'user' | 'users' | 'building' | 'home' | 'camera' | 'doc'> = { ktp: 'user', kk: 'users', nib: 'building', domisili: 'home', house: 'camera' }
+/** the field row a click landed on (its index in the panel's list) → that field's key */
+function pickRow(target: EventTarget, fields: readonly { key: string }[], set: (k: string | null) => void): void {
+  const li = (target as Element).closest?.('.dk-xp-row')
+  if (!li?.parentElement) return
+  const key = fields[Array.prototype.indexOf.call(li.parentElement.children, li)]?.key
+  if (key) set(key)
+}
+
+const KIND_ICON: Record<string, 'user' | 'users' | 'building' | 'home' | 'camera' | 'doc'> = { ktp: 'user', kk: 'users', nib: 'building', npwp: 'doc', akta: 'doc', domisili: 'home', house: 'camera' }
 
 function Gallery({ docs, value, onSelect, lang, live, onUpload, ownActive }: { docs: SampleDoc[]; value: string; onSelect: (id: string) => void; lang: Lang; live: boolean; onUpload: () => void; ownActive: boolean }) {
   const t = STR[lang]
@@ -503,7 +518,7 @@ function History({ lang, onOpen, role }: { lang: Lang; onOpen: (id: string) => v
       ) : (
         <ol aria-live="polite">
           {log.slice(0, 6).map((r, i) => {
-            const d = getSample(r.docId)
+            const d = cbSample(r.docId)
             const canOpen = GALLERY[role].includes(r.docId)
             const body = (
               <>

@@ -12,6 +12,7 @@
 import { DAY_MIN, emit, world, type ActionItem, type Bi, type WorldState } from '../../demo-kit/world'
 import { SCRIPT, existingAction, headTitle, sampleMeeting } from './model'
 import { getTrail, setTrail } from './trail'
+import { inScope, sk, track } from './scope'
 
 type Status = ActionItem['status']
 
@@ -30,8 +31,8 @@ interface Step {
 const ORDER: Record<Status, number> = { baru: 0, proses: 1, selesai: 2 }
 
 /** what already fired (the world write lands a frame later: a second clock tick must not repeat it) */
-const fired = new Set<string>()
-const once = (k: string) => (fired.has(k) ? false : (fired.add(k), true))
+const fired = track(new Set<string>())
+const once = (k: string) => (fired.has(sk(k)) ? false : (fired.add(sk(k)), true))
 
 /** move one of the meeting's follow-ups (script key) forward to `to` */
 function meetingStep(at: number, action: string, to: Status, note: string): Step {
@@ -50,16 +51,16 @@ function meetingStep(at: number, action: string, to: Status, note: string): Step
 }
 
 /** an agency closes its oldest overdue task from an earlier meeting (one per step, never one of the flood meeting) */
-const closedSeed = new Map<string, string>()
+const closedSeed = track(new Map<string, string>())
 function seedStep(at: number, key: string): Step {
   return {
     at,
     key,
     run: (s, t) => {
-      const mk = `${s.day}:${key}`
+      const mk = sk(`${s.day}:${key}`)
       if (closedSeed.has(mk)) return null
       const sample = sampleMeeting(s)?.id
-      const taken = new Set(closedSeed.values())
+      const taken = new Set([...closedSeed].filter(([k]) => inScope(k)).map(([, v]) => v))
       const pick = s.actionItems.ids
         .map((id) => s.actionItems.byId[id])
         .filter((a): a is ActionItem => !!a && a.status !== 'selesai' && a.source.kind === 'meeting' && a.source.id !== sample && a.dueAt < t && !taken.has(a.opdId))
@@ -73,13 +74,13 @@ function seedStep(at: number, key: string): Step {
 }
 
 /** early in the day an agency picks up its oldest overdue task from an earlier meeting (Baru → Diproses) */
-const startedSeed = new Set<string>()
+const startedSeed = track(new Set<string>())
 function seedStartStep(at: number, key: string): Step {
   return {
     at,
     key,
     run: (s, t) => {
-      const mk = `${s.day}:${key}`
+      const mk = sk(`${s.day}:${key}`)
       if (startedSeed.has(mk)) return null
       const sample = sampleMeeting(s)?.id
       const pick = s.actionItems.ids
@@ -116,8 +117,8 @@ const pumpStep: Step = {
 }
 
 /** letters settled by the Regent's 09.15 memo (not a disposition made in this product: no mission credit) */
-const autoDispo = new Set<string>()
-export const isAutoDisposition = (letterId: string | undefined): boolean => !!letterId && autoDispo.has(letterId)
+const autoDispo = track(new Set<string>())
+export const isAutoDisposition = (letterId: string | undefined): boolean => !!letterId && autoDispo.has(sk(letterId))
 const PUMP_MEMO_NO = '600/1189/412.205/2026'
 /** the PUPR memo asking for pumps is answered by the Regent's instruction: it leaves "Perlu disposisi" with a note */
 function settlePumpMemo(at: number): void {
@@ -127,8 +128,8 @@ function settlePumpMemo(at: number): void {
       const s = world.get()
       const letters = letterInbox(s)
       const row = rowsOf(letters, sampleMap(letters)).find((r) => r.number === PUMP_MEMO_NO)
-      if (!row || row.letter.status !== 'masuk' || autoDispo.has(row.letter.id)) return
-      autoDispo.add(row.letter.id)
+      if (!row || row.letter.status !== 'masuk' || autoDispo.has(sk(row.letter.id))) return
+      autoDispo.add(sk(row.letter.id))
       setTrail(s.day, row.letter.id, { ...getTrail(s.day, row.letter.id), viaInstrAt: at })
       emit(
         'letter.dispositioned',

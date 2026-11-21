@@ -2227,3 +2227,8 @@ html[data-dk-calm] .dk-cb *,
     order: var(--po, 999);
   }
 }
+
+/* Tahap 13 · the field list wrapper (click → mark the box) takes no box of its own */
+.dk-cb-xpwrap {
+  display: contents;
+}

@@ -14,14 +14,15 @@ import { MEETING_BANJIR, meetingBanjirFor, meetingBanjirNotesFor } from '../../d
 import { floodAnchor, type AnchorSource, type FloodAnchor } from '../../demo-kit/region/anchor'
 import type { RoleId } from '../../content/products'
 import { STR, opdLabel, picLabel, setHeadTitle } from './strings'
+import { DEMO_MOTION } from '../../lib/motion'
 
 type Lang = 'id' | 'en'
 
 export const NP = {
   /** fast playback factor (silent text timeline) */
   fast: 3,
-  /** ghost card flight (s) — the "wow" band */
-  fly: 0.9,
+  /** ghost card flight (s) — the "wow" band (motion token) */
+  fly: DEMO_MOTION['naskah-pintar'].fly,
   /** follow-up due fallback for letters without a deadline (days) */
   letterDueDays: 2,
   /** OPD the "Kepala OPD" role starts with */

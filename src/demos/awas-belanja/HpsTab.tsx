@@ -3,15 +3,21 @@
  * recommendation), deviation bar chart, and the local SME benchmark (Katalog Lokal). The memo quotes these same
  * numbers through the same formatters (model.ts).
  */
-import { useMemo, useRef } from 'react'
+import { Suspense, lazy, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { Badge, Icon, Panel, Table, useElementWidth, type TableColumn } from '../../demo-kit/ui'
+import { Badge, Button, Icon, Panel, Table, useElementWidth, type TableColumn } from '../../demo-kit/ui'
 import { BarChart } from '../../demo-kit/viz'
 import { demoHref } from '../../demo-kit/shell'
 import { useSession, useWorld, type WorldState } from '../../demo-kit/world'
 import { hpsVsMarket, type ItemDeviation } from '../../demo-kit/world/satu-daerah'
 import { CORRECTION_MARGIN, correctedUnit, localOffers, needOf, pct, qtyUnit, rpFull, rpShort } from './model'
-import { useT } from './strings'
+import { useT, type Lang, type Strings } from './strings'
+import { priceSources, shortDate, type ItemSources } from './sources'
+
+/* the HPS document (scan + OCR) is its own chunk, fetched on intent */
+const loadDoc = () => import('./HpsDoc')
+const HpsDoc = lazy(loadDoc)
+const preloadDoc = () => void loadDoc().catch(() => undefined)
 
 const all = (s: WorldState) => s
 
@@ -38,6 +44,8 @@ export default function HpsTab({ id }: { id: string }) {
   const hv = useMemo(() => hpsVsMarket(s, id), [s.procurements, id]) // eslint-disable-line react-hooks/exhaustive-deps
   const local = useMemo(() => localOffers(s, id), [s.procurements, s.catalogNeeds, s.matches, s.businesses, id]) // eslint-disable-line react-hooks/exhaustive-deps
   const need = useMemo(() => needOf(s, id), [s.catalogNeeds, id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const sources = useMemo(() => priceSources(s, id), [s.procurements, s.catalogNeeds, s.matches, s.businesses, s.day, id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [docOpen, setDocOpen] = useState(false)
   const corrected = !!p?.recommendation
   const chartRef = useRef<HTMLDivElement>(null)
   // the chart frame pads its plot by ≈ 17 px a side
@@ -142,6 +150,17 @@ export default function HpsTab({ id }: { id: string }) {
           </dd>
         </div>
       </dl>
+      <p className="dk-ab-docrow">
+        <Button size="sm" variant="secondary" icon="doc" onClick={() => setDocOpen(true)} onPointerEnter={preloadDoc} onFocus={preloadDoc} data-ab="hps-doc">
+          {t.docOpen}
+        </Button>
+        <span className="dk-ab-faint">{t.docSim}</span>
+      </p>
+      {docOpen && (
+        <Suspense fallback={null}>
+          <HpsDoc id={id} open={docOpen} onClose={() => setDocOpen(false)} />
+        </Suspense>
+      )}
       {corrected && p.recommendation && (
         <p className="dk-ab-fixnote" role="status">
           <Icon name="check" size={16} />
@@ -206,7 +225,63 @@ export default function HpsTab({ id }: { id: string }) {
           )}
         </Panel>
       </div>
+      <Sources items={sources} t={t} lang={lang} />
     </div>
+  )
+}
+
+/** "Asal harga pasar": per item, the five dated prices behind the median (sources.ts), on a min–max strip */
+function Sources({ items, t, lang }: { items: ItemSources[]; t: Strings; lang: Lang }) {
+  return (
+    <section className="dk-ab-src" aria-label={t.srcTitle} data-ab="sources">
+      <h3 className="dk-ab-src-h">
+        <Icon name="search" size={16} />
+        {t.srcTitle}
+        <span className="dk-ab-simtag">{t.sim}</span>
+      </h3>
+      <p className="dk-ab-muted">{t.srcLead}</p>
+      <ul className="dk-ab-src-list">
+        {items.map((it, i) => {
+          const span = Math.max(1, it.hi - it.lo)
+          const at = (v: number) => ((v - it.lo) / span) * 100
+          return (
+            <li key={it.key}>
+              <details open={i === 0}>
+                <summary data-ab={`src-${i}`}>
+                  <span className="dk-ab-src-n">{it.name[lang]}</span>
+                  <span className="dk-ab-src-c dk-num">{t.srcCount(rpFull(it.market, lang), it.points.length)}</span>
+                  <span className="dk-ab-strip" role="img" aria-label={t.srcStrip(it.name[lang], rpFull(it.lo, lang), rpFull(it.hi, lang), rpFull(it.hps, lang))}>
+                    {it.points.map((pt, k) => (
+                      <i key={k} className={pt.median ? 'is-med' : undefined} style={{ left: `${at(pt.price)}%` }} />
+                    ))}
+                    <b style={{ left: `${at(it.hps)}%` }} />
+                  </span>
+                </summary>
+                <ol className="dk-ab-src-pts">
+                  {it.points.map((pt, k) => (
+                    <li key={k} className={pt.median ? 'is-med' : undefined}>
+                      <span className="dk-ab-src-k">{t.srcKind[pt.kind] ?? pt.kind}</span>
+                      <span className="dk-ab-src-w">
+                        {pt.who[lang]} · {shortDate(pt.date, lang)}
+                      </span>
+                      <span className="dk-ab-src-p dk-num">
+                        {rpFull(pt.price, lang)}
+                        {pt.median && <Badge tone="accent">{t.srcMedian}</Badge>}
+                      </span>
+                    </li>
+                  ))}
+                  <li className="is-hps">
+                    <span className="dk-ab-src-k">{t.srcHps}</span>
+                    <span className="dk-ab-src-w" />
+                    <span className="dk-ab-src-p dk-num">{rpFull(it.hps, lang)}</span>
+                  </li>
+                </ol>
+              </details>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }
 

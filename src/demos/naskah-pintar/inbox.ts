@@ -4,13 +4,18 @@
  * inbox, the letter detail and the AI context (pending list) all read the identity from here. Loaded only by the
  * lazy chunks (Letters, Assistant): the sample letters never reach the eager Rapat chunk.
  */
-import { DAY_MIN, type Bi, type Letter, type WorldState } from '../../demo-kit/world'
+import { DAY_MIN, currentRegion, type Bi, type Letter, type WorldState } from '../../demo-kit/world'
 import { letterInbox } from '../../demo-kit/world/satu-daerah'
 import { LETTERS } from '../../demo-kit/docs/samples/letters'
 import type { LetterMeta, SampleDoc } from '../../demo-kit/docs/types'
+import { regionalLetter } from './scan'
 
-/** the recent world letters are shown as the kit's sample letters (same kind first), stable across status changes */
+/**
+ * the recent world letters are shown as the kit's sample letters (same kind first), stable across status changes; each
+ * one as a scan of the active region with a specimen stamp (scan.ts)
+ */
 export function sampleMap(letters: Letter[]): Map<string, SampleDoc> {
+  const pack = currentRegion()
   const recent = letters.filter((l) => l.receivedAt >= -DAY_MIN && !l.instructionId && l.kind !== 'nota-dinas').sort((a, b) => a.receivedAt - b.receivedAt || a.id.localeCompare(b.id))
   const free = [...LETTERS]
   const out = new Map<string, SampleDoc>()
@@ -18,7 +23,7 @@ export function sampleMap(letters: Letter[]): Map<string, SampleDoc> {
     if (!free.length) break
     let i = free.findIndex((d) => d.meta.kind === 'letter' && d.meta.cls === l.kind)
     if (i < 0) i = 0
-    out.set(l.id, free.splice(i, 1)[0]!)
+    out.set(l.id, regionalLetter(free.splice(i, 1)[0]!, pack))
   }
   return out
 }

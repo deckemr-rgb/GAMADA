@@ -4,7 +4,10 @@
  * clock has moved on a few minutes (the Sekda signs in the meantime, simulated e-signature). Kept outside the letter
  * component so an approval still lands after the user has opened another letter or tab. Tiny, React-free.
  */
-const pending = new Map<string, { at: number; run: () => void }>()
+import { inScope, sk, track } from './scope'
+
+/* keyed per world scope (scope.ts): a story's submission is never approved into the visitor's world */
+const pending = track(new Map<string, { at: number; run: () => void }>())
 const subs = new Set<() => void>()
 const ping = () => subs.forEach((f) => f())
 
@@ -12,26 +15,31 @@ const ping = () => subs.forEach((f) => f())
 export const SEKDA_DELAY = 4
 
 export function submitForApproval(letterId: string, at: number, run: () => void): void {
-  pending.set(letterId, { at, run })
+  pending.set(sk(letterId), { at, run })
   ping()
 }
 export function isPendingApproval(letterId: string): boolean {
-  return pending.has(letterId)
+  return pending.has(sk(letterId))
 }
 export function approveNow(letterId: string): void {
-  const p = pending.get(letterId)
+  const p = pending.get(sk(letterId))
   if (!p) return
-  pending.delete(letterId)
+  pending.delete(sk(letterId))
   p.run()
   ping()
 }
 /** clock tick: approve what has waited long enough; a clock that went back (world reset) drops the submission */
 export function approveDue(now: number): void {
-  for (const [id, p] of [...pending]) {
+  for (const [k, p] of [...pending]) {
+    if (!inScope(k)) continue
     if (now < p.at) {
-      pending.delete(id)
+      pending.delete(k)
       ping()
-    } else if (now - p.at >= SEKDA_DELAY) approveNow(id)
+    } else if (now - p.at >= SEKDA_DELAY) {
+      pending.delete(k)
+      p.run()
+      ping()
+    }
   }
 }
 export function onApprovals(f: () => void): () => void {

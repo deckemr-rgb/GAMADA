@@ -379,3 +379,16 @@
   gap: 8px;
   justify-items: start;
 }
+
+/* Tahap 13 · the Secretariat's receipt stamp (agenda number): blue ink, smaller than the disposition stamp */
+.dk-np-agenda .dk-stamp-in {
+  gap: 0.25em;
+  padding: 0.6em 0.9em;
+  border: 0.26em solid #23498f;
+  color: #23498f;
+  background: rgba(248, 246, 240, 0.35);
+  opacity: 0.85;
+}
+.dk-np-agenda .dk-stamp-in b {
+  letter-spacing: 0.24em;
+}

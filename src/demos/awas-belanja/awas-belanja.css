@@ -1760,3 +1760,203 @@ a.dk-ab-chain-a:focus-visible {
     min-height: 82px;
   }
 }
+
+/* ------------------------------------------------------------------ Tahap 13 · market price sources + HPS document */
+.dk-ab-docrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 10px 0 0;
+}
+.dk-ab-src {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--dk-line);
+  border-radius: var(--dk-r-card);
+  background: var(--dk-s1);
+}
+.dk-ab-src-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font: 700 var(--dk-t16) var(--dk-font);
+}
+.dk-ab-src-list {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dk-ab-src-list details {
+  border: 1px solid var(--dk-line);
+  border-radius: var(--dk-r-input);
+  background: var(--dk-s2);
+}
+.dk-ab-src-list summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(96px, 168px);
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.dk-ab-src-list summary::-webkit-details-marker {
+  display: none;
+}
+.dk-ab-src-n {
+  overflow: hidden;
+  font: 600 var(--dk-t13) var(--dk-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-ab-src-c {
+  color: var(--dk-muted);
+  font: 600 var(--dk-t12) var(--dk-font);
+  white-space: nowrap;
+}
+/* min–max strip: dots = the five prices (accent = the median), red tick = the HPS */
+.dk-ab-strip {
+  position: relative;
+  height: 16px;
+  margin: 0 6px;
+}
+.dk-ab-strip::before {
+  position: absolute;
+  top: 7px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--dk-line-2);
+  content: '';
+}
+.dk-ab-strip i {
+  position: absolute;
+  top: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dk-faint);
+  transform: translateX(-50%);
+}
+.dk-ab-strip i.is-med {
+  background: var(--dk-accent);
+  transform: translateX(-50%) scale(1.35);
+}
+.dk-ab-strip b {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 16px;
+  border-radius: 1px;
+  background: var(--dk-danger-ink);
+  transform: translateX(-50%);
+}
+.dk-ab-src-pts {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0 12px 10px;
+  list-style: none;
+}
+.dk-ab-src-list details[open] .dk-ab-src-pts {
+  animation: dk-ab-src-in var(--dur-panel) var(--ease-out) both;
+}
+@keyframes dk-ab-src-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.dk-ab-src-pts li {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.6fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  border-top: 1px solid var(--dk-line);
+  font: 500 var(--dk-t12) var(--dk-font);
+}
+.dk-ab-src-pts li.is-med .dk-ab-src-p {
+  color: var(--dk-text);
+  font-weight: 700;
+}
+.dk-ab-src-pts li.is-hps .dk-ab-src-p,
+.dk-ab-src-pts li.is-hps .dk-ab-src-k {
+  color: var(--dk-danger-ink);
+  font-weight: 700;
+}
+.dk-ab-src-k {
+  color: var(--dk-text);
+  font-weight: 600;
+}
+.dk-ab-src-w {
+  min-width: 0;
+  color: var(--dk-muted);
+}
+.dk-ab-src-p {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+  color: var(--dk-muted);
+  white-space: nowrap;
+}
+.dk-ab-doc {
+  margin-top: 10px;
+}
+.dk-ab-docside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+.dk-ab-docok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--dk-pos);
+  font: 600 var(--dk-t13) var(--dk-font);
+}
+@media (max-width: 767px) {
+  .dk-ab-src-list summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .dk-ab-strip {
+    grid-column: 1 / -1;
+  }
+  .dk-ab-src-pts li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .dk-ab-src-w {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-ab-src-list details[open] .dk-ab-src-pts {
+    animation: none;
+  }
+}
+/* tab change: the new tab body fades in (opacity only; tokens from src/lib/motion.ts) */
+.dk-ab-panel > * {
+  animation: dk-ab-tabin var(--dur-crossfade) var(--ease-out) both;
+}
+@keyframes dk-ab-tabin {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-ab-panel > * {
+    animation: none;
+  }
+}

@@ -10,6 +10,7 @@ import { DAY_MIN, currentRegion, rows } from '../../demo-kit/world/util'
 import { clock } from '../../demo-kit/world/clock'
 import { affiliationEdges, analyzeProcurement, hpsVsMarket, localBenchmarks, type AffiliationEdge, type ItemDeviation } from '../../demo-kit/world/satu-daerah'
 import { num, percent, rupiah } from '../../demo-kit/viz/format'
+import { DEMO_MOTION } from '../../lib/motion'
 import type { Lang } from './strings'
 
 /** the head of a kota is a Wali Kota (EN Mayor), of a kabupaten a Bupati (Regent): wording follows the running region */
@@ -23,11 +24,11 @@ export const PUMP_KEY = 'pompa-darurat'
 /** module-local timing constants (seconds) — see the report */
 export const AB = {
   /** one detector of the scan animation */
-  scanStep: 0.36,
+  scanStep: DEMO_MOTION['awas-belanja'].scanStep,
   /** reduced motion: per detector */
-  scanStepReduced: 0.08,
+  scanStepReduced: DEMO_MOTION['awas-belanja'].scanStepReduced,
   /** ring "opens" after the analysis (NetworkGraph cluster unfold) */
-  ringOpenDelay: 0.35,
+  ringOpenDelay: DEMO_MOTION['awas-belanja'].ringOpenDelay,
 } as const
 
 export type Detector = ProcurementFinding['detector']

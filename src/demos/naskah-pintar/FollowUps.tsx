@@ -443,7 +443,7 @@ function Card({ it, S, lang, day, now, opdName, showOpd, canRemind, onMove, onRe
           </Button>
         )}
         {canRemind && it.status !== 'selesai' && (
-          <Button size="sm" variant={it.late ? 'secondary' : 'quiet'} icon="send" onClick={() => onRemind(it.id)} data-np="remind">
+          <Button size="sm" variant={it.late ? 'secondary' : 'quiet'} icon="send" onClick={() => onRemind(it.id)} data-np="remind" data-np-late={it.late ? '' : undefined}>
             {S.fRemind}
           </Button>
         )}

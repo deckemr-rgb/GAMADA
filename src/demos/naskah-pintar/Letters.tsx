@@ -8,6 +8,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { gsap } from 'gsap'
+import { DEMO_MOTION } from '../../lib/motion'
 import { useI18n } from '../../lib/i18n'
 import { useShell } from '../../demo-kit/shell'
 import { Badge, Button, Chip, EmptyState, Icon, Inbox, Segmented, StatusChip, motionMode, useElementWidth, type InboxItem } from '../../demo-kit/ui'
@@ -35,6 +36,14 @@ type Lang = 'id' | 'en'
 /** where the disposition stamp lands on a sample letter (% of the page): the empty lower-left area beside the
  *  signature block, clear of the letter text, the signature and the seal */
 const STAMP = { x: 30, y: 80, w: 38 } as const
+
+/** the Secretariat's receipt stamp: the blank left half between the body and the copies list (the disposition stamp
+ *  lands lower, at STAMP) */
+const AGENDA = { x: 25, y: 63, w: 23 } as const
+/** a stable 4-digit agenda number per letter */
+const agendaNo = (id: string) => String(300 + (hashString(`agenda:${id}`) % 600)).padStart(4, '0')
+/** "2026-11-16" → "16-11-2026" */
+const dmy = (iso: string) => iso.split('-').reverse().join('-')
 
 /** ISO date of a letter deadline → world minutes (16:00 that day), never in the past */
 function dueMinutes(day: string, iso: string | null, now: number): number {
@@ -111,13 +120,16 @@ export default function Letters({ nav, focusLetter, focusKey, autoRead = false }
   useEffect(() => {
     if (sel && !kept.has(sel)) setKept((k) => new Set(k).add(sel))
   }, [sel]) // eslint-disable-line react-hooks/exhaustive-deps
-  // desktop: open a letter so the screen is never empty: the newest urgent crooked scan first (the "wow" letter)
-  useEffect(() => {
-    if (sel || compact || !list[0]) return
+  /* the newest urgent crooked scan (the "wow" letter); exposed as data-np-wow for the story script */
+  const wow = useMemo(() => {
     const scan = list.filter((r) => r.doc?.scan && r.letter.status === 'masuk')
-    const pick = scan.find((r) => r.sifat === 'segera') ?? scan[0] ?? list[0]
-    setSel(pick.letter.id)
-  }, [sel, compact, list])
+    return (scan.find((r) => r.sifat === 'segera') ?? scan[0] ?? list[0])?.letter.id ?? null
+  }, [list])
+  // desktop: open a letter so the screen is never empty: the wow letter first
+  useEffect(() => {
+    if (sel || compact || !wow) return
+    setSel(wow)
+  }, [sel, compact, wow])
   // keep the selected letter in view inside the inbox (arrivals from the banner / a toast)
   useEffect(() => {
     if (!sel) return
@@ -208,7 +220,7 @@ export default function Letters({ nav, focusLetter, focusKey, autoRead = false }
   )
 
   return (
-    <div ref={box} className={`dk-np-letters${compact ? ' is-compact' : ''}`}>
+    <div ref={box} className={`dk-np-letters${compact ? ' is-compact' : ''}`} data-np-wow={wow ?? undefined}>
       <p className="dk-np-lead dk-np-tablead">{S.lLead}</p>
       <div className="dk-np-lgrid">
         {(!compact || !showDetail || !selected) && listPane}
@@ -314,7 +326,7 @@ function LetterDetail({ row, nav, compact, onApproved, autoRead }: { row: Row; n
     }
     setN(0)
     const tl = gsap.timeline()
-    for (let i = 1; i <= total; i++) tl.call(() => setN(i), [], i * 0.08)
+    for (let i = 1; i <= total; i++) tl.call(() => setN(i), [], i * DEMO_MOTION['naskah-pintar'].ocrFastStep)
     return () => void tl.kill()
   }, [fast, run, total])
 
@@ -460,6 +472,10 @@ function LetterDetail({ row, nav, compact, onApproved, autoRead }: { row: Row; n
           ) : undefined
         }
       >
+        {/* the receipt stamp lands when the letter is registered and read (blank left half above the disposition) */}
+        <span className="dk-np-agenda">
+          <DispositionStamp show={trail.readAt !== null || !!disposition} heading={S.lAgenda} lines={[S.lAgendaBy, S.lAgendaNo(agendaNo(letter.id), dmy(isoOf(day, letter.receivedAt)))]} x={AGENDA.x} y={AGENDA.y} width={AGENDA.w} />
+        </span>
         <DispositionStamp show={!!disposition} heading={S.lStamp} lines={stampLines} x={STAMP.x} y={STAMP.y} width={STAMP.w} />
       </DocViewer>
 

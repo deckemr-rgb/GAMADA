@@ -6,6 +6,7 @@
 import { Suspense, lazy, memo, useCallback, useDeferredValue, useEffect, useRef, useState, type RefObject } from 'react'
 import { Link } from 'react-router'
 import { gsap } from 'gsap'
+import { DEMO_MOTION } from '../../lib/motion'
 import { Badge, Button, Icon, LoadingText, Portal, Score, StatusChip, Tabs, motionMode, useCountUp, useElementWidth, type TabItem } from '../../demo-kit/ui'
 import { demoHref, useShell } from '../../demo-kit/shell'
 import { emit, hhmm, rows, useSession, useWorld, world, type Procurement, type ProcurementFinding, type WorldState } from '../../demo-kit/world'
@@ -53,7 +54,7 @@ function flashEl(el: Element | null) {
   el.classList.remove('dk-ab-flash')
   void el.offsetWidth
   el.classList.add('dk-ab-flash')
-  gsap.delayedCall(1.4, () => el.classList.remove('dk-ab-flash'))
+  gsap.delayedCall(DEMO_MOTION['awas-belanja'].flash, () => el.classList.remove('dk-ab-flash'))
 }
 
 const sel = (id: string) => (s: WorldState) => s.procurements.byId[id]
@@ -93,7 +94,7 @@ export default function Detail({ id, tab, onTab, onBack, onSwitch, roleKey, memo
         emitted.current = scan.token
         emit('procurement.flagged', { procurementId: scan.pid, riskScore: scan.riskScore, findings: scan.findings }, SLUG)
       }
-      const done = gsap.delayedCall(0.05, () => setScan(null))
+      const done = gsap.delayedCall(DEMO_MOTION['awas-belanja'].scanSettle, () => setScan(null))
       return () => {
         done.kill()
       }
@@ -400,6 +401,7 @@ function Head({
               disabled={running}
               busy={memoBusy}
               aria-disabled={memoBusy || undefined}
+              data-ab="recommend"
             >
               {memoBusy ? t.memoWriting : t.recommend[roleKey]}
             </Button>

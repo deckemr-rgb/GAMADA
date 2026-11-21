@@ -197,7 +197,7 @@ export default function Bulk({ role, active, focusDoc, onFocusDone }: { role: Ce
         <div className="dk-cb-bulk-act">
           {/* once done, the next step (export) leads; re-running is secondary */}
           {phase === 'done' && (
-            <Button variant="primary" icon="download" onClick={exportCsv}>
+            <Button variant="primary" icon="download" onClick={exportCsv} data-cb="csv">
               {t.exportCsv}
             </Button>
           )}

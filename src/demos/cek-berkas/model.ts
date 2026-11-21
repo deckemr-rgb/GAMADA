@@ -5,6 +5,8 @@
  */
 import type { DocumentRec, WorldState } from '../../demo-kit/world'
 import { flushPersist } from '../../demo-kit/world/persist'
+import { world } from '../../demo-kit/world/store'
+import { DEMO_MOTION } from '../../lib/motion'
 import type { Verdict } from '../../demo-kit/docs'
 import type { BansosRow } from '../../demo-kit/world/satu-daerah'
 
@@ -19,9 +21,9 @@ export const asRole = (r: string): CekRole => (r === 'dinsos' ? 'dinsos' : 'peri
 /** module constants (report: none added to motion.ts) */
 export const CEK = {
   /** bulk: delay between two cards (s) → 50 cards ≈ 7.6 s + settle ≈ 8 s (spec "±8 detik") */
-  bulkStagger: 0.15,
+  bulkStagger: DEMO_MOTION['cek-berkas'].bulkStagger,
   /** bulk: first card starts after (s) */
-  bulkLead: 0.25,
+  bulkLead: DEMO_MOTION['cek-berkas'].bulkLead,
   /** heatmap opacity once an edited document is found */
   heatOn: 0.7,
   /** upload limit (bytes) — proxy limit */
@@ -30,8 +32,10 @@ export const CEK = {
 
 /** Gallery per role: the Licensing Desk sees permit files, Social Affairs sees aid files (house photos, no NIB). */
 export const GALLERY: Record<CekRole, readonly string[]> = {
-  perizinan: ['ktp-siti', 'kk-mojosari', 'nib-warung-tini', 'domisili-sranak', 'ktp-joko', 'ktp-siti-edit', 'domisili-sranak-edit'],
-  dinsos: ['ktp-siti', 'kk-mojosari', 'domisili-sranak', 'foto-rumah-sranak', 'foto-rumah-lama', 'ktp-siti-edit', 'domisili-sranak-edit'],
+  // + a small business's permit file (masked NPWP card, deed of establishment of a fictional CV: extra.ts)
+  perizinan: ['ktp-siti', 'kk-mojosari', 'nib-warung-tini', 'npwp-cv-tirta-karya', 'akta-cv-tirta-karya', 'domisili-sranak', 'ktp-joko', 'ktp-siti-edit', 'domisili-sranak-edit'],
+  // + the head of the family's own ID card (same KK)
+  dinsos: ['ktp-siti', 'ktp-bambang', 'kk-mojosari', 'domisili-sranak', 'foto-rumah-sranak', 'foto-rumah-lama', 'ktp-siti-edit', 'domisili-sranak-edit'],
 }
 export const DEFAULT_MODE: Record<CekRole, Mode> = { perizinan: 'single', dinsos: 'bulk' }
 
@@ -215,7 +219,9 @@ const cekVerifies = (s: WorldState) => {
  * a reset / new world (no Cek Berkas entries in its audit log) starts a fresh session.
  */
 export function resumeSession(s: WorldState): void {
-  const key = `${s.region.id}:${s.seed}`
+  // per world scope too: a story (Mode Cerita) plays on its own world with the same seed, and its checks must never
+  // show in the visitor's session (the story's sessionStorage is kept apart by the story runner)
+  const key = `${world.scope()}:${s.region.id}:${s.seed}`
   const known = cekVerifies(s)
   if (worldKey !== key || (!log.length && !bulk)) {
     worldKey = key
