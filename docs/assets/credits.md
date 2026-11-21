@@ -61,11 +61,11 @@ Membuat ulang: buka media id di Canva, `create-design` (referensi = media id, "s
 - Prompt: "Realistic smartphone photo: brown floodwater entering the front room of an urban house in Bandung, West Java, Indonesia, seen through an open iron folding door, ceramic tile floor under water, a wooden cabinet, plastic stool, daylight. No people, no faces, no text, no logos, no signs, no readable license plates"
 
 ### sw-surut-bandung
-- Status: fallback SVG (belum dibangkitkan: kuota Canva generate-image masuk quota_cooldown setelah 23 gambar P1 pada 21 Nov 2026; prompt di bawah siap dipakai)
+- Status: dipakai
 - Grup/region: sapa-warga / bandung
 - Label: Ilustrasi AI (chip "Ilustrasi AI · SIMULASI" + watermark SIMULASI diagonal di piksel)
-- Sumber: —
-- Canva media id: —
+- Sumber: Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600
+- Canva media id: MAHbia-f1oQ
 - Tanggal: 2026-11-21
 - Prompt: "Realistic smartphone photo, eye level: the same kind of narrow residential alley in Bandung, West Java, Indonesia after a flood receded, wet concrete path with a thin layer of mud, a garden hose spraying water, two-storey houses, overhead cables, bright overcast sky. No people, no faces, no text, no logos, no signs, no readable license plates"
 
@@ -88,11 +88,11 @@ Membuat ulang: buka media id di Canva, `create-design` (referensi = media id, "s
 - Prompt: "Realistic smartphone photo: brown floodwater filling the front yard of a semi-permanent raised wooden stilt house in Padang, West Sumatra, Indonesia, wooden steps and pillars, banana plants and tropical shrubs, corrugated zinc roof, humid overcast daylight. No people, no faces, no text, no logos, no signs, no readable license plates"
 
 ### sw-surut-padang
-- Status: fallback SVG (belum dibangkitkan: kuota Canva generate-image masuk quota_cooldown setelah 23 gambar P1 pada 21 Nov 2026; prompt di bawah siap dipakai)
+- Status: dipakai
 - Grup/region: sapa-warga / padang
 - Label: Ilustrasi AI (chip "Ilustrasi AI · SIMULASI" + watermark SIMULASI diagonal di piksel)
-- Sumber: —
-- Canva media id: —
+- Sumber: Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600
+- Canva media id: MAHbiqjBKdk
 - Tanggal: 2026-11-21
 - Prompt: "Realistic smartphone photo, eye level: a street in coastal Padang, West Sumatra, Indonesia after a flood receded, wet asphalt with patches of mud, coconut palms, low shophouses with zinc roofs and closed shutters with no signboards, clearing sky. No people, no faces, no text, no logos, no signs, no readable license plates"
 
@@ -124,20 +124,20 @@ Membuat ulang: buka media id di Canva, `create-design` (referensi = media id, "s
 - Prompt: "Realistic smartphone photo: a large pothole filled with rainwater in a cracked asphalt village road in Java, Indonesia, broken asphalt edges and gravel, green roadside grass and trees, daylight after rain. No people, no faces, no text, no logos, no signs, no readable license plates"
 
 ### sw-sesudah
-- Status: fallback SVG (belum dibangkitkan: kuota Canva generate-image masuk quota_cooldown setelah 23 gambar P1 pada 21 Nov 2026; prompt di bawah siap dipakai)
+- Status: dipakai
 - Grup/region: sapa-warga / netral
 - Label: Ilustrasi AI (chip "Ilustrasi AI · SIMULASI" + watermark SIMULASI diagonal di piksel)
-- Sumber: —
-- Canva media id: —
+- Sumber: Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600
+- Canva media id: MAHbitfifzg
 - Tanggal: 2026-11-21
 - Prompt: "Realistic photo of a dry season village scene: an empty village road in Java, Indonesia with a newly patched asphalt section, fresh dark asphalt patch on old grey asphalt, roadside grass and trees, clear daylight. No people, no faces, no text, no logos, no signs, no readable license plates"
 
 ### sw-genangan
-- Status: fallback SVG (belum dibangkitkan: kuota Canva generate-image masuk quota_cooldown setelah 23 gambar P1 pada 21 Nov 2026; prompt di bawah siap dipakai)
+- Status: dipakai
 - Grup/region: sapa-warga / netral
 - Label: Ilustrasi AI (chip "Ilustrasi AI · SIMULASI" + watermark SIMULASI diagonal di piksel)
-- Sumber: —
-- Canva media id: —
+- Sumber: Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600
+- Canva media id: MAHbil3-k0A
 - Tanggal: 2026-11-21
 - Prompt: "Realistic smartphone photo, eye level: a residential road in Indonesia flooded with brown water, simple houses, banana plants, overcast sky. No people, no faces, no text, no logos, no signs, no readable license plates"
 
@@ -169,20 +169,20 @@ Membuat ulang: buka media id di Canva, `create-design` (referensi = media id, "s
 - Prompt: "High-angle CCTV still image looking down at an urban river in Bandung, West Java, Indonesia during a flood alert, high fast muddy brown water close to the top of concrete retaining walls, densely packed houses with tiled roofs on both banks, light rain, grey sky, slightly soft surveillance camera look. No people, no faces, no text, no logos, no signs, no timestamp, no readable license plates"
 
 ### sg-cctv-sungai-siaga-padang
-- Status: fallback SVG (belum dibangkitkan: kuota Canva generate-image masuk quota_cooldown setelah 23 gambar P1 pada 21 Nov 2026; prompt di bawah siap dipakai)
+- Status: dipakai
 - Grup/region: siaga-wilayah / padang
 - Label: Ilustrasi AI (chip "Ilustrasi AI · SIMULASI" + watermark SIMULASI diagonal di piksel)
-- Sumber: —
-- Canva media id: —
+- Sumber: Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600
+- Canva media id: MAHbirSyLMc
 - Tanggal: 2026-11-21
 - Prompt: "High-angle CCTV still image of a river mouth in coastal Padang, West Sumatra, Indonesia during a flood alert, high brown water, small unnamed wooden fishing boats moored, coconut palms, low houses with zinc roofs, rain, slightly soft surveillance camera look. No people, no faces, no text, no logos, no signs, no timestamp, no readable license plates"
 
 ### ri-bendungan-normal
-- Status: fallback SVG (belum dibangkitkan: kuota Canva generate-image masuk quota_cooldown setelah 23 gambar P1 pada 21 Nov 2026; prompt di bawah siap dipakai)
+- Status: dipakai
 - Grup/region: radar-isu / netral
 - Label: Ilustrasi AI (chip "Ilustrasi AI · SIMULASI" + watermark SIMULASI diagonal di piksel)
-- Sumber: —
-- Canva media id: —
+- Sumber: Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600
+- Canva media id: MAHbiuT5oIk
 - Tanggal: 2026-11-21
 - Prompt: "Realistic photo of a generic concrete dam spillway in a green hilly area of Java, Indonesia, normal water level, a gentle flow over the spillway, calm reservoir, daylight. No people, no faces, no text, no logos, no signs, no readable license plates"
 
@@ -205,11 +205,11 @@ Membuat ulang: buka media id di Canva, `create-design` (referensi = media id, "s
 - Prompt: "Realistic product photo: cassava chips in plain brown kraft paper stand-up pouches with no labels, a few chips spilled on a rustic wooden table, soft natural window light, Indonesian home industry style. No people, no faces, no text, no logos, no signs, no readable labels"
 
 ### tk-produk-batik
-- Status: fallback SVG (belum dibangkitkan: kuota Canva generate-image masuk quota_cooldown setelah 23 gambar P1 pada 21 Nov 2026; prompt di bawah siap dipakai)
+- Status: dipakai
 - Grup/region: katalog-lokal / netral
 - Label: Ilustrasi AI (chip "Ilustrasi AI · SIMULASI" + watermark SIMULASI diagonal di piksel)
-- Sumber: —
-- Canva media id: —
+- Sumber: Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600
+- Canva media id: MAHbixU65PY
 - Tanggal: 2026-11-21
 - Prompt: "Realistic product photo: several folded batik cloths with generic floral and geometric patterns in brown, indigo and cream, stacked on a wooden table, soft natural light. No people, no faces, no text, no logos, no signs, no readable labels"
 
