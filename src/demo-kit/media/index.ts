@@ -29,3 +29,6 @@ export { createRecognizer, recognitionSupported, speechLangs, SPEECH, type Recog
 export { openMic, micSupported, micPermission, MicOpenError, MIC, type MicHandle, type MicError } from './mic'
 export { MEETING_BANJIR, MEETING_BANJIR_NOTES, meetingBanjirFor, meetingBanjirNotesFor, type MeetingPlaces, SALES_CALL, VOICE_NOTES, voiceNoteFromTemplate, type VoiceSample } from './samples'
 export { useCamera, type CameraState } from './camera'
+// Tahap 13: realistic evidence photos (the manifest itself is lazy: loadMediaManifest)
+export { SimPhoto, loadMediaManifest, prefetchMedia, type SimPhotoProps } from './SimPhoto'
+export { mediaUrl, mediaSrcSet, resolveMedia, LABEL_TEXT, type MediaAsset, type MediaManifest, type MediaKind, type MediaLabel, type MediaFormat } from './photo-types'
