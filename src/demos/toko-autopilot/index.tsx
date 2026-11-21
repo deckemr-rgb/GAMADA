@@ -59,7 +59,8 @@ const AUTOPLAY_KEY = 'gamada:ta:autoplay'
 /** the world clock starts by itself on a first visit at 07.00 (×10), as the other demos do */
 function useAutoplay(present: boolean) {
   useEffect(() => {
-    if (present || motionMode() !== 'full' || new URLSearchParams(window.location.search).get('e2e') === '1') return
+    // a story (Mode Cerita) drives its own clock: never autostart it there
+    if (present || motionMode() !== 'full' || world.scope() === 'story' || new URLSearchParams(window.location.search).get('e2e') === '1') return
     try {
       if (window.sessionStorage.getItem(AUTOPLAY_KEY) === '1') return
     } catch {
@@ -90,6 +91,7 @@ export default function Canvas(_props: DemoCanvasProps) {
   const shell = useShell()
   const { role } = useSession()
   useAutoplay(shell.present)
+  useStoryUi()
   const { setToastPlacement } = shell
   useEffect(() => {
     setToastPlacement({ wide: 'bottom-left', sm: 'top-right' })
@@ -99,6 +101,17 @@ export default function Canvas(_props: DemoCanvasProps) {
   if (role === 'kasir') return <KasirRole />
   if (role === 'supplier') return <SupplierRole />
   return <Owner />
+}
+
+/** the cart / PO chat store is module state: a story canvas starts from an empty one and gives the visitor's back on
+ *  unmount (the shell remounts the canvas when the story's world scope comes and goes) */
+function useStoryUi() {
+  useEffect(() => {
+    if (world.scope() !== 'story') return
+    const saved = ui.get()
+    ui.set({ carts: {}, chat: null, typingUntil: {} })
+    return () => ui.set(saved)
+  }, [])
 }
 
 function UpSkeleton({ label, msg }: { label: string; msg: string }) {

@@ -131,7 +131,7 @@ function NotaView({ d, t, lang, running, onRun, onPosted, onOpenEntry, arrived }
           <Icon name="bell" size={14} /> {t.arrivedPo}
         </p>
       )}
-      <StaticNota doc={doc} t={t} />
+      <StaticNota doc={doc} t={t} at={d.at} />
       <div className="dk-pb-nota-bar">
         <p>
           <strong>{doc.title[lang]}</strong>
@@ -151,10 +151,17 @@ function NotaView({ d, t, lang, running, onRun, onPosted, onOpenEntry, arrived }
   )
 }
 
-function StaticNota({ doc, t }: { doc: NonNullable<ReturnType<typeof docOf>>; t: Strings }) {
+/** the nota as it arrives: a phone photo of the paper on a desk (vector scan, contract §5; chips say it is simulated) */
+function StaticNota({ doc, t, at }: { doc: NonNullable<ReturnType<typeof docOf>>; t: Strings; at?: number }) {
   const rot = doc.scan?.rotate ?? 0
   return (
-    <div className="dk-pb-thumb" aria-label={t.viewerLabel}>
+    <div className={`dk-pb-thumb${at != null ? ' is-photo' : ''}`} aria-label={t.viewerLabel}>
+      {at != null && (
+        <span className="dk-pb-thumb-chips" aria-hidden="true">
+          <span className="dk-pb-thumb-chip is-sim">SIMULASI</span>
+          <span className="dk-pb-thumb-chip">{t.notaPhoto(hhmm(at))}</span>
+        </span>
+      )}
       <div className="dk-pb-thumb-in" style={{ transform: `rotate(${rot}deg)` }}>
         <DocArt doc={doc} />
       </div>

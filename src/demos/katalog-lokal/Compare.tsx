@@ -11,6 +11,19 @@ import { emit, useWorld, type EventMap, type WorldState } from '../../demo-kit/w
 import { SCORE_BANDS, catalogShortlist, listingOf, needView, orderPayload } from '../../demo-kit/world/pasar-daerah'
 import { useI18n } from '../../lib/i18n'
 import { SLUG, bizName, nf, rp, splitByBiz, splitPlan } from './model'
+import { SimPhoto } from '../../demo-kit/media/SimPhoto'
+
+/** the storefront photo of an offer: the first offered category with a photo (AI illustration, labelled SIMULASI by
+ *  SimPhoto; an id the manifest lacks shows the plain tile). The drawer opens on a press, so photos stay 0 KB on first load. */
+const PHOTO: Record<string, string> = {
+  'karung-pasir': 'kl-karung-pasir',
+  terpal: 'kl-terpal',
+  pompa: 'kl-pompa-air',
+  'makanan-ringan': 'tk-produk-keripik',
+  konsumsi: 'tk-produk-keripik',
+  suvenir: 'tk-produk-batik',
+  kopi: 'tk-produk-kopi',
+}
 
 const C = {
   id: {
@@ -42,6 +55,7 @@ const C = {
     sending: 'Mengirim…',
     decide: 'Keputusan tetap pada pejabat pengadaan. Katalog Lokal melengkapi katalog elektronik nasional, tidak menggantikannya. Harga simulasi.',
     to: 'ke',
+    photo: (item: string, biz: string) => `Foto etalase ${biz}: ${item} (ilustrasi AI, simulasi)`,
   },
   en: {
     title: 'Compare the offers',
@@ -72,6 +86,7 @@ const C = {
     sending: 'Sending…',
     decide: 'The procurement official decides. Katalog Lokal complements the national e-catalogue, never replaces it. Simulated prices.',
     to: 'to',
+    photo: (item: string, biz: string) => `${biz} storefront photo: ${item} (AI illustration, simulated)`,
   },
 }
 const whole = (s: WorldState) => s
@@ -139,8 +154,24 @@ export default function Compare({ needId, picks, onClose, onOrdered }: { needId:
             <div className="dk-kl-cmp-cols">
               {cards.map((c) => {
                 const short = c.offer.lines.some((l) => l.qtyAvailable < l.qty)
+                const pl = c.offer.lines.find((l) => PHOTO[l.category])
+                const alt = pl ? L.photo(pl.name[lang], c.business.name) : ''
                 return (
                   <section key={c.business.id} className="dk-kl-cmp-col" data-kl-offer={c.business.id}>
+                    {pl && (
+                      <SimPhoto
+                        id={PHOTO[pl.category]!}
+                        alt={alt}
+                        aspect={16 / 9}
+                        sizes="(max-width: 640px) 92vw, 240px"
+                        className="dk-kl-cmp-photo"
+                        fallback={
+                          <div className="dk-kl-cmp-phfb" role="img" aria-label={alt}>
+                            <span aria-hidden="true">{pl.name[lang]}</span>
+                          </div>
+                        }
+                      />
+                    )}
                     <header>
                       <h3>{c.business.name}</h3>
                       <ScoreDial value={c.badges.score ?? 0} bands={SCORE_BANDS} label={{ id: C.id.score, en: C.en.score }} size="sm" />

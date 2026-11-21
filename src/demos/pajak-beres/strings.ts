@@ -52,6 +52,7 @@ const id = {
   viewerLabel: 'Pratinjau dokumen',
   pickDoc: 'Pilih dokumen di Kotak Dokumen.',
   arrivedPo: 'Dibuka dari notifikasi: nota ini siap diproses.',
+  notaPhoto: (h: string) => `Foto HP · diterima ${h}`,
   // processor
   stepDeskew: 'Meluruskan foto',
   stepOcr: 'Membaca teks',
@@ -128,6 +129,7 @@ const en: Strings = {
   viewerLabel: 'Document preview',
   pickDoc: 'Pick a document in the document box.',
   arrivedPo: 'Opened from a notification: this invoice is ready to process.',
+  notaPhoto: (h: string) => `Phone photo · received ${h}`,
   stepDeskew: 'Straightening the photo',
   stepOcr: 'Reading the text',
   stepFields: 'Filling the fields',

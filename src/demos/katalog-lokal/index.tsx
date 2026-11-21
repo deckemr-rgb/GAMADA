@@ -23,6 +23,7 @@ import Detail from './Detail'
 import { Composer, NeedList, PhonePeek } from './Pemda'
 import { SLUG, afterPaint, bizName, exampleKecs, kecName, resolveFocus, rpShort, type Side } from './model'
 import { STRINGS, useT } from './strings'
+import { DEMO_MOTION } from '../../lib/motion'
 import './katalog-lokal.css'
 
 const MODS: readonly WorldModule[] = ['usaha-pintar/data', 'pasar-daerah']
@@ -44,7 +45,8 @@ const tabOf = (st: string): NeedTab => (st === 'dipesan' ? 'dipesan' : st === 's
 /** the world clock starts by itself on a first visit at 07:00 (×10), once per session, unless motion is reduced/off */
 function useAutoplay(ready: boolean) {
   useEffect(() => {
-    if (!ready || motionMode() !== 'full') return
+    // a story (Mode Cerita) drives its own clock: never autostart it there
+    if (!ready || motionMode() !== 'full' || world.scope() === 'story') return
     try {
       if (window.sessionStorage.getItem(AUTOPLAY_KEY) === '1') return
     } catch {
@@ -280,7 +282,7 @@ function Product() {
     const to = document.querySelector('[data-kl="phone-peek"]')
     if (!from) return
     setFly(null)
-    if (to) void flyBetween(from, to, { duration: 700 })
+    if (to) void flyBetween(from, to, { duration: DEMO_MOTION['katalog-lokal'].orderFly * 1000 })
   }, [fly, s])
 
   const onPay = useCallback((o: Order) => {

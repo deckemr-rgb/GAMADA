@@ -557,16 +557,47 @@ a.dk-ta-chip {
 .dk-ta-paper {
   max-width: 260px;
   margin-inline: auto;
+  filter: drop-shadow(0 6px 10px rgba(5, 3, 20, 0.28));
+}
+/* the thermal roll: narrow sheet, grey thermal ink, torn zigzag bottom edge (static mask, nothing animates) */
+.dk-ta-paper .dk-paper-sheet {
+  padding: 0;
+  border-radius: 2px 2px 0 0;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) bottom / 10px 7px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) bottom / 10px 7px repeat-x;
 }
 .dk-ta-rcp {
+  position: relative;
   display: grid;
   gap: 3px;
-  padding: 12px 10px;
+  overflow: hidden;
+  padding: 16px 12px 22px;
+  color: #34322e;
   font: 500 12px/1.45 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.01em;
 }
 .dk-ta-rcp > b,
-.dk-ta-rcp > span:first-of-type {
+.dk-ta-rcp > b + span,
+.dk-ta-rcc {
   text-align: center;
+}
+.dk-ta-rcp > b {
+  font-size: 13px;
+  text-transform: uppercase;
+}
+.dk-ta-rcw {
+  position: absolute;
+  inset: 40% -20% auto;
+  transform: rotate(-28deg);
+  color: rgba(52, 50, 46, 0.12);
+  font: 800 34px/1 var(--dk-font);
+  letter-spacing: 0.2em;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+.dk-ta-rcc {
+  font-size: 11px;
 }
 .dk-ta-rcp hr {
   width: 100%;
@@ -592,6 +623,7 @@ a.dk-ta-chip {
 }
 .dk-ta-rcr.is-b {
   font-weight: 700;
+  font-size: 13px;
 }
 .dk-ta-rcn {
   margin-top: 6px;

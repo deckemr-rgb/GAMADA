@@ -14,6 +14,7 @@ import { Icon, motionMode } from '../../demo-kit/ui'
 import type { LedgerLine } from '../../demo-kit/world'
 import { ACCOUNT, coaOf } from '../../demo-kit/world/usaha-pintar'
 import { rp } from './model'
+import { DEMO_MOTION } from '../../lib/motion'
 import { useT } from './strings'
 
 export interface NotaProcessorProps {
@@ -50,10 +51,11 @@ export default function NotaProcessor({ doc, lines, review, autoplay, onDone, do
       setPhase('done')
       return
     }
-    const step = Math.min(0.11, 0.9 / total)
+    const M = DEMO_MOTION['pajak-beres']
+    const step = Math.min(M.ocrFieldMax, M.ocrBudget / total)
     const tl = gsap.timeline()
-    for (let i = 1; i <= total; i++) tl.call(() => setCount(i), [], 0.3 + i * step)
-    tl.call(() => setPhase('done'), [], 0.3 + total * step + 0.15)
+    for (let i = 1; i <= total; i++) tl.call(() => setCount(i), [], M.ocrStart + i * step)
+    tl.call(() => setPhase('done'), [], M.ocrStart + total * step + M.ocrSettle)
     return () => {
       tl.kill()
     }

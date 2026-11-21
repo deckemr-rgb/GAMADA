@@ -22,6 +22,7 @@ import { PPH_FINAL, pctText } from './rules'
 import { SLUG, TAB_IDS, dateText, isTab, isoOf, monthName, periodOf, roleKeyOf, rp, rpShort, taxAmountOf, taxItemOf, type RoleKey, type TabId } from './model'
 import { STRINGS, useT } from './strings'
 import { withBase } from '../../lib/base'
+import { DEMO_MOTION } from '../../lib/motion'
 import './pajak-beres.css'
 
 const loaders: Record<TabId, () => Promise<unknown>> = {
@@ -51,7 +52,7 @@ const DAY_START = 7 * 60
 function useAutoplay(present: boolean) {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
-    if (present || motionMode() !== 'full' || (q.get('e2e') === '1' && q.get('autoplay') !== '1')) return
+    if (present || motionMode() !== 'full' || world.scope() === 'story' || (q.get('e2e') === '1' && q.get('autoplay') !== '1')) return
     try {
       if (window.sessionStorage.getItem(AUTOPLAY_KEY) === '1') return
     } catch {
@@ -201,7 +202,7 @@ function PajakBeres() {
     (_id: string, fromEl: HTMLElement | null) => {
       const sm = shell.size === 'sm'
       const target = sm ? tabsRef.current?.querySelectorAll<HTMLElement>('[role="tab"]')[1] : rootRef.current?.querySelector<HTMLElement>('.dk-pb-feed-list li, .dk-pb-feed')
-      void flyBetween(fromEl, target ?? null, { duration: 500 })
+      void flyBetween(fromEl, target ?? null, { duration: DEMO_MOTION['pajak-beres'].flyToJournal * 1000 })
       if (sm) setBadge((b) => b + 1)
     },
     [shell.size],
@@ -222,7 +223,7 @@ function PajakBeres() {
   const items = TAB_IDS.map((id) => ({ id, label: t.tabs[id], ...(id === 'jurnal' && badge ? { badge, badgeTone: 'accent' as const, badgeLabel: t.phoneJurnalBadge } : {}) }))
 
   let panel: ReactNode = null
-  if (tab === 'dokumen') panel = <Inbox roleKey={roleKey} selected={doc} onSelect={setDoc} onPosted={onPosted} onOpenEntry={openEntry} onReview={() => undefined} arrivedPo={arrivedPo} />
+  if (tab === 'dokumen') panel = <Inbox roleKey={roleKey} selected={doc} onSelect={setDoc} onPosted={onPosted} onOpenEntry={openEntry} onReview={() => go('jurnal')} arrivedPo={arrivedPo} />
   else if (tab === 'jurnal') panel = <Journal roleKey={roleKey} focusId={jFocus} onFocusDone={doneJ} />
   else if (tab === 'laporan') panel = <Reports roleKey={roleKey} />
   else if (tab === 'kalender') panel = <Calendar focusItem={cFocus} fromTp={fromTp} onTab={go} onFocusDone={doneC} />

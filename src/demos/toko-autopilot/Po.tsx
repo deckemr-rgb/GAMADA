@@ -11,6 +11,7 @@ import { PO_STATUS, poSuggestions, type PoSuggestion } from '../../demo-kit/worl
 import { SLUG, nf, rp, tm, useT, whenL, type Lang } from './strings'
 import { ui, useUi } from './store'
 import PoChat from './PoChat'
+import { DEMO_MOTION } from '../../lib/motion'
 import type { TabProps } from './types'
 
 const S = {
@@ -25,7 +26,7 @@ const S = {
     qty: (q: string, u: string) => `${q} ${u}`, at: (h: string) => `at ${h}`, chatT: (c: string) => `${c} chat`, recvWhy: 'Can be received once the supplier replies',
   },
 }
-const typingMs = () => (motionMode() === 'full' ? 1600 : 0)
+const typingMs = () => (motionMode() === 'full' ? DEMO_MOTION['toko-autopilot'].poTypingMs : 0)
 
 export function sendPo(sg: PoSuggestion): string | null {
   const s = world.get()

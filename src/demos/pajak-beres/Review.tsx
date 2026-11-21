@@ -29,6 +29,7 @@ const S = {
       other: 'Kategori dipertahankan.',
     },
     note: 'Ditinjau di Pajak Beres',
+    toJournal: 'Lihat hasilnya di Jurnal',
   },
   en: {
     title: (n: number) => `Needs review (${n})`,
@@ -47,6 +48,7 @@ const S = {
       other: 'Category kept.',
     },
     note: 'Reviewed in Pajak Beres',
+    toJournal: 'See the result in the Journal',
   },
 }
 
@@ -60,7 +62,7 @@ const suggestion = (j: LedgerEntry): { account: string; why: Why } => reviewSugg
 const reviewSel = (s: WorldState) => ledgerRows(s, s.meta.shopId, { review: true })
 const sameIds = (a: LedgerEntry[], b: LedgerEntry[]) => a.length === b.length && a.every((x, i) => x === b[i])
 
-export default function Review({ roleKey, compact }: { roleKey: RoleKey; compact?: boolean }) {
+export default function Review({ roleKey, compact, onDone }: { roleKey: RoleKey; compact?: boolean; onDone?: () => void }) {
   const { lang } = useT()
   const L = S[lang]
   const list = useWorld(reviewSel, sameIds)
@@ -88,9 +90,16 @@ export default function Review({ roleKey, compact }: { roleKey: RoleKey; compact
         )}
       </div>
       {!list.length ? (
-        <p className="dk-pb-muted" role="status">
-          <Icon name="check" size={14} /> {L.empty}
-        </p>
+        <div className="dk-pb-review-done">
+          <p className="dk-pb-muted" role="status">
+            <Icon name="check" size={14} /> {L.empty}
+          </p>
+          {onDone && (
+            <Button size="sm" variant="primary" iconEnd="forward" onClick={onDone} data-pb="review-done">
+              {L.toJournal}
+            </Button>
+          )}
+        </div>
       ) : (
         <ul className="dk-pb-review-list">
           {list.map((j) => {

@@ -86,10 +86,14 @@ export default function Mutasi({ roleKey, onReview }: { roleKey: RoleKey; onRevi
     emit('bank.imported', { businessId: s.meta.shopId, period: periodOf(s), rows: fresh.length, matched: fresh.filter((r) => r.status === 'cocok').length, posted: baru.length, review: fresh.filter((r) => r.status === 'tinjau').length, bank: FICTIONAL_BANK }, SLUG)
     for (const r of baru) emit('ledger.posted', { businessId: s.meta.shopId, memo: { id: r.desc, en: r.desc }, lines: r.lines!, source: 'bank', refId: r.id, needsReview: false, confidence: 0.94 }, SLUG, { at: r.at })
   }
-  const openReview = () => {
-    setDrawer(true)
-    onReview?.()
-  }
+  const openReview = () => setDrawer(true)
+  // the queue is empty: close the drawer and show the reviewed entries in Jurnal (the parent switches the tab)
+  const reviewDone = onReview
+    ? () => {
+        setDrawer(false)
+        onReview()
+      }
+    : undefined
   const shown = all ? list : list.slice(0, PREVIEW_N)
 
   return (
@@ -137,7 +141,7 @@ export default function Mutasi({ roleKey, onReview }: { roleKey: RoleKey; onRevi
       </div>
       <Drawer open={drawer} onClose={() => setDrawer(false)} title={L.drawer} width={520}>
         <Suspense fallback={null}>
-          <Review roleKey={roleKey} />
+          <Review roleKey={roleKey} onDone={reviewDone} />
         </Suspense>
       </Drawer>
     </div>

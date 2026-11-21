@@ -157,7 +157,7 @@
   list-style: none;
 }
 .dk-pb-inbox .is-in {
-  animation: dk-pb-in 0.32s both cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: dk-pb-in var(--dur-panel) both var(--ease-out);
 }
 @keyframes dk-pb-in {
   from {
@@ -240,6 +240,38 @@
   overflow: hidden;
   border-radius: var(--dk-r-card);
   background: var(--dk-s2);
+}
+.dk-pb-thumb.is-photo {
+  position: relative;
+  /* a desk under a window light: warm wood tone, soft light falloff (static) */
+  background:
+    radial-gradient(120% 90% at 30% 20%, rgb(255 244 222 / 0.28), transparent 60%),
+    repeating-linear-gradient(98deg, rgb(0 0 0 / 0.05) 0 2px, transparent 2px 11px),
+    linear-gradient(160deg, #8a6a4a, #6e5238 55%, #5a4230);
+}
+.dk-pb-thumb-chips {
+  position: absolute;
+  inset: 8px auto auto 8px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.dk-pb-thumb-chip {
+  padding: 2px 8px;
+  border-radius: var(--dk-r-pill);
+  background: rgb(10 8 20 / 0.72);
+  color: #fff;
+  font: 600 var(--dk-t11, 11px) / 1.5 var(--dk-font);
+}
+.dk-pb-thumb-chip.is-sim {
+  background: var(--dk-warn, #b45309);
+  letter-spacing: 0.04em;
+}
+.dk-pb-review-done {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
 }
 .dk-pb-thumb-in {
   width: min(78%, 300px);

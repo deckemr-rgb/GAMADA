@@ -220,7 +220,7 @@ function Region({ now, go }: { now: number; go: TabProps['go'] }) {
           <div className="dk-ta-flood" data-tour="flood-banner">
             <Icon name="water" size={20} />
             <p>{r.banner[lang]}</p>
-            <Button size="sm" variant="secondary" iconEnd="forward" onClick={() => go('prediksi', { kind: 'flood', id: 'flood' })}>
+            <Button size="sm" variant="secondary" iconEnd="forward" onClick={() => go('prediksi', { kind: 'flood', id: 'flood' })} data-ta="to-forecast">
               {t.toForecast}
             </Button>
           </div>

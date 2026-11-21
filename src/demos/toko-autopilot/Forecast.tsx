@@ -173,7 +173,7 @@ function Detail({ fc, meta, lang }: { fc: DemandForecast; meta: string; lang: La
         {fc.factors.map((f) => (
           <span key={f.key} className={`dk-ta-factor${f.key === 'banjir' ? ' is-warn' : ''}`} data-factor={f.key}>
             {f.label[lang]} <b className="dk-num">+{f.pct}%</b>
-            <button type="button" className="dk-ta-why" aria-expanded={why === f.key} onClick={() => setWhy(why === f.key ? null : f.key)}>
+            <button type="button" className="dk-ta-why" aria-expanded={why === f.key} onClick={() => setWhy(why === f.key ? null : f.key)} data-ta={`why-${f.key}`}>
               {t.why}
             </button>
           </span>
