@@ -251,7 +251,10 @@ function checksFor(doc: SampleDoc, lang: Lang): Check[] {
           ? { id: `Rp ${idr(sum)}`, en: `Rp ${idr(sum)}` }
           : { id: `Jumlah item Rp ${idr(sum)} ≠ total tertulis Rp ${idr(meta.printedTotal)}`, en: `Items add up to Rp ${idr(sum)} ≠ printed total Rp ${idr(meta.printedTotal)}` }, lang),
       )
-      if (meta.kind === 'nota') {
+      const due = meta.kind === 'nota' ? fieldOf(doc, 'tempo')?.value : undefined
+      if (due) {
+        out.push(check('credit', { id: 'Tempo', en: 'On credit' }, 'ok', { id: longDate(String(due), 'id'), en: longDate(String(due), 'en') }, lang))
+      } else if (meta.kind === 'nota') {
         const paid = Number(fieldOf(doc, 'bayar')?.value ?? 0)
         const change = Number(fieldOf(doc, 'kembali')?.value ?? 0)
         const okc = paid - change === meta.printedTotal

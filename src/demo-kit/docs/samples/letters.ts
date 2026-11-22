@@ -131,6 +131,8 @@ function makeLetter(s: LetterSpec): SampleDoc {
     s.tembusan.forEach((t, i) => b.text(ML, (ty2 += 19), `${i + 1}. ${t}`, { size: 13 }))
   }
   b.text(W / 2, H - 22, 'Dokumen simulasi GAMADA · bukan dokumen resmi', { anchor: 'middle', size: 10, font: 'sans', fill: '#8c88a0' })
+  // page-wide specimen mark like every other sample (an overlay: the OCR boxes and the text scan.ts reads are untouched)
+  b.over({ t: 'watermark', text: 'SPESIMEN', cx: W / 2, cy: H / 2 + 40, size: 150, angle: -28, opacity: 0.14, fill: '#b3261e' })
 
   return b.build({
     id: s.id,

@@ -524,6 +524,19 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
     [product, pack, focus, slug, guideOpen, setGuideOpen, holdGuide, push, session.present, size, query],
   )
 
+  // the boot skeleton is also the product body's Suspense fallback (its lazy chunk), so loading never looks different
+  const skel = (
+    <div className="dk-shell-skel">
+      <LoadingText>{t.loading}</LoadingText>
+      <div className="dk-shell-skel-row">
+        <Skeleton height={72} radius={14} />
+        <Skeleton height={72} radius={14} />
+        <Skeleton height={72} radius={14} />
+      </div>
+      <Skeleton height={14} width="40%" />
+      <Skeleton lines={6} height={14} />
+    </div>
+  )
   const bar = {
     product,
     size,
@@ -574,7 +587,7 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
           <section ref={canvasRef} className="dk-shell-canvas" aria-label={lang === 'id' ? `Demo ${product.name}` : `${product.name} demo`} aria-busy={boot !== 'ready' || rewinding}>
             {boot === 'ready' ? (
               <div key={epoch} className="dk-shell-stage">
-                <Suspense fallback={<LoadingText>{t.loading}</LoadingText>}>{body}</Suspense>
+                <Suspense fallback={skel}>{body}</Suspense>
               </div>
             ) : boot === 'error' ? (
               <EmptyState
@@ -587,16 +600,7 @@ function DemoShellFrame({ product: slug, canvas, children, missions: missionsPro
                 }}
               />
             ) : (
-              <div className="dk-shell-skel">
-                <LoadingText>{t.loading}</LoadingText>
-                <div className="dk-shell-skel-row">
-                  <Skeleton height={72} radius={14} />
-                  <Skeleton height={72} radius={14} />
-                  <Skeleton height={72} radius={14} />
-                </div>
-                <Skeleton height={14} width="40%" />
-                <Skeleton lines={6} height={14} />
-              </div>
+              skel
             )}
             {rewinding && (
               <div className="dk-rewind" role="status">

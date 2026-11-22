@@ -96,7 +96,8 @@ function applyInert() {
   const topHost = top?.host()?.closest('.dk-portal') ?? null
   for (const child of Array.from(document.body.children)) {
     if (!(child instanceof HTMLElement)) continue
-    if (top && child !== topHost && !child.classList.contains('dk-toast-host')) {
+    // toasts and a [data-keep] host (the story dock, over the dialogs its story opens) stay usable
+    if (top && child !== topHost && !child.matches('.dk-toast-host,[data-keep]')) {
       if (!savedInert.has(child)) savedInert.set(child, child.inert)
       child.inert = true
     } else if (savedInert.has(child)) {

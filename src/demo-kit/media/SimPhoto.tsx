@@ -2,7 +2,7 @@
  * media/SimPhoto.tsx — one realistic evidence photo (Tahap 13, contract docs/build/tahap13-contract.md §2).
  *
  * <picture> with AVIF + WebP srcsets through the deploy base, loading="lazy", inside an aspect box (no layout shift),
- * with a "SIMULASI" chip and the label chip ("Ilustrasi AI" / "Foto stok" / "Ilustrasi"), plus an optional EXIF-style
+ * with a "SIMULASI" / "SIMULATION" chip and the label chip ("Ilustrasi AI" / "Foto stok" / "Ilustrasi"), plus an optional EXIF-style
  * chip (time · place). The manifest is a lazy chunk (0 KB on a first load); until it resolves, for an unknown id, on
  * a failed load and offline the caller's `fallback` (the existing SVG scene) is shown in the same box. While a known
  * photo is still downloading the fallback stays underneath and the photo fades in over it (opacity only, token
@@ -83,7 +83,7 @@ export function SimPhoto({ id, fallback, alt, sizes = '(max-width: 640px) 92vw, 
   const ratio = aspect ?? asset?.aspect ?? 4 / 3
   return (
     <figure className={`dk-simphoto${ok ? ' is-photo' : ' is-fallback'}${ok && loaded ? ' is-loaded' : ''}${className ? ` ${className}` : ''}`} style={{ aspectRatio: String(ratio) }} data-media={id}>
-      {ok && !loaded && <div className="dk-simphoto-under" aria-hidden="true">{fallback}</div>}
+      {ok && <div className="dk-simphoto-under" aria-hidden="true">{fallback}</div>}
       {ok ? (
         <picture>
           {asset.formats.includes('avif') && <source type="image/avif" srcSet={mediaSrcSet(asset, 'avif')} sizes={sizes} />}
@@ -102,7 +102,7 @@ export function SimPhoto({ id, fallback, alt, sizes = '(max-width: 640px) 92vw, 
       )}
       {chips && (
         <figcaption className="dk-simphoto-chips">
-          <span className="dk-simphoto-chip is-sim">SIMULASI</span>
+          <span className="dk-simphoto-chip is-sim">{lang === 'en' ? 'SIMULATION' : 'SIMULASI'}</span>
           <span className="dk-simphoto-chip">{LABEL_TEXT[ok ? asset.label : 'ilustrasi'][lang]}</span>
         </figcaption>
       )}

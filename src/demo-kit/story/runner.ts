@@ -10,7 +10,7 @@
  */
 import { gsap } from 'gsap'
 import { STORY } from '../../lib/motion'
-import { clock, getSession, naturalBacklog, onEvent, parseTime, setSession, settled, subscribeSession, world } from '../world'
+import { clock, ensureEcosystem, getSession, naturalBacklog, onEvent, parseTime, setSession, settled, subscribeSession, world, type WorldEco } from '../world'
 import { clickHook, findHook, isDisabled, realDelay, reveal, setFieldValue, setStageRoot, stageIsPhone } from '../tour/exec'
 import type { AwaitKey } from '../tour/types'
 import { storyStore } from './state'
@@ -70,6 +70,8 @@ const worldSteps = (): Promise<WS> => (wsP ??= import('../tour/world-steps'))
 function ctxFor(my: number): StoryCtx {
   const alive = () => my === token
   const fallback = (what: string) => {
+    // a run that was taken over / stopped: its pending find() resolves empty, which is not a missing hook
+    if (!alive()) return
     log.push(`fallback:${what}`)
     storyStore.set((s) => ({ fallbacks: s.fallbacks + 1 }))
   }
@@ -209,6 +211,11 @@ async function runStep(step: StoryStep, i: number, ctx: StoryCtx): Promise<void>
       await (await worldSteps()).runKey(step.key)
       break
     case 'say': {
+      // a non-blocking line lets the steps after it run, never the next line: that one waits until the previous
+      // line was read (or spoken) to its end, so a line is never replaced or cut off mid-sentence
+      if (pendingSay) await pendingSay
+      pendingSay = null
+      check()
       const id = String(i)
       storyStore.set((s) => ({ lines: [...s.lines, { id, speaker: step.speaker, text: step.text, ...(step.audio ? { audio: step.audio } : {}) }], current: id }))
       const hold = step.hold ?? readMs(step.text[lang])
@@ -218,6 +225,7 @@ async function runStep(step: StoryStep, i: number, ctx: StoryCtx): Promise<void>
         : Promise.resolve('error' as const)
       const done = voiced.then((r) => (r === 'end' ? undefined : delay(hold)))
       if (step.block !== false) await done
+      else pendingSay = done
       break
     }
     case 'photo':
@@ -321,6 +329,23 @@ async function runStep(step: StoryStep, i: number, ctx: StoryCtx): Promise<void>
   check()
 }
 
+/** the product's own ecosystem (its chains: ?cerita=1 starts without the first-interaction preload) + the script's */
+async function prepareEcosystems(s: StoryScript, root: HTMLElement | null): Promise<void> {
+  const eco = root?.getAttribute('data-eco')
+  const own: WorldEco | null = eco === 'usaha-pintar' ? 'usaha-pintar' : eco === 'pasar-daerah' || eco === 'inti' ? 'pasar-daerah' : null
+  const want = new Set<WorldEco>([...(own ? [own] : []), ...(s.ecosystems ?? [])])
+  if (!want.size) return
+  try {
+    await Promise.all([...want].map(ensureEcosystem))
+    await settled()
+  } catch {
+    /* offline: the store gate loads them on the first event that needs them, as without a story */
+  }
+}
+let lastSnapSig: string | null = null
+/** the reading / speaking time of the last non-blocking line, still running */
+let pendingSay: Promise<unknown> | null = null
+
 /** the visitor switched the region (picker) while the story ran: stop, keep their region (contract §1.5) */
 let offSession: (() => void) | null = null
 function watchSession() {
@@ -366,9 +391,21 @@ export const runner = {
     script = s
     rootEl = root
     log.length = 0
+    pendingSay = null
     log.push(`start:${s.id}`)
     storyStore.set({ phase: 'preparing', slug: s.product, scriptId: s.id, step: 0, total: s.steps.length, beat: null, lines: [], current: null, photo: null, spot: null, interrupted: false, fallbacks: 0, voice: voicePref() })
+    // the world modules the story's events need, attached to the visitor's world before the snapshot (contract §1.4)
+    await prepareEcosystems(s, root)
+    // minutes the visitor's clock already crossed but the world has not replayed yet (a slow page, the natural-events
+    // chunk still loading): let them land first, so the snapshot holds them and the restore never replays them later
+    for (let i = 0; i < 400 && my === token; i++) {
+      await settled()
+      if (naturalBacklog() === 0) break
+      await realDelay(8)
+    }
+    if (my !== token) return
     snap = takeSnapshot(s, root)
+    lastSnapSig = snap.sig
     if (s.photos?.length) {
       const css = window.innerWidth <= 640 ? window.innerWidth * STORY.photoPhoneVw : STORY.photoCssPx
       void prefetchMedia(s.photos.map(assetOf), css * (window.devicePixelRatio || 1))
@@ -391,6 +428,9 @@ export const runner = {
         await runStep(s.steps[i]!, i, ctx)
         if (i < s.steps.length - 1) await delay(STORY.stepGapMs)
       }
+      // the last line is read to its end too
+      if (pendingSay) await pendingSay
+      if (my !== token) return
     } catch (e) {
       if (e instanceof Cancelled) return
       log.push(`error:${String(e)}`)
@@ -452,6 +492,10 @@ export function exposeStoryForTests(): void {
       return storyStore.get()
     },
     log,
+    /** meta.seq of the visitor's world in the last snapshot (after the story's ecosystems were attached) */
+    get snapSig() {
+      return lastSnapSig
+    },
     listeners: storyTickerListeners,
     runner,
   }

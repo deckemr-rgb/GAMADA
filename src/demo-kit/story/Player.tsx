@@ -15,6 +15,8 @@ import { useI18n } from '../../lib/i18n'
 import { STORY } from '../../lib/motion'
 import { Button, IconButton } from '../ui/Button'
 import { SimPhoto } from '../media/SimPhoto'
+import { subscribeOverlays } from '../ui/Overlay'
+import { useShellOptional } from '../shell/context'
 import { Waveform } from '../media/Waveform'
 import { getSession, world } from '../world'
 import { worldReady } from './snapshot'
@@ -55,20 +57,38 @@ export function StoryWave({ active, level, label }: StoryWaveProps) {
   return <Waveform active={active} level={level} bars={32} height={24} label={label} className="dk-story-wave" />
 }
 
+/** the card for a photo the manifest lacks (no story SVG art): a neutral sketch, the caption is printed below it once */
+function PhotoSketch({ label }: { label: string }) {
+  return (
+    <div className="dk-story-photo-fb" role="img" aria-label={label}>
+      <svg viewBox="0 0 160 90" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+        <rect width="160" height="90" fill="currentColor" opacity="0.06" />
+        <circle cx="122" cy="24" r="9" fill="currentColor" opacity="0.22" />
+        <path d="M0 90 46 44l26 24 20-16 68 38Z" fill="currentColor" opacity="0.16" />
+        <path d="M0 90 30 66l22 12 30-22 78 34Z" fill="currentColor" opacity="0.24" />
+      </svg>
+    </div>
+  )
+}
+
 const fmtRate = (r: number, lang: 'id' | 'en') => `${String(r).replace('.', lang === 'id' ? ',' : '.')}×`
 
 export default function Player({ script, onClose }: StoryPlayerProps) {
   const { lang } = useI18n()
   const t = STORY_STRINGS[lang]
   const st = useStory()
+  const shell = useShellOptional()
   const dock = useRef<HTMLDivElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
+  const body = useRef<HTMLDivElement>(null)
   const host = typeof document !== 'undefined' ? document.querySelector<HTMLElement>('.dk-shell') : null
   // the dock's own portal host (kit tokens via .dk-root, the shell's ecosystem colours via data-eco)
   const [box] = useState(() => {
     if (typeof document === 'undefined') return null
     const el = document.createElement('div')
     el.className = 'dk-root dk-portal dk-story-host'
+    // stays interactive (not inert) while a product dialog the story opened is up (ui/Overlay.tsx applyInert)
+    el.setAttribute('data-keep', '')
     return el
   })
   useLayoutEffect(() => {
@@ -80,6 +100,48 @@ export default function Player({ script, onClose }: StoryPlayerProps) {
   }, [box, host])
   // which corner: away from the hook the story points at (and from an open drawer)
   const [side, setSide] = useState<{ left: boolean; top: boolean }>({ left: false, top: false })
+  // a product dialog opened / closed (the story opens them): place the dock again once it is in the DOM
+  const [ov, setOv] = useState(0)
+  useEffect(() => subscribeOverlays(() => setOv((n) => n + 1)), [])
+
+  // the toast stack keeps clear of the dock (story.css reads these): which side the dock is on + its height
+  useLayoutEffect(() => {
+    const html = document.documentElement
+    html.setAttribute('data-story-dock', `${side.left ? 'l' : 'r'}${side.top ? 't' : 'b'}`)
+  }, [side])
+  useEffect(() => {
+    const d = dock.current
+    const html = document.documentElement
+    const ro = d && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => html.style.setProperty('--dk-story-h', `${d.offsetHeight}px`)) : null
+    if (d) ro?.observe(d)
+    return () => {
+      ro?.disconnect()
+      html.removeAttribute('data-story-dock')
+      html.style.removeProperty('--dk-story-h')
+    }
+  }, [])
+
+  // keyboard: while a product dialog is open, Tab cycles through the dialog AND the dock (the dialog's own trap
+  // would keep focus inside it, and the dock's Jeda / Ambil alih must stay reachable)
+  useEffect(() => {
+    const SEL = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    const on = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' || !dock.current) return
+      const dialogs = document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]')
+      const dlg = dialogs[dialogs.length - 1]
+      if (!dlg) return
+      const vis = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>(SEL)).filter((el) => el.offsetParent !== null)
+      const cycle = [...vis(dlg), ...vis(dock.current)]
+      if (!cycle.length) return
+      const i = cycle.indexOf(document.activeElement as HTMLElement)
+      const next = i < 0 ? cycle[0] : cycle[(i + (e.shiftKey ? -1 : 1) + cycle.length) % cycle.length]
+      e.preventDefault()
+      e.stopPropagation()
+      next?.focus({ preventScroll: true })
+    }
+    window.addEventListener('keydown', on, true)
+    return () => window.removeEventListener('keydown', on, true)
+  }, [])
 
   useEffect(() => setStoryLang(lang), [lang])
 
@@ -97,6 +159,12 @@ export default function Player({ script, onClose }: StoryPlayerProps) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // a new line is always in view: the body (photo, transcript) scrolls to its end when it overflows
+  useLayoutEffect(() => {
+    const b = body.current
+    if (b && b.scrollHeight > b.clientHeight) b.scrollTop = b.scrollHeight
+  }, [st.current])
 
   // keyboard users land on the controls once the story plays (no scroll jump)
   const focused = useRef(false)
@@ -130,7 +198,7 @@ export default function Player({ script, onClose }: StoryPlayerProps) {
   useLayoutEffect(() => {
     const d = dock.current
     if (!d) return
-    const keep = [document.querySelector<HTMLElement>('.dk-story-spot'), document.querySelector<HTMLElement>('.dk-drawer')].filter((x): x is HTMLElement => !!x).map((x) => x.getBoundingClientRect())
+    const keep = [document.querySelector<HTMLElement>('.dk-story-spot'), document.querySelector<HTMLElement>('.dk-drawer'), document.querySelector<HTMLElement>('.dk-modal')].filter((x): x is HTMLElement => !!x).map((x) => x.getBoundingClientRect())
     if (!keep.length) return
     const W = window.innerWidth
     const H = window.innerHeight
@@ -151,10 +219,16 @@ export default function Player({ script, onClose }: StoryPlayerProps) {
       next = { left: right > 0.25 && hides(16, H - 16 - h) < right, top: false }
     }
     setSide((s) => (s.left === next.left && s.top === next.top ? s : next))
-  }, [st.spot, st.step])
+  }, [st.spot, st.step, ov])
 
   if (!host || !box) return null
   const close = () => void runner.stop().then(onClose)
+  // "Ambil alih" says on screen where the visitor lands: their own sandbox, the story's state gone (persona)
+  const takeOver = () =>
+    void runner.takeOver().then(() => {
+      shell?.toast({ id: 'story-left', tone: 'neutral', icon: 'info', title: t.leftTitle, body: t.leftBody })
+      onClose()
+    })
   const playing = st.phase === 'playing'
   const ended = st.phase === 'done' || st.phase === 'error'
   const status =
@@ -184,6 +258,7 @@ export default function Player({ script, onClose }: StoryPlayerProps) {
           <span style={{ transform: `scaleX(${progress})` }} />
         </div>
       </div>
+      <div ref={body} className="dk-story-body">
       {ph && (
         <div className="dk-story-media">
           <SimPhoto
@@ -191,7 +266,7 @@ export default function Player({ script, onClose }: StoryPlayerProps) {
             id={ph.asset}
             eager
             sizes={`(max-width: 640px) ${Math.round(STORY.photoPhoneVw * 100)}vw, ${STORY.photoCssPx}px`}
-            fallback={script.fallbackArt && ph.fallback && ph.fallback !== 'none' ? script.fallbackArt(ph.fallback, phLabel) : <div className="dk-story-photo-fb" role="img" aria-label={phLabel}><span aria-hidden="true">{phLabel}</span></div>}
+            fallback={script.fallbackArt && ph.fallback && ph.fallback !== 'none' ? script.fallbackArt(ph.fallback, phLabel) : <PhotoSketch label={phLabel} />}
             className="dk-story-photo"
           />
           {ph.caption && <p className="dk-story-caption">{ph.caption[lang]}</p>}
@@ -201,6 +276,7 @@ export default function Player({ script, onClose }: StoryPlayerProps) {
       <div className="dk-story-voice">
         <StoryWave active={speaking} level={speaking ? voiceLevel : undefined} label={t.wave} />
         <span className="dk-story-voice-note">{st.voice ? (speaking ? t.speaking : t.voiceHint) : t.silent}</span>
+      </div>
       </div>
       {status && (
         <p className="dk-story-status" role="status">
@@ -232,7 +308,7 @@ export default function Player({ script, onClose }: StoryPlayerProps) {
             >
               {playing ? t.pause : t.resume}
             </Button>
-            <Button size="sm" variant="secondary" title={t.takeOverHint} onClick={() => void runner.takeOver().then(onClose)} disabled={st.phase === 'restoring'} data-story="takeover">
+            <Button size="sm" variant="secondary" title={t.takeOverHint} onClick={takeOver} disabled={st.phase === 'restoring'} data-story="takeover">
               {t.takeOver}
             </Button>
             <Button size="sm" variant="ghost" aria-label={t.rateNow(fmtRate(st.rate, lang))} title={t.rateNow(fmtRate(st.rate, lang))} onClick={() => runner.setRate(nextRate)} data-story="rate">

@@ -29,7 +29,7 @@ export function StoryButton({ product, compact }: StoryButtonProps) {
   const props = { onClick: open, onPointerEnter: warm, onFocus: warm, 'aria-pressed': !!script, 'data-story': 'play' }
   return (
     <>
-      {compact ? <IconButton icon="play" label={label} {...props} /> : <Button size="sm" variant="secondary" icon="play" {...props}>{label}</Button>}
+      {compact ? <IconButton icon="chat" label={label} {...props} /> : <Button size="sm" variant="secondary" icon="play" {...props}>{label}</Button>}
       {script && (
         <Suspense fallback={null}>
           <Player script={script} onClose={() => setScript(null)} />

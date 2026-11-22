@@ -37,6 +37,8 @@ export interface NotaInput {
   items: LineItem[]
   /** cash handed over (default: the total rounded up to Rp 50.000) */
   cash?: number
+  /** a supplier's invoice on credit: ISO due date; prints TEMPO / jatuh tempo instead of TUNAI / KEMBALI (unpaid) */
+  dueDate?: string
   journal?: ReceiptMeta['journal']
   /** edited variant: Rp added to the printed total (default ≈ 10 %) */
   editDelta?: number
@@ -80,17 +82,19 @@ export function notaDoc(n: NotaInput, opts: { id?: string; crumple?: boolean; ti
   if (edit) b.shape({ t: 'patch', x: R - 92, y: y - 17, w: 96, h: 23, fill: '#f6f4ec' })
   const totalRun = b.field('total', { id: 'Total', en: 'Total' }, String(printed), R, y + (edit ? 1 : 0), { anchor: 'end', weight: 700, size: edit ? 16.8 : 16 }, { shown: idr(printed) })
   y += 22
-  const tunai = b.text(L, y, 'TUNAI')
-  b.field('bayar', { id: 'Dibayar', en: 'Paid' }, String(cash), R, y, { anchor: 'end' }, { shown: idr(cash) })
+  const due = n.dueDate
+  const tunai = b.text(L, y, due ? 'TEMPO' : 'TUNAI')
+  if (due) b.field('tempo', { id: 'Jatuh tempo', en: 'Due date' }, due, R, y, { anchor: 'end' }, { shown: dmy(due) })
+  else b.field('bayar', { id: 'Dibayar', en: 'Paid' }, String(cash), R, y, { anchor: 'end' }, { shown: idr(cash) })
   y += 20
-  b.text(L, y, 'KEMBALI')
-  b.field('kembali', { id: 'Kembalian', en: 'Change' }, String(cash - total), R, y, { anchor: 'end' }, { shown: idr(cash - total) })
+  b.text(L, y, due ? 'BELUM DIBAYAR' : 'KEMBALI')
+  if (!due) b.field('kembali', { id: 'Kembalian', en: 'Change' }, String(cash - total), R, y, { anchor: 'end' }, { shown: idr(cash - total) })
   y += 14
   rule(y + 8)
   b.text(W / 2, y + 36, 'Terima kasih atas kunjungan Anda', { anchor: 'middle', size: 12 })
   b.text(W / 2, y + 54, 'Barang yang sudah dibeli', { anchor: 'middle', size: 12 })
   b.text(W / 2, y + 70, 'tidak dapat ditukar', { anchor: 'middle', size: 12 })
-  b.fieldBox('metode', { id: 'Metode bayar', en: 'Payment method' }, 'Tunai', runBox(tunai))
+  b.fieldBox('metode', { id: 'Metode bayar', en: 'Payment method' }, due ? 'Tempo' : 'Tunai', runBox(tunai))
   b.h = y + 96
   if (opts.crumple !== false) b.over({ t: 'creases', seed: edit ? 7 : 3, count: 6 })
 

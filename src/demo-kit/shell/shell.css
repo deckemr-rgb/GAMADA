@@ -477,6 +477,13 @@
 }
 .dk-shell-stage {
   min-height: 100%;
+  /* the product (and a remount: story / rewind) fades in over the boot skeleton's place: no hard cut (opacity only) */
+  animation: dk-stage-in var(--dur-crossfade) var(--ease-out) backwards;
+}
+@keyframes dk-stage-in {
+  from {
+    opacity: 0;
+  }
 }
 .dk-shell.is-present .dk-shell-canvas {
   font-size: calc(13px * var(--dk-present-scale, 1));
@@ -1174,6 +1181,9 @@ html.dk-cursor-idle .cursor {
   .dk-ai-opt.is-live .dk-ai-dot::after,
   .dk-rewind-ic {
     animation: none;
+  }
+  .dk-shell-stage {
+    animation-duration: var(--dur-fade);
   }
   .dk-guide-bar > span {
     transition: none;

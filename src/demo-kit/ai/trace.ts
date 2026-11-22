@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react'
 import type { ProductSlug, RoleId } from '../../content/products'
 import type { ToolCall } from './types'
 import { clock } from '../world/clock'
+import { getSession } from '../world/session'
 
 export interface AiTrace {
   id: string
@@ -26,6 +27,8 @@ export interface AiTrace {
   timing: { firstTokenMs: number; streamMs: number; tokens: number } | null
   /** kinds of the structured parts of the answer */
   structuredKinds: string[]
+  /** answered inside Mode Cerita (the story's world): memory only, visible only while a story plays */
+  story?: boolean
 }
 
 const KEY = 'gamada:ai-traces'
@@ -52,7 +55,7 @@ export function pushTrace(t: Omit<AiTrace, 'id'>, persist = true): void {
   ring = [row, ...list.filter((x) => x.id !== row.id)].slice(0, RING)
   if (persist) {
     try {
-      sessionStorage.setItem(KEY, JSON.stringify(ring))
+      sessionStorage.setItem(KEY, JSON.stringify(ring.filter((x) => !x.story)))
     } catch {
       /* private mode: memory only */
     }
@@ -62,15 +65,30 @@ export function pushTrace(t: Omit<AiTrace, 'id'>, persist = true): void {
 
 /** @internal useAiChat: a finished answer → one trace */
 export function traceOf(product: ProductSlug, role: RoleId, prompt: string, m: { intentId?: string; confidence?: number; mode?: 'sim' | 'live'; fellBack?: boolean; toolCalls?: ToolCall[]; timing?: AiTrace['timing'] | undefined; structured?: unknown[] }): void {
+  // an answer played by Mode Cerita belongs to the story's world: kept in memory for the story, never persisted, and
+  // not shown in the visitor's own session afterwards (Inti "Agen berjalan (sesi ini)" counts the visitor's only)
+  const story = getSession().scope === 'story'
   pushTrace({
     product, role, at: Date.now(), worldAt: clock.get().minutes, prompt, intentId: m.intentId ?? null, confidence: m.confidence ?? null, mode: m.mode ?? 'sim', fellBack: !!m.fellBack, steps: m.toolCalls ?? [], timing: m.timing ?? null,
     structuredKinds: (m.structured ?? []).map((v) => String((v as { kind?: unknown }).kind ?? 'structured')),
-  })
+    ...(story ? { story: true } : {}),
+  }, !story)
+}
+
+/** the traces of the current world scope (the story's while a story plays, else the visitor's); stable per ring + scope */
+let seen: { ring: AiTrace[]; story: boolean; out: AiTrace[] } | null = null
+function visible(): AiTrace[] {
+  const all = load()
+  const story = getSession().scope === 'story'
+  if (seen && seen.ring === all && seen.story === story) return seen.out
+  const out = all.some((x) => !!x.story !== story) ? all.filter((x) => !!x.story === story) : all
+  seen = { ring: all, story, out }
+  return out
 }
 
 /** the newest trace of any product (null when none this session) */
-export const lastTrace = (): AiTrace | null => load()[0] ?? null
-export const allTraces = (): AiTrace[] => load()
+export const lastTrace = (): AiTrace | null => visible()[0] ?? null
+export const allTraces = (): AiTrace[] => visible()
 
 /** the ring (newest first) as React state */
 export function useAiTraces(): AiTrace[] {
@@ -79,7 +97,7 @@ export function useAiTraces(): AiTrace[] {
       subs.add(fn)
       return () => subs.delete(fn)
     },
-    () => ring ?? load(),
+    visible,
     () => EMPTY,
   )
 }

@@ -97,7 +97,7 @@ export interface StoryScript {
   title: Bi
   /** one sentence for the button tooltip / the player header */
   summary: Bi
-  /** seconds at 1× (the progress bar; e2e asserts the run ends within 2× this) */
+  /** seconds at 1× with the voice off, rounded up to 5 s (the progress bar; e2e asserts the run ends within 2× this) */
   duration: number
   /** the role the story starts in (default: the product's default role) */
   role?: RoleId
@@ -106,6 +106,13 @@ export interface StoryScript {
   /** world clock at the start ('HH:MM', forward only from the fresh world's clockStart) */
   clock?: string
   speakers: Record<string, StorySpeaker>
+  /**
+   * world ecosystems the story's chain reaches beyond its product's own (a flood alert, a role on the other side):
+   * the runner loads them, and the product's own, BEFORE it takes the snapshot, so attaching them (their seeded
+   * tables, `meta.seq` counters) is part of the visitor's world before and after alike and every event finds its
+   * handlers from the first step (also with ?cerita=1, which has no first interaction to preload on)
+   */
+  ecosystems?: Array<'usaha-pintar' | 'pasar-daerah'>
   /** photos to prefetch on start (sum ≤ 400 KB at the widths the player uses) */
   photos?: string[]
   /**

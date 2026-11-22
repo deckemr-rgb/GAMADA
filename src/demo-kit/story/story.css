@@ -1,16 +1,22 @@
 /* story/story.css (lazy, with the player) — Mode Cerita dock. Kit tokens; motion = transform / opacity through the
    motion tokens (ui/motion-tokens.css); no backdrop-filter. Owner: lane A. */
+/* the dock's host is its own layer above the product's drawers / dialogs (the story opens them; those hosts are
+   .dk-portal layers at --dk-z-overlay appended later, so the host — not the dock inside it — must be higher), below
+   toasts (which move clear of the dock, below) and tooltips */
+.dk-portal.dk-story-host {
+  z-index: calc(var(--dk-z-overlay, 80) + 2);
+}
 .dk-story {
   position: fixed;
   right: 16px;
   bottom: 16px;
-  /* above the product's drawers / dialogs (the story opens them), below toasts and tooltips */
   z-index: calc(var(--dk-z-overlay, 80) + 1);
   width: min(380px, calc(100vw - 32px));
   max-height: min(76vh, 640px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  display: grid;
+  /* header + controls never scroll away: only the body (photo, transcript, voice strip) scrolls */
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   padding: 12px;
   border-radius: 14px;
@@ -23,6 +29,49 @@
 .dk-story.is-left {
   right: auto;
   left: 16px;
+}
+.dk-story > * {
+  flex: none;
+}
+.dk-story > .dk-story-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+/* toasts the story's chains raise keep clear of the dock (Player.tsx sets data-story-dock + --dk-story-h on <html>):
+   on wide screens they stack just above it in its column, on phones at the opposite edge */
+@media (min-width: 641px) {
+  html[data-story-dock] .dk-toasts {
+    top: auto;
+    /* the dock's bottom (16) + its height + a gap larger than a toast's 12 px enter offset */
+    bottom: calc(32px + var(--dk-story-h, 0px));
+    max-height: calc(100vh - 48px - var(--dk-story-h, 0px));
+    overflow: hidden;
+    /* too many to fit: the oldest are cut at the top, never pushed down onto the dock */
+    justify-content: flex-end;
+  }
+  html[data-story-dock^='r'] .dk-toasts {
+    left: auto;
+    right: 16px;
+  }
+  html[data-story-dock^='l'] .dk-toasts {
+    right: auto;
+    left: 16px;
+  }
+}
+@media (max-width: 640px) {
+  html[data-story-dock$='b'] .dk-toasts {
+    top: calc(var(--nav-h, 56px) + 8px);
+    bottom: auto;
+  }
+  html[data-story-dock$='t'] .dk-toasts {
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
 }
 @keyframes dk-story-in {
   from {
@@ -111,12 +160,13 @@
 .dk-story-photo-fb {
   width: 100%;
   height: 100%;
-  display: grid;
-  place-items: center;
-  padding: 12px;
-  text-align: center;
-  font-size: 12px;
   background: var(--dk-s2, #2b2152);
+  color: var(--dk-fg, #f4f1ea);
+}
+.dk-story-photo-fb > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .dk-story-transcript {
   display: grid;

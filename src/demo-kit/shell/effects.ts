@@ -234,8 +234,9 @@ export function createEffectTracker(product: ProductSlug) {
         if (ready.length) return d.forwardedTo(acc.what[l], joinNames(ready.map((t) => PRODUCT_BY_SLUG[t].name)))
         return d.recordedFor(acc.what[l], joinNames(pending.map((t) => PRODUCT_BY_SLUG[t].name)))
       }
+      // several journal reviews in a row are ONE toast that updates (persona: three identical toasts piled up)
       return {
-        key: root.id,
+        key: root.type == 'ledger.reviewed' ? 'lr' + target : root.id,
         rootId: root.id,
         target: ready[0] ?? null,
         targets: [...acc.targets],
