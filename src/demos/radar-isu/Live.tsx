@@ -73,6 +73,8 @@ function useWide(ref: RefObject<HTMLElement | null>): boolean {
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
+    // measured before the first paint: the idle card never shows its tall layout for a frame, then shrinks (CLS)
+    setWide(el.clientWidth >= 1040)
     const ro = new ResizeObserver(([e]) => setWide((e?.contentRect.width ?? 0) >= 1040))
     ro.observe(el)
     return () => ro.disconnect()

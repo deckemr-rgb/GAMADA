@@ -358,6 +358,9 @@
   border-radius: 50%;
   background: var(--dk-accent);
 }
+.dk-cb-thumb.is-skel {
+  opacity: 0.45;
+}
 .dk-cb-upnote {
   display: flex;
   align-items: center;

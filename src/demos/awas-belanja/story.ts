@@ -50,6 +50,7 @@ export default defineStory({
   role: 'ukpbj',
   // 07.01: the clock stays still (no autoplay); the flood shortcut raises the warning itself
   clock: '07:01',
+  ecosystems: ['usaha-pintar', 'pasar-daerah'],
   speakers: {
     narr: { name: { id: 'Pemandu', en: 'Guide' }, kind: 'narrator' },
     ukpbj: { name: { id: 'Analis UKPBJ', en: 'Procurement unit analyst' }, kind: 'officer' },
@@ -62,8 +63,8 @@ export default defineStory({
       k: 'say',
       speaker: 'narr',
       text: {
-        id: 'Peringatan banjir masuk. Dinas PUPR langsung mengajukan paket pengadaan pompa darurat, dan UKPBJ harus memeriksanya sebelum kontrak.',
-        en: 'A flood warning comes in. Public Works files an emergency pump package at once, and the procurement unit must check it before the contract.',
+        id: 'Peringatan banjir masuk. BPBD langsung mengajukan paket pengadaan pompa darurat, dan UKPBJ harus memeriksanya sebelum kontrak.',
+        en: 'A flood warning comes in. The disaster agency (BPBD) files an emergency pump package at once, and the procurement unit must check it before the contract.',
       },
       audio: 'ab-01',
       block: false,

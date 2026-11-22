@@ -255,7 +255,7 @@ export default function Single({ role, pick, onPick }: { role: CekRole; pick: st
 
   return (
     <div className="dk-cb-single">
-      <Gallery docs={docs} value={pressed ?? doc.id} onSelect={select} lang={lang} live={session.aiMode === 'live'} onUpload={() => setUploadOpen(true)} ownActive={!!own} />
+      <Gallery docs={docs} pending={GALLERY[role].filter((id) => !!id && /^(npwp|akta)-/.test(id) && !cbSample(id)).length} value={pressed ?? doc.id} onSelect={select} lang={lang} live={session.aiMode === 'live'} onUpload={() => setUploadOpen(true)} ownActive={!!own} />
 
       <div className="dk-cb-work">
         <div className="dk-cb-viewer">
@@ -357,7 +357,7 @@ function pickRow(target: EventTarget, fields: readonly { key: string }[], set: (
 
 const KIND_ICON: Record<string, 'user' | 'users' | 'building' | 'home' | 'camera' | 'doc'> = { ktp: 'user', kk: 'users', nib: 'building', npwp: 'doc', akta: 'doc', domisili: 'home', house: 'camera' }
 
-function Gallery({ docs, value, onSelect, lang, live, onUpload, ownActive }: { docs: SampleDoc[]; value: string; onSelect: (id: string) => void; lang: Lang; live: boolean; onUpload: () => void; ownActive: boolean }) {
+function Gallery({ docs, pending, value, onSelect, lang, live, onUpload, ownActive }: { docs: SampleDoc[]; pending: number; value: string; onSelect: (id: string) => void; lang: Lang; live: boolean; onUpload: () => void; ownActive: boolean }) {
   const t = STR[lang]
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const stripRef = useRef<HTMLDivElement>(null)
@@ -421,6 +421,10 @@ function Gallery({ docs, value, onSelect, lang, live, onUpload, ownActive }: { d
             </button>
           )
         })}
+        {/* the specimens of a lazy file (permit: NPWP, deed) hold their place until it arrives: no row jump */}
+        {Array.from({ length: pending }, (_, i) => (
+          <span key={`p${i}`} className="dk-cb-thumb is-skel" aria-hidden="true" />
+        ))}
         {live ? (
           <button type="button" className={`dk-cb-thumb is-upload${ownActive ? ' is-on' : ''}`} onClick={onUpload} aria-pressed={ownActive}>
             <span className="dk-cb-mini is-upload" aria-hidden="true">

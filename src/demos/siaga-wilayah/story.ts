@@ -38,6 +38,7 @@ export default defineStory({
   duration: 85,
   role: 'bpbd',
   clock: '07:00',
+  ecosystems: ['usaha-pintar', 'pasar-daerah'],
   speakers: {
     narr: { name: { id: 'Pemandu', en: 'Guide' }, kind: 'narrator' },
     officer: { name: { id: 'Petugas pusdalops BPBD', en: 'BPBD operations officer' }, kind: 'officer' },
