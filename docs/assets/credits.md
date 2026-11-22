@@ -10,7 +10,10 @@ stempel, tanpa plat nomor atau teks yang terbaca, tampilan sesuai region. Catata
 dua foto memuat sosok manusia kecil yang tidak bisa dikenali — `sw-air-rumah-bandung` (bingkai foto berisi potret
 seseorang di atas lemari, ±10 px tinggi pada varian 960) dan `sp-pasar-lapak` (satu orang buram berbaju putih di lorong
 jauh, tanpa wajah terlihat). Keduanya bukan orang nyata yang bisa dikenali; dibangkitkan ulang tanpa sosok/bingkai
-saat kuota Canva kembali.
+bila kuota Canva memungkinkan.
+
+Resep yang terbukti (23 Nov 2026): brief `create-design` harus tegas meminta satu foto penuh tanpa kolase, judul,
+ikon, panel warna, atau teks; brief pendek "single full-bleed photo, no text" dua kali menghasilkan kolase/judul.
 
 **Lisensi / pertanyaan pemilik:** gambar dibangkitkan di akun Canva milik pemilik proyek (konektor claude.ai Canva).
 Pemilik perlu memastikan paket Canva-nya mengizinkan penggunaan komersial gambar hasil AI (Canva AI / Magic Media
@@ -245,12 +248,12 @@ Membuat ulang: buka media id di Canva, `create-design` (referensi = media id, "s
 - Prompt: "Realistic product photo: a small portable gasoline water pump with a plain unbranded metal frame and a coiled suction hose, standing on a concrete floor in a simple Indonesian shop, daylight. No people, no faces, no text, no logos, no signs, no brand names, no stickers"
 
 ### kl-terpal
-- Status: fallback SVG (belum dibangkitkan: kuota Canva generate-image masuk quota_cooldown setelah 23 gambar P1 pada 21 Nov 2026; prompt di bawah siap dipakai)
+- Status: dipakai
 - Grup/region: katalog-lokal / netral
 - Label: Ilustrasi AI (chip "Ilustrasi AI · SIMULASI" + watermark SIMULASI diagonal di piksel)
-- Sumber: —
-- Canva media id: —
-- Tanggal: 2026-11-21
+- Sumber: Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600
+- Canva media id: MAHbrtr3S_g
+- Tanggal: 2026-11-23
 - Prompt: "Realistic product photo: several rolls of plain blue plastic tarpaulin stacked on a concrete floor in a small Indonesian hardware shop, daylight. No people, no faces, no text, no logos, no signs, no readable labels"
 
 ### sp-pasar-cabai
@@ -272,12 +275,12 @@ Membuat ulang: buka media id di Canva, `create-design` (referensi = media id, "s
 - Prompt: "Realistic photo of an empty traditional Indonesian wet market aisle in the early morning: wooden and tiled stalls piled with fresh vegetables (cabbage, tomatoes, long beans, chilies), plastic baskets, tarpaulin roof, hanging bulbs, wet concrete floor, seen from behind the stalls with no shoppers. No people, no faces, no text, no logos, no signs, no price tags"
 
 ### sp-pasar-beras
-- Status: fallback SVG (belum dibangkitkan: kuota Canva generate-image masuk quota_cooldown setelah 23 gambar P1 pada 21 Nov 2026; prompt di bawah siap dipakai)
+- Status: dipakai
 - Grup/region: sinyal-pasar / netral
 - Label: Ilustrasi AI (chip "Ilustrasi AI · SIMULASI" + watermark SIMULASI diagonal di piksel)
-- Sumber: —
-- Canva media id: —
-- Tanggal: 2026-11-21
+- Sumber: Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600
+- Canva media id: MAHbru4Pxhs
+- Tanggal: 2026-11-23
 - Prompt: "Realistic photo: open plain woven sacks of white rice at a traditional Indonesian market stall, a metal measuring scoop and a tin cup, wooden stall, morning light. No people, no faces, no text, no logos, no signs, no price tags, no printed markings on the sacks"
 
 ### ru-tempat-usaha
@@ -299,12 +302,12 @@ Membuat ulang: buka media id di Canva, `create-design` (referensi = media id, "s
 - Prompt: "Realistic close-up photo of a home tempeh-making business in Indonesia: hands only (no face) arranging soybean tempeh wrapped in banana leaves on bamboo trays, a wooden table, steam, simple kitchen, natural light. No faces, no text, no logos, no signs"
 
 ### km-gudang
-- Status: fallback SVG (belum dibangkitkan: kuota Canva generate-image masuk quota_cooldown setelah 23 gambar P1 pada 21 Nov 2026; prompt di bawah siap dipakai)
+- Status: dipakai
 - Grup/region: kenal-mitra / netral
 - Label: Ilustrasi AI (chip "Ilustrasi AI · SIMULASI" + watermark SIMULASI diagonal di piksel)
-- Sumber: —
-- Canva media id: —
-- Tanggal: 2026-11-21
+- Sumber: Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600
+- Canva media id: MAHbrik7ZvE
+- Tanggal: 2026-11-23
 - Prompt: "Realistic photo: a small storeroom of an Indonesian home business with neat stacks of plain brown cardboard boxes on wooden pallets, concrete floor, one window, daylight. No people, no faces, no text, no logos, no signs, no shipping labels"
 
 ### pm-ulasan-pesanan
@@ -326,19 +329,19 @@ Membuat ulang: buka media id di Canva, `create-design` (referensi = media id, "s
 - Prompt: "Realistic customer complaint photo taken with a phone: a plain brown cardboard delivery box that arrived dented and torn at one corner, with the plain kraft product pouch inside slightly crushed, on a tiled floor at home. Plain packaging with no printing. No people, no faces, no text, no logos, no signs, no shipping labels"
 
 ### pm-ulasan-produk
-- Status: fallback SVG (belum dibangkitkan: kuota Canva generate-image masuk quota_cooldown setelah 23 gambar P1 pada 21 Nov 2026; prompt di bawah siap dipakai)
+- Status: dipakai
 - Grup/region: pantau-merek / netral
 - Label: Ilustrasi AI (chip "Ilustrasi AI · SIMULASI" + watermark SIMULASI diagonal di piksel)
-- Sumber: —
-- Canva media id: —
-- Tanggal: 2026-11-21
+- Sumber: Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600
+- Canva media id: MAHbrmKJxyc
+- Tanggal: 2026-11-23
 - Prompt: "Realistic customer review photo taken with a phone: a hand holding a plain kraft paper snack pouch with no label near a window, soft daylight, blurred home interior. No faces, no text, no logos, no signs, no readable labels"
 
 ### ie-panen-padi
-- Status: fallback SVG (belum dibangkitkan: kuota Canva generate-image masuk quota_cooldown setelah 23 gambar P1 pada 21 Nov 2026; prompt di bawah siap dipakai)
+- Status: dipakai
 - Grup/region: indeks-ekonomi / netral
 - Label: Ilustrasi AI (chip "Ilustrasi AI · SIMULASI" + watermark SIMULASI diagonal di piksel)
-- Sumber: —
-- Canva media id: —
-- Tanggal: 2026-11-21
+- Sumber: Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600
+- Canva media id: MAHbr_XMgZg
+- Tanggal: 2026-11-23
 - Prompt: "Realistic landscape photo: golden ripe rice paddies ready for harvest in Java, Indonesia, coconut palms and distant hills, small irrigation channel, clear morning light. No people, no faces, no text, no logos, no signs, no readable license plates"

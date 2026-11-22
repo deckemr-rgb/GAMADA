@@ -135,10 +135,10 @@ export const ASSETS = [
     ['Pompa air portabel tanpa merek dengan selang isap (ilustrasi AI)', 'An unbranded portable water pump with a suction hose (AI illustration)'],
     'Realistic product photo: a small portable gasoline water pump with a plain unbranded metal frame and a coiled suction hose, standing on a concrete floor in a simple Indonesian shop, daylight.',
     { tail: 'No people, no faces, no text, no logos, no signs, no brand names, no stickers' }),
-  A('kl-terpal', 'katalog-lokal', undefined, R43, W2, 2, null,
+  A('kl-terpal', 'katalog-lokal', undefined, R43, W2, 2, 'MAHbrtr3S_g',
     ['Gulungan terpal biru di toko (ilustrasi AI)', 'Rolls of blue tarpaulin in a shop (AI illustration)'],
     'Realistic product photo: several rolls of plain blue plastic tarpaulin stacked on a concrete floor in a small Indonesian hardware shop, daylight.',
-    { tail: PLAIN_TAIL }),
+    { date: '2026-11-23', tail: PLAIN_TAIL }),
   A('sp-pasar-cabai', 'sinyal-pasar', undefined, R43, W2, 1, 'MAHbhkRXFto',
     ['Tumpukan cabai merah di tampah bambu lapak pasar (ilustrasi AI)', 'A heap of red chilies on bamboo trays at a market stall (AI illustration)'],
     'Realistic close-up photo: a heap of fresh red chili peppers on a traditional Indonesian market stall, woven bamboo trays, some green chilies and shallots beside, morning light.',
@@ -147,10 +147,10 @@ export const ASSETS = [
     ['Lorong pasar tradisional pagi hari dengan lapak sayur (ilustrasi AI)', 'A traditional market aisle in the morning with vegetable stalls (AI illustration)'],
     'Realistic photo of an empty traditional Indonesian wet market aisle in the early morning: wooden and tiled stalls piled with fresh vegetables (cabbage, tomatoes, long beans, chilies), plastic baskets, tarpaulin roof, hanging bulbs, wet concrete floor, seen from behind the stalls with no shoppers.',
     { tail: 'No people, no faces, no text, no logos, no signs, no price tags' }),
-  A('sp-pasar-beras', 'sinyal-pasar', undefined, R43, W2, 2, null,
+  A('sp-pasar-beras', 'sinyal-pasar', undefined, R43, W2, 2, 'MAHbru4Pxhs',
     ['Karung beras polos dan takaran di lapak pasar (ilustrasi AI)', 'Plain rice sacks and a measuring scoop at a market stall (AI illustration)'],
     'Realistic photo: open plain woven sacks of white rice at a traditional Indonesian market stall, a metal measuring scoop and a tin cup, wooden stall, morning light.',
-    { tail: 'No people, no faces, no text, no logos, no signs, no price tags, no printed markings on the sacks' }),
+    { date: '2026-11-23', tail: 'No people, no faces, no text, no logos, no signs, no price tags, no printed markings on the sacks' }),
   A('ru-tempat-usaha', 'rapor-usaha', undefined, R43, W2, 1, 'MAHbhgCXGkI',
     ['Bagian depan toko kecil dengan rolling door setengah terbuka, tanpa papan nama (ilustrasi AI)', 'The front of a small shop with a half-open rolling door, no signboard (AI illustration)'],
     'Realistic smartphone photo of the front of a small one-room shop in an Indonesian town with its metal rolling door half open, painted plaster wall, a small tiled terrace and a potted plant, a motorbike parking area with no motorbikes, daylight. No signboard.'),
@@ -158,25 +158,25 @@ export const ASSETS = [
     ['Usaha tempe rumahan: tangan menata tempe berbungkus daun pisang di tampah (ilustrasi AI)', 'Home tempeh business: hands arranging leaf-wrapped tempeh on a bamboo tray (AI illustration)'],
     'Realistic close-up photo of a home tempeh-making business in Indonesia: hands only (no face) arranging soybean tempeh wrapped in banana leaves on bamboo trays, a wooden table, steam, simple kitchen, natural light.',
     { tail: 'No faces, no text, no logos, no signs' }),
-  A('km-gudang', 'kenal-mitra', undefined, R43, W2, 2, null,
+  A('km-gudang', 'kenal-mitra', undefined, R43, W2, 2, 'MAHbrik7ZvE',
     ['Gudang kecil berisi tumpukan kardus polos (ilustrasi AI)', 'A small storeroom with stacks of plain cardboard boxes (AI illustration)'],
     'Realistic photo: a small storeroom of an Indonesian home business with neat stacks of plain brown cardboard boxes on wooden pallets, concrete floor, one window, daylight.',
-    { tail: 'No people, no faces, no text, no logos, no signs, no shipping labels' }),
+    { date: '2026-11-23', tail: 'No people, no faces, no text, no logos, no signs, no shipping labels' }),
   A('pm-ulasan-pesanan', 'pantau-merek', undefined, R43, W2, 1, 'MAHbhvib-r0',
     ['Foto ulasan pelanggan: nasi ayam goreng dan sambal dalam kotak kertas polos (ilustrasi AI)', 'Customer review photo: fried chicken rice and sambal in a plain paper box (AI illustration)'],
     'Realistic customer review photo taken with a phone: an Indonesian rice meal delivered in a plain brown paper food box, opened on a wooden table, with rice, fried chicken, sambal and vegetables, a plain paper bag beside it, home lighting. Plain packaging with no printing.',
-    { tail: 'No people, no faces, no text, no logos, no signs, no stickers' }),
+    { statusNote: 'tidak dipakai (cadangan untuk toko makanan; Pantau Merek kini memakai pm-ulasan-kemasan-rusak dan pm-ulasan-produk)', tail: 'No people, no faces, no text, no logos, no signs, no stickers' }),
   A('pm-ulasan-kemasan-rusak', 'pantau-merek', undefined, R43, W2, 1, 'MAHbhgS60Bk',
     ['Foto keluhan pelanggan: kardus kiriman penyok dan robek di satu sudut (ilustrasi AI)', 'Customer complaint photo: a delivery box dented and torn at one corner (AI illustration)'],
     'Realistic customer complaint photo taken with a phone: a plain brown cardboard delivery box that arrived dented and torn at one corner, with the plain kraft product pouch inside slightly crushed, on a tiled floor at home. Plain packaging with no printing.',
     { tail: 'No people, no faces, no text, no logos, no signs, no shipping labels' }),
-  A('pm-ulasan-produk', 'pantau-merek', undefined, R43, W2, 2, null,
+  A('pm-ulasan-produk', 'pantau-merek', undefined, R43, W2, 2, 'MAHbrmKJxyc',
     ['Foto ulasan: kemasan produk polos dipegang tangan di dekat jendela (ilustrasi AI)', 'Review photo: a plain product pouch held in a hand near a window (AI illustration)'],
     'Realistic customer review photo taken with a phone: a hand holding a plain kraft paper snack pouch with no label near a window, soft daylight, blurred home interior.',
-    { tail: 'No faces, no text, no logos, no signs, no readable labels' }),
-  A('ie-panen-padi', 'indeks-ekonomi', undefined, R169, W3, 2, null,
+    { date: '2026-11-23', tail: 'No faces, no text, no logos, no signs, no readable labels' }),
+  A('ie-panen-padi', 'indeks-ekonomi', undefined, R169, W3, 2, 'MAHbr_XMgZg',
     ['Sawah menguning siap panen (ilustrasi AI)', 'Golden rice fields ready for harvest (AI illustration)'],
-    'Realistic landscape photo: golden ripe rice paddies ready for harvest in Java, Indonesia, coconut palms and distant hills, small irrigation channel, clear morning light.'),
+    'Realistic landscape photo: golden ripe rice paddies ready for harvest in Java, Indonesia, coconut palms and distant hills, small irrigation channel, clear morning light.', { date: '2026-11-23' }),
 ]
 
 const LABEL_CHIP = { 'ilustrasi-ai': 'Ilustrasi AI · SIMULASI', ilustrasi: 'Ilustrasi · SIMULASI', 'foto-stok': 'Foto stok · SIMULASI' }
@@ -268,8 +268,8 @@ export const MEDIA_BY_ID: ReadonlyMap<string, MediaAsset> = new Map(MEDIA.map((a
   const rows = ASSETS.map((a) => {
     const prod = a.media && a.status !== 'svg' && sizes(a)
     const why = a.note ?? (a.media ? 'file belum dibangun' : 'belum dibangkitkan: kuota Canva generate-image masuk quota_cooldown setelah 23 gambar P1 pada 21 Nov 2026; prompt di bawah siap dipakai')
-    const status = prod ? 'dipakai' : `fallback SVG (${why})`
-    return `### ${a.id}\n- Status: ${status}\n- Grup/region: ${a.group}${a.region ? ` / ${a.region}` : ' / netral'}\n- Label: ${LABEL_LONG[a.label]} (chip "${LABEL_CHIP[a.label]}" + watermark SIMULASI diagonal di piksel)\n- Sumber: ${a.media ? `Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600` : '—'}\n- Canva media id: ${a.media ?? '—'}${a.rejected?.length ? `\n- Ditolak (media id): ${a.rejected.join(', ')}` : ''}\n- Tanggal: ${date}\n- Prompt: "${a.prompt}"\n`
+    const status = a.statusNote ?? (prod ? 'dipakai' : `fallback SVG (${why})`)
+    return `### ${a.id}\n- Status: ${status}\n- Grup/region: ${a.group}${a.region ? ` / ${a.region}` : ' / netral'}\n- Label: ${LABEL_LONG[a.label]} (chip "${LABEL_CHIP[a.label]}" + watermark SIMULASI diagonal di piksel)\n- Sumber: ${a.media ? `Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600` : '—'}\n- Canva media id: ${a.media ?? '—'}${a.rejected?.length ? `\n- Ditolak (media id): ${a.rejected.join(', ')}` : ''}\n- Tanggal: ${a.date ?? date}\n- Prompt: "${a.prompt}"\n`
   })
   mkdirSync(join(ROOT, 'docs', 'assets'), { recursive: true })
   writeFileSync(
@@ -281,8 +281,15 @@ Dibangkitkan oleh \`tools/media.mjs\` (lajur C). Semua foto di \`public/media/\`
 "SIMULASI" diagonal (opasitas ±0,22) dan chip label di sudut kanan bawah yang ditanam di piksel; SimPhoto juga
 menampilkan chip "SIMULASI" + label di atas gambar. Metadata (EXIF/XMP) dibuang.
 
-Aturan isi yang diperiksa visual per foto: tanpa wajah, tanpa logo/merek, tanpa lambang daerah atau stempel, tanpa
-plat nomor atau teks yang terbaca, tampilan sesuai region.
+Aturan isi yang diperiksa visual per foto: tanpa wajah yang bisa dikenali, tanpa logo/merek, tanpa lambang daerah atau
+stempel, tanpa plat nomor atau teks yang terbaca, tampilan sesuai region. Catatan pemeriksaan ulang (Tahap 13 bagian 3):
+dua foto memuat sosok manusia kecil yang tidak bisa dikenali — \`sw-air-rumah-bandung\` (bingkai foto berisi potret
+seseorang di atas lemari, ±10 px tinggi pada varian 960) dan \`sp-pasar-lapak\` (satu orang buram berbaju putih di lorong
+jauh, tanpa wajah terlihat). Keduanya bukan orang nyata yang bisa dikenali; dibangkitkan ulang tanpa sosok/bingkai
+bila kuota Canva memungkinkan.
+
+Resep yang terbukti (23 Nov 2026): brief \`create-design\` harus tegas meminta satu foto penuh tanpa kolase, judul,
+ikon, panel warna, atau teks; brief pendek "single full-bleed photo, no text" dua kali menghasilkan kolase/judul.
 
 **Lisensi / pertanyaan pemilik:** gambar dibangkitkan di akun Canva milik pemilik proyek (konektor claude.ai Canva).
 Pemilik perlu memastikan paket Canva-nya mengizinkan penggunaan komersial gambar hasil AI (Canva AI / Magic Media
