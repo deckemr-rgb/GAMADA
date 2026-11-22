@@ -165,3 +165,102 @@ test.describe('phone 375', () => {
     expect(errors.filter(notNoise)).toEqual([])
   })
 })
+
+/** the centre of a dock control hits that control (not a dialog scrim / drawer above it) */
+const hitsOwn = (page: import('@playwright/test').Page, sel: string) =>
+  page.evaluate((s) => {
+    const el = document.querySelector<HTMLElement>(s)
+    if (!el) return 'missing'
+    const r = el.getBoundingClientRect()
+    if (r.bottom > window.innerHeight || r.top < 0) return 'off-screen'
+    const host = el.closest('.dk-story-host') as HTMLElement | null
+    if (host?.inert) return 'inert'
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    return hit && el.contains(hit) ? 'ok' : `covered by ${hit?.className || hit?.nodeName}`
+  }, sel)
+
+for (const vp of [
+  { name: '1440', use: { viewport: { width: 1440, height: 900 } } },
+  { name: '375', use: { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } },
+]) {
+  test.describe(`dock over the story's own drawer (${vp.name})`, () => {
+    test.use(vp.use)
+    test(`Sapa Warga ?cerita=1: while the ticket drawer is open the dock's controls stay usable; Ambil alih restores (${vp.name})`, async ({ page, errors }) => {
+      await openDemo(page, 'sapa-warga')
+      await closeGuide(page)
+      await page.goto(page.url() + '&cerita=1')
+      await expect.poll(async () => (await probe(page))?.phase, { timeout: 30_000 }).toBe('playing')
+      await page.evaluate(() => (window as unknown as { __gamadaStory: { runner: { setRate(n: number): void } } }).__gamadaStory.runner.setRate(3))
+      // the story opens the ticket drawer: the dock is above it, not inert, and every control in view hits itself
+      await expect(page.locator('.dk-drawer')).toBeVisible({ timeout: 90_000 })
+      for (const c of ['toggle', 'takeover', 'close']) expect(await hitsOwn(page, `[data-story="${c}"]`), c).toBe('ok')
+      // the chain toasts the story raises never sit on the dock
+      const overlap = await page.evaluate(() => {
+        const d = document.querySelector('.dk-story')!.getBoundingClientRect()
+        return [...document.querySelectorAll('.dk-toast')].some((t) => {
+          const r = t.getBoundingClientRect()
+          return r.width > 0 && t.checkVisibility({ visibilityProperty: true }) && r.left < d.right && r.right > d.left && r.top < d.bottom && r.bottom > d.top
+        })
+      })
+      expect(overlap).toBe(false)
+      // a real pointer on Ambil alih takes over (no pause, no closed drawer first) and the visitor's world is back
+      // exactly as the kit snapshotted it (the reload let the visitor's own clock run, so no earlier signature)
+      await page.locator('[data-story="takeover"]').click()
+      await expect(page.locator('.dk-story')).toHaveCount(0, { timeout: 20_000 })
+      await expect
+        .poll(() => page.evaluate(() => {
+          const w = window as unknown as { __gamada: { world: { get(): { meta: { seq: unknown } }; scope(): string } }; __gamadaStory: { snapSig: string | null } }
+          return w.__gamada.world.scope() === 'default' && JSON.stringify(w.__gamada.world.get().meta.seq) === w.__gamadaStory.snapSig
+        }), { timeout: 20_000 })
+        .toBe(true)
+      expect(errors.filter(notNoise)).toEqual([])
+    })
+  })
+}
+
+test('Pajak Beres ?cerita=1 with no visitor interaction: the ecosystem chains are ready, 0 fallbacks, restored to the snapshot', async ({ page, errors }) => {
+  // no __gamada.ensure here: the runner itself attaches the story's ecosystems before its snapshot
+  await page.addInitScript(() => {
+    try {
+      sessionStorage.setItem('gamada:pb:autoplay', '1')
+    } catch {
+      /* ignore */
+    }
+  })
+  await page.goto('/demo/pajak-beres?off=preloader&e2e=1&cerita=1')
+  await expect.poll(async () => (await probe(page))?.phase, { timeout: 30_000 }).toBe('playing')
+  await page.evaluate(() => (window as unknown as { __gamadaStory: { runner: { setRate(n: number): void } } }).__gamadaStory.runner.setRate(3))
+  await expect.poll(async () => (await probe(page))?.phase, { timeout: 170_000, intervals: [500] }).toBe('done')
+  const p = (await probe(page))!
+  expect(p.log.filter((l) => l.startsWith('fallback:'))).toEqual([])
+  expect(p.fallbacks).toBe(0)
+  // the restored world is the one the kit snapshotted (meta.seq equal: nothing of the story's ecosystems left over)
+  const snapSig = await page.evaluate(() => (window as unknown as { __gamadaStory: { snapSig: string | null } }).__gamadaStory.snapSig)
+  expect(snapSig).not.toBeNull()
+  expect(await page.evaluate(() => JSON.stringify((window as unknown as { __gamada: { world: { get(): { meta: { seq: unknown } } } } }).__gamada.world.get().meta.seq))).toBe(snapSig)
+  expect(errors.filter(notNoise)).toEqual([])
+})
+
+test.describe('phone 375 · controls in view', () => {
+  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
+  test('Siaga Wilayah: Jeda and Ambil alih stay inside the dock and hit-testable through the story', async ({ page, errors }) => {
+    await openDemo(page, 'siaga-wilayah')
+    await closeGuide(page)
+    await play(page)
+    await page.evaluate(() => (window as unknown as { __gamadaStory: { runner: { setRate(n: number): void } } }).__gamadaStory.runner.setRate(3))
+    const bad: string[] = []
+    for (let i = 0; i < 24; i++) {
+      const p = await probe(page)
+      if (!p || p.phase !== 'playing') break
+      for (const c of ['toggle', 'takeover']) {
+        const r = await hitsOwn(page, `[data-story="${c}"]`)
+        if (r !== 'ok' && r !== 'missing') bad.push(`step ${p.step} ${c}: ${r}`)
+      }
+      await page.waitForTimeout(700)
+    }
+    expect(bad).toEqual([])
+    await page.locator('[data-story="takeover"]').click()
+    await expect(page.locator('.dk-story')).toHaveCount(0, { timeout: 20_000 })
+    expect(errors.filter(notNoise)).toEqual([])
+  })
+})

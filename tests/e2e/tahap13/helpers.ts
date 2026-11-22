@@ -55,3 +55,24 @@ export async function expectRestored(page: Page, sig: string): Promise<void> {
   await expect(page.locator('.dk-story')).toHaveCount(0, { timeout: 20_000 })
   await expect.poll(() => worldSig(page), { timeout: 20_000 }).toBe(sig)
 }
+
+/**
+ * The player is gone and the visitor's world is back, for a run whose "before" signature was taken WITHOUT the
+ * story's ecosystems attached (a fresh page: ?cerita=1 after a reload). Starting a story attaches its ecosystems
+ * (script.ecosystems + the product's own) to the visitor's world before the snapshot, exactly like opening such a
+ * product does; so the world must equal the kit's snapshot exactly, every counter the visitor had must be unchanged,
+ * and the only extra counters are the ones that attaching seeded.
+ */
+export async function expectRestoredToSnapshot(page: Page, sig: string): Promise<void> {
+  await expect(page.locator('.dk-story')).toHaveCount(0, { timeout: 20_000 })
+  const before = JSON.parse(sig) as { scope: string; status: string; seq: Record<string, number>; complaints: number; tickets: number; clusters: number; events: number }
+  await expect
+    .poll(async () => {
+      const now = JSON.parse(await worldSig(page)) as typeof before
+      const snap = await page.evaluate(() => (window as unknown as { __gamadaStory: { snapSig: string | null } }).__gamadaStory.snapSig)
+      const seqNow = await page.evaluate(() => JSON.stringify((window as unknown as { __gamada: { world: { get(): { meta: { seq: unknown } } } } }).__gamada.world.get().meta.seq))
+      const changed = Object.keys(before.seq).filter((k) => now.seq[k] !== before.seq[k])
+      return JSON.stringify({ snapshot: seqNow === snap, changed, scope: now.scope, status: now.status, complaints: now.complaints, tickets: now.tickets, clusters: now.clusters, events: now.events })
+    }, { timeout: 20_000 })
+    .toBe(JSON.stringify({ snapshot: true, changed: [], scope: before.scope, status: before.status, complaints: before.complaints, tickets: before.tickets, clusters: before.clusters, events: before.events }))
+}

@@ -106,6 +106,9 @@ test('Awas Belanja · market medians with five dated sources; the HPS document r
   await expect(first).toContainText('2026')
 
   // the HPS document: read → every unit price + total boxed, the side note matches the header HPS
+  // (the header counts up to the package HPS: read it once it has landed on the world's value, not mid-tween)
+  const hps = await W<number>(page, `Object.values(s.procurements.byId).find((p) => p.key === 'pompa-darurat').hps`)
+  await expect.poll(async () => (await page.locator('[data-ab="head-hps"]').innerText()).replace(/\D/g, ''), { timeout: 10_000 }).toBe(String(hps))
   const head = await page.locator('[data-ab="head-hps"]').innerText()
   await page.locator('[data-ab="hps-doc"]').click()
   await expect(page.locator('[data-ab="hps-doc-view"] .dk-doc-page svg').first()).toContainText('SPESIMEN')

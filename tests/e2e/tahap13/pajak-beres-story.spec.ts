@@ -7,7 +7,7 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from '../fixtures'
 import { closeGuide, notNoise, openDemo } from '../tahap2/helpers'
-import { play, probe, setRate, worldSig, expectRestored } from './helpers'
+import { play, probe, setRate, worldSig, expectRestored, expectRestoredToSnapshot } from './helpers'
 
 test.describe.configure({ timeout: 240_000 })
 
@@ -107,7 +107,7 @@ test(`${SLUG} story · ?cerita=1 starts it (Bandung, ID); Ambil alih midway rest
   await noAutoplay(page)
   await openDemo(page, SLUG, { extra: 'region=bandung' })
   await closeGuide(page)
-  // no attach() here: the reload below starts a fresh page, so modules attached in this one would not be there
+  // no attach() here: the story attaches its ecosystems itself before its snapshot (the reload is a fresh page)
   const sig = await worldSig(page)
   await page.goto(page.url() + '&cerita=1')
   await expect(page.locator('.dk-story')).toBeVisible({ timeout: 30_000 })
@@ -116,7 +116,7 @@ test(`${SLUG} story · ?cerita=1 starts it (Bandung, ID); Ambil alih midway rest
   await expect.poll(async () => (await probe(page))?.step ?? 0, { timeout: 60_000 }).toBeGreaterThanOrEqual(8)
   expect((await probe(page))!.fallbacks).toBe(0)
   await page.locator('[data-story="takeover"]').click()
-  await expectRestored(page, sig)
+  await expectRestoredToSnapshot(page, sig)
   expect(await page.evaluate(() => new URL(location.href).searchParams.get('cerita'))).toBeNull()
   expect(await page.evaluate(() => new URL(location.href).searchParams.get('region'))).toBe('bandung')
   expect(errors.filter(notNoise)).toEqual([])

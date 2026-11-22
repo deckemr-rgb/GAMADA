@@ -31,7 +31,7 @@ for (const c of CASES) {
       await setRate(page, 3)
       // the card shows this region's flood photo (or its SVG fallback) with the simulation chip
       await expect(page.locator('.dk-story-media .dk-simphoto')).toBeVisible({ timeout: 30_000 })
-      await expect(page.locator('.dk-story-media')).toContainText('SIMULASI')
+      await expect(page.locator('.dk-story-media')).toContainText(c.lang === 'en' ? 'SIMULATION' : 'SIMULASI')
       await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.dk-story-media img')].map((i) => (i as HTMLImageElement).currentSrc || (i as HTMLImageElement).src).join(' ')), { timeout: 30_000 }).toContain(`-${c.region}-`)
       const t0 = Date.now()
       await expect.poll(async () => (await probe(page))?.phase, { timeout: 2 * DURATION_S * 1000, intervals: [500] }).toBe('done')
