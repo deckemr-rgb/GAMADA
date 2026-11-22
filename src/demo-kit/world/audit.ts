@@ -170,7 +170,7 @@ export function describe(e: AnyWorldEvent, s: WorldState): { summary: Bi; refs: 
       return { summary: { id: `Berkas ${e.payload.documentId} diverifikasi: ${docStatus(e.payload.status).id}`, en: `Document ${e.payload.documentId} verified: ${docStatus(e.payload.status).en}` }, refs: [ref('documents', e.payload.documentId), ref('verifications', `VF-${e.id}`)] }
     case 'stock.forecastChanged':
       return {
-        summary: { id: `Prediksi permintaan ${e.payload.productIds.length} SKU ${pct((e.payload.factor - 1) * 100)}`, en: `Demand forecast for ${e.payload.productIds.length} SKUs ${pct((e.payload.factor - 1) * 100)}` },
+        summary: { id: `Prediksi permintaan ${e.payload.productIds.length} SKU ${e.payload.factors ? '≤ ' : ''}${pct((e.payload.factor - 1) * 100)}`, en: `Demand forecast for ${e.payload.productIds.length} SKUs ${e.payload.factors ? '≤ ' : ''}${pct((e.payload.factor - 1) * 100)}` },
         refs: [...e.payload.productIds.slice(0, 12).map((p) => ref('stock', p)), ...(e.payload.cause ? [e.payload.cause] : [])],
       }
     case 'po.sent': {

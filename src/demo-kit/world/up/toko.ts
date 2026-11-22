@@ -182,7 +182,8 @@ export function floodBanner(s: WorldState): { text: Bi; factor: number; pct: num
     const st = s.stock.byId[id]
     return !!st && st.factor > 1 && isFlood(s.products.byId[id]?.tags ?? [])
   })
-  const st = ids.length ? s.stock.byId[ids[0]!] : undefined
+  // the headline is the highest item factor (sandbags +340 %); tarps / pumps carry their own, lower factor
+  const st = ids.map((id) => s.stock.byId[id]!).sort((a, b) => b.factor - a.factor)[0]
   if (!st || !st.reason) return null
   return { text: st.reason, factor: st.factor, pct: Math.round((st.factor - 1) * 100), alertId: alert.id, productIds: ids }
 }
@@ -200,10 +201,16 @@ export interface PoSuggestion {
   items: { productId: string; name: string; unit: string; qty: number; cost: number; shortfall: number; daily: number; onHand: number; why: Bi }[]
   total: number
 }
-const why = (daily: number, lead: number, onHand: number, qty: number, unit: string): Bi => ({
-  id: `${Math.round(daily * 10) / 10}/hari × (${lead} + ${UP.safetyDays}) hari − stok ${onHand} = ${qty} ${unit}`,
-  en: `${Math.round(daily * 10) / 10}/day × (${lead} + ${UP.safetyDays}) days − stock ${onHand} = ${qty} ${unit}`,
-})
+/** the shortfall formula as it adds up, then the ordered quantity when it differs (rounded up to the pack) */
+const why = (daily: number, lead: number, onHand: number, short: number, qty: number, unit: string): Bi => {
+  const d = Math.round(daily * 10) / 10
+  const up = qty > short
+  const same = qty === short
+  return {
+    id: `${String(d).replace('.', ',')}/hari × (${lead} + ${UP.safetyDays}) hari − stok ${onHand} = ${short}${same ? '' : ` → ${up ? 'dibulatkan ke kemasan:' : 'pesan'} ${qty}`} ${unit}`,
+    en: `${d}/day × (${lead} + ${UP.safetyDays}) days − stock ${onHand} = ${short}${same ? '' : ` → ${up ? 'rounded up to the pack:' : 'order'} ${qty}`} ${unit}`,
+  }
+}
 /** draft POs per supplier with the shortfall formula on every line (+ low-stock suppliers without a draft) */
 const poSel = createParamSelector((s) => [s.purchaseOrders, s.stock, s.products, s.suppliers, s.meta.shopId], (_day: number, pos, stock, products, suppliers, shopId): PoSuggestion[] => {
   const st = { purchaseOrders: pos, stock, products, suppliers, meta: { shopId } } as unknown as WorldState
@@ -212,7 +219,7 @@ const poSel = createParamSelector((s) => [s.purchaseOrders, s.stock, s.products,
     const sl = stock.byId[productId]
     const daily = (sl?.baseDaily ?? 0) * (sl?.factor ?? 1)
     const shortfall = Math.max(0, Math.ceil(daily * (lead + UP.safetyDays) - (sl?.onHand ?? 0)))
-    return { productId, name: p.name, unit: p.unit, qty, cost: p.cost, shortfall, daily, onHand: sl?.onHand ?? 0, why: why(daily, lead, sl?.onHand ?? 0, qty, p.unit) }
+    return { productId, name: p.name, unit: p.unit, qty, cost: p.cost, shortfall, daily, onHand: sl?.onHand ?? 0, why: why(daily, lead, sl?.onHand ?? 0, shortfall, qty, p.unit) }
   }
   const out: PoSuggestion[] = []
   const covered = new Set<string>()

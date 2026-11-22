@@ -11,7 +11,10 @@ import { DAY_MIN, WORLD, hhmm, monthOf, picOf, ref, rows } from './util'
 
 export type { Reaction } from './reactions-core'
 
-const FLOOD_TAGS = ['sandbag', 'pump', 'tarp']
+/** flood demand per item type (the flood tags): sandbags surge most (WORLD.floodDemandFactor, the +340 % headline),
+ *  tarps and pumps less (persona: one flat factor on every item is not believable). Lazy, with the engine. */
+export const FLOOD_DEMAND_BY_TAG: Record<string, number> = { sandbag: WORLD.floodDemandFactor, tarp: 3.2, pump: 2.6 }
+
 
 /** fill {key} placeholders in both languages */
 const fillBi = (t: Bi, v: Record<string, string | number>): Bi => {
@@ -72,15 +75,17 @@ export const REACTIONS: Reaction[] = [
   }),
   react('flood→stock-forecast', 'flood.alert', (e, s) => {
     // (b) Toko Autopilot: sandbags, pumps and tarps surge (+340 %)
-    const ids = s.products.ids.filter((id) => {
-      const p = s.products.byId[id]
-      const st = s.stock.byId[id]
-      return p && st && p.tags.some((t) => FLOOD_TAGS.includes(t)) && st.factor < WORLD.floodDemandFactor
-    })
+    // per item type (the flood tags): sandbags ×4.4, tarps / pumps less; only SKUs not yet raised
+    const factors: Record<string, number> = {}
+    for (const id of s.products.ids) {
+      const f = Math.max(0, ...(s.products.byId[id]?.tags ?? []).map((t) => FLOOD_DEMAND_BY_TAG[t] ?? 0))
+      if (f && (s.stock.byId[id]?.factor ?? f) < f) factors[id] = f
+    }
+    const ids = Object.keys(factors)
     if (!ids.length) return []
     return [fu('stock.forecastChanged', {
-      productIds: ids, factor: WORLD.floodDemandFactor,
-      reason: { id: 'Permintaan diperkirakan naik 340% karena peringatan banjir', en: 'Demand expected to rise 340% because of the flood warning' },
+      productIds: ids, factor: Math.max(...Object.values(factors)), factors,
+      reason: { id: 'Peringatan banjir: permintaan karung pasir +340%, terpal +220%, pompa +160%', en: 'Flood warning: demand for sandbags +340%, tarps +220%, pumps +160%' },
       cause: ref('alerts', e.payload.id ?? ''),
     }, 'toko-autopilot')]
   }),

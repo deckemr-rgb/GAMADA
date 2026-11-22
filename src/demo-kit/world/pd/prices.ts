@@ -77,7 +77,7 @@ export function opView(s: WorldState, opId: string): OpView | null {
 }
 
 /** KPI strip "Data simulasi": commodities · markets · active anomalies · early warnings today · UMKM subscribers */
-export const pdKpi = createParamSelector((s) => [s.prices, s.priceWarnings, s.priceSubs, s.region, s.meta.facts.pd], (now: number, prices, warnings, subs, region, pd) => {
+export const pdKpi = createParamSelector((s) => [s.prices, s.priceWarnings, s.priceSubs, s.region, s.meta.facts.pd, s.meta.shopId], (now: number, prices, warnings, subs, region, pd, shopId) => {
   let anomalies = 0
   const markets = new Set<string>()
   for (const id of prices.ids) {
@@ -85,7 +85,9 @@ export const pdKpi = createParamSelector((s) => [s.prices, s.priceWarnings, s.pr
     markets.add(p.marketId)
     if (p.anomaly) anomalies++
   }
-  return { commodities: region.commodities.length, markets: markets.size, anomalies, warnings: rows(warnings).filter((w) => w.at >= today0(now) && w.at <= now).length, subscribers: (pd?.subscriberCount ?? 0) + subs.ids.length }
+  // the scenario shop's own subscription is seeded with the Usaha Pintar module: counted whether that module is
+  // loaded or not, so the count does not jump when a story (or a visit) loads it
+  return { commodities: region.commodities.length, markets: markets.size, anomalies, warnings: rows(warnings).filter((w) => w.at >= today0(now) && w.at <= now).length, subscribers: (pd?.subscriberCount ?? 0) + subs.ids.length + (rows(subs).some((x) => x.businessId === shopId) ? 0 : 1) }
 })
 
 export interface UmkmAlert { id: string; kind: 'peringatan' | 'anomali'; commodityId: string; marketId: string; pct: number; peakInDays: number | null; text: Bi; advice: Bi; at: number; warningId: string | null; alert: PriceAlert | null }

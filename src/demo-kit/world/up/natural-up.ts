@@ -16,7 +16,7 @@ import { CALL_CLIPS, PRAPESAN_CLIP, clipOf, leastRecent, shopOutlets } from './b
 import { callScore } from './call-score'
 import { drawCriteriaPure, flagsOfPure } from './criteria'
 import { SHOP_KBLI, EMERGENCY_TENDER } from './config'
-import { BRAND_TEXT, CATEGORY_TEXT, COMPETITOR_TEXT, CUSTOMER_ROLE, HANDLES, NATURAL_TENDER, fillBi, sentimentOf } from './texts'
+import { BRAND_TEXT, CATEGORY_TEXT, COMPETITOR_TEXT, CUSTOMER_ROLE, HANDLES, NATURAL_TENDER, fillBi, kotaTitle, sentimentOf } from './texts'
 
 const fu = <K extends EventType>(type: K, payload: FollowUp<K>['payload'], origin: ProductSlug): AnyFollowUp => ({ type, payload, source: 'clock', origin }) as AnyFollowUp
 const IND: Industry[] = ['toko-bangunan', 'multifinance', 'asuransi']
@@ -73,7 +73,7 @@ function naturalTender(s: WorldState, minute: number): FollowUp<'tender.created'
   const hps = items.reduce((a, i) => a + i.qty * i.hpsPrice, 0)
   const pupr = s.region.opd.find((o) => /pupr|pekerjaan umum/i.test(`${o.id} ${o.name}`))?.id ?? s.region.opd[0]?.id ?? 'opd'
   return {
-    key: NATURAL_TENDER.key, title: NATURAL_TENDER.t, opdId: pupr, kbli: SHOP_KBLI[0]!, value: hps, hps, kecamatanId: far.id, publishedAt: minute, deadlineAt: minute + 9 * DAY_MIN + 5 * 60,
+    key: NATURAL_TENDER.key, title: kotaTitle(NATURAL_TENDER.t, s.region.name.startsWith('Kota ')), opdId: pupr, kbli: SHOP_KBLI[0]!, value: hps, hps, kecamatanId: far.id, publishedAt: minute, deadlineAt: minute + 9 * DAY_MIN + 5 * 60,
     emergency: false, competitors: 7, method: hps < 200_000_000 ? 'pengadaan-langsung' : 'tender', requirements: [...EMERGENCY_TENDER.requirements], items, needId: null, procurementId: null,
   }
 }

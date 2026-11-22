@@ -1513,7 +1513,7 @@ export interface EventMap {
     id?: string; code?: string; outletId: string; items: SaleItem[]; payment: PayMethod
     discount?: number; payments?: { method: PayMethod; amount: number }[]; staffId?: string; cash?: { given: number; change: number }
   }
-  'stock.forecastChanged': { productIds: string[]; factor: number; reason: Bi; cause?: EntityRef | null }
+  'stock.forecastChanged': { productIds: string[]; factor: number; reason: Bi; cause?: EntityRef | null; /** per-product factor (flood: by item type); `factor` is then the highest */ factors?: Record<string, number> }
   'po.drafted': { id?: string; code?: string; businessId: string; supplierId: string; items: POItem[]; reason: Bi; cause?: EntityRef | null }
   'po.sent': { id?: string; code?: string; businessId: string; supplierId: string; items: POItem[] }
   'supplier.replied': { poId: string; supplierId?: string; message: Bi; eta?: Minutes | null; tpl?: number }

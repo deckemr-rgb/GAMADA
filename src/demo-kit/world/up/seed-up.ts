@@ -22,7 +22,7 @@ import { computeScore } from '../score'
 import { CALL_CLIPS, PRAPESAN_CLIP, kecName, leastRecent, shopOutlets } from './base'
 import { callScore, CRITERIA_KEYS, weakest } from './call-score'
 import { drawCriteria, flagsOf } from './criteria'
-import { BRAND_TEXT, CATEGORY_TEXT, COACH, COMPETITOR_TEXT, CUSTOMER_ROLE, HANDLES, ORG, RINA, SALES_CALL_CUSTOMER, SUPPLIER_REPLY, TENDER_TPL, fillBi, sentimentOf } from './texts'
+import { BRAND_TEXT, CATEGORY_TEXT, COACH, COMPETITOR_TEXT, CUSTOMER_ROLE, HANDLES, ORG, RINA, SALES_CALL_CUSTOMER, SUPPLIER_REPLY, TENDER_TPL, fillBi, kotaTitle, sentimentOf } from './texts'
 import { pphFinalMonth } from './tax-constants'
 import { omzetByMonthRaw } from './omzet'
 import { winScoreOf } from './win-score'
@@ -474,12 +474,14 @@ export function extendUsahaPintar(s0: WorldState, pack: RegionPack | null): Worl
   tdrafts.sort((a, b) => a.at - b.at)
   const tenders: Tender[] = []
   const bids: Bid[] = []
+  const kota = region.name.startsWith('Kota ')
+  const opdIds = new Set(region.opd.map((o) => o.id))
   for (const d of tdrafts) {
     const items = d.tpl.items?.map(([cat, nid_, nen, qty, unit]) => ({ name: { id: nid_, en: nen }, category: cat, qty: Math.round(qty * rt.float(0.7, 1.3)), unit, hpsPrice: roundTo(priceOfCat(cat) * rt.float(1.04, 1.12), 100) }))
     const hps = items ? items.reduce((a, it) => a + it.qty * it.hpsPrice, 0) : roundTo(d.tpl.base * rt.float(0.7, 1.4), 1_000_000)
     const open = d.status === 'dibuka'
     const t: Tender = {
-      id: nid('tenders'), code: code(), title: d.tpl.t, opdId: rt.pick(region.opd).id, kbli: d.tpl.kbli, value: hps, kecamatanId: rt.weighted(popW),
+      id: nid('tenders'), code: code(), title: kotaTitle(d.tpl.t, kota), opdId: ((drawn) => (opdIds.has(d.tpl.opd) ? d.tpl.opd : drawn))(rt.pick(region.opd).id), kbli: d.tpl.kbli, value: hps, kecamatanId: rt.weighted(popW),
       publishedAt: d.at, deadlineAt: open ? Math.max(d.at + rt.int(10, 21) * DAY_MIN, rt.int(2, 20) * DAY_MIN + 12 * 60) : d.at + rt.int(10, 21) * DAY_MIN, status: d.status, emergency: false,
       competitors: rt.int(3, 12), matches: {}, needId: null, method: hps < 200_000_000 ? 'pengadaan-langsung' : rt.chance(0.3) ? 'tender-cepat' : 'tender',
       requirements: [...EMERGENCY_TENDER.requirements], ...(items ? { items } : {}), hps, procurementId: null,

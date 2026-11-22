@@ -238,7 +238,7 @@ export const REDUCERS: ReducerMap = {
   /* ---------------------------------------------------------------- Toko Autopilot */
   'stock.forecastChanged': (s, e) => ({
     ...s,
-    stock: patchMany(s.stock, e.payload.productIds, (st) => ({ ...st, factor: e.payload.factor, reason: e.payload.reason, updatedAt: e.at })),
+    stock: patchMany(s.stock, e.payload.productIds, (st) => ({ ...st, factor: e.payload.factors?.[st.id] ?? e.payload.factor, reason: e.payload.reason, updatedAt: e.at })),
   }),
   'po.sent': (s, e) => {
     const p = e.payload

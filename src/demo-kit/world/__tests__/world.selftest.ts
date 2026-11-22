@@ -7,7 +7,7 @@ import { RegionPack } from '../../region/types'
 import { MINI_PACK } from '../__fixtures__/mini-pack'
 import { generateWorld } from '../seed'
 import { createEvent, processEvents } from '../engine'
-import { REACTIONS } from '../reactions'
+import { FLOOD_DEMAND_BY_TAG, REACTIONS } from '../reactions'
 import { REDUCERS } from '../reducers'
 import { CORE_REDUCERS } from '../reducers-core'
 import { CORE_REACTIONS } from '../reactions-core'
@@ -179,7 +179,9 @@ section('reactions')
   ok(pump && pump.name.id === 'Pengadaan Pompa Air Darurat' && !pump.flagged && pump.riskScore === null, 'pump procurement created, not flagged')
   ok(pump && pump.bidderIds.filter((b) => s.bidders.byId[b]?.ring === 'pompa').length >= 3, 'pump bidders include the affiliated ring')
   const floodSkus = rows(s.products).filter((p) => p.tags.some((t) => ['sandbag', 'pump', 'tarp'].includes(t)))
-  ok(floodSkus.length > 10 && floodSkus.every((p) => s.stock.byId[p.id]!.factor === WORLD.floodDemandFactor), `flood SKUs ×${WORLD.floodDemandFactor} (${floodSkus.length})`)
+  const tagFactor = (tags: string[]) => Math.max(...tags.filter((t) => t in FLOOD_DEMAND_BY_TAG).map((t) => FLOOD_DEMAND_BY_TAG[t]!))
+  ok(floodSkus.length > 10 && floodSkus.every((p) => s.stock.byId[p.id]!.factor === tagFactor(p.tags)), `flood SKUs × their item-type factor (${floodSkus.length})`)
+  ok(floodSkus.some((p) => p.tags.includes('sandbag') && s.stock.byId[p.id]!.factor === WORLD.floodDemandFactor) && new Set(floodSkus.map((p) => s.stock.byId[p.id]!.factor)).size > 1, `sandbags ×${WORLD.floodDemandFactor}, other flood goods differ`)
   const need = rows(s.catalogNeeds).find((n) => n.emergency)
   ok(need && need.kecamatanId === flood[0] && need.items.some((i) => i.category === 'karung-pasir') && need.items.some((i) => i.category === 'terpal'), 'katalog need: sandbags + tarps for the flooded kecamatan')
   ok(rows(s.programs).some((p) => p.kind === 'bansos-banjir' && p.open), 'bansos eligibility opened')

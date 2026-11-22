@@ -16,6 +16,9 @@ export function describeUpBoot(e: AnyWorldEvent, s: WorldState): { summary: Bi; 
     case 'call.created': {
       const a = s.agentsSales.byId[e.payload.agentId]?.name ?? ''
       const wa = e.payload.channel === 'wa'
+      // a pre-order chat caused by a sent PO says so (persona: the PO toast read as an unrelated chat)
+      const po = e.payload.refId ? s.purchaseOrders.byId[e.payload.refId] : undefined
+      if (po) return { summary: { id: `Pra-pesan pelanggan masuk lewat ${wa ? 'WA' : 'telepon'} untuk stok PO ${po.code}: ${e.payload.customer} (dilayani ${a})`, en: `A customer pre-order came in by ${wa ? 'WA' : 'phone'} for the PO ${po.code} stock: ${e.payload.customer} (handled by ${a})` }, refs: [ref('calls', e.payload.id ?? ''), ref('agentsSales', e.payload.agentId), ref('purchaseOrders', po.id)] }
       return { summary: { id: `${wa ? 'Chat WA' : 'Panggilan'} baru: ${a} · ${e.payload.customer}`, en: `New ${wa ? 'WA chat' : 'call'}: ${a} · ${e.payload.customer}` }, refs: [ref('calls', e.payload.id ?? ''), ref('agentsSales', e.payload.agentId), ...(e.payload.refId ? [ref('purchaseOrders', e.payload.refId)] : [])] }
     }
     case 'verification.requested': {

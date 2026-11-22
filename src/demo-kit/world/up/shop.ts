@@ -49,7 +49,8 @@ export const vendorProfile = createParamSelector((s) => [s.businesses, s.verific
   const b = businesses.byId[bizId]
   if (!b) return null
   const legal = b.legal ?? (b.name.startsWith('CV ') ? 'CV' : b.name.startsWith('PT ') ? 'PT' : b.name.startsWith('UD ') ? 'UD' : 'perorangan')
-  const d = digits(b.id, 17)
+  // specimen numbers differ per region (the same business id exists in every region's world)
+  const d = digits(region.id === 'bojonegoro' ? b.id : `${region.id}:${b.id}`, 17)
   const kyb = rows(verifications).filter((v) => v.subjectId === bizId && v.kind === 'kyb' && v.result === 'lolos').sort((a, c) => c.at - a.at)[0]
   const kodes = bizId === shopId ? SHOP_KBLI : b.kind === 'toko-bangunan' ? [SHOP_KBLI[0]!] : b.kind === 'warung-makan' || b.kind === 'kedai-kopi' ? ['56103'] : []
   const s = { region } as WorldState
@@ -58,7 +59,7 @@ export const vendorProfile = createParamSelector((s) => [s.businesses, s.verific
     kbli: kodes.map((code) => ({ code, label: KBLI_LABEL[code] ?? { id: code, en: code } })),
     npwp: `${d.slice(12, 16)} •••• •••• ${d.slice(4, 8)}`,
     akta: legal === 'CV' || legal === 'PT' ? { number: `${Number(d.slice(8, 10)) + 1}`, date: `${b.since}-0${1 + (Number(d[10]) % 9)}-1${d[11]}` } : null,
-    address: `Desa ${desaName(s, b.kecamatanId, b.desaId)}, Kec. ${kecName(s, b.kecamatanId)}`, kecamatanId: b.kecamatanId,
+    address: `${region.name.startsWith('Kota ') ? 'Kelurahan' : 'Desa'} ${desaName(s, b.kecamatanId, b.desaId)}, Kec. ${kecName(s, b.kecamatanId)}`, kecamatanId: b.kecamatanId,
     staffCount: bizId === shopId ? rows(staff).filter((x) => x.businessId === bizId).length || b.employees : b.employees,
     years: 2026 - b.since, since: b.since, verified: b.verified, taxTidy: b.taxTidy,
     kyb: kyb ? { verificationId: kyb.id, at: kyb.at, score: kyb.score } : null,

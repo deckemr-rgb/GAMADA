@@ -46,7 +46,7 @@ export const UP_CHAIN_REACTIONS: readonly UpReaction[] = [
       if (!lines.length) continue
       const first = s.products.byId[lines[0]!.productId]!
       const tpl = pickBy(PO_REASON, supplierId)
-      const v = { pct: pctTxt(e.payload.factor), item: first.name, days: lines[0]!.daysLeft }
+      const v = { pct: pctTxt(e.payload.factors?.[first.id] ?? e.payload.factor), item: first.name, days: lines[0]!.daysLeft }
       const reason = { id: fillBi(tpl, { ...v, cause: causeTxt.id }).id, en: fillBi(tpl, { ...v, cause: causeTxt.en }).en }
       out.push(fu('po.drafted', { businessId: shopId, supplierId, items: lines.map(({ productId, qty, cost }) => ({ productId, qty, cost })), reason, cause }, 'toko-autopilot'))
     }
@@ -68,7 +68,7 @@ export const UP_CHAIN_REACTIONS: readonly UpReaction[] = [
     const kecId = alert?.kecamatanIds[0] ?? s.region.floodKecamatanIds[0] ?? s.region.kecamatan[0]?.id ?? ''
     const desa = s.region.kecamatan.find((k) => k.id === kecId)?.desa[0]?.name ?? kecName(s, kecId)
     return [fu('call.created', {
-      agentId, industry: 'toko-bangunan', channel: 'wa', customer: `Pengurus musala Desa ${desa}`, transcript: PRAPESAN_CLIP, durationSec: 0, refId: po.id, topic: alert ? 'banjir' : null,
+      agentId, industry: 'toko-bangunan', channel: 'wa', customer: `Pengurus musala ${s.region.name.startsWith('Kota ') ? 'Kelurahan' : 'Desa'} ${desa}`, transcript: PRAPESAN_CLIP, durationSec: 0, refId: po.id, topic: alert ? 'banjir' : null,
     }, 'juara-jualan')]
   }),
   /* C18 supplier replied → the nota reaches Pajak Beres (once per PO) */

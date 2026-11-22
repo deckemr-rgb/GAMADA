@@ -5,7 +5,7 @@
  * (LOAN.cap: Baik 100 jt, Sangat baik 150 jt); flat rate per band;
  * installment = ceil to Rp 1.000 of (amount / tenor + amount × rate).
  */
-import type { Bi, Business, Consent, LoanApp, ScoreFactor, WorldState } from '../types'
+import type { Bi, BizKind, Business, Consent, LoanApp, ScoreFactor, WorldState } from '../types'
 import type { ProductSlug } from '../../../content/products'
 import { SCORE_WEIGHTS, computeScore, pendingReviews, scoreOf } from '../score'
 import { monthOf, rows } from '../util'
@@ -30,6 +30,11 @@ export function bandOf(score: number): number {
 
 const FACTORS: ScoreFactor[] = ['omzet', 'margin', 'pajak', 'supplier', 'kyb', 'pertumbuhan']
 const SOURCE: Record<ScoreFactor, ProductSlug> = { omzet: 'toko-autopilot', margin: 'pajak-beres', pajak: 'pajak-beres', supplier: 'toko-autopilot', kyb: 'kenal-mitra', pertumbuhan: 'toko-autopilot' }
+/** EN names of the business kinds (the ID label is the kind itself: "toko bangunan") */
+const KIND_EN: Partial<Record<BizKind, string>> = {
+  'toko-bangunan': 'building-supplies shop', kelontong: 'grocery store', 'warung-makan': 'food stall', 'kedai-kopi': 'coffee shop', konveksi: 'garment maker',
+  kerajinan: 'craft maker', tani: 'farm', bengkel: 'repair shop', katering: 'caterer', jasa: 'service business', percetakan: 'print shop', 'olahan-pangan': 'food processor',
+}
 const median = (a: number[]) => {
   const x = [...a].sort((p, q) => p - q)
   return x.length ? (x.length % 2 ? x[(x.length - 1) / 2]! : (x[x.length / 2 - 1]! + x[x.length / 2]!) / 2) : 0
@@ -106,7 +111,7 @@ export function raporOf(s: WorldState, bizId: string): Rapor | null {
   return {
     score: c.score, band: bandOf(c.score), deltaMonth: c.score - (row.history[row.history.length - 2] ?? c.score),
     history12: history.slice(-12).map((v, i, a) => ({ month: monthOf(s.day, i - (a.length - 1)), score: v })), peerScore,
-    peerLabel: { id: `Median ${b.kind.replace('-', ' ')} ${s.region.shortName} (simulasi)`, en: `${s.region.shortName} ${b.kind.replace('-', ' ')} median (simulated)` },
+    peerLabel: { id: `Median ${b.kind.replace('-', ' ')} ${s.region.shortName} (simulasi)`, en: `${s.region.shortName} ${KIND_EN[b.kind] ?? b.kind.replace('-', ' ')} median (simulated)` },
     factors: FACTORS.map((k, i) => ({ key: k, value: c.factors[k], weight: SCORE_WEIGHTS[k], contribution: out[i]!, live: k === 'pajak' || k === 'kyb', source: SOURCE[k], evidence: ev[k][0], focus: ev[k][1] })),
     recalcAt: row.updatedAt,
   }

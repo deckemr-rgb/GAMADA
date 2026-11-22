@@ -12,18 +12,22 @@ export function fillBi(t: Bi, v: Record<string, string | number>): Bi {
 }
 
 /* ------------------------------------------------------------------ tenders */
-export const TENDER_TPL: { t: Bi; kbli: string; base: number; items?: [string, string, string, number, string][] }[] = [
-  { t: { id: 'Pengadaan Material Rehabilitasi Rumah Tidak Layak Huni', en: 'Materials for Substandard-Housing Rehabilitation' }, kbli: '46634', base: 680_000_000, items: [['semen', 'Semen 50 kg', 'Cement 50 kg', 2400, 'sak'], ['besi', 'Besi beton 10 mm', 'Rebar 10 mm', 1800, 'batang']] },
-  { t: { id: 'Pengadaan Semen dan Besi untuk Pembangunan Posyandu', en: 'Cement & Steel for Community Health Posts' }, kbli: '46634', base: 240_000_000, items: [['semen', 'Semen 50 kg', 'Cement 50 kg', 900, 'sak'], ['besi', 'Besi beton 8 mm', 'Rebar 8 mm', 700, 'batang']] },
-  { t: { id: 'Pengadaan Pipa Air Bersih Desa', en: 'Village Clean-Water Pipes' }, kbli: '46634', base: 390_000_000, items: [['pipa', 'Pipa PVC 3"', 'PVC pipe 3"', 1400, 'batang']] },
-  { t: { id: 'Pengadaan Cat dan Perlengkapan Renovasi Sekolah', en: 'Paint & Supplies for School Renovation' }, kbli: '46634', base: 175_000_000, items: [['cat', 'Cat tembok 25 kg', 'Wall paint 25 kg', 260, 'pail']] },
-  { t: { id: 'Pengadaan Konsumsi Kegiatan Pelatihan', en: 'Catering for Training Events' }, kbli: '56210', base: 95_000_000 },
-  { t: { id: 'Pengadaan Seragam Linmas', en: 'Civil Defence Uniforms' }, kbli: '14111', base: 210_000_000 },
-  { t: { id: 'Jasa Angkutan Logistik Bantuan', en: 'Aid Logistics Transport' }, kbli: '49431', base: 160_000_000 },
-  { t: { id: 'Pengadaan Alat Tulis Kantor Kecamatan', en: 'District Office Stationery' }, kbli: '47612', base: 85_000_000 },
-  { t: { id: 'Pengadaan Bibit Tanaman Penghijauan', en: 'Reforestation Seedlings' }, kbli: '01301', base: 130_000_000 },
-  { t: { id: 'Pengadaan Spanduk Sosialisasi', en: 'Information Banners' }, kbli: '18111', base: 45_000_000 },
+/** `opd` = the issuing agency (region-pack OPD id; the same ids in every pack) that would buy this package */
+export const TENDER_TPL: { t: Bi; kbli: string; base: number; opd: string; items?: [string, string, string, number, string][] }[] = [
+  { t: { id: 'Pengadaan Material Rehabilitasi Rumah Tidak Layak Huni', en: 'Materials for Substandard-Housing Rehabilitation' }, kbli: '46634', base: 680_000_000, opd: 'perkim', items: [['semen', 'Semen 50 kg', 'Cement 50 kg', 2400, 'sak'], ['besi', 'Besi beton 10 mm', 'Rebar 10 mm', 1800, 'batang']] },
+  { t: { id: 'Pengadaan Semen dan Besi untuk Pembangunan Posyandu', en: 'Cement & Steel for Community Health Posts' }, kbli: '46634', base: 240_000_000, opd: 'dinkes', items: [['semen', 'Semen 50 kg', 'Cement 50 kg', 900, 'sak'], ['besi', 'Besi beton 8 mm', 'Rebar 8 mm', 700, 'batang']] },
+  { t: { id: 'Pengadaan Pipa Air Bersih Desa', en: 'Village Clean-Water Pipes' }, kbli: '46634', base: 390_000_000, opd: 'pupr', items: [['pipa', 'Pipa PVC 3"', 'PVC pipe 3"', 1400, 'batang']] },
+  { t: { id: 'Pengadaan Cat dan Perlengkapan Renovasi Sekolah', en: 'Paint & Supplies for School Renovation' }, kbli: '46634', base: 175_000_000, opd: 'disdik', items: [['cat', 'Cat tembok 25 kg', 'Wall paint 25 kg', 260, 'pail']] },
+  { t: { id: 'Pengadaan Konsumsi Kegiatan Pelatihan', en: 'Catering for Training Events' }, kbli: '56210', base: 95_000_000, opd: 'diskopumkm' },
+  { t: { id: 'Pengadaan Seragam Linmas', en: 'Civil Defence Uniforms' }, kbli: '14111', base: 210_000_000, opd: 'satpolpp' },
+  { t: { id: 'Jasa Angkutan Logistik Bantuan', en: 'Aid Logistics Transport' }, kbli: '49431', base: 160_000_000, opd: 'bpbd' },
+  { t: { id: 'Pengadaan Alat Tulis Kantor Kecamatan', en: 'District Office Stationery' }, kbli: '47612', base: 85_000_000, opd: 'kecamatan' },
+  { t: { id: 'Pengadaan Bibit Tanaman Penghijauan', en: 'Reforestation Seedlings' }, kbli: '01301', base: 130_000_000, opd: 'dlh' },
+  { t: { id: 'Pengadaan Spanduk Sosialisasi', en: 'Information Banners' }, kbli: '18111', base: 45_000_000, opd: 'diskominfo' },
 ]
+/** a kota has kelurahan, not desa: package titles follow the region ("Desa" → "Kelurahan") */
+export const kotaTitle = (t: Bi, kota: boolean): Bi =>
+  kota ? { id: t.id.replace(/\bDesa\b/g, 'Kelurahan'), en: t.en.replace(/\bVillage\b/g, 'Neighbourhood') } : t
 /** the 07:01 natural tender (non-emergency, matches the shop) */
 export const NATURAL_TENDER = {
   key: 'material-saluran-0701',
