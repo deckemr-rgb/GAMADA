@@ -56,6 +56,11 @@ const W = async (p) => p.waitForFunction(() => window.__gamada?.world.status() =
 const esc = (p) => p.keyboard.press('Escape')
 const SLUGS = ['sapa-warga','meja-pimpinan','naskah-pintar','radar-isu','siaga-wilayah','awas-belanja','cek-berkas','toko-autopilot','pajak-beres','juara-jualan','kenal-mitra','pantau-merek','tenderpilot','katalog-lokal','rapor-usaha','indeks-ekonomi','sinyal-pasar','inti']
 const ROLE_LANDINGS = {
+  'meja-pimpinan': ['kepala-opd'],
+  'naskah-pintar': ['kepala-daerah'],
+  'siaga-wilayah': ['pertanian'],
+  'awas-belanja': ['inspektorat'],
+  'cek-berkas': ['dinsos'],
   'toko-autopilot': ['kasir', 'supplier'],
   'pajak-beres': ['konsultan-pajak'],
   'juara-jualan': ['agen-sales'],
