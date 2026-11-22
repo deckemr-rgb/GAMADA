@@ -17,6 +17,8 @@ export default function History() {
   const { d, lang } = useDocT()
   const s = useWorld(whole)
   const h = useMemo(() => bidHistory(s, s.meta.shopId), [s])
+  const won = h.rows.filter((r) => r.status === 'menang').length
+  const decided = won + h.rows.filter((r) => r.status === 'kalah').length
   const ratios = h.rows.map((r) => r.ratio).filter((r): r is number => r !== null)
   const lo = Math.min(...ratios, 1)
   const hi = Math.max(...ratios, 0)
@@ -32,7 +34,7 @@ export default function History() {
   return (
     <div className="dk-tp-hist">
       <KpiStrip label={d.histTitle}>
-        <Kpi label={d.histWin} value={Math.round(h.winRate * 100)} unit="%" />
+        <Kpi label={d.histWin} value={Math.round(h.winRate * 100)} unit="%" caption={d.histWinCap(won, decided, h.rows.length - decided)} wrapLabel />
         <Kpi label={d.histValue} value={h.valueWon} format={(v) => rpShort(v, lang)} />
         <Kpi label={d.histCount} value={h.rows.length} />
       </KpiStrip>

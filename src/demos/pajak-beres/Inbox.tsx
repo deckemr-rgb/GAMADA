@@ -158,7 +158,7 @@ function StaticNota({ doc, t, at }: { doc: NonNullable<ReturnType<typeof docOf>>
     <div className={`dk-pb-thumb${at != null ? ' is-photo' : ''}`} aria-label={t.viewerLabel}>
       {at != null && (
         <span className="dk-pb-thumb-chips" aria-hidden="true">
-          <span className="dk-pb-thumb-chip is-sim">SIMULASI</span>
+          <span className="dk-pb-thumb-chip is-sim">{t.simChip}</span>
           <span className="dk-pb-thumb-chip">{t.notaPhoto(hhmm(at))}</span>
         </span>
       )}

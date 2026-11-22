@@ -257,8 +257,8 @@ function KybCase({ req, onGoKyc }: { req: VerificationRequest; onGoKyc: (request
                 far={far}
                 labels={{ title: k.mapTitle, pinNib: k.pinNib(biz.name), pinPhoto: `${k.pinPhoto} · Kec. ${photoKec}`, ring: k.ring, distance: k.distance(km), verdict: far ? k.far : k.near }}
                 site={{
-                  // a food home business shows its kitchen, a supplier its stock room
-                  id: biz.supplies.some((x) => /pangan|makan|tempe|kue|kuliner|food/i.test(x)) ? 'km-lokasi-usaha' : 'km-gudang',
+                  // a food home business shows its kitchen, a sandbag/tarp supplier its sack store, others a stock room
+                  id: biz.supplies.some((x) => /pangan|makan|tempe|kue|kuliner|food/i.test(x)) ? 'km-lokasi-usaha' : biz.supplies.some((x) => /terpal|karung/.test(x)) ? 'kl-karung-pasir' : 'km-gudang',
                   fallback: lokasi ? <DocArt doc={lokasi} label={lokasi.title[lang]} /> : null,
                   at: clockText(req.at, lang),
                   place: `Kec. ${photoKec} · ${kc.gps.photo[1].toFixed(4)}, ${kc.gps.photo[0].toFixed(4)}`,
@@ -295,6 +295,11 @@ function KybCase({ req, onGoKyc }: { req: VerificationRequest; onGoKyc: (request
                 <Icon name={verdict.result === 'lolos' ? 'checkCircle' : 'alert'} size={16} />
                 {verdict.result === 'lolos' ? k.doneOk(biz.name) : k.doneManual(biz.name)}
               </p>
+              {verdict.result !== 'lolos' && (
+                <p className="dk-km-muted" data-km="money-hold">
+                  {k.moneyHold(biz.supplies.includes('karung-pasir'))}
+                </p>
+              )}
               {verdict.result === 'lolos' && (
                 <>
                   <p className="dk-km-muted">{k.previewNote}</p>

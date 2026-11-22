@@ -9,7 +9,7 @@ import { demoHref } from '../../demo-kit/shell'
 import { DEMO_READY } from '../registry'
 import { Button, Drawer, Icon, Kpi, KpiStrip, LoadingText, flashNewRow } from '../../demo-kit/ui'
 import { Sparkline } from '../../demo-kit/viz'
-import { clock, hhmm, shallowEqual, useClock, useSession, useWorld, world, type WorldState } from '../../demo-kit/world'
+import { clock, hhmm, rows, shallowEqual, useClock, useSession, useWorld, world, type WorldState } from '../../demo-kit/world'
 import {
   activeBrandAlert, activeFloodAlert, ensureFloodScenario, floodBanner, hourlyTraffic, kecName, liveReceipts, outletKpis, poSuggestions, shopOpportunities, stockRisk,
 } from '../../demo-kit/world/usaha-pintar'
@@ -118,6 +118,7 @@ function Feed({ outletId, now, onOpen, sim }: { outletId: string; now: number; o
         <h3 id="dk-ta-feed-h">{t.feedTitle}</h3>
         {sim}
       </header>
+      <p className="dk-ta-muted dk-ta-src" data-ta="feed-src">{t.feedSrc}</p>
       <p className="dk-sr" role="status" aria-live="polite">{said}</p>
       {list.length ? (
         <ol ref={ref} className="dk-ta-feed">
@@ -146,6 +147,7 @@ function Attention({ outletId, now, go }: { outletId: string; now: number; go: T
   const outlets = useOutlets()
   const low = useWorld((s) => stockRisk(s, outletId || 'semua').filter((r) => r.onHand <= r.reorderPoint).length)
   const drafts = useWorld((s) => poSuggestions(s, now).filter((p) => p.poId).length)
+  const pos = useWorld((s) => rows(s.purchaseOrders).filter((p) => p.businessId === s.meta.shopId).length)
   const peak = useWorld((s) => {
     const day = (new Date(`${s.day}T00:00:00Z`).getUTCDay() + 6) % 7
     const row = hourlyTraffic(s, outletId || outlets.toko)[day] ?? []
@@ -182,6 +184,11 @@ function Attention({ outletId, now, go }: { outletId: string; now: number; go: T
           </button>
         </li>
       </ul>
+      {pos > 0 && (
+        <p className="dk-ta-save" data-ta="saving">
+          <b>{t.saveTitle}</b> <span className="dk-num">{t.saveLine(pos, dec((pos * 45) / 60, lang))}</span>
+        </p>
+      )}
     </section>
   )
 }

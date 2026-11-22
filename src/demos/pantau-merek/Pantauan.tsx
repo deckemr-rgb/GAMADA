@@ -47,7 +47,9 @@ export default function Pantauan({
   const s = world.get()
   const shop = useMemo(() => shopOf(s), [s.meta.shopId, s.businesses]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const kpi = useBrand((st, n) => ({ ...brandKpi(st, n), repYesterday: reputationAt(st, n - 1440, st.meta.shopId) }), now)
+  // a FIXED reference for the whole day (yesterday 23.59): "vs kemarin jam yang sama" moved with the clock and made
+  // the delta jump while the score itself barely changed
+  const kpi = useBrand((st, n) => ({ ...brandKpi(st, n), repYesterday: reputationAt(st, Math.floor(n / 1440) * 1440 - 1, st.meta.shopId) }), now)
   const items = useBrand((st, n) => brandStream(st, n, { limit: 160 }), now)
   const fresh = useMemo(() => items.filter((m) => m.at > now - 60).length, [items, now])
   const series = useBrand((st, n) => ({ shop: reputationSeries(st, n, 24), cat: reputationSeries(st, n, 24, 'kategori') }), now)

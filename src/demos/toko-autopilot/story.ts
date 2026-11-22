@@ -47,13 +47,14 @@ export default defineStory({
   duration: 85,
   role: 'pemilik-toko',
   clock: '09:00',
+  ecosystems: ['usaha-pintar', 'pasar-daerah'],
   speakers: {
     narr: { name: { id: 'Pemandu', en: 'Guide' }, kind: 'narrator' },
     owner: { name: { id: 'Pemilik toko', en: 'Shop owner' }, kind: 'citizen' },
     ai: { name: { id: 'Asisten AI Toko Autopilot', en: 'Toko Autopilot AI assistant' }, kind: 'ai' },
     supplier: { name: { id: 'Supplier', en: 'Supplier' }, kind: 'system' },
   },
-  photos: ['tk-warung-etalase'],
+  photos: ['kl-karung-pasir'],
   steps: [
     { k: 'beat', title: { id: 'Pagi di tiga outlet', en: 'Morning at three outlets' } },
     {
@@ -68,9 +69,9 @@ export default defineStory({
     },
     {
       k: 'photo',
-      asset: 'tk-warung-etalase',
+      asset: 'kl-karung-pasir',
       fallback: 'none',
-      caption: { id: 'Rak toko pagi ini. Ilustrasi AI, simulasi.', en: 'The shop shelves this morning. AI illustration, simulated.' },
+      caption: { id: 'Karung pasir di gudang toko pagi ini. Ilustrasi AI, simulasi.', en: 'Sandbags in the shop storeroom this morning. AI illustration, simulated.' },
       hold: 600,
     },
     { k: 'focus', sel: '.dk-ta-kpis' },
@@ -114,7 +115,7 @@ export default defineStory({
     },
     { k: 'focus', sel: '[data-tour="forecast-chart"]' },
     { k: 'click', sel: '[data-ta="why-banjir"]' },
-    { k: 'focus', sel: '[data-ta="why"]' },
+    { k: 'focus', sel: '[data-ta="why-note"]' },
     {
       k: 'say',
       speaker: 'narr',
@@ -147,6 +148,8 @@ export default defineStory({
       audio: 'ta-07',
     },
     { k: 'run', label: 'close-chat', fn: closeDrawer },
+    { k: 'focus', sel: '[data-ta="po-appr"]' },
+    { k: 'wait', ms: 1200 },
 
     { k: 'beat', title: { id: 'Pembeli pertama', en: 'The first customer' } },
     { k: 'click', sel: '#dk-ta-tab-kasir' },
@@ -190,8 +193,8 @@ export default defineStory({
       k: 'say',
       speaker: 'narr',
       text: {
-        id: 'Stok banjir aman sebelum pembeli datang, PO terkirim dalam dua klik, dan pembukuan berjalan sendiri. Semua data di cerita ini simulasi.',
-        en: 'Flood stock is safe before the customers come, the PO went out in two clicks, and the books keep themselves. All data in this story is simulated.',
+        id: 'Menghitung PO dengan tangan biasanya makan ±45 menit; di sini dua klik, dan persetujuan pemilik tercatat di daftar PO terkirim. Stok banjir aman sebelum pembeli datang, dan warga di tepi sungai bisa membeli karung pasir sebelum air naik. Semua data di cerita ini simulasi.',
+        en: 'Working out a PO by hand usually takes about 45 minutes; here it is two clicks, and the owner’s approval is logged in the sent-PO list. Flood stock is safe before the customers come, and riverside residents can buy sandbags before the water rises. All data in this story is simulated.',
       },
       audio: 'ta-10',
     },

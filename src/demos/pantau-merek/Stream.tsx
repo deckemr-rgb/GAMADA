@@ -45,6 +45,7 @@ export const MentionRow = memo(function MentionRow({ m, t, lang, shopId, highlig
         <span className="dk-pm-m-topic">#{BRAND_TOPIC[m.topic][lang]}</span>
         {m.rating != null && <Stars n={m.rating} t={t} />}
         {m.inReplyTo && <span className="dk-pm-m-tag is-pos">{t.inReply}</span>}
+        {m.lang === 'en' && lang === 'id' && <span className="dk-pm-m-tag">{t.enPost}</span>}
         {m.repliedAt != null && <ReplyChip at={m.repliedAt} tone={m.replyTone} lang={lang} />}
       </div>
       {m.reply && m.repliedAt != null && <p className="dk-pm-m-reply">{m.reply[lang === 'en' || m.lang === 'en' ? 'en' : 'id']}</p>}

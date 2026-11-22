@@ -928,3 +928,12 @@
     animation: none;
   }
 }
+
+/* T13-3: the owner's money view under the KPI strip and in the Tim tab (illustrative model, labelled) */
+.dk-jj-value {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--dk-pos);
+  background: var(--dk-s1);
+  font: 500 var(--dk-t13) var(--dk-font);
+}

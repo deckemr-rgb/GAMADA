@@ -332,6 +332,9 @@ function Kpis() {
       <Kpi label={t.kpiPph(m)} value={v.pph} format={full} caption={t.kpiPphCap(pctText(PPH_FINAL.rate, lang))} wrapLabel />
       <Kpi label={t.kpiReview} value={v.review} caption={t.kpiReviewCap(v.review)} goodWhen="down" wrapLabel />
     </KpiStrip>
+    <p className="dk-pb-save" data-pb="saving">
+      <Icon name="clock" size={14} /> {t.saveLine}
+    </p>
     </div>
   )
 }

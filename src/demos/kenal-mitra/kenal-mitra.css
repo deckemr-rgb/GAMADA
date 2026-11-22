@@ -1405,3 +1405,39 @@ html[data-motion='reduced'] .dk-km * {
   animation: none !important;
   transition: none !important;
 }
+
+/* T13-3: certificate check list */
+.dk-km-cert-h {
+  margin: 14px 0 4px;
+  color: var(--dk-paper-muted);
+  font: 600 var(--dk-t12) var(--dk-font);
+}
+.dk-km-cert-checks {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-left: 18px;
+  font: 500 var(--dk-t13) var(--dk-font);
+}
+.dk-km-try {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px dashed var(--dk-line);
+  border-radius: var(--dk-r-card);
+  font: 500 var(--dk-t13) var(--dk-font);
+}
+.dk-km-try-h {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+.dk-km-try ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-left: 18px;
+}
+.dk-km-usefor {
+  margin: 0;
+  color: var(--dk-muted);
+  font: 500 var(--dk-t13) var(--dk-font);
+}

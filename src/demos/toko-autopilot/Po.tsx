@@ -8,7 +8,7 @@ import { useEffect, useReducer, useRef } from 'react'
 import { Button, Drawer, Icon, flashNewRow, motionMode } from '../../demo-kit/ui'
 import { emit, hhmm, rows, useClock, useWorld, world, type PurchaseOrder, type WorldState } from '../../demo-kit/world'
 import { PO_STATUS, poSuggestions, type PoSuggestion } from '../../demo-kit/world/usaha-pintar'
-import { SLUG, nf, rp, tm, useT, whenL, type Lang } from './strings'
+import { SLUG, hhmmL, nf, rp, tm, useT, whenL, type Lang } from './strings'
 import { ui, useUi } from './store'
 import PoChat from './PoChat'
 import { DEMO_MOTION } from '../../lib/motion'
@@ -19,11 +19,13 @@ const S = {
     sug: 'Saran PO per supplier', none: 'Tidak ada barang yang perlu dipesan sekarang.', draft: 'Draf otomatis', lead: (d: number) => `kirim ${d} hari`, total: 'Total (simulasi)',
     send: 'Setujui & kirim', sent: 'PO terkirim', noSent: 'Belum ada PO yang dikirim hari ini.', chat: 'Buka chat', receive: 'Terima barang', received: 'Barang diterima, stok bertambah',
     qty: (q: string, u: string) => `${q} ${u}`, at: (h: string) => `pukul ${h}`, chatT: (c: string) => `Chat ${c}`, recvWhy: 'Bisa diterima setelah supplier membalas',
+    appr: (h: string) => `Disetujui & dikirim pemilik pukul ${h} · tercatat di jejak audit`,
   },
   en: {
     sug: 'PO suggestions per supplier', none: 'Nothing needs ordering right now.', draft: 'Auto draft', lead: (d: number) => `ships in ${d} days`, total: 'Total (simulated)',
     send: 'Approve & send', sent: 'Sent POs', noSent: 'No PO sent today yet.', chat: 'Open chat', receive: 'Receive goods', received: 'Goods received, stock updated',
     qty: (q: string, u: string) => `${q} ${u}`, at: (h: string) => `at ${h}`, chatT: (c: string) => `${c} chat`, recvWhy: 'Can be received once the supplier replies',
+    appr: (h: string) => `Approved & sent by the owner at ${h} · logged in the audit trail`,
   },
 }
 const typingMs = () => (motionMode() === 'full' ? DEMO_MOTION['toko-autopilot'].poTypingMs : 0)
@@ -119,6 +121,7 @@ export default function Po({ sel }: TabProps) {
                   <small className="dk-num">
                     {whenL(p.at, lang)} · {rp(p.total)}
                   </small>
+                  <small className="dk-num dk-ta-appr" data-ta="po-appr">{t.appr(hhmmL(p.at, lang))}</small>
                 </span>
                 <span className={`dk-ta-st is-${p.status}`} data-status={p.status}>
                   {PO_STATUS[p.status]?.[lang] ?? p.status}

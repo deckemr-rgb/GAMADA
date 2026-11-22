@@ -12,10 +12,11 @@ import { Suspense, lazy, startTransition, useCallback, useEffect, useMemo, useRe
 import type { DemoCanvasProps } from '../registry'
 import { preloadNow, replaceQuery, useShell, type Mission } from '../../demo-kit/shell'
 import { BrowserFrame } from '../../demo-kit/frames'
-import { Kpi, KpiStrip, LoadingText, Segmented, Select, Skeleton, Tabs, flashNewRow, motionMode } from '../../demo-kit/ui'
+import { Kpi, KpiStrip, LoadingText, Modal, Segmented, Select, Skeleton, Tabs, flashNewRow, motionMode } from '../../demo-kit/ui'
 import { clock, isEvent, onEvent, rows, setSession, shallowEqual, useClock, useEcosystemReady, useSession, useWorld, world, type CriterionKey, type Industry, type WorldState } from '../../demo-kit/world'
 import { IND_OF_SHORT, IND_SHORT, PRAPESAN_CLIP, salesKpi, teamBoard } from '../../demo-kit/world/usaha-pintar'
 import { SLUG, STRINGS, useT } from './strings'
+import { scoreValue, valueLine } from './value'
 import './juara-jualan.css'
 
 /** the conversations view is the supervisor's landing (fetched at once there, never on the agent's landing) */
@@ -302,6 +303,9 @@ export default function Canvas({ product }: DemoCanvasProps) {
   )
 
   if (!agentRole) preloadNow(loadCalls)
+  // the tabs with "Tugaskan coaching" fetch its dialog with them: a click then opens it at once, not ~0.4 s later on
+  // a cold load (that delay read as a dead button, and let a second click land under the arriving dialog)
+  if (curTab === 'coaching' || curTab === 'team') preloadNow(loadAssign)
   if (!ready) return <Skel label={t.loading} />
 
   const indOpts = (['toko-bangunan', 'multifinance', 'asuransi'] as Industry[]).map((v) => ({ value: v, label: t.ind[IND_SHORT[v]] }))
@@ -362,7 +366,7 @@ export default function Canvas({ product }: DemoCanvasProps) {
               </label>
               {myRow && board && (
                 <span className="dk-jj-rank">
-                  {lang === 'id' ? `Anda #${myRow.rank} dari ${board.length}` : `You are #${myRow.rank} of ${board.length}`}
+                  {lang === 'id' ? `Anda #${myRow.rank} dari ${board.length} · rata-rata 14 hari ${myRow.avg14 ?? '–'}` : `You are #${myRow.rank} of ${board.length} · 14-day average ${myRow.avg14 ?? '–'}`}
                 </span>
               )}
             </div>
@@ -376,6 +380,11 @@ export default function Canvas({ product }: DemoCanvasProps) {
             <Kpi label={t.kBreach} value={kpi.breaches} wrapLabel />
           </KpiStrip>
         )}
+        {kpi && board && !agentRole && kpi.avgScore != null && (
+          <p className="dk-jj-value" data-jj="value">
+            {valueLine(scoreValue(kpi.avgScore, board.reduce((a, b) => a + b.calls14, 0), industry), kpi.avgScore, lang)}
+          </p>
+        )}
         <div className="dk-jj-tabwrap" onPointerOver={tabIntent} onFocus={tabIntent} onTouchStart={tabIntent}>
           <Tabs<TabId> label={t.tabs} value={curTab} onChange={changeTab} items={tabs.map((id) => ({ id, label: tabLabel[id], icon: icons[id] }))}>
             <Suspense fallback={fallback}>{body}</Suspense>
@@ -383,7 +392,14 @@ export default function Canvas({ product }: DemoCanvasProps) {
         </div>
       </div>
       {assign && (
-        <Suspense fallback={null}>
+        // the dialog shows at once, its form when the chunk is in (a cold click never looks dead)
+        <Suspense
+          fallback={
+            <Modal open title={t.assign} onClose={() => setAssign(null)}>
+              <LoadingText>{t.loading}</LoadingText>
+            </Modal>
+          }
+        >
           <AssignDialog
             agentId={assign.agentId}
             callId={assign.callId}
@@ -398,7 +414,7 @@ export default function Canvas({ product }: DemoCanvasProps) {
                 body: langRef.current === 'id' ? 'Kartu baru muncul di Coaching Saya milik agen.' : "A new card appears in the agent's My coaching.",
                 tone: 'accent',
                 icon: 'star',
-                action: { label: langRef.current === 'id' ? 'Lihat sebagai Agen Sales' : 'View as Sales Agent', onClick: () => asAgent(agent) },
+                action: { label: langRef.current === 'id' ? 'Lihat sisi agen' : 'See agent view', onClick: () => asAgent(agent) },
               })
             }}
           />

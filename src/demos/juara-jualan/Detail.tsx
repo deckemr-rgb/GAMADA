@@ -241,6 +241,7 @@ export default function Detail({ callId, supervisor, sm, seekDanger = 0, onAssig
               variant="secondary"
               icon="users"
               data-jj="assign"
+              aria-haspopup="dialog"
               onPointerEnter={onAssignIntent}
               onFocus={onAssignIntent}
               onClick={() => onAssign(agent.id, call.id, weakest(call.criteria ?? agent.radar, 3))}

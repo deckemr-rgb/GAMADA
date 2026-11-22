@@ -85,6 +85,12 @@ function KycCase({ req }: { req: VerificationRequest }) {
   const input = useWorld((s) => kycInputOf(s, req.subjectId), shallowEqual)
   const sampleId = docRec?.sampleId ?? 'ktp-joko'
   const doc: SampleDoc | undefined = useMemo(() => IDENTITY.find((d) => d.id === sampleId), [sampleId])
+  // the KTP picture prints the NIK masked like the extraction (area + birth code, serial hidden); the checks read the full
+  // specimen number (persona: a full 16-digit NIK on screen in a KYC product)
+  const shownDoc: SampleDoc | undefined = useMemo(
+    () => doc && { ...doc, runs: doc.runs.map((r) => (r.field === 'nik' ? { ...r, text: `${r.text.slice(0, 6)} ${r.text.slice(6, 12)} ••••` } : r)) },
+    [doc],
+  )
   const person = PERSON[sampleId] ?? PERSON['ktp-joko']!
   const tilted = sampleId === 'ktp-joko'
 
@@ -205,7 +211,7 @@ function KycCase({ req }: { req: VerificationRequest }) {
           <div className="dk-km-app-body">
             <h4>{k.ktpTitle}</h4>
             <p className="dk-km-muted">{k.ktpHint}</p>
-            <div className={`dk-km-ktpshot${flow.ktpTaken ? ' is-taken' : ''}`}>{doc && <DocArt doc={doc} label={k.docLabel(name)} />}</div>
+            <div className={`dk-km-ktpshot${flow.ktpTaken ? ' is-taken' : ''}`}>{shownDoc && <DocArt doc={shownDoc} label={k.docLabel(name)} />}</div>
             {flow.ktpTaken ? (
               <>
                 <p className="dk-km-ok">
@@ -300,9 +306,9 @@ function KycCase({ req }: { req: VerificationRequest }) {
           <span className="dk-km-muted">{c.requestedBy(req.requestedBy)}</span>
           <span className="dk-km-consent">{c.consent}</span>
         </header>
-        {doc && (
+        {shownDoc && (
           <Viewer
-            doc={doc}
+            doc={shownDoc}
             boxes={extracted?.fields}
             revealBoxes={verdict ? total : true}
             onReveal={onReveal}

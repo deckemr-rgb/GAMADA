@@ -43,6 +43,7 @@ export default defineStory({
   duration: 85,
   role: 'vendor',
   clock: '07:00',
+  ecosystems: ['pasar-daerah'],
   speakers: {
     narr: { name: { id: 'Pemandu', en: 'Guide' }, kind: 'narrator' },
     owner: { name: { id: 'Pemilik toko bangunan', en: 'Building-supply shop owner' }, kind: 'citizen' },
@@ -67,8 +68,8 @@ export default defineStory({
       k: 'say',
       speaker: 'ai',
       text: {
-        id: 'Banjir pagi ini memicu tender darurat karung pasir dan terpal. Cocok dengan stok toko; peluang menang dan tenggatnya langsung terlihat.',
-        en: 'This morning’s flood triggered an emergency tender for sandbags and tarps. It fits the shop’s stock; the win chance and the deadline show at once.',
+        id: 'Banjir pagi ini memicu tender darurat karung pasir dan terpal. Cocok dengan barang yang dijual toko; peluang menang dan tenggatnya langsung terlihat.',
+        en: 'This morning’s flood triggered an emergency tender for sandbags and tarps. It fits what the shop sells; the win chance and the deadline show at once.',
       },
       audio: 'tp-02',
     },
@@ -113,8 +114,18 @@ export default defineStory({
       audio: 'tp-05',
     },
     { k: 'click', sel: '[data-tp="tax-quick"]' },
-    { k: 'await', sel: '[data-tp="checklist"] .dk-tp-count.is-done', timeout: 8000 },
-    { k: 'focus', sel: '[data-tp="checklist"]' },
+    { k: 'await', sel: '[data-tp="checklist"] [data-req="pajak"].is-ok', timeout: 8000 },
+    { k: 'focus', sel: '[data-tp="checklist"] [data-req="kapasitas"]' },
+    {
+      k: 'say',
+      speaker: 'ai',
+      text: {
+        id: 'Pajak beres. Satu catatan tetap kuning: stok karung baru 80 dari 2.000. Itu tidak menghalangi penawaran, tetapi PO ke supplier atau modal kerja harus siap sebelum kontrak dimulai.',
+        en: 'Tax done. One note stays amber: only 80 of 2,000 sandbags in stock. It does not block the bid, but a supplier PO or working capital must be ready before the contract starts.',
+      },
+      audio: 'tp-05b',
+      block: false,
+    },
     { k: 'focus', sel: '[data-tp="price"]' },
     {
       k: 'say',
@@ -159,8 +170,8 @@ export default defineStory({
       k: 'say',
       speaker: 'narr',
       text: {
-        id: 'Penawaran terkirim dan langsung tercatat di Awas Belanja, meja pengawasan pengadaan pemda. Semua data, dokumen, dan tanda tangan di cerita ini simulasi.',
-        en: 'The bid is sent and lands straight in Awas Belanja, the regional government’s procurement oversight desk. All data, documents and signatures in this story are simulated.',
+        id: 'Penawaran terkirim dan langsung tercatat di Awas Belanja, meja pengawasan pengadaan pemda. Bila menang, laba kotornya sekitar delapan juta rupiah, dan kontraknya bisa dibawa ke bank atau koperasi untuk modal kerja lewat Rapor Usaha. Semua data, dokumen, dan tanda tangan di cerita ini simulasi.',
+        en: 'The bid is sent and lands straight in Awas Belanja, the regional government’s procurement oversight desk. If it wins, the gross profit is about eight million rupiah, and the contract can go to a bank or cooperative for working capital through Rapor Usaha. All data, documents and signatures in this story are simulated.',
       },
       audio: 'tp-09',
     },

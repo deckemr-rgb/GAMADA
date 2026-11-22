@@ -119,6 +119,10 @@ const id = {
     mapLoading: 'Memuat peta…',
     sitePhoto: 'Foto lokasi kiriman pemohon',
     sitePhotoNote: (far: boolean): string => (far ? 'GPS di foto jauh dari alamat NIB: perlu kunjungan petugas.' : 'GPS di foto cocok dengan alamat NIB.'),
+    moneyHold: (sand: boolean): string =>
+      sand
+        ? 'Uang yang terlindungi: toko pemohon menahan uang muka sampai cek lapangan selesai. Contoh DP 30% untuk 2.000 karung pasir × Rp 15.500 = Rp 9,3 jt tidak ditransfer ke alamat yang belum pasti (simulasi).'
+        : 'Uang yang terlindungi: pemohon menahan uang muka ke mitra ini sampai cek lapangan selesai (simulasi).',
   },
   cv: {
     opening: 'Lowongan',
@@ -161,6 +165,13 @@ const id = {
     when: 'Waktu',
     by: 'Untuk',
     code: 'Nomor permintaan',
+    checks: 'Pemeriksaan',
+    checkList: { kyc: ['Keaslian KTP (deteksi suntingan)', 'NIK, nama dan tanggal lahir saling cocok', 'Liveness: kedip dan menoleh', 'Wajah selfie cocok dengan foto KTP'], kyb: ['Nama di NIB dan NPWP', 'Alamat NIB dibanding GPS foto lokasi', 'Status NPWP', 'Foto lokasi usaha (EXIF)'], cv: ['Kecocokan dengan syarat lowongan', 'Riwayat kerja dan pendidikan'], document: ['Keaslian dokumen'] } as Record<string, string[]>,
+    decided: 'Diputuskan oleh',
+    decider: 'Analis verifikasi (manusia); AI hanya menyarankan',
+    reason: 'Alasan keputusan',
+    reasons: { lolos: 'Semua pemeriksaan sesuai dan risiko di bawah ambang.', 'cek-manual': 'Ada selisih data antar dokumen atau lokasi; ditahan sampai cek lapangan.', kurang: 'Dokumen belum lengkap; nasabah diminta melengkapi.', ditolak: 'Dokumen tidak sah atau tidak cocok dengan pemohonnya.' } as Record<string, string>,
+    consent: 'Ref. persetujuan nasabah',
     note: 'SPESIMEN · dokumen demo, bukan sertifikat resmi. Data dibagikan atas persetujuan nasabah.',
     print: 'Cetak / Simpan PDF',
     close: 'Tutup',
@@ -305,6 +316,10 @@ const en: CaseStr = {
     mapLoading: 'Loading the map…',
     sitePhoto: 'Site photo sent by the applicant',
     sitePhotoNote: (far: boolean) => (far ? 'The photo GPS is far from the NIB address: a field visit is needed.' : 'The photo GPS matches the NIB address.'),
+    moneyHold: (sand: boolean) =>
+      sand
+        ? 'Money protected: the requesting shop holds its down payment until the field check is done. For example a 30% deposit on 2,000 sandbags × Rp 15,500 = Rp 9.3 mn is not sent to an unconfirmed address (simulated).'
+        : 'Money protected: the requester holds any down payment to this partner until the field check is done (simulated).',
   },
   cv: {
     opening: 'Opening',
@@ -347,6 +362,13 @@ const en: CaseStr = {
     when: 'Time',
     by: 'For',
     code: 'Request number',
+    checks: 'Checks',
+    checkList: { kyc: ['ID card authenticity (edit detection)', 'NIK, name and birth date agree', 'Liveness: blink and turn', 'Selfie face matches the ID photo'], kyb: ['Name on NIB and NPWP', 'NIB address against the site photo GPS', 'NPWP status', 'Site photo (EXIF)'], cv: ['Fit with the vacancy requirements', 'Work and education history'], document: ['Document authenticity'] },
+    decided: 'Decided by',
+    decider: 'Verification analyst (a person); the AI only suggests',
+    reason: 'Reason',
+    reasons: { lolos: 'All checks agree and the risk is below the threshold.', 'cek-manual': 'Data differs between documents or the site; held until a field check.', kurang: 'Documents incomplete; the customer is asked to complete them.', ditolak: 'Documents not genuine or not matching the applicant.' },
+    consent: 'Customer consent ref.',
     note: 'SPECIMEN · demo document, not an official certificate. Data shared with the customer’s consent.',
     print: 'Print / Save as PDF',
     close: 'Close',

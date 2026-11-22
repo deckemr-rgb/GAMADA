@@ -49,7 +49,7 @@ export default defineStory({
     analyst: { name: { id: 'Analis verifikasi', en: 'Verification analyst' }, kind: 'officer' },
     ai: { name: { id: 'Asisten AI Kenal Mitra', en: 'Kenal Mitra AI assistant' }, kind: 'ai' },
   },
-  photos: ['km-gudang'],
+  photos: ['kl-karung-pasir'],
   steps: [
     { k: 'beat', title: { id: 'Nasabah baru dari HP', en: 'A new customer, from his phone' } },
     {
@@ -91,8 +91,8 @@ export default defineStory({
       k: 'say',
       speaker: 'ai',
       text: {
-        id: 'NIK, tanggal lahir, nama, liveness dan wajah cocok dengan KTP. Risikonya rendah, saran saya: setujui.',
-        en: 'NIK, date of birth, name, liveness and face match the ID card. The risk is low, my suggestion: approve.',
+        id: 'NIK, tanggal lahir, nama, liveness dan wajah cocok dengan KTP. Satu catatan: RT di formulir beda satu dengan KTP, itu menambah 8 poin. Total risiko 18, masih rendah; saran saya setujui, alamatnya dikonfirmasi saat analis menelepon.',
+        en: "NIK, date of birth, name, liveness and face match the ID card. One note: the form's RT differs by one from the ID card, which adds 8 points. Total risk 18, still low; my suggestion is approve, with the address confirmed on the analyst's call.",
       },
       audio: 'km-04',
     },
@@ -128,8 +128,8 @@ export default defineStory({
     { k: 'await', sel: '[data-km="site-photo"]', timeout: 20000 },
     {
       k: 'photo',
-      asset: 'km-gudang',
-      caption: { id: 'Foto lokasi kiriman pemohon. Ilustrasi AI, simulasi.', en: 'Site photo sent by the applicant. AI illustration, simulated.' },
+      asset: 'kl-karung-pasir',
+      caption: { id: 'Foto gudang kiriman pemasok terpal dan karung pasir. Ilustrasi AI, simulasi.', en: 'Storeroom photo sent by the tarp and sandbag supplier. AI illustration, simulated.' },
       hold: 600,
     },
     { k: 'focus', sel: '[data-km="distance"]' },
@@ -145,12 +145,13 @@ export default defineStory({
     {
       k: 'say',
       speaker: 'analyst',
-      text: { id: 'Saya tandai cek manual. Petugas mengunjungi alamatnya dulu sebelum mitra ini masuk katalog.', en: 'I mark it for a manual check. An officer visits the address before this supplier joins the catalogue.' },
+      text: { id: 'Saya tandai cek manual. Petugas mengunjungi alamatnya dulu sebelum mitra ini masuk katalog, dan toko yang meminta menahan uang mukanya, sekitar sembilan juta rupiah.', en: 'I mark it for a manual check. An officer visits the address before this supplier joins the catalogue, and the requesting shop holds its down payment, about nine million rupiah.' },
       audio: 'km-09',
       block: false,
     },
     { k: 'click', sel: '[data-km="manual"]' },
     { k: 'await', event: 'partner.verified' },
+    { k: 'focus', sel: '[data-km="money-hold"]' },
     {
       k: 'say',
       speaker: 'narr',

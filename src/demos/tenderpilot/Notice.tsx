@@ -17,7 +17,7 @@ const S = {
   id: {
     title: 'Pengumuman tender',
     meta: 'Tampilan pindaian pengumuman dari portal pengadaan daerah. Spesimen simulasi: tanpa lambang, tanpa stempel asli.',
-    gov: (r: string) => `Pemerintah ${r}`,
+    gov: (r: string) => `Pemerintah ${r} (SIMULASI)`,
     heading: (m: string) => `Pengumuman ${m}`,
     no: (code: string, opd: string, y: number) => `Nomor: ${code}/${opd}/${y}`,
     intro: (opd: string) => `${opd} mengumumkan paket pengadaan berikut kepada penyedia barang/jasa yang memenuhi syarat:`,
@@ -46,7 +46,7 @@ const S = {
   en: {
     title: 'Tender notice',
     meta: 'A scanned view of the notice on the regional procurement portal. Simulated specimen: no emblem, no real stamp.',
-    gov: (r: string) => `Government of ${r}`,
+    gov: (r: string) => `Government of ${r} (SIMULATED)`,
     heading: (m: string) => `${m} notice`,
     no: (code: string, opd: string, y: number) => `No.: ${code}/${opd}/${y}`,
     intro: (opd: string) => `${opd} announces the following procurement package to qualified suppliers of goods and services:`,

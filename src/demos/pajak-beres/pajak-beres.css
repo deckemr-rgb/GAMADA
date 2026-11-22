@@ -1076,3 +1076,38 @@ html[data-dk-calm] .dk-pb-inbox .is-in,
 .dk-calm .dk-pb-inbox .is-in {
   animation: none;
 }
+
+/* T13-3: measured saving under the KPIs; KPI change tag stays inside its cell; wider viewer for the bank statement */
+.dk-pb-save {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--dk-muted);
+  font: 500 var(--dk-t13) var(--dk-font);
+}
+.dk-pb-save svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--dk-pos);
+}
+.dk-pb-kpis .dk-kpi-val {
+  max-width: 100%;
+  overflow: hidden;
+}
+.dk-pb-kpis .dk-kpi-tag {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 768px) {
+  .dk-pb-tbl.is-mutasi .dk-pb-tr {
+    grid-template-columns: 62px minmax(0, 1fr) 118px 70px;
+  }
+}
+@media (min-width: 1101px) {
+  .dk-pb-docs:has(.dk-pb-mutasi) {
+    grid-template-columns: minmax(0, 20fr) minmax(0, 56fr) minmax(0, 24fr);
+  }
+}

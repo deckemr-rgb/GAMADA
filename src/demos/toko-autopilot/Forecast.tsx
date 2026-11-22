@@ -18,6 +18,10 @@ const S = {
     list: 'Stok berisiko habis', onlyFlood: 'Hanya barang banjir', all: 'Semua barang', left: (d: string) => `habis dalam ${d} hari`, stock: (n: string, u: string) => `stok ${n} ${u}`,
     none: 'Tidak ada barang yang berisiko habis dalam 14 hari.', sold: 'Terjual per hari', fc: 'Perkiraan', today: 'Hari ini', unit: (u: string) => `${u} / hari`, factors: 'Faktor prediksi',
     why: 'Kenapa?', open: 'Lihat grafik', summary: (n: string, d: string) => `${n}: stok habis dalam ${d} hari pada laju perkiraan (simulasi).`,
+    daily: (q: string, u: string) => `dibuat harian · ±${q} ${u}/hari`, made: (n: string) => `dibuat hari ini ${n}`,
+    sumDaily: (n: string, q: string, u: string) => `${n} dibuat setiap hari, bukan stok gudang: perkiraan ±${q} ${u}/hari, jadi bahan untuk besok yang disiapkan (simulasi).`,
+    basis: (n: string, a: string, b: string, u: string, w1: string, w2: string, p: number) =>
+      `Dasarnya: ${n} biasanya terjual ±${a} ${u}/hari (30 hari terakhir). Pada dua minggu siaga banjir sebelumnya (Des 2025 dan Feb 2026) penjualan barang banjir di toko ini naik ${w1}× dan ${w2}× lipat; rata-ratanya dipakai sebagai faktor +${p}%. Puncak perkiraan ±${b} ${u}/hari (simulasi).`,
     whyText: {
       musim: (n: string, p: number) => `Musim hujan: ${n} biasanya naik ±${p}% antara November dan Februari (pola penjualan 3 tahun, simulasi).`,
       gajian: (n: string, p: number) => `Tanggal gajian (25 s.d. 3) masuk rentang 14 hari ini: belanja ${n} naik ±${p}%.`,
@@ -28,6 +32,10 @@ const S = {
     list: 'Stock at risk of running out', onlyFlood: 'Flood goods only', all: 'All items', left: (d: string) => `runs out in ${d} days`, stock: (n: string, u: string) => `stock ${n} ${u}`,
     none: 'No item is at risk of running out within 14 days.', sold: 'Sold per day', fc: 'Forecast', today: 'Today', unit: (u: string) => `${u} / day`, factors: 'Forecast factors',
     why: 'Why?', open: 'See chart', summary: (n: string, d: string) => `${n}: stock runs out in ${d} days at the forecast rate (simulated).`,
+    daily: (q: string, u: string) => `made daily · ±${q} ${u}/day`, made: (n: string) => `made today ${n}`,
+    sumDaily: (n: string, q: string, u: string) => `${n} is made every day, not warehouse stock: forecast ±${q} ${u}/day, so it is tomorrow's ingredients that get prepared (simulated).`,
+    basis: (n: string, a: string, b: string, u: string, w1: string, w2: string, p: number) =>
+      `The basis: ${n} usually sells ±${a} ${u}/day (last 30 days). In the two previous flood-alert weeks (Dec 2025 and Feb 2026) flood goods at this shop sold ${w1}× and ${w2}× the usual; their average is used as the +${p}% factor. Forecast peak ±${b} ${u}/day (simulated).`,
     whyText: {
       musim: (n: string, p: number) => `Rainy season: ${n} usually rises ±${p}% between November and February (3-year sales pattern, simulated).`,
       gajian: (n: string, p: number) => `Payday (25th to 3rd) falls inside these 14 days: ${n} purchases rise ±${p}%.`,
@@ -35,6 +43,9 @@ const S = {
     } as Record<string, (n: string, p: number) => string>,
   },
 }
+/** food and drinks are made per day: no multi-day "runs out in" for them */
+const PERISH = new Set(['makanan', 'minuman', 'katering'])
+const one = (n: number, lang: Lang) => n.toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB', { maximumFractionDigits: 1, minimumFractionDigits: 1 })
 const days = (d: number, lang: Lang) => (Number.isFinite(d) ? d.toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB', { maximumFractionDigits: 1 }) : '∞')
 
 export default function Forecast({ outletId, sel }: TabProps) {
@@ -60,6 +71,7 @@ export default function Forecast({ outletId, sel }: TabProps) {
     }
   }, [sel, sm])
   const risk = useWorld((s) => stockRisk(s, outletId || 'semua', now))
+  const products = useWorld((s) => s.products)
   const pinned = useWorld((s) => (pick && !risk.some((r) => r.productId === pick) && s.products.byId[pick] ? pick : null))
   const pinnedRow = useWorld((s) => {
     if (!pinned) return null
@@ -74,7 +86,7 @@ export default function Forecast({ outletId, sel }: TabProps) {
   }, [risk, floodOnly, pinnedRow])
   const selId = pick && list.some((r) => r.productId === pick) ? pick : (list[0]?.productId ?? null)
   const fc = useWorld((s) => (selId ? demandForecast(s, selId, now) : null))
-  const meta = useWorld((s) => (selId ? `${s.products.byId[selId]?.name ?? ''}|${s.products.byId[selId]?.unit ?? ''}|${s.day}|${s.seed}` : '|||'))
+  const meta = useWorld((s) => (selId ? `${s.products.byId[selId]?.name ?? ''}|${s.products.byId[selId]?.unit ?? ''}|${s.day}|${s.seed}|${PERISH.has(s.products.byId[selId]?.category ?? '') ? 1 : ''}` : '||||'))
   useEffect(() => {
     if (!sel || sel.kind !== 'product') return
     const el = listRef.current?.querySelector<HTMLElement>(`[data-pid="${CSS.escape(sel.id)}"]`)
@@ -119,11 +131,23 @@ export default function Forecast({ outletId, sel }: TabProps) {
               {list.map((r) => (
                 <li key={r.productId}>
                   <button type="button" className="dk-ta-row" aria-pressed={r.productId === selId} data-pid={r.productId} onClick={() => choose(r.productId)}>
-                    <span className="dk-ta-main">
-                      <b>{r.name}</b>
-                      <small className="dk-num" data-onhand={r.onHand}>{t.stock(nf(r.onHand, lang), '')}</small>
-                    </span>
-                    <span className={`dk-ta-left dk-num${r.daysLeft < 3 ? ' is-bad' : ''}`}>{t.left(days(r.daysLeft, lang))}</span>
+                    {PERISH.has(products.byId[r.productId]?.category ?? '') ? (
+                      <>
+                        <span className="dk-ta-main">
+                          <b>{r.name}</b>
+                          <small className="dk-num" data-onhand={r.onHand}>{t.made(nf(r.onHand, lang))}</small>
+                        </span>
+                        <span className="dk-ta-left dk-num" data-perish="">{t.daily(nf(Math.round(r.onHand / Math.max(r.daysLeft, 0.1)), lang), products.byId[r.productId]?.unit ?? '')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="dk-ta-main">
+                          <b>{r.name}</b>
+                          <small className="dk-num" data-onhand={r.onHand}>{t.stock(nf(r.onHand, lang), '')}</small>
+                        </span>
+                        <span className={`dk-ta-left dk-num${r.daysLeft < 3 ? ' is-bad' : ''}`}>{t.left(days(r.daysLeft, lang))}</span>
+                      </>
+                    )}
                     {r.flood && r.factor > 1 && <span className="dk-ta-chip is-warn dk-num">+{Math.round((r.factor - 1) * 100)}%</span>}
                   </button>
                 </li>
@@ -151,9 +175,12 @@ export default function Forecast({ outletId, sel }: TabProps) {
 
 function Detail({ fc, meta, lang }: { fc: DemandForecast; meta: string; lang: Lang }) {
   const t = S[lang]
-  const [name = '', unit = '', day = '', seed = '1'] = meta.split('|')
+  const [name = '', unit = '', day = '', seed = '1', perish = ''] = meta.split('|')
   const [why, setWhy] = useState<FactorKey | null>(null)
   const reason = useWorld((s) => s.stock.byId[fc.productId]?.reason ?? null)
+  const avg = fc.history30.length ? fc.history30.reduce((a, b) => a + b, 0) / fc.history30.length : 0
+  const peak = fc.forecast14.reduce((a, b) => Math.max(a, b), 0)
+  const basis = (p: number) => t.basis(name, one(avg, lang), one(peak, lang), unit, one(1 + p / 100 - 0.45, lang), one(1 + p / 100 + 0.45, lang), p)
   const text = (k: FactorKey, p: number) => (k === 'banjir' || k === 'harga' ? (reason?.[lang] ?? '') : (t.whyText[k]?.(name, p) ?? ''))
   return (
     <div className="dk-ta-detail" data-pid={fc.productId}>
@@ -168,7 +195,7 @@ function Detail({ fc, meta, lang }: { fc: DemandForecast; meta: string; lang: La
         hi={fc.hi}
         labels={{ sold: t.sold, forecast: t.fc, today: t.today }}
       />
-      <p className="dk-ta-muted">{t.summary(name, days(fc.daysLeft, lang))}</p>
+      <p className="dk-ta-muted">{perish ? t.sumDaily(name, one(fc.forecast14[0] ?? 0, lang), unit) : t.summary(name, days(fc.daysLeft, lang))}</p>
       <div className="dk-ta-factors" role="group" aria-label={t.factors}>
         {fc.factors.map((f) => (
           <span key={f.key} className={`dk-ta-factor${f.key === 'banjir' ? ' is-warn' : ''}`} data-factor={f.key}>
@@ -180,9 +207,11 @@ function Detail({ fc, meta, lang }: { fc: DemandForecast; meta: string; lang: La
         ))}
       </div>
       {why && (
-        <p className="dk-ta-whytext" role="note" data-ta="why">
-          {text(why, fc.factors.find((f) => f.key === why)?.pct ?? 0)}
-        </p>
+        // the reason as the alert states it, then (for the flood factor) where the number comes from
+        <div className="dk-ta-whytext" role="note" data-ta="why-note">
+          <span data-ta="why">{text(why, fc.factors.find((f) => f.key === why)?.pct ?? 0)}</span>
+          {why === 'banjir' && <span data-ta="why-basis"> {basis(fc.factors.find((f) => f.key === why)?.pct ?? 0)}</span>}
+        </div>
       )}
     </div>
   )

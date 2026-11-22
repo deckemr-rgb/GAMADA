@@ -34,6 +34,7 @@ export default defineStory({
   duration: 90,
   role: 'brand-manager',
   q: { tab: 'pantauan' },
+  ecosystems: ['usaha-pintar', 'pasar-daerah'],
   speakers: {
     narr: { name: { id: 'Pemandu', en: 'Guide' }, kind: 'narrator' },
     ai: { name: { id: 'Analis AI Pantau Merek', en: 'Pantau Merek AI analyst' }, kind: 'ai' },
@@ -152,7 +153,7 @@ export default defineStory({
     { k: 'click', sel: '[data-pm="bulk-send"]' },
     { k: 'await', event: 'brand.replied', timeout: 8000 },
 
-    { k: 'beat', title: { id: 'Reputasi pulih', en: 'The reputation recovers' } },
+    { k: 'beat', title: { id: 'Reputasi mulai pulih', en: 'The reputation starts to recover' } },
     { k: 'click', sel: tab('pantauan') },
     { k: 'click', sel: '[data-pm="ahead30"]' },
     { k: 'click', sel: '[data-pm="ahead30"]' },
@@ -161,8 +162,8 @@ export default defineStory({
       k: 'say',
       speaker: 'narr',
       text: {
-        id: 'Satu jam kemudian keluhan berhenti dan skor reputasi naik lagi, tanpa staf membalas satu per satu. Semua akun, ulasan dan foto di cerita ini simulasi.',
-        en: 'An hour later the complaints stop and the reputation score climbs back, without staff answering one by one. Every account, review and photo in this story is simulated.',
+        id: 'Satu jam kemudian keluhan berhenti dan skor reputasi kembali ke angka akhir kemarin. Lima balasan personal tadi selesai dalam semenit; satu per satu biasanya ±40 menit kerja staf. Semua akun, ulasan dan foto di cerita ini simulasi.',
+        en: 'An hour later the complaints stop and the reputation score is back at last night’s level. Those five personal replies took a minute; one by one they usually take about 40 minutes of staff time. Every account, review and photo in this story is simulated.',
       },
       audio: 'pm-10',
     },

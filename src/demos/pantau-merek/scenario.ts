@@ -151,8 +151,8 @@ const intents: Intent<BrandCtx>[] = [
       return {
         text:
           l === 'id'
-            ? `Skor reputasi ${rep}/100 (${d >= 0 ? '+' : '−'}${Math.abs(d)} dari kemarin, simulasi). ${x.alert ? `Lonjakan keluhan pengiriman sejak ${tm(x.alert.at, l)} karena banjir; ${x.affected.count} pesanan terdampak senilai ${rp(x.affected.value, l)}.` : 'Belum ada lonjakan keluhan.'} ${top.length ? `Masalah utama: ${top.join('; ')}.` : ''} Keluhan belum dibalas: ${x.kpi.unreplied}.`
-            : `Reputation score ${rep}/100 (${d >= 0 ? '+' : '−'}${Math.abs(d)} vs yesterday, simulated). ${x.alert ? `Delivery complaint spike since ${tm(x.alert.at, l)} because of the flood; ${x.affected.count} orders affected, worth ${rp(x.affected.value, l)}.` : 'No complaint spike yet.'} ${top.length ? `Main issues: ${top.join('; ')}.` : ''} Unanswered complaints: ${x.kpi.unreplied}.`,
+            ? `Skor reputasi ${rep}/100 (${d >= 0 ? '+' : '−'}${Math.abs(d)} dari akhir kemarin, simulasi). ${x.alert ? `Lonjakan keluhan pengiriman sejak ${tm(x.alert.at, l)} karena banjir; ${x.affected.count} pesanan terdampak senilai ${rp(x.affected.value, l)}.` : 'Belum ada lonjakan keluhan.'} ${top.length ? `Masalah utama: ${top.join('; ')}.` : ''} Keluhan belum dibalas: ${x.kpi.unreplied}.`
+            : `Reputation score ${rep}/100 (${d >= 0 ? '+' : '−'}${Math.abs(d)} vs the end of yesterday, simulated). ${x.alert ? `Delivery complaint spike since ${tm(x.alert.at, l)} because of the flood; ${x.affected.count} orders affected, worth ${rp(x.affected.value, l)}.` : 'No complaint spike yet.'} ${top.length ? `Main issues: ${top.join('; ')}.` : ''} Unanswered complaints: ${x.kpi.unreplied}.`,
       }
     },
   },

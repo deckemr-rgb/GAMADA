@@ -107,7 +107,11 @@ export const kmScenario: Scenario<ReasonCtx> = {
       respond(ctx) {
         const c = w(ctx)
         const lang = ctx.lang
-        return { text: L(lang, `Semua dokumen di sini SPESIMEN fiktif. Foto KTP, swafoto dan kamera diproses di browser Anda dan tidak diunggah ke mana pun; yang dicatat dunia demo hanya hasilnya (nomor permintaan, keputusan, skor)${c.code ? `, misalnya untuk ${c.code}` : ''}, dan hanya di peramban ini.`, `Every document here is a fictional SPECIMEN. The ID photo, the selfie and the camera are processed in your browser and never uploaded; the demo world records only the outcome (request number, decision, score)${c.code ? `, e.g. for ${c.code}` : ''}, and only in this browser.`), followUps: chips(lang, 'liveness-how', 'badge-meaning') }
+        return { text: L(lang, `Semua dokumen di sini SPESIMEN fiktif. Foto KTP, swafoto dan kamera diproses di browser Anda dan tidak diunggah ke mana pun; yang dicatat dunia demo hanya hasilnya (nomor permintaan, keputusan, skor)${c.code ? `, misalnya untuk ${c.code}` : ''}, dan hanya di peramban ini.
+
+Rancangan untuk pemasangan nyata (disepakati per lembaga saat uji coba, belum ditunjukkan demo ini): persetujuan nasabah dicatat dengan nomor referensi sebelum pemeriksaan (dasar pemrosesan menurut UU PDP No. 27/2022); NIK dan biometrik diproses di server lembaga atau server dalam negeri; swafoto dan rekaman liveness dihapus setelah cek, yang disimpan hanya hasil dan skornya; masa simpan dokumen mengikuti kebijakan lembaga dan aturan OJK yang berlaku; setiap akses tercatat per peran di Inti Audit.`, `Every document here is a fictional SPECIMEN. The ID photo, the selfie and the camera are processed in your browser and never uploaded; the demo world records only the outcome (request number, decision, score)${c.code ? `, e.g. for ${c.code}` : ''}, and only in this browser.
+
+The design for a real installation (agreed per institution during a pilot, not shown by this demo): the customer's consent is recorded with a reference number before any check (the processing basis under Indonesia's PDP Law No. 27/2022); NIK and biometrics are processed on the institution's own or a domestic server; the selfie and liveness frames are deleted after the check, only the result and score are kept; document retention follows the institution's policy and the applicable OJK rules; every access is logged per role in Inti Audit.`), followUps: chips(lang, 'liveness-how', 'badge-meaning') }
       },
     },
     {

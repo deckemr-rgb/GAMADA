@@ -25,7 +25,7 @@ export const Kpis = memo(function Kpis({ k, t }: { k: KpiData; t: Strings }) {
           unit="/100"
           delta={k.reputation - k.repYesterday}
           goodWhen="up"
-          deltaLabel={t.vsYesterday}
+          deltaLabel={`${t.vsYesterday} (${k.repYesterday})`}
           caption={`${t.kpiRepCap} · ${t.sim}`}
           wrapLabel
         />

@@ -123,7 +123,8 @@ export function notaSpec(s: WorldState, po: PurchaseOrder, supplier: string): No
       const p = s.products.byId[it.productId]
       return { name: p?.name ?? it.productId, qty: it.qty, unit: p?.unit ?? 'pcs', price: it.cost }
     }),
-    cash: po.total,
+    // an invoice on credit (the journal credits Utang Usaha): due 30 days after it, nothing paid yet
+    dueDate: isoDay(isoOf(s, at), 30),
     journal: { debit: 'Persediaan', credit: 'Utang Usaha', amount: po.total, memo: { id: `Nota ${supplier} · ${po.code}`, en: `${supplier} invoice · ${po.code}` } },
   }
 }

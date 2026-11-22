@@ -170,6 +170,7 @@ function QueueTab({ onOpen, intent }: { onOpen: (r: VerificationRequest) => void
         <Kpi label={t.kpiMedian} value={kpi.medianMin} unit={t.kpiMedianUnit} caption={t.kpiMedianCap} wrapLabel />
         <Kpi label={t.kpiVerified} value={kpi.verified} caption={t.kpiVerifiedCap} wrapLabel />
       </KpiStrip>
+      <p className="dk-km-usefor" data-km="use-for">{t.useFor}</p>
       <p className="dk-sr" aria-live="polite">
         {said}
       </p>

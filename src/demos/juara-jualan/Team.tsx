@@ -9,10 +9,11 @@ import { LineChart, RadarChart } from '../../demo-kit/viz'
 import { useClock, useWorld, type CriterionKey, type Industry } from '../../demo-kit/world'
 import { CRITERIA_KEYS, teamBoard, teamRadar, weakest } from '../../demo-kit/world/usaha-pintar'
 import { useT } from './strings'
+import { scoreValue, valueLine } from './value'
 
 const S = {
-  id: { board: 'Papan tim (14 hari)', rank: 'Peringkat', agent: 'Agen', avg: 'Rata-rata', d7: 'Δ 7 hari', calls: 'Percakapan', radar: (n: string) => `${n} dibanding rata-rata tim`, team: 'Rata-rata tim', trend: (n: string) => `Tren skor harian ${n}`, unit: 'skor 0–100', days: 'hari', noScore: 'belum ada', assign: 'Tugaskan coaching', pick: (n: string) => `Lihat ${n}`, carry: 'Hari tanpa panggilan memakai nilai hari sebelumnya.', newb: 'kasir baru' },
-  en: { board: 'Team board (14 days)', rank: 'Rank', agent: 'Agent', avg: 'Average', d7: 'Δ 7 days', calls: 'Calls', radar: (n: string) => `${n} against the team average`, team: 'Team average', trend: (n: string) => `Daily score trend of ${n}`, unit: 'score 0–100', days: 'days', noScore: 'none yet', assign: 'Assign coaching', pick: (n: string) => `View ${n}`, carry: 'Days without calls carry the previous value.', newb: 'new cashier' },
+  id: { board: 'Papan tim (14 hari)', rank: 'Peringkat', agent: 'Agen', avg: 'Rata-rata', d7: 'Δ 7 hari', calls: 'Percakapan', radar: (n: string) => `${n} dibanding rata-rata tim`, team: 'Rata-rata tim', trend: (n: string) => `Tren skor harian ${n}`, unit: 'skor 0–100', days: 'hari', noScore: 'belum ada', assign: 'Tugaskan coaching', pick: (n: string) => `Lihat ${n}`, carry: 'Hari tanpa panggilan memakai nilai hari sebelumnya.', newb: 'kasir baru', basis: 'Peringkat memakai rata-rata 14 hari, jadi satu panggilan lemah hari ini belum menggeser peringkat.' },
+  en: { board: 'Team board (14 days)', rank: 'Rank', agent: 'Agent', avg: 'Average', d7: 'Δ 7 days', calls: 'Calls', radar: (n: string) => `${n} against the team average`, team: 'Team average', trend: (n: string) => `Daily score trend of ${n}`, unit: 'score 0–100', days: 'days', noScore: 'none yet', assign: 'Assign coaching', pick: (n: string) => `View ${n}`, carry: 'Days without calls carry the previous value.', newb: 'new cashier', basis: 'The ranking uses the 14-day average, so one weak call today does not move it yet.' },
 }
 
 /** short axis names (the radar labels sit outside a small plot) */
@@ -50,6 +51,7 @@ export default function Team({ industry, selected, onSelect, onAssign, onAssignI
     <div ref={box} className="dk-jj-team">
       <section className="dk-jj-board" aria-label={L.board}>
         <p className="dk-jj-h4">{L.board}</p>
+        <p className="dk-jj-faint">{L.basis}</p>
         <ol className="dk-jj-blist">
           {board.map((r) => (
             <li key={r.agent.id} data-agent-row={r.agent.id} className={r.agent.id === row.agent.id ? 'is-on' : ''}>
@@ -89,7 +91,12 @@ export default function Team({ industry, selected, onSelect, onAssign, onAssignI
           <LineChart title={L.trend(row.agent.name)} unit={L.unit} x={trend.map((_, i) => day(i))} series={[{ id: 'trend', label: row.agent.name, values: trend }]} yDomain={[0, 100]} height={200} />
           <p className="dk-jj-faint">{L.carry}</p>
         </div>
-        <Button variant="secondary" icon="users" data-jj="assign" onPointerEnter={onAssignIntent} onFocus={onAssignIntent} onClick={() => onAssign(row.agent.id, null, weakest(row.radar, 3))}>
+        {row.avg14 != null && (
+          <p className="dk-jj-value" data-jj="team-value">
+            {valueLine(scoreValue(row.avg14, row.calls14, industry), row.avg14, lang)}
+          </p>
+        )}
+        <Button variant="secondary" icon="users" data-jj="assign" aria-haspopup="dialog" onPointerEnter={onAssignIntent} onFocus={onAssignIntent} onClick={() => onAssign(row.agent.id, null, weakest(row.radar, 3))}>
           {L.assign}
         </Button>
       </section>

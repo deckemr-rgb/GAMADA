@@ -35,7 +35,7 @@ const ID = {
   kpiUnrepliedCap: '7 hari terakhir',
   kpiMedian: 'Waktu balas median',
   kpiMedianCap: '30 hari terakhir',
-  vsYesterday: 'vs kemarin',
+  vsYesterday: 'vs akhir kemarin',
   dur: (m: number) => (m >= 60 ? `${Math.floor(m / 60)} j ${m % 60} m` : `${m} m`),
 
   streamTitle: 'Aliran sebutan',
@@ -51,6 +51,7 @@ const ID = {
   competitor: 'pesaing',
   category: 'kategori',
   inReply: 'menanggapi balasan',
+  enPost: 'Ditulis dalam bahasa Inggris (pembeli dari luar daerah) · balasan ikut bahasanya',
 
   positif: 'Positif',
   netral: 'Netral',
@@ -128,7 +129,7 @@ const EN: Strings = {
   kpiUnrepliedCap: 'last 7 days',
   kpiMedian: 'Median reply time',
   kpiMedianCap: 'last 30 days',
-  vsYesterday: 'vs yesterday',
+  vsYesterday: 'vs end of yesterday',
   dur: (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} m` : `${m} m`),
 
   streamTitle: 'Mention stream',
@@ -144,6 +145,7 @@ const EN: Strings = {
   competitor: 'competitor',
   category: 'category',
   inReply: 'responding to a reply',
+  enPost: 'Written in English (a buyer from outside the region) · the reply follows its language',
 
   positif: 'Positive',
   netral: 'Neutral',

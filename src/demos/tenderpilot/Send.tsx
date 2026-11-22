@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Button, Icon, Stepper } from '../../demo-kit/ui'
 import { emit, rows, useWorld, type WorldState } from '../../demo-kit/world'
-import { bidPayload, procurementOfTender, requirementsFor } from '../../demo-kit/world/usaha-pintar'
+import { bidPayload, priceAdvice, procurementOfTender, requirementsFor } from '../../demo-kit/world/usaha-pintar'
 import { SECTIONS, composedCount, pagesOf, setDraft, useDraft } from './draft'
 import { SLUG, canLink, hrefTo, rp } from './model'
 import { useDocT } from './strings-doc'
@@ -37,6 +37,8 @@ export default function Send({ tenderId, total }: { tenderId: string; total: num
   const why = closed ? d.whyClosed : !allSecs ? d.whyNoSections : !draft.signed ? d.whyNoSign : tax && !tax.ok ? d.whyTax : ok < reqs.length ? d.whyReqs : null
   const step = sent ? 3 : !allSecs ? 0 : !draft.signed ? 1 : 2
   const pid = procurementOfTender(s, tender)
+  const cost = priceAdvice(s, tenderId, shop)?.cost ?? null
+  const short = reqs.some((r) => r.key === 'kapasitas' && !!r.warn)
 
   // "Mengirim…" for a moment first: the second click of a double click lands on this disabled button, never on the
   // cross-product toast that the bid raises
@@ -86,6 +88,22 @@ export default function Send({ tenderId, total }: { tenderId: string; total: num
             <Icon name="checkCircle" size={16} /> {d.sent(rp(sent.price), sent.pages ?? 0)}
           </p>
           <p className="dk-tp-muted">{d.sentNote}</p>
+          {cost !== null && sent.price > cost && (
+            <p className="dk-num" data-tp="profit">
+              {d.profit(rp(sent.price - cost), rp(cost))}
+            </p>
+          )}
+          {short && (
+            <p className="dk-tp-muted" data-tp="capital">
+              {d.capital}{' '}
+              {canLink('rapor-usaha') && (
+                <Link className="dk-tp-link" to={hrefTo('rapor-usaha', null)} data-tp="capital-link">
+                  {d.capitalLink}
+                  <Icon name="arrowUpRight" size={14} />
+                </Link>
+              )}
+            </p>
+          )}
           {pid && canLink('awas-belanja') && (
             <Link className="dk-tp-link" to={hrefTo('awas-belanja', pid)} data-tp="awas-link">
               {d.seeAwas}

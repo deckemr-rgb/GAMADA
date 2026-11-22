@@ -131,6 +131,7 @@ const Card = memo(function Card({ m, lang, on, toggle, spike }: { m: BrandMentio
           <span className="dk-pm-m-topic">#{BRAND_TOPIC[m.topic][lang]}</span>
           {m.rating != null && <Stars n={m.rating} t={t} />}
           {m.orderCode && <span className="dk-pm-m-topic dk-num">{fill(L.order, { o: m.orderCode })}</span>}
+          {m.lang === 'en' && lang === 'id' && <span className="dk-pm-m-tag">{t.enPost}</span>}
           {m.repliedAt != null && <ReplyChip at={m.repliedAt} tone={m.replyTone} lang={lang} />}
         </div>
         {m.reply && m.repliedAt != null && (

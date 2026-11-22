@@ -4,11 +4,11 @@
  * the tax-breakdown card from the world's own numbers (a Live answer only supplies wording) and ticks the mission.
  * The owner can hand the question to the consultant (role switch).
  */
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { registerStructuredSchema, useAiChat, type ChatMessage } from '../../demo-kit/ai/chat'
 import { useShell } from '../../demo-kit/shell'
 import { Button, ChatComposer, ChatThread, Drawer, Icon, type ChatMessage as Bubble } from '../../demo-kit/ui'
-import { setSession, useSession, useWorld, world } from '../../demo-kit/world'
+import { clock, hhmm, setSession, useSession, world, type WorldState } from '../../demo-kit/world'
 import { pbContext } from './ctx'
 import { SUGGEST, TAX_KINDS, breakdown } from './scenario'
 import { rp, type RoleKey } from './model'
@@ -23,7 +23,8 @@ const S = {
     send: { id: 'Kirim', en: 'Send' },
     empty: 'Tanyakan pajak bulan ini, tenggat, PPh 21 karyawan, atau laba. Angka diambil dari buku toko (simulasi).',
     card: 'Rincian pajak',
-    delta: (v: string, up: boolean) => `${up ? 'Naik' : 'Turun'} ${v} dibanding bulan lalu (bulan ini belum selesai)`,
+    delta: (v: string, up: boolean) => `Perkiraan sebulan penuh ${up ? 'lebih tinggi' : 'lebih rendah'} ${v} dari bulan lalu (bulan ini belum selesai)`,
+    asOf: (h: string) => `Angka per pukul ${h}, saat jawaban dibuat (simulasi)`,
     toKonsultan: 'Tanyakan ke konsultan',
     sentTitle: 'Pertanyaan diteruskan ke Konsultan Pajak',
     sentBody: 'Sekarang Anda melihat Pajak Beres sebagai konsultan.',
@@ -39,7 +40,8 @@ const S = {
     send: { id: 'Kirim', en: 'Send' },
     empty: "Ask about this month's tax, deadlines, employee PPh 21 or profit. Numbers come from the shop's books (simulated).",
     card: 'Tax breakdown',
-    delta: (v: string, up: boolean) => `${up ? 'Up' : 'Down'} ${v} vs last month (this month is not over)`,
+    delta: (v: string, up: boolean) => `Full-month estimate ${v} ${up ? 'higher' : 'lower'} than last month (this month is not over)`,
+    asOf: (h: string) => `Figures as of ${h}, when the answer was given (simulated)`,
     toKonsultan: 'Ask the consultant',
     sentTitle: 'Question sent to the tax consultant',
     sentBody: 'You now see Pajak Beres as the consultant.',
@@ -64,10 +66,16 @@ export default function Ask({ open, onClose, roleKey, onCard, initial }: { open:
   const session = useSession()
   const { toast } = useShell()
   const chat = useAiChat('pajak-beres', { mode: session.aiMode, role: session.role, getContext: () => pbContext(world.get(), lang, roleKey) })
+  // the world at the moment a question is sent: the breakdown card shows the same numbers as the answer text
+  const snap = useRef<{ s: WorldState; at: number } | null>(null)
+  const ask = (q: string) => {
+    snap.current = { s: world.get(), at: clock.get().minutes }
+    void chat.send(q)
+  }
 
   useEffect(() => {
     chat.prepare()
-    if (initial) void chat.send(initial)
+    if (initial) ask(initial)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -84,9 +92,9 @@ export default function Ask({ open, onClose, roleKey, onCard, initial }: { open:
     <Drawer open={open} onClose={onClose} title={L.title} eyebrow={L.eyebrow} width={480} className="dk-pb-ask-ov">
       <div className="dk-pb-ask">
         {!chat.messages.length && <p className="dk-pb-muted">{L.empty}</p>}
-        <ChatThread messages={bubbles} typing={thinking ? L.ai : false} quickReplies={chat.busy ? [] : chips} onQuick={(q) => void chat.send(q)} label={L.label} />
-        {hasCard && <TaxCard onShown={onCard} />}
-        <ChatComposer onSend={(q) => void chat.send(q)} placeholder={L.ph} label={L.label} sendLabel={L.send} onFocus={chat.prepare} disabledReason={chat.busy ? { id: 'Menunggu jawaban…', en: 'Waiting for the answer…' } : undefined} />
+        <ChatThread messages={bubbles} typing={thinking ? L.ai : false} quickReplies={chat.busy ? [] : chips} onQuick={ask} label={L.label} />
+        {hasCard && <TaxCard onShown={onCard} snap={snap.current} />}
+        <ChatComposer onSend={ask} placeholder={L.ph} label={L.label} sendLabel={L.send} onFocus={chat.prepare} disabledReason={chat.busy ? { id: 'Menunggu jawaban…', en: 'Waiting for the answer…' } : undefined} />
         <p className="dk-pb-ask-foot">
           <span>
             <Icon name={session.aiMode === 'live' ? 'live' : 'spark'} size={14} /> {L.mode[session.aiMode]}
@@ -113,10 +121,12 @@ export default function Ask({ open, onClose, roleKey, onCard, initial }: { open:
   )
 }
 
-function TaxCard({ onShown }: { onShown: () => void }) {
+function TaxCard({ onShown, snap: given }: { onShown: () => void; snap: { s: WorldState; at: number } | null }) {
   const { lang } = useT()
   const L = S[lang]
-  const data = useWorld((s) => breakdown(pbContext(s, lang, 'owner'), lang), (a, b) => a.total === b.total && a.delta === b.delta && a.rows[0]?.amount === b.rows[0]?.amount && a.rows[0]?.label === b.rows[0]?.label)
+  // frozen at the moment the answer arrived, so the card and the answer text show the same numbers while the clock runs
+  const { s: snap, at } = useRef(given ?? { s: world.get(), at: clock.get().minutes }).current
+  const data = useMemo(() => breakdown(pbContext(snap, lang, 'owner'), lang), [snap, lang])
   useEffect(() => {
     onShown()
   }, [onShown])
@@ -140,6 +150,7 @@ function TaxCard({ onShown }: { onShown: () => void }) {
       <p className="dk-pb-taxcard-tot" data-pb="tax-total">
         {rp(data.total, lang)}
       </p>
+      <p className="dk-pb-muted" data-pb="tax-asof">{L.asOf(lang === 'id' ? hhmm(at).replace(':', '.') : hhmm(at))}</p>
     </section>
   )
 }

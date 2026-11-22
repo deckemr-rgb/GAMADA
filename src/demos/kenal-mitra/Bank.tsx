@@ -13,6 +13,12 @@ import { STR, useStr } from './strings'
 
 const Certificate = lazy(() => import('./Certificate'))
 
+/** the lender's own "Coba ini": the guide's missions are written for the analyst, these three are this role's */
+const TRY = {
+  id: { title: 'Coba ini sebagai bank/koperasi', steps: ['Permintaan saya → “Minta KYC” untuk satu nasabah', 'Di notifikasi tekan “Ganti peran” dan lihat analis memprosesnya', 'Hasil verifikasi → “Lihat sertifikat” (tanggal, pemeriksaan, pemutus, ref. persetujuan)'] },
+  en: { title: 'Try this as the bank/cooperative', steps: ['My requests → “Request KYC” for one customer', 'In the notification press “Switch role” and watch the analyst process it', 'Verification results → “View certificate” (date, checks, decision maker, consent ref.)'] },
+}
+
 interface Row {
   id: string
   code: string
@@ -95,6 +101,14 @@ export default function Bank({ view, focusReq, focusCert, focusKey, onSwitchToAn
         <Icon name="lock" size={14} />
         {t.consent}
       </p>
+      <section className="dk-km-try" aria-label={TRY[lang].title} data-km="bank-try">
+        <p className="dk-km-try-h">{TRY[lang].title}</p>
+        <ol>
+          {TRY[lang].steps.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ol>
+      </section>
       {view === 'minta' ? (
         <>
           <section className="dk-km-apply" aria-label={t.newKyc}>

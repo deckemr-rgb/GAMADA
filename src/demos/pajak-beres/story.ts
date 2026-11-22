@@ -25,6 +25,7 @@ export default defineStory({
   duration: 85,
   role: 'pemilik-toko',
   q: { tab: 'dokumen' },
+  ecosystems: ['usaha-pintar', 'pasar-daerah'],
   speakers: {
     narr: { name: { id: 'Pemandu', en: 'Guide' }, kind: 'narrator' },
     owner: { name: { id: 'Pemilik toko', en: 'Shop owner' }, kind: 'citizen' },
@@ -122,8 +123,8 @@ export default defineStory({
       k: 'say',
       speaker: 'narr',
       text: {
-        id: 'Dari foto nota sampai siap lapor dalam beberapa menit. Pelaporannya tetap oleh pemilik atau konsultan pajak. Semua data simulasi, bukan nasihat pajak.',
-        en: 'From an invoice photo to ready to file in minutes. Filing stays with the owner or the tax consultant. All data is simulated, not tax advice.',
+        id: 'Dari foto nota sampai siap lapor dalam beberapa menit: tutup buku yang biasanya ±6 jam mengetik ulang tinggal ±15 menit meninjau. Pajak yang rapi juga membuka jalan ke tender daerah lewat TenderPilot. Pelaporannya tetap oleh pemilik atau konsultan pajak. Semua data simulasi, bukan nasihat pajak.',
+        en: 'From an invoice photo to ready to file in minutes: a close that usually takes about 6 hours of re-typing becomes about 15 minutes of review. Tidy tax also opens the way to local tenders through TenderPilot. Filing stays with the owner or the tax consultant. All data is simulated, not tax advice.',
       },
       audio: 'pb-08',
     },

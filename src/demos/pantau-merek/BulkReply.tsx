@@ -28,7 +28,7 @@ const S = {
     send: 'Kirim {n} balasan',
     sending: 'Menyusun draf…',
     sent: '{n} balasan terkirim',
-    sentBody: 'Balasan tampil di bawah tiap ulasan; skor reputasi ikut naik.',
+    sentBody: '{n} balasan personal dalam ±1 menit; membalas satu per satu ±8 menit per ulasan (perkiraan, simulasi). Balasan tampil di bawah tiap ulasan.',
     none: 'Tidak ada ulasan terpilih yang masih perlu dibalas.',
   },
   en: {
@@ -41,7 +41,7 @@ const S = {
     send: 'Send {n} replies',
     sending: 'Drafting…',
     sent: '{n} replies sent',
-    sentBody: 'The replies show under each review; the reputation score rises with them.',
+    sentBody: 'Personal replies in about 1 minute; answering one by one takes ±8 minutes per review (estimate, simulated). The replies show under each review.',
     none: 'None of the selected reviews still needs a reply.',
   },
 }
@@ -137,7 +137,7 @@ export default function BulkReply({ open, ids, alertId, onClose }: { open: boole
       afterPaint(() => {
         emit('brand.replied', payload, SLUG)
         reviewSelection.set([])
-        shell.toast({ title: fill(L.sent, { n: mentionIds.length }), body: L.sentBody, tone: 'accent', icon: 'check' })
+        shell.toast({ title: fill(L.sent, { n: mentionIds.length }), body: fill(L.sentBody, { n: mentionIds.length }), tone: 'accent', icon: 'check' })
       })
     })
   }

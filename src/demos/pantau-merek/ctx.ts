@@ -25,7 +25,7 @@ export function brandCtx(s: WorldState, now: number) {
     shop: { name: shop.name, owner: shop.ownerFirst, market: shop.market },
     region: s.region.shortName,
     kpi: brandKpi(s, now),
-    repYesterday: reputationAt(s, now - 1440, s.meta.shopId),
+    repYesterday: reputationAt(s, Math.floor(now / 1440) * 1440 - 1, s.meta.shopId),
     alert: alert ? { id: alert.id, at: alert.at, volume: alert.volume, deltaPct: alert.deltaPct, baselinePer2h: alert.baselinePer2h, status: alert.status, kecs: alertKecs(s, alert.id) } : null,
     announcement: ann ? { at: ann.at, channels: ann.channels, offer: ann.offer } : null,
     clusters: clusters.map((c) => ({ key: c.key, label: c.label, count: c.count, share: c.share, samples: c.sampleIds.map((id) => s.brandMentions.byId[id]?.text.id ?? '').filter(Boolean).slice(0, 2) })),

@@ -28,6 +28,9 @@ export interface ChecklistProps {
 export default function Checklist({ items, lang, linkFor }: ChecklistProps) {
   const t = STRINGS[lang]
   const ok = items.filter((r) => r.ok).length
+  // a requirement met on paper but with a stock warning (80 of 2.000) is not shown as done: amber until the PO
+  const ready = items.filter((r) => r.ok && !r.warn).length
+  const pending = ok - ready
   const prev = useRef<Map<string, boolean> | null>(null)
   const [just, setJust] = useState<string[]>([])
   const [said, setSaid] = useState('')
@@ -48,7 +51,9 @@ export default function Checklist({ items, lang, linkFor }: ChecklistProps) {
     <section className="dk-tp-check" aria-label={t.checkTitle} data-tp="checklist" data-ok={ok} data-n={items.length}>
       <header className="dk-tp-card-h">
         <h3>{t.checkTitle}</h3>
-        <span className={`dk-tp-count${ok === items.length ? ' is-done' : ''}`}>{ok === items.length ? t.checkDone : t.checkCount(ok, items.length)}</span>
+        <span className={`dk-tp-count${ready === items.length ? ' is-done' : ''}`} data-tp="check-count">
+          {ready === items.length ? t.checkDone : pending ? t.checkPending(ready, items.length, pending) : t.checkCount(ok, items.length)}
+        </span>
       </header>
       <p className="dk-sr" role="status" aria-live="polite">
         {said}
@@ -57,18 +62,23 @@ export default function Checklist({ items, lang, linkFor }: ChecklistProps) {
         {items.map((r) => {
           const link = linkFor?.(r) ?? null
           return (
-            <li key={r.key} className={`dk-tp-req${r.ok ? ' is-ok' : ' is-miss'}${just.includes(r.key) ? ' is-just' : ''}`} data-req={r.key}>
+            <li key={r.key} className={`dk-tp-req${r.ok && !r.warn ? ' is-ok' : r.ok ? ' is-warn' : ' is-miss'}${just.includes(r.key) ? ' is-just' : ''}`} data-req={r.key}>
               <span className="dk-tp-req-ic" aria-hidden="true">
-                <Icon name={r.ok ? 'check' : 'alert'} size={14} />
+                <Icon name={r.ok && !r.warn ? 'check' : 'alert'} size={14} />
               </span>
               <div className="dk-tp-req-body">
                 <p className="dk-tp-req-label">
                   {r.label[lang]}
-                  <span className="dk-sr">{r.ok ? ` (${lang === 'id' ? 'lengkap' : 'complete'})` : ` (${lang === 'id' ? 'belum' : 'missing'})`}</span>
+                  <span className="dk-sr">{r.ok && r.warn ? ` (${t.reqWarnSr})` : r.ok ? ` (${lang === 'id' ? 'lengkap' : 'complete'})` : ` (${lang === 'id' ? 'belum' : 'missing'})`}</span>
                   <span className="dk-tp-req-src">{t.sourceOf[r.source] ?? r.source}</span>
                 </p>
                 <p className="dk-tp-req-detail">{r.detail[lang]}</p>
-                {r.warn && <p className="dk-tp-req-warn">{r.warn[lang]}</p>}
+                {r.warn && (
+                  <p className="dk-tp-req-warn">
+                    {r.warn[lang]}
+                    {r.ok ? ` · ${t.reqWarnNote}` : ''}
+                  </p>
+                )}
                 {link?.action && (
                   <div className="dk-tp-req-act">
                     <Button size="sm" variant="secondary" icon="checkCircle" onClick={link.action.onClick} data-tp={link.action.tp}>

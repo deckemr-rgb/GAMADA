@@ -50,9 +50,9 @@ const MID: Record<L, Record<'pengiriman' | 'stok' | 'harga' | 'lain', Record<Ton
   },
   en: {
     pengiriman: {
-      empatik: 'We know waiting {days} day(s) for the {item} of {order} to {desa} is hard, especially with the water rising.',
-      formal: 'Order {order} ({item}) to {desa} is {days} day(s) late because the roads into {kec} are flooded.',
-      santai: '{order} with the {item} is stuck {days} day(s), the route to {desa} is under water.',
+      empatik: 'We know waiting {dayw} for the {item} of {order} to {desa} is hard, especially with the water rising.',
+      formal: 'Order {order} ({item}) to {desa} is {dayw} late because the roads into {kec} are flooded.',
+      santai: '{order} with the {item} is stuck {dayw}, the route to {desa} is under water.',
     },
     stok: {
       empatik: 'Sorry, the {item} sold out after demand jumped with the flood; new stock is already ordered.',
@@ -115,13 +115,15 @@ export function draftReply(x: ReplyIn, tone: Tone, i: number, sign: string, mark
   const item = x.item ?? (l === 'id' ? 'pesanan Anda' : 'your order')
   const ref = x.orderCode ?? item
   // the customer's handle is masked in the draft as everywhere on screen (spec §7.3); 'Kak' keeps it personal
-  const v = { h: shownHandle(x.handle).slice(1), item, order: x.orderCode ?? item, desa: x.desa || x.kec, kec: x.kec || x.desa, days: String(x.daysLate ?? 1), ref, market, topic: TOPIC[l][x.topic] }
+  const nd = x.daysLate ?? 1
+  const v = { h: shownHandle(x.handle).slice(1), item, order: x.orderCode ?? item, desa: x.desa || x.kec, kec: x.kec || x.desa, days: String(nd), dayw: `${nd} ${nd === 1 ? 'day' : 'days'}`, ref, market, topic: TOPIC[l][x.topic] }
   const k = x.topic === 'pengiriman' || x.topic === 'stok' || x.topic === 'harga' ? x.topic : 'lain'
   const parts = [OPEN[l][tone][i % 5]!, MID[l][k][tone]]
   if (k === 'pengiriman') parts.push(ACT[l][i % 5]!)
   else if (k === 'stok') parts.push(l === 'id' ? 'Begitu {item} datang, Anda kami kabari lebih dulu.' : 'As soon as the {item} arrives, you will hear from us first.')
-  parts.push(CLOSE[l][tone][i % 5]!)
-  return `${parts.map((p) => put(p, v)).join(' ')}\n${sign}`
+  // the order number / item is already named above: the closing line refers back to it instead of repeating it
+  const close = put(CLOSE[l][tone][i % 5]!, { ...v, ref: l === 'id' ? 'pesanan ini' : 'this order' })
+  return `${[...parts.map((p) => put(p, v)), close].join(' ')}\n${sign}`
 }
 
 /** "— Tim <shop>" (Brand Manager) or "— <first name>, pemilik" (owner) */

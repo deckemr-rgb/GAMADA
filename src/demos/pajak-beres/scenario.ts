@@ -31,6 +31,7 @@ export function breakdown(w: PbContext, lang: Lang) {
   const m = monthName(w.period, lang)
   const p = monthName(w.prevPeriod, lang)
   const f = w.pphFinal
+  const proj = Math.round((f.amount / Math.max(1, day(w.today))) * daysIn(w.period))
   return {
     period: w.period,
     rows: [
@@ -38,9 +39,11 @@ export function breakdown(w: PbContext, lang: Lang) {
       { label: T(lang, 'Bagian omzet yang kena pajak', 'Turnover subject to tax'), amount: f.taxable, rule_ref: SOURCES.exempt.ref },
       { label: T(lang, `PPh Final ${pctText(PPH_FINAL.rate, 'id')} ${m}`, `${m} final tax ${pctText(PPH_FINAL.rate, 'en')}`), amount: f.amount, rule_ref: PPH_FINAL.ref },
       { label: T(lang, `PPh Final ${p} (bulan penuh)`, `${p} final tax (full month)`), amount: w.pphFinalPrev.amount, rule_ref: PPH_FINAL.ref },
+      { label: T(lang, `Perkiraan PPh Final ${m} sebulan penuh (laju yang sama)`, `${m} final tax, full-month estimate (same pace)`), amount: proj, rule_ref: T(lang, 'perkiraan simulasi', 'simulated estimate') },
     ],
     total: f.amount,
-    delta: f.amount - w.pphFinalPrev.amount,
+    /** full-month estimate vs last full month (comparing a part month with a full one would always read "down") */
+    delta: proj - w.pphFinalPrev.amount,
   }
 }
 
@@ -57,10 +60,11 @@ const INTENTS: Intent<PbContext>[] = [
     const p = monthName(w.prevPeriod, L)
     const crossed = w.exemptCrossedIn ? monthName(w.exemptCrossedIn, L) : null
     const proj = Math.round((w.pphFinal.amount / Math.max(1, day(w.today))) * daysIn(w.period))
+    const d = proj - w.pphFinalPrev.amount
     const text = T(
       L,
-      `- PPh Final ${m} sejauh ini ${rp(w.pphFinal.amount, 'id')}: ${pctText(PPH_FINAL.rate, 'id')} × omzet ${rp(w.pphFinal.omzet, 'id')}.\n- Pajak "naik" dibanding awal tahun karena batas bebas pajak ${rpShort(PPH_FINAL.exemptOmzetOP, 'id')} setahun sudah terlewati${crossed ? ` di ${crossed}` : ''}; sejak itu seluruh omzet kena ${pctText(PPH_FINAL.rate, 'id')}.\n- ${p} (bulan penuh) ${rp(w.pphFinalPrev.amount, 'id')}. ${m} belum selesai; dengan laju yang sama perkiraan sebulan penuh ≈ ${rp(proj, 'id')} (perkiraan simulasi).`,
-      `- ${m} final tax so far ${rp(w.pphFinal.amount, 'en')}: ${pctText(PPH_FINAL.rate, 'en')} × turnover ${rp(w.pphFinal.omzet, 'en')}.\n- Tax "went up" compared with the start of the year because the yearly tax-free line of ${rpShort(PPH_FINAL.exemptOmzetOP, 'en')} was crossed${crossed ? ` in ${crossed}` : ''}; since then all turnover is taxed at ${pctText(PPH_FINAL.rate, 'en')}.\n- ${p} (full month) ${rp(w.pphFinalPrev.amount, 'en')}. ${m} is not over; at the same pace the full month is ≈ ${rp(proj, 'en')} (simulated estimate).`,
+      `- PPh Final ${m} sejauh ini ${rp(w.pphFinal.amount, 'id')}: ${pctText(PPH_FINAL.rate, 'id')} × omzet ${rp(w.pphFinal.omzet, 'id')}.\n- Pajak "naik" dibanding awal tahun karena batas bebas pajak ${rpShort(PPH_FINAL.exemptOmzetOP, 'id')} setahun sudah terlewati${crossed ? ` di ${crossed}` : ''}; sejak itu seluruh omzet kena ${pctText(PPH_FINAL.rate, 'id')}.\n- ${p} (bulan penuh) ${rp(w.pphFinalPrev.amount, 'id')}. ${m} belum selesai; dengan laju yang sama perkiraan sebulan penuh ≈ ${rp(proj, 'id')}, jadi ${d >= 0 ? 'lebih tinggi' : 'lebih rendah'} ${rp(Math.abs(d), 'id')} dari ${p} (perkiraan simulasi).`,
+      `- ${m} final tax so far ${rp(w.pphFinal.amount, 'en')}: ${pctText(PPH_FINAL.rate, 'en')} × turnover ${rp(w.pphFinal.omzet, 'en')}.\n- Tax "went up" compared with the start of the year because the yearly tax-free line of ${rpShort(PPH_FINAL.exemptOmzetOP, 'en')} was crossed${crossed ? ` in ${crossed}` : ''}; since then all turnover is taxed at ${pctText(PPH_FINAL.rate, 'en')}.\n- ${p} (full month) ${rp(w.pphFinalPrev.amount, 'en')}. ${m} is not over; at the same pace the full month is ≈ ${rp(proj, 'en')}, which is ${rp(Math.abs(d), 'en')} ${d >= 0 ? 'higher' : 'lower'} than ${p} (simulated estimate).`,
     )
     return { text: end(L, text), structured: { kind: 'pajak-beres/tax-breakdown', data: breakdown(w, L) }, followUps: chips(L, 'tenggat', 'pph21', 'batas') }
   }),

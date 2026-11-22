@@ -974,3 +974,22 @@ a.dk-ta-chip {
     overflow: visible;
   }
 }
+
+/* T13-3: data source under the feed title, the measured saving under "Perlu perhatian", PO approval trail */
+.dk-ta-src {
+  margin: -4px 0 8px;
+}
+.dk-ta-save {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--dk-pos);
+  background: var(--dk-s2);
+  font: 500 var(--dk-t13) var(--dk-font);
+}
+.dk-ta-save b {
+  display: block;
+}
+.dk-ta-appr {
+  display: block;
+  color: var(--dk-pos);
+}

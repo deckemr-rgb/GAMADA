@@ -111,7 +111,7 @@ export default function Coaching({ industry, highlight, onAssign, onAssignIntent
                 <>
                   <p className="dk-jj-faint">{L.none}</p>
                   <div className="dk-jj-card-a">
-                    <Button size="sm" variant="primary" icon="plus" data-jj="assign" onPointerEnter={onAssignIntent} onFocus={onAssignIntent} onClick={() => onAssign(r.agent.id, null, weakest(r.radar, 3))}>
+                    <Button size="sm" variant="primary" icon="plus" data-jj="assign" aria-haspopup="dialog" onPointerEnter={onAssignIntent} onFocus={onAssignIntent} onClick={() => onAssign(r.agent.id, null, weakest(r.radar, 3))}>
                       {L.assign}
                     </Button>
                   </div>

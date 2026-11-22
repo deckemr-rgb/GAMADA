@@ -200,7 +200,9 @@ export function bullets(c: Criteria, turns: Turn[]): Bi[] {
   }
   return [
     b(`Terkuat: ${CALL_CRITERIA[best].id} (${c[best]}).`, `Strongest: ${CALL_CRITERIA[best].en} (${c[best]}).`),
-    b(`Perlu dilatih: ${CALL_CRITERIA[worst].id} (${c[worst]}): ${TIP[worst].id}.`, `To practise: ${CALL_CRITERIA[worst].en} (${c[worst]}): ${TIP[worst].en}.`),
+    c[worst] === c[best]
+      ? b(`Semua kriteria seimbang (${c[best]}); latihan berikutnya bisa naik tingkat kesulitan.`, `All criteria are even (${c[best]}); the next practice can be harder.`)
+      : b(`Perlu dilatih: ${CALL_CRITERIA[worst].id} (${c[worst]}): ${TIP[worst].id}.`, `To practise: ${CALL_CRITERIA[worst].en} (${c[worst]}): ${TIP[worst].en}.`),
     breaches
       ? b(`${breaches} janji berlebihan terdeteksi (“pasti”, “dijamin”, “100 %”): kepatuhan skrip turun.`, `${breaches} over-promise(s) detected (“definitely”, “guaranteed”, “100 %”): script compliance dropped.`)
       : b(`Tanpa janji berlebihan dalam ${turns.length} giliran: kepatuhan skrip terjaga.`, `No over-promising in ${turns.length} turns: script compliance kept.`),
