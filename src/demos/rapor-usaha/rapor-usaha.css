@@ -928,3 +928,13 @@
     animation: none;
   }
 }
+
+/* bank drawer: cross-check of the shared data + the conditions of a conditional approval */
+.dk-ru-bd-check p { margin: 0; }
+.dk-ru-bd-check h4 { margin: 8px 0 2px; font: 600 var(--dk-t13) var(--dk-font); }
+/* the regional line of the mirror panel (leader view: SMEs scoring Good+, loans approved in 30 days) */
+.dk-ru-region { margin: 0; padding-top: 8px; border-top: 1px solid var(--dk-line); font: 500 var(--dk-t13)/1.45 var(--dk-font); }
+/* Berbagi data: the access history of one consent (granted, read by the analyst, revoked) */
+.dk-ru-accesslog { display: grid; gap: 2px; font-size: var(--dk-t12); color: var(--dk-muted); }
+.dk-ru-accesslog b { color: var(--dk-text); font-weight: 600; }
+.dk-ru-accesslog ol { margin: 0; padding-left: 18px; display: grid; gap: 2px; }

@@ -20,6 +20,11 @@ const S = {
     revoked: (t: string) => `Dicabut ${t}`,
     until: (d: string, n: number) => `${n} hari · berlaku s.d. ${d}`,
     usedBy: (codes: string) => `Dipakai untuk pengajuan ${codes}`,
+    log: 'Riwayat akses',
+    logGrant: (t: string) => `${t} · Anda memberi akses`,
+    logRead: (t: string, l: string, id: string) => `${t} · analis kredit ${l} membaca data untuk ${id}`,
+    logWait: (l: string, id: string) => `analis kredit ${l} belum membuka ${id}`,
+    logRevoke: (t: string) => `${t} · Anda mencabut akses`,
     revoke: 'Cabut akses',
     notShared: 'Tidak dibagikan',
     granted: 'Data dibagikan ke koperasi.',
@@ -32,6 +37,11 @@ const S = {
     revoked: (t: string) => `Revoked ${t}`,
     until: (d: string, n: number) => `${n} days · valid until ${d}`,
     usedBy: (codes: string) => `Used for application ${codes}`,
+    log: 'Access history',
+    logGrant: (t: string) => `${t} · you granted access`,
+    logRead: (t: string, l: string, id: string) => `${t} · the ${l} credit analyst read the data for ${id}`,
+    logWait: (l: string, id: string) => `the ${l} credit analyst has not opened ${id} yet`,
+    logRevoke: (t: string) => `${t} · you revoked access`,
     revoke: 'Revoke access',
     notShared: 'Not shared',
     granted: 'Data shared with the cooperative.',
@@ -41,11 +51,12 @@ const S = {
 
 const listSel = (s: WorldState) => consentsOf(s, s.meta.shopId)
 const same = (a: Consent[], b: Consent[]) => a.length === b.length && a.every((x, i) => x === b[i])
+/** per consent: the applications that used it, with the minute the analyst decided (= read the shared data) */
 const usesSel = (s: WorldState) => {
-  const out: Record<string, string[]> = {}
+  const out: Record<string, { id: string; at: number | null }[]> = {}
   for (const id of s.loanApps.ids) {
     const l = s.loanApps.byId[id]!
-    if (l.consentId && l.businessId === s.meta.shopId) (out[l.consentId] ??= []).push(l.id)
+    if (l.consentId && l.businessId === s.meta.shopId) (out[l.consentId] ??= []).push({ id: l.id, at: l.status === 'diajukan' ? null : l.decidedAt })
   }
   return JSON.stringify(out)
 }
@@ -54,7 +65,7 @@ export default function Berbagi() {
   const { lang } = useT()
   const L = S[lang]
   const list = useWorld(listSel, same)
-  const uses = JSON.parse(useWorld(usesSel)) as Record<string, string[]>
+  const uses = JSON.parse(useWorld(usesSel)) as Record<string, { id: string; at: number | null }[]>
   const shop = useWorld((s) => s.meta.shopId)
   const day = useWorld((s) => s.day)
   const flash = useUi((u) => u.flash)
@@ -98,8 +109,18 @@ export default function Berbagi() {
                 </ul>
                 <small className="dk-ru-muted dk-num">
                   {c.id} · {L.until(dateOf(day, c.until, lang), c.days)}
-                  {uses[c.id] ? ` · ${L.usedBy(uses[c.id]!.join(', '))}` : ''}
+                  {uses[c.id] ? ` · ${L.usedBy(uses[c.id]!.map((u) => u.id).join(', '))}` : ''}
                 </small>
+                <div className="dk-ru-accesslog" data-ru="access-log">
+                  <b>{L.log}</b>
+                  <ol>
+                    <li>{L.logGrant(timeText(c.at, lang))}</li>
+                    {(uses[c.id] ?? []).map((u) => (
+                      <li key={u.id}>{u.at != null ? L.logRead(timeText(u.at, lang), c.lender, u.id) : L.logWait(c.lender, u.id)}</li>
+                    ))}
+                    {c.revokedAt !== null && <li>{L.logRevoke(timeText(c.revokedAt, lang))}</li>}
+                  </ol>
+                </div>
                 {c.revokedAt === null && (
                   <Button
                     size="sm"

@@ -20,6 +20,9 @@ import { SLUG, pct, rp, tm, useT, type Lang, type Strings } from './strings'
 import { cName, cUnit, latestTick, mName } from './model'
 import { SP_TABS, ui, useUi, type TabId } from './store'
 
+/** a pair on watch: ≥ 5 % above its seasonal pattern (the Δ column's highlight) and ≥ 10 % up over 7 days */
+const SP_WATCH = { deltaPct: 5, weekPct: 10 } as const
+
 const loadDetail = () => import('./Detail')
 const loadPeta = () => import('./Peta')
 const loadOperasi = () => import('./Operasi')
@@ -210,10 +213,13 @@ function Ringkasan({ t, lang }: { t: Strings; lang: Lang }) {
   const items: BoardItem[] = visible.map((r) => {
     const item = cName(sw, r.commodityId)[lang]
     const market = mName(sw, r.marketId)
-    const status = r.anomaly ? 'anomaly' : r.warning ? 'warning' : 'normal'
+    // persona: a board that opens all "Normal" shows no value; a pair already above its seasonal pattern AND rising
+    // over the week is put on watch before any anomaly (the same Δ the columns show, nothing invented)
+    const watch = r.deltaPct >= SP_WATCH.deltaPct && r.weekPct >= SP_WATCH.weekPct
+    const status = r.anomaly ? 'anomaly' : r.warning ? 'warning' : watch ? 'watch' : 'normal'
     return {
       id: r.id, item, market, price: rp(r.price), unit: t.perUnit(cUnit(sw, r.commodityId)), week: pct(r.weekPct, lang), weekUp: r.weekPct > 0, delta: pct(r.deltaPct, lang), deltaHigh: r.deltaPct >= 5,
-      spark: r.spark14, status, statusLabel: status === 'anomaly' ? t.anomaly : status === 'warning' ? t.warning : t.normal, openLabel: t.rowOpen(item, market), sparkLabel: t.sparkLabel(item),
+      spark: r.spark14, status, statusLabel: status === 'anomaly' ? t.anomaly : status === 'warning' ? t.warning : status === 'watch' ? t.watch : t.normal, ...(status === 'watch' ? { statusHint: t.watchHint(pct(r.deltaPct, lang), pct(r.weekPct, lang)) } : {}), openLabel: t.rowOpen(item, market), sparkLabel: t.sparkLabel(item),
     }
   })
 

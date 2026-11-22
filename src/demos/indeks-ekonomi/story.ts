@@ -34,6 +34,7 @@ export default defineStory({
   },
   duration: 85,
   role: 'kepala-daerah',
+  ecosystems: ['usaha-pintar', 'pasar-daerah'],
   speakers: {
     narr: { name: { id: 'Pemandu', en: 'Guide' }, kind: 'narrator' },
     head: { name: { id: 'Kepala daerah', en: 'Regional head' }, kind: 'leader' },
@@ -82,15 +83,15 @@ export default defineStory({
       k: 'photo',
       asset: 'ie-panen-padi',
       fallback: 'none',
-      caption: { id: 'Foto lapangan: sawah siap panen di kecamatan yang tergenang. Ilustrasi AI, simulasi.', en: 'Field photo: ripe rice fields in a flooded district. AI illustration, simulated.' },
+      caption: { id: 'Foto lapangan: sawah siap panen di kecamatan yang tergenang. Ilustrasi, simulasi.', en: 'Field photo: ripe rice fields in a flooded district. Illustration, simulated.' },
       hold: 600,
     },
     {
       k: 'say',
       speaker: 'ai',
       text: {
-        id: 'Panen di kecamatan ini tertunda, jadi omzet UMKM bulan ini turun. Grafik 12 bulan menandai banjir, panen, dan program sebelumnya.',
-        en: "The harvest here is delayed, so this month's small business turnover drops. The 12-month chart marks floods, harvests and earlier programmes.",
+        id: 'Panen di kecamatan ini tertunda, jadi omzet UMKM bulan ini turun. Grafik 12 bulan menandai peringatan banjir hari ini, jadi penurunannya terbaca bersama penyebabnya.',
+        en: "The harvest here is delayed, so this month's small business turnover drops. The 12-month chart marks today's flood warning, so the drop reads together with its cause.",
       },
       audio: 'ie-04',
       block: false,
@@ -112,6 +113,17 @@ export default defineStory({
         en: 'The earlier market operation is measured with difference-in-differences: the markets that got it against the others. Numbers like these hold up to scrutiny.',
       },
       audio: 'ie-05',
+    },
+    { k: 'focus', sel: '[data-ie="pretrend"]' },
+    {
+      k: 'say',
+      speaker: 'narr',
+      text: {
+        id: 'Tren sebelum program ikut diperiksa. Bila kedua kelompok sudah bergerak berbeda sebelum operasi, layar menandainya, bukan menyembunyikannya.',
+        en: 'The trend before the programme is checked too. If the two groups already moved apart before the operation, the screen flags it instead of hiding it.',
+      },
+      audio: 'ie-05b',
+      block: false,
     },
 
     { k: 'beat', title: { id: 'Keputusan pimpinan', en: "The head's decision" } },

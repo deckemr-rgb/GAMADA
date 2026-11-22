@@ -12,7 +12,7 @@ import { needList } from '../../demo-kit/world/pasar-daerah'
 import { useI18n } from '../../lib/i18n'
 import { parseNeed, type ParsedItem } from './parse'
 import { aiContext } from './scenario'
-import { SLUG, afterPaint, kecName, nf, rp } from './model'
+import { SLUG, afterPaint, kecName, nf, rp, unitOf } from './model'
 
 const S = {
   id: {
@@ -99,7 +99,7 @@ export default function Spec({ text, onPublished, onOpenNeed, onCancel }: { text
     if (reason || sent.current) return
     sent.current = true
     const k = kecName(world.get(), kec)
-    const list = (lg: 'id' | 'en') => items.map((i) => `${i.name[lg]} ${nf(lg, i.qty)} ${i.unit}`).join(' + ')
+    const list = (lg: 'id' | 'en') => items.map((i) => `${i.name[lg]} ${nf(lg, i.qty)} ${unitOf(lg, i.unit, i.qty, i.category)}`).join(' + ')
     const title: Bi = { id: S.id.title1(list('id'), k, emergency), en: S.en.title1(list('en'), k, emergency) }
     const payload = { title, items: items.map((i) => ({ name: i.name, category: i.category, qty: i.qty, unit: i.unit, spec: i.spec })), kecamatanId: kec, deadlineDays: days, emergency, cause: null, by: 'ai' as const, ...(p0.budget ? { budget: p0.budget } : {}) }
     setDone(true)
@@ -130,7 +130,7 @@ export default function Spec({ text, onPublished, onOpenNeed, onCancel }: { text
               </span>
               <input type="number" inputMode="numeric" min={1} value={it.qty} onChange={(e) => setQty(i, Number(e.target.value))} className="dk-input dk-num" data-kl="qty" />
             </label>
-            <span>{it.unit}</span>
+            <span>{unitOf(lang, it.unit, it.qty, it.category)}</span>
             <button type="button" className="dk-kl-x" aria-label={L.remove(it.name[lang])} onClick={() => setItems((xs) => xs.filter((_, k) => k !== i))}>
               ×
             </button>

@@ -73,6 +73,17 @@ const S = {
     photoKyb: 'Lokasi cocok dengan verifikasi KYB di Kenal Mitra',
     photoNoKyb: 'Belum dicocokkan di lapangan: minta verifikasi KYB',
     photoAlt: (n: string) => `Foto depan tempat usaha ${n} (ilustrasi AI, simulasi)`,
+    eff: (v: string) => `setara ±${v}/tahun efektif`,
+    check: 'Cek silang data',
+    gap: (o: string, m: string, x: string, per: string) => `Omzet rata-rata ${o} (${per}) jauh di atas arus masuk rekening ${m}/bulan (${x}×). Minta rekening koran 3 bulan atau penjelasan penjualan tunai sebelum memutus.`,
+    gapOk: (o: string, m: string) => `Omzet rata-rata ${o} sejalan dengan arus masuk rekening ${m}/bulan.`,
+    gapNo: 'Omzet dan arus rekening belum bisa dicek silang: salah satunya tidak dibagikan pemilik.',
+    cond: 'Syarat persetujuan',
+    condTax: 'Rapikan pajak di Pajak Beres (lapor dan bayar) sebelum pencairan',
+    condBank: 'Lampirkan rekening koran 3 bulan yang menjelaskan selisih omzet',
+    condCap: (v: string) => `Plafon dibatasi ${v} sesuai skor sekarang`,
+    condKyb: 'Selesaikan verifikasi KYB di Kenal Mitra',
+    slik: 'Sebelum memutus, analis tetap memeriksa SLIK OJK dan agunan di sistem koperasi sendiri; keduanya tidak terhubung di demo ini.',
   },
   en: {
     eyebrow: (l: string) => `${l} · working-capital application · simulated`,
@@ -119,6 +130,17 @@ const S = {
     photoKyb: 'Location matches the KYB check in Kenal Mitra',
     photoNoKyb: 'Not checked on site yet: request a KYB check',
     photoAlt: (n: string) => `Front of ${n} (AI illustration, simulated)`,
+    eff: (v: string) => `about ${v}/year effective`,
+    check: 'Cross-check',
+    gap: (o: string, m: string, x: string, per: string) => `Average turnover ${o} (${per}) is far above the account inflow of ${m}/month (${x}×). Ask for 3 months of bank statements or an explanation of cash sales before deciding.`,
+    gapOk: (o: string, m: string) => `Average turnover ${o} is in line with the account inflow of ${m}/month.`,
+    gapNo: 'Turnover and account inflow cannot be cross-checked yet: the owner did not share one of them.',
+    cond: 'Conditions of approval',
+    condTax: 'Put the tax in order in Pajak Beres (file and pay) before disbursement',
+    condBank: 'Attach 3 months of bank statements that explain the turnover gap',
+    condCap: (v: string) => `Limit capped at ${v} for the current score`,
+    condKyb: 'Complete the KYB check in Kenal Mitra',
+    slik: 'Before deciding, the analyst still checks SLIK OJK and the collateral in the cooperative’s own system; neither is connected in this demo.',
   },
 }
 type L = (typeof S)['id']
@@ -207,7 +229,9 @@ function Body({ L, lang, loanId }: { L: L; lang: 'id' | 'en'; loanId: string }) 
         </div>
         <div>
           <dt>{L.rate}</dt>
-          <dd className="dk-num">{rateText(rate, lang)}/{lang === 'id' ? 'bln' : 'mo'}</dd>
+          <dd className="dk-num">
+            {rateText(rate, lang)}/{lang === 'id' ? 'bln' : 'mo'} <small data-ru="bd-eff">· {L.eff(rateText(effRate(rate, loan.tenorMonths), lang))}</small>
+          </dd>
         </div>
         <div>
           <dt>{L.inst}</dt>
@@ -251,6 +275,7 @@ function Body({ L, lang, loanId }: { L: L; lang: 'id' | 'en'; loanId: string }) 
           })}
         </ul>
       </section>
+      <CrossCheck s={s} L={L} lang={lang} bizId={b.id} scopes={consent && consent.revokedAt === null ? consent.scopes : []} rec={loan.status === 'diajukan' ? (advice?.rec ?? null) : null} amount={loan.amount} max={advice?.maxAmount ?? loan.amount} />
       <section aria-labelledby="dk-ru-bd-photo" className="dk-ru-bd-photo" data-ru="bd-photo">
         <h3 id="dk-ru-bd-photo">{L.photo}</h3>
         <SimPhoto
@@ -267,6 +292,7 @@ function Body({ L, lang, loanId }: { L: L; lang: 'id' | 'en'; loanId: string }) 
       </section>
       <section aria-labelledby="dk-ru-bd-dec" className="dk-ru-decide">
         <h3 id="dk-ru-bd-dec">{L.decide}</h3>
+        {loan.status === 'diajukan' && <p className="dk-ru-fine" data-ru="bd-slik">{L.slik}</p>}
         {loan.status === 'diajukan' ? (
           <>
             <div className="dk-ru-row is-wrap">
@@ -321,6 +347,60 @@ function Body({ L, lang, loanId }: { L: L; lang: 'id' | 'en'; loanId: string }) 
       )}
       <p className="dk-ru-fine">{L.fair}</p>
     </div>
+  )
+}
+
+/** the effective annual rate of a flat monthly rate over `n` months (the instalment P/n + P·r as an annuity; bisection on
+ *  the monthly IRR): 1 %/month flat over 12 months ≈ 23,7 %/year effective (≈ 21,5 % nominal) */
+function effRate(flatPct: number, n: number): number {
+  const inst = 1 / n + flatPct / 100
+  const pv = (i: number) => (i === 0 ? inst * n : (inst * (1 - (1 + i) ** -n)) / i)
+  let lo = 0
+  let hi = 1
+  for (let k = 0; k < 60; k++) {
+    const mid = (lo + hi) / 2
+    if (pv(mid) > 1) lo = mid
+    else hi = mid
+  }
+  return Math.round(((1 + lo) ** 12 - 1) * 1000) / 10
+}
+
+/** "Cek silang data": the shared turnover against the shared account inflow (a ≥ 1,5× gap is flagged with what to ask
+ *  for) and, for "setujui bersyarat", the actual conditions derived from the same facts */
+function CrossCheck({ s, L, lang, bizId, scopes, rec, amount, max }: { s: WorldState; L: L; lang: 'id' | 'en'; bizId: string; scopes: readonly ConsentScope[]; rec: string | null; amount: number; max: number }) {
+  const b = s.businesses.byId[bizId]!
+  const om = omzetByMonth(s, bizId)
+  const months = Object.keys(om).sort().filter((m) => m < s.day.slice(0, 7)).slice(-3)
+  const omAvg = months.length ? months.reduce((a, m) => a + om[m]!, 0) / months.length : b.monthlyRevenue
+  const inflow = Math.round(b.monthlyRevenue * 0.96)
+  const both = scopes.includes('omzet') && scopes.includes('mutasi')
+  const ratio = inflow > 0 ? omAvg / inflow : 0
+  const gap = both && ratio >= 1.5
+  const per = months.length ? `${monthShort(months[0]!, lang)}–${monthShort(months[months.length - 1]!, lang)}` : ''
+  const conds: string[] = []
+  if (rec === 'setujui-bersyarat' || rec === 'tinjau-manual') {
+    if (!b.verified) conds.push(L.condKyb)
+    if (!b.taxTidy) conds.push(L.condTax)
+    if (gap) conds.push(L.condBank)
+    if (max < amount) conds.push(L.condCap(jt(max, lang)))
+  }
+  return (
+    <section aria-labelledby="dk-ru-bd-check" className="dk-ru-bd-check" data-ru="bd-check" data-gap={gap ? '1' : '0'}>
+      <h3 id="dk-ru-bd-check">{L.check}</h3>
+      <p className={gap ? 'dk-ru-photo-warn' : 'dk-ru-muted'}>
+        {!both ? L.gapNo : gap ? L.gap(jt(omAvg, lang), jt(inflow, lang), ratio.toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB', { maximumFractionDigits: 1 }), per) : L.gapOk(jt(omAvg, lang), jt(inflow, lang))}
+      </p>
+      {conds.length > 0 && (
+        <>
+          <h4>{L.cond}</h4>
+          <ul className="dk-ru-reasons" data-ru="bd-conds">
+            {conds.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   )
 }
 

@@ -13,7 +13,7 @@ import { demoHref, useShell } from '../../demo-kit/shell'
 import { Button, Drawer, RangeField, Segmented } from '../../demo-kit/ui'
 import { SimPhoto } from '../../demo-kit/media/SimPhoto'
 import { emit, hhmm, monthOf, rows, useClock, useSession, useWorld, type MarketOperation } from '../../demo-kit/world'
-import { distributorsFor, opSimulate, opView, priceBoard, priceOutlook } from '../../demo-kit/world/pasar-daerah'
+import { distributorsFor, econFrame, opSimulate, opView, pdKpi, priceBoard, priceOutlook } from '../../demo-kit/world/pasar-daerah'
 import { OutlookChart } from './OutlookChart'
 import { cName, cUnit, mName } from './model'
 import { pct, rp, tm, type Lang } from './strings'
@@ -34,12 +34,13 @@ const S = {
     fc: 'Prakiraan (proyeksi)',
     today: 'Hari ini',
     peak: (p: string) => `Puncak ${p}`,
-    day: (d: number) => (d === 0 ? 'hari ini' : d > 0 ? `+${d} hr` : `${d} hr`),
+    day: (d: number) => (d === 0 ? 'hari ini' : d > 0 ? `+${d} hari` : `${d} hari`),
     source: 'Data simulasi · pola musiman 60 hari dunia demo (bukan harga acuan resmi)',
     summary: (item: string, p: string, d: number, now: string) => `${item} sekarang ${now}; prakiraan puncak ${p} dari pola musiman pada hari +${d} (proyeksi, simulasi).`,
     factors: 'Faktor prakiraan',
     factorsSum: (p: string) => `Puncak prakiraan ${p} =`,
-    econ: (k: string, d: string) => `Indeks ekonomi Kec. ${k} ${d} poin hari ini (Indeks Ekonomi, simulasi)`,
+    econ: (k: string, i: string, m: string, d: string) => `Indeks ekonomi Kec. ${k} kini ${i} (${m} poin vs bulan lalu; ${d} poin dari kejadian hari ini). Angka yang sama di Indeks Ekonomi, simulasi.`,
+    umkmCost: (q: string, v: string, p: string, n: string) => `Dampak ke UMKM: warung yang membeli ${q} per minggu membayar sekitar ${v} lebih dari pola musiman bila puncak ${p} tercapai. ${n} UMKM berlangganan peringatan harga (jumlah saja, tanpa nama). Contoh hitungan, simulasi.`,
     actions: 'Tindakan',
     recommend: 'Rekomendasikan operasi pasar',
     watch: 'Pantau distributor',
@@ -52,7 +53,7 @@ const S = {
     effect: (e: string, a: string, b: string, c: string) => `Efek harga ${e} · puncak ${a} → ${b} · subsidi ${c} (simulasi)`,
     send: 'Kirim ke Meja Pimpinan',
     noMarket: 'Pilih minimal satu pasar.',
-    sent: (code: string, t: string) => `Terkirim ke Meja Pimpinan (${code}). Disetujui otomatis pukul ${t} bila belum diputus (simulasi).`,
+    sent: (code: string, t: string) => `Terkirim ke Meja Pimpinan (${code}). Menunggu keputusan Kepala Daerah; tanpa keputusan, operasi tidak berjalan. Di demo ini jam melompat: persetujuan pimpinan disimulasikan pukul ${t}.`,
     already: (code: string, st: string) => `Operasi pasar ${code} sudah dikirim Disperindag · ${st}.`,
     openMeja: 'Buka di Meja Pimpinan',
     openOps: 'Lihat di Operasi Pasar',
@@ -79,12 +80,13 @@ const S = {
     fc: 'Forecast (projection)',
     today: 'Today',
     peak: (p: string) => `Peak ${p}`,
-    day: (d: number) => (d === 0 ? 'today' : d > 0 ? `+${d} d` : `${d} d`),
+    day: (d: number) => (d === 0 ? 'today' : d > 0 ? `+${d} days` : `${d} days`),
     source: 'Simulated data · 60-day seasonal pattern of the demo world (not an official reference price)',
     summary: (item: string, p: string, d: number, now: string) => `${item} now ${now}; forecast peak ${p} above the seasonal pattern on day +${d} (projection, simulated).`,
     factors: 'Forecast factors',
     factorsSum: (p: string) => `Forecast peak ${p} =`,
-    econ: (k: string, d: string) => `Economic index of ${k} ${d} points today (Indeks Ekonomi, simulated)`,
+    econ: (k: string, i: string, m: string, d: string) => `Economic index of ${k} now ${i} (${m} points vs last month; ${d} points from today’s event). The same figure as in Indeks Ekonomi, simulated.`,
+    umkmCost: (q: string, v: string, p: string, n: string) => `Effect on small businesses: a food stall buying ${q} a week pays about ${v} more than the seasonal pattern if the ${p} peak is reached. ${n} small businesses subscribe to price alerts (a count only, no names). Example calculation, simulated.`,
     actions: 'Actions',
     recommend: 'Recommend a market operation',
     watch: 'Watch distributors',
@@ -97,7 +99,7 @@ const S = {
     effect: (e: string, a: string, b: string, c: string) => `Price effect ${e} · peak ${a} → ${b} · subsidy ${c} (simulated)`,
     send: 'Send to Meja Pimpinan',
     noMarket: 'Pick at least one market.',
-    sent: (code: string, t: string) => `Sent to Meja Pimpinan (${code}). Approved automatically at ${t} if not decided (simulated).`,
+    sent: (code: string, t: string) => `Sent to Meja Pimpinan (${code}). Waiting for the Regional Head’s decision; without it the operation does not run. In this demo the clock skips ahead: the head’s approval is simulated at ${t}.`,
     already: (code: string, st: string) => `Market operation ${code} already sent by the Trade Office · ${st}.`,
     openMeja: 'Open in Meja Pimpinan',
     openOps: 'View in Market operations',
@@ -153,6 +155,9 @@ export default function Detail({ id }: { id: string }) {
   const shocks = useWorld((s) => s.priceShocks)
   const econ = useWorld((s) => s.econIndex)
   const day = useWorld((s) => s.day)
+  // the month row Indeks Ekonomi shows (index + delta vs last month), so both products read the same number
+  const frame = useWorld((s) => econFrame(s, monthOf(s.day)))
+  const subs = useWorld((s) => pdKpi(s, now).subscribers)
   const sw = { region, markets } as Parameters<typeof cName>[0]
   const close = () => ui.set({ detail: null, panel: 'none' })
 
@@ -169,6 +174,7 @@ export default function Detail({ id }: { id: string }) {
   const cell = kec ? econ.byId[`${kec}:${monthOf(day)}`] : undefined
   const ev = cell && cell.businesses >= 10 ? (cell.events ?? []).filter((x) => x.at >= 0 && x.at <= now).at(-1) : undefined
   const kecName = kec ? region.kecamatan.find((k) => k.id === kec)?.name ?? kec : ''
+  const frameRow = kec ? frame.rank.find((r) => r.kecId === kec) : undefined
 
   return (
     <Drawer open onClose={close} title={`${item} · ${market}`} eyebrow={t.eyebrow} width={580} className="dk-sp-ov">
@@ -224,9 +230,19 @@ export default function Detail({ id }: { id: string }) {
             </span>
           ))}
         </div>
+        {outlook.peakPct >= 3 && (
+          <p className="dk-sp-context" data-sp="umkm-line">
+            {t.umkmCost(
+              `10 ${cUnit(sw, p.commodityId)}`,
+              rp(Math.round((row.expected * outlook.peakPct) / 100) * 10),
+              pct(outlook.peakPct, L),
+              subs.toLocaleString(L === 'id' ? 'id-ID' : 'en-GB'),
+            )}
+          </p>
+        )}
         {ev && (
           <p className="dk-sp-context" data-sp="econ-line">
-            {t.econ(kecName, pct(ev.delta, L).slice(0, -1))}
+            {t.econ(kecName, frameRow ? frameRow.index.toLocaleString(L === 'id' ? 'id-ID' : 'en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '–', frameRow ? pct(frameRow.delta, L).slice(0, -1) : '–', pct(ev.delta, L).slice(0, -1))}
           </p>
         )}
         <section className="dk-sp-actions" aria-label={t.actions}>

@@ -12,7 +12,7 @@ import { badgesOf, listingOf, offerFor, ordersOf, shopOpportunities, umkmInbox, 
 import AppLink from '../../components/AppLink'
 import { useI18n } from '../../lib/i18n'
 import { DEMO_READY } from '../registry'
-import { SLUG, kecName, nf, rp } from './model'
+import { SLUG, kecName, nf, rp, unitOf } from './model'
 
 const U = {
   id: {
@@ -54,6 +54,10 @@ const U = {
     noHistory: 'Belum ada riwayat pesanan.',
     received: 'Total diterima',
     more: (n: number) => `+${n} produk lain di etalase`,
+    recv: (v: string, code: string) => `Piutang dari Pemda ${v}: pesanan resmi ${code} yang sudah Anda konfirmasi, dibayar Kas Daerah saat barang diterima.`,
+    recvLoan: 'Pakai pesanan ini sebagai dasar modal kerja di Rapor Usaha ↗',
+    recvNote: 'Bank atau koperasi mitra melihat pesanan ini hanya bila Anda membagikannya (simulasi).',
+    paidAfter: (d: string) => `cair ${d} setelah pesanan masuk`,
   },
   en: {
     side: 'SME side',
@@ -94,6 +98,10 @@ const U = {
     noHistory: 'No order history yet.',
     received: 'Total received',
     more: (n: number) => `+${n} more products in the storefront`,
+    recv: (v: string, code: string) => `Receivable from the government ${v}: official order ${code} you confirmed, paid by the regional treasury when the goods are received.`,
+    recvLoan: 'Use this order as the basis for working capital in Rapor Usaha ↗',
+    recvNote: 'A partner bank or cooperative sees this order only if you share it (simulated).',
+    paidAfter: (d: string) => `paid ${d} after the order came in`,
   },
 }
 type UT = (typeof U)['id']
@@ -218,7 +226,7 @@ export default function Umkm({ viewAs, onViewAs, focusOrder, onFocusDone, sm }: 
                   {rp(r.unitPrice)} <span className="dk-kl-sim">{L.sim}</span>
                 </td>
                 <td className="dk-num" data-kl="onhand">
-                  {nf(lang, r.onHand)} {r.unit}
+                  {nf(lang, r.onHand)} {unitOf(lang, r.unit, r.onHand, r.category)}
                 </td>
               </tr>
             ))}
@@ -279,6 +287,12 @@ export default function Umkm({ viewAs, onViewAs, focusOrder, onFocusDone, sm }: 
       )}
     </div>
   )
+}
+
+/** minutes as people say it: "45 menit" / "3 jam" / "2 hari" */
+function span(min: number, lang: 'id' | 'en'): string {
+  const [v, id, en] = min < 60 ? [Math.max(1, Math.round(min)), 'menit', 'minute'] : min < 1440 ? [Math.round(min / 60), 'jam', 'hour'] : [Math.round(min / 1440), 'hari', 'day']
+  return `${v} ${lang === 'id' ? id : `${en}${v === 1 ? '' : 's'}`}`
 }
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
@@ -391,8 +405,24 @@ function OrderDetail({ s, order: o, onBack, L, lang }: { s: WorldState; order: O
           </Button>
         )}
         {o.status === 'dikirim' && <p className="dk-kl-muted">{L.waitPay}</p>}
-        {o.status === 'dibayar' && <p className="dk-kl-paid">✓ {L.paid(o.paidAt !== undefined ? formatTime(((o.paidAt % 1440) + 1440) % 1440) : '')}</p>}
+        {o.status === 'dibayar' && (
+          <p className="dk-kl-paid">
+            ✓ {L.paid(o.paidAt !== undefined ? formatTime(((o.paidAt % 1440) + 1440) % 1440) : '')}
+            {o.paidAt !== undefined && o.paidAt > o.at ? ` · ${L.paidAfter(span(o.paidAt - o.at, lang))}` : ''}
+          </p>
+        )}
       </div>
+      {(o.status === 'dikonfirmasi' || o.status === 'dikirim') && (
+        <div className="dk-kl-recv" data-kl="receivable">
+          <p>{L.recv(rp(o.total), o.code)}</p>
+          {o.businessId === s.meta.shopId && DEMO_READY['rapor-usaha'] && (
+            <AppLink className="dk-kl-link" to="/demo/rapor-usaha?tab=modal">
+              {L.recvLoan}
+            </AppLink>
+          )}
+          <p className="dk-kl-muted">{L.recvNote}</p>
+        </div>
+      )}
     </section>
   )
 }

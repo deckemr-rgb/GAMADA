@@ -21,6 +21,9 @@ const S = {
     treatedOp: 'Pasar operasi', controlOp: 'Pasar lain', treatedM: 'Kecamatan penerima modal', controlM: 'Kecamatan lain', start: 'Program mulai',
     chart: 'Dampak program: sebelum dan sesudah', unitOp: 'indeks harga, 100 = awal jendela', unitM: 'indeks ekonomi kecamatan', none: 'Belum ada program yang bisa diukur.',
     hint: 'Pilih program lalu tekan "Ukur dampak".', kecs: (n: number) => `${n} kecamatan`, src: 'Data simulasi · metode selisih-ganda',
+    pre: (a: string, b: string, d: string) => `Cek tren sebelum program: kelompok program ${a}, pembanding ${b} (selisih ${d} poin).`,
+    preOk: 'Tren sebelum program sejajar, jadi asumsi selisih-ganda terpenuhi.',
+    preBad: 'Sebagian perubahan sudah terjadi sebelum program dimulai: asumsi tren sejajar tidak sepenuhnya terpenuhi, baca angka selisih-ganda dengan hati-hati.',
   },
   en: {
     pick: 'Choose a programme', measure: 'Measure impact', measured: 'measured', proj: 'projection', method: 'Method: difference-in-differences (simulated)',
@@ -28,6 +31,9 @@ const S = {
     treatedOp: 'Operation markets', controlOp: 'Other markets', treatedM: 'Districts with loans', controlM: 'Other districts', start: 'Programme starts',
     chart: 'Programme impact: before and after', unitOp: 'price index, 100 = window start', unitM: 'district economic index', none: 'No programme to measure yet.',
     hint: 'Choose a programme, then press "Measure impact".', kecs: (n: number) => `${n} districts`, src: 'Simulated data · difference-in-differences',
+    pre: (a: string, b: string, d: string) => `Pre-trend check: programme group ${a}, comparison ${b} (gap ${d} points).`,
+    preOk: 'The trends before the programme run parallel, so the difference-in-differences assumption holds.',
+    preBad: 'Part of the change happened before the programme started: the parallel-trend assumption does not fully hold, so read the difference-in-differences with care.',
   },
 }
 
@@ -128,10 +134,29 @@ export default function Dampak({ view }: { view: View }) {
           </dl>
           <ImpactChart impact={impact} kind={prog.kind} lang={lang} projection={p.projection} />
           <p className="dk-ie-muted">{impact.note[lang]}{impact.measured ? '' : ` · ${p.projection}`}</p>
+          <PreTrend impact={impact} lang={lang} />
         </section>
       ) : (
         <p className="dk-ie-muted">{L.hint}</p>
       )}
     </div>
+  )
+}
+
+/** the parallel-trend check an auditor asks for first: the change of each group over the window before the programme
+ *  (first point → last point before the "Program mulai" marker); a gap of ≥ 1 point is flagged, not hidden */
+function PreTrend({ impact, lang }: { impact: Impact; lang: Lang }) {
+  const L = S[lang]
+  const k = Math.min(impact.split, impact.treated.length, impact.control.length) - 1
+  if (k < 2) return null
+  const ch = (v: number[]) => ((v[k]! / (v[0]! || 1)) - 1) * 100
+  const a = ch(impact.treated)
+  const b = ch(impact.control)
+  const gap = a - b
+  const ok = Math.abs(gap) < 1
+  return (
+    <p className={`dk-ie-muted dk-ie-pretrend${ok ? '' : ' is-warn'}`} data-ie="pretrend" data-ok={ok ? '1' : '0'}>
+      {L.pre(`${sgn(lang, a)}%`, `${sgn(lang, b)}%`, sgn(lang, gap))} {ok ? L.preOk : L.preBad}
+    </p>
   )
 }

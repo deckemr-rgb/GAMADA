@@ -31,6 +31,7 @@ export default defineStory({
   },
   duration: 85,
   role: 'disperindag',
+  ecosystems: ['usaha-pintar', 'pasar-daerah'],
   speakers: {
     narr: { name: { id: 'Pemandu', en: 'Guide' }, kind: 'narrator' },
     ai: { name: { id: 'Analis AI Sinyal Pasar', en: 'Sinyal Pasar AI analyst' }, kind: 'ai' },

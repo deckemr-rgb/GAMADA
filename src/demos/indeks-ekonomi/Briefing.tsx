@@ -11,7 +11,7 @@ import { PaperFrame, printPaper } from '../../demo-kit/frames'
 import { emit, useClock, useWorld, world } from '../../demo-kit/world'
 import { briefingModel, commodityIndex, econFrame, priceBoard, programList, type BriefingInput } from '../../demo-kit/world/pasar-daerah'
 import { usePdStrings } from '../../demo-kit/i18n/pd'
-import { SLUG, monthLabel, nf, rpShort, sgn, useT, type Lang } from './strings'
+import { SLUG, areaWord, monthLabel, nf, rpShort, sgn, useT, type Lang } from './strings'
 import type { View } from './types'
 
 type Sec = BriefingInput['sections'][number]
@@ -21,7 +21,7 @@ const S = {
     secs: { peta: 'Peta & peringkat', sektor: 'Sektor', harga: 'Harga bahan pokok', dampak: 'Dampak program' } as Record<Sec, string>,
     sections: 'Bagian briefing', kecs: 'Kecamatan yang dibahas', progs: 'Program', preview: 'Pratinjau briefing', open: 'Lihat pratinjau & ekspor',
     print: 'Cetak / PDF', download: 'Unduh HTML', exported: (f: string) => `Briefing diekspor: ${f}`, title: 'Briefing Ekonomi Daerah',
-    by: (r: string) => `Disiapkan untuk ${r} · semua angka simulasi`, kab: 'Indeks kabupaten', omzet: 'Omzet UMKM', top: 'Tertinggi', bottom: 'Terendah',
+    by: (r: string) => `Disiapkan untuk ${r} · semua angka simulasi`, kab: (a: string) => `Indeks ${a}`, omzet: 'Omzet UMKM', top: 'Tertinggi', bottom: 'Terendah',
     sel: 'Kecamatan pilihan', hid: 'disembunyikan', price: 'Indeks harga hari ini (100 = rata-rata 30 hari)', eff: 'efek harga', did: 'selisih-ganda', proj: 'proyeksi',
     method: 'Metode dampak: selisih-ganda (simulasi).', none: 'Pilih minimal satu bagian.', idx: 'indeks',
   },
@@ -29,7 +29,7 @@ const S = {
     secs: { peta: 'Map & ranking', sektor: 'Sectors', harga: 'Staple prices', dampak: 'Programme impact' } as Record<Sec, string>,
     sections: 'Briefing sections', kecs: 'Districts covered', progs: 'Programmes', preview: 'Briefing preview', open: 'Open preview & export',
     print: 'Print / PDF', download: 'Download HTML', exported: (f: string) => `Briefing exported: ${f}`, title: 'Regional Economic Briefing',
-    by: (r: string) => `Prepared for ${r} · all figures simulated`, kab: 'Regency index', omzet: 'MSME turnover', top: 'Highest', bottom: 'Lowest',
+    by: (r: string) => `Prepared for ${r} · all figures simulated`, kab: (a: string) => `${a[0]!.toUpperCase()}${a.slice(1)} index`, omzet: 'MSME turnover', top: 'Highest', bottom: 'Lowest',
     sel: 'Selected districts', hid: 'hidden', price: 'Price index today (100 = 30-day mean)', eff: 'price effect', did: 'diff-in-diff', proj: 'projection',
     method: 'Impact method: difference-in-differences (simulated).', none: 'Choose at least one section.', idx: 'index',
   },
@@ -51,7 +51,7 @@ export function BriefingPaper({ m, prices, lang, role, anon, programName }: { m:
         <p className="dk-ie-pmuted">{L.by(role)}</p>
       </header>
       <p>
-        <b>{L.kab}:</b> <span className="dk-num" data-ie="paper-kab">{m.kabupaten.index != null ? nf(lang, m.kabupaten.index, 1) : '–'}</span>
+        <b>{L.kab(areaWord(lang, m.region))}:</b> <span className="dk-num" data-ie="paper-kab">{m.kabupaten.index != null ? nf(lang, m.kabupaten.index, 1) : '–'}</span>
         {m.kabupaten.delta != null && <> ({sgn(lang, m.kabupaten.delta)})</>} · <b>{L.omzet}:</b> {rpShort(lang, m.kabupaten.omzet)}
       </p>
       {sec('peta') && (

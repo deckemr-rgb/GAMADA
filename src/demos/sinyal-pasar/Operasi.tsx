@@ -10,7 +10,7 @@ import { DEMO_READY } from '../registry'
 import { demoHref, useShell } from '../../demo-kit/shell'
 import { Button, flashNewRow, motionMode } from '../../demo-kit/ui'
 import { DAY_MIN, emit, hhmm, rows, useClock, useSession, useWorld, world, type MarketOperation, type WorldState } from '../../demo-kit/world'
-import { opSimulate, opView } from '../../demo-kit/world/pasar-daerah'
+import { opSimulate, opView, programImpact } from '../../demo-kit/world/pasar-daerah'
 import { OpSimulator } from './OpSimulator'
 import { cName, mName } from './model'
 import { pct, rp, tm, type Lang } from './strings'
@@ -26,11 +26,11 @@ const S = {
     sentBy: (t: string) => `Dikirim Disperindag ${t}`,
     vol: (v: number, d: number) => `${v} ton · ${d} hari`,
     effect: (e: string) => `efek ${e}`,
-    measured: (e: string) => `Efek terukur ${e} (selisih-ganda, simulasi)`,
+    measured: (e: string, d: string | null) => `Efek harga terukur ${e}${d ? ` · selisih-ganda ${d} (pasar operasi vs pasar lain)` : ''} · simulasi, angka yang sama di Indeks Ekonomi`,
     ago: (n: number) => `${n} hari lalu`,
     start: 'Mulai operasi pasar',
     waitReason: 'Menunggu persetujuan Kepala Daerah',
-    autoBy: (t: string) => `Disetujui otomatis pukul ${t} bila belum diputus (simulasi).`,
+    autoBy: (t: string) => `Keputusan ada di Kepala Daerah lewat Meja Pimpinan; tanpa persetujuan, operasi tidak dimulai. Di demo ini jam melompat: persetujuan pimpinan disimulasikan pukul ${t}.`,
     approved: 'Disetujui Kepala Daerah. Operasi bisa dimulai.',
     running: (a: string, b: string) => `Berjalan sejak ${a} · selesai ${b} (3 hari, dipercepat untuk demo).`,
     done: 'Selesai. Tanda anomali di pasarnya dihapus.',
@@ -46,7 +46,7 @@ const S = {
     simulate: 'Simulasikan',
     base: 'Tanpa operasi',
     after: 'Sesudah operasi',
-    day: (d: number) => `+${d} hr`,
+    day: (d: number) => `+${d} hari`,
     source: 'Data simulasi · model operasi pasar dunia demo',
     result: (e: string, a: string, b: string, c: string) => `Efek harga ${e} · puncak ${a} → ${b} · subsidi ${c} (simulasi)`,
     stale: 'ubah tersimpan, simulasikan lagi',
@@ -60,11 +60,11 @@ const S = {
     sentBy: (t: string) => `Sent by the Trade Office ${t}`,
     vol: (v: number, d: number) => `${v} t · ${d} days`,
     effect: (e: string) => `effect ${e}`,
-    measured: (e: string) => `Measured effect ${e} (difference-in-differences, simulated)`,
+    measured: (e: string, d: string | null) => `Measured price effect ${e}${d ? ` · difference-in-differences ${d} (operation markets vs other markets)` : ''} · simulated, the same figures as in Indeks Ekonomi`,
     ago: (n: number) => `${n} days ago`,
     start: 'Start the market operation',
     waitReason: 'Waiting for the Regional Head’s approval',
-    autoBy: (t: string) => `Approved automatically at ${t} if not decided (simulated).`,
+    autoBy: (t: string) => `The Regional Head decides in Meja Pimpinan; without approval the operation does not start. In this demo the clock skips ahead: the head’s approval is simulated at ${t}.`,
     approved: 'Approved by the Regional Head. The operation can start.',
     running: (a: string, b: string) => `Running since ${a} · ends ${b} (3 days, sped up for the demo).`,
     done: 'Completed. The anomaly flag at its markets is cleared.',
@@ -80,7 +80,7 @@ const S = {
     simulate: 'Simulate',
     base: 'Without operation',
     after: 'With operation',
-    day: (d: number) => `+${d} d`,
+    day: (d: number) => `+${d} days`,
     source: 'Simulated data · market-operation model of the demo world',
     result: (e: string, a: string, b: string, c: string) => `Price effect ${e} · peak ${a} → ${b} · subsidy ${c} (simulated)`,
     stale: 'changed, simulate again',
@@ -88,6 +88,13 @@ const S = {
   },
 }
 type T = (typeof S)['id']
+
+/** the measured difference-in-differences of a finished operation: the same `programImpact` Indeks Ekonomi's Dampak tab
+ *  shows, so the price effect and the selisih-ganda read the same in both products */
+function didOf(opId: string, L: Lang): string | null {
+  const im = programImpact(world.get(), opId, 0)
+  return im?.measured && im.didPct != null ? pct(im.didPct, L) : null
+}
 
 const ORDER: Record<MarketOperation['stage'], number> = { recommended: 0, approved: 1, running: 2, done: 3, dismissed: 4 }
 
@@ -159,7 +166,7 @@ function OpRow({ o, t, L, sw, active }: { o: MarketOperation; t: T; L: Lang; sw:
           {v.auto ? t.auto : t.sentBy(o.sentAt != null ? (o.sentAt < 0 ? t.ago(Math.round(-o.sentAt / DAY_MIN)) : tm(hhmm(o.sentAt), L)) : when)}
           {o.volumeTon != null && o.days != null ? ` · ${t.vol(o.volumeTon, o.days)}` : ''} · {t.effect(pct(o.effectPct, L))}
         </span>
-        {v.measured && <span className="dk-sp-strong">{t.measured(pct(o.effectPct, L))}</span>}
+        {v.measured && <span className="dk-sp-strong">{t.measured(pct(o.effectPct, L), didOf(o.id, L))}</span>}
       </button>
     </li>
   )
@@ -212,7 +219,7 @@ function OpActions({ op, t, L, sw, now, session }: { op: MarketOperation; t: T; 
         </>
       ) : null}
       {op.stage === 'running' && <p className="dk-sp-strong">{t.running(tm(hhmm(op.startedAt ?? op.at), L), tm(hhmm(v.endsAt ?? now), L))}</p>}
-      {op.stage === 'done' && <p className="dk-sp-strong">{v.measured ? t.measured(pct(op.effectPct, L)) : t.done}</p>}
+      {op.stage === 'done' && <p className="dk-sp-strong">{v.measured ? t.measured(pct(op.effectPct, L), didOf(op.id, L)) : t.done}</p>}
       {op.stage === 'dismissed' && <p className="dk-sp-muted">{t.dismissed}</p>}
     </section>
   )

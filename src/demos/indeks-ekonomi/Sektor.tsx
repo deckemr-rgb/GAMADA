@@ -9,20 +9,20 @@ import { IconButton } from '../../demo-kit/ui'
 import { useClock, useWorld, world } from '../../demo-kit/world'
 import { dinkopCards, econFrame, econSectors } from '../../demo-kit/world/pasar-daerah'
 import { HatchBars } from './bars'
-import { monthLabel, nf, rpShort, useT } from './strings'
+import { areaWord, monthLabel, nf, rpShort, useT } from './strings'
 import type { View } from './types'
 
 const S = {
   id: {
-    title: (m: string, w: string) => `Omzet per sektor · ${w} · ${m}`, kab: 'seluruh kabupaten', all: 'Tampilkan seluruh kabupaten', prev: 'Bulan sebelumnya', next: 'Bulan berikutnya',
-    src: (r: string) => `Struktur sektor dari profil ekonomi ${r} (simulasi); sektor dengan < 10 usaha digabung.`, hiddenSel: (k: string) => `Kec. ${k} disembunyikan (anonimitas): sektor ditampilkan untuk seluruh kabupaten.`,
+    title: (m: string, w: string) => `Omzet per sektor · ${w} · ${m}`, kab: (a: string) => `seluruh ${a}`, all: (a: string) => `Tampilkan seluruh ${a}`, prev: 'Bulan sebelumnya', next: 'Bulan berikutnya',
+    src: (r: string) => `Struktur sektor dari profil ekonomi ${r} (simulasi); sektor dengan < 10 usaha digabung.`, hiddenSel: (k: string, a: string) => `Kec. ${k} disembunyikan (anonimitas): sektor ditampilkan untuk seluruh ${a}.`,
     dinkop: 'Kartu Dinas Koperasi & UMKM (agregat, tanpa nama usaha)', perSector: 'UMKM per sektor', bins: 'Sebaran Skor Rapor Usaha', binsNote: 'kelompok < 10 usaha digabung',
     modal: 'Program modal kerja Koperasi', modalBody: (n: number, v: string, k: string) => `${n} pinjaman disetujui · ${v} · kecamatan ${k} (simulasi)`, modalNone: 'Belum ada pinjaman modal kerja yang disetujui.',
     katalog: 'Belanja lokal lewat Katalog Lokal', katalogBody: (v: string, n: number) => `${v} bulan ini · ${n} pesanan dibayar (simulasi)`, toImpact: 'Ukur dampak program modal', usaha: 'usaha',
   },
   en: {
-    title: (m: string, w: string) => `Turnover by sector · ${w} · ${m}`, kab: 'whole regency', all: 'Show the whole regency', prev: 'Previous month', next: 'Next month',
-    src: (r: string) => `Sector structure from the ${r} economic profile (simulated); sectors with < 10 businesses merged.`, hiddenSel: (k: string) => `${k} district is hidden (anonymity): sectors shown for the whole regency.`,
+    title: (m: string, w: string) => `Turnover by sector · ${w} · ${m}`, kab: (a: string) => `whole ${a}`, all: (a: string) => `Show the whole ${a}`, prev: 'Previous month', next: 'Next month',
+    src: (r: string) => `Sector structure from the ${r} economic profile (simulated); sectors with < 10 businesses merged.`, hiddenSel: (k: string, a: string) => `${k} district is hidden (anonymity): sectors shown for the whole ${a}.`,
     dinkop: 'Cooperatives & MSME Office cards (aggregates, no business names)', perSector: 'MSMEs per sector', bins: 'Rapor Usaha score distribution', binsNote: 'groups < 10 businesses merged',
     modal: 'Cooperative working-capital programme', modalBody: (n: number, v: string, k: string) => `${n} loans approved · ${v} · districts ${k} (simulated)`, modalNone: 'No working-capital loan approved yet.',
     katalog: 'Local spend through Katalog Lokal', katalogBody: (v: string, n: number) => `${v} this month · ${n} paid orders (simulated)`, toImpact: 'Measure the loan programme', usaha: 'businesses',
@@ -42,7 +42,8 @@ export default function Sektor({ view }: { view: View }) {
   const kName = (k: string) => region.kecamatan.find((x) => x.id === k)?.name ?? k
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const sectors = useMemo(() => econSectors(world.get(), ym, scope), [econ, ym, scope])
-  const where = scope ? `Kec. ${kName(scope)}` : L.kab
+  const area = areaWord(lang, region.name)
+  const where = scope ? `Kec. ${kName(scope)}` : L.kab(area)
   return (
     <div className="dk-ie-sektor" data-ie="sektor">
       <section className="dk-ie-card">
@@ -55,10 +56,10 @@ export default function Sektor({ view }: { view: View }) {
         </header>
         {scope && (
           <button type="button" className="dk-chip" onClick={() => view.pick(null)}>
-            {L.all}
+            {L.all(area)}
           </button>
         )}
-        {selHidden && <p className="dk-ie-muted">{L.hiddenSel(kName(view.sel!))}</p>}
+        {selHidden && <p className="dk-ie-muted">{L.hiddenSel(kName(view.sel!), area)}</p>}
         <HatchBars lang={lang} title={L.title(monthLabel(lang, ym), where)} anon={short} rows={sectors.map((r) => ({ key: r.key, label: r.label[lang], value: r.omzet, count: r.businesses, merged: r.merged }))} />
         <p className="dk-ie-muted dk-ie-src">{L.src(region.name)}</p>
       </section>

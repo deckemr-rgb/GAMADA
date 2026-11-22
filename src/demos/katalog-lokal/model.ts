@@ -18,8 +18,43 @@ export const nf = (lang: Lang, n: number, d = 0) => n.toLocaleString(lang === 'i
 export const rp = (n: number) => `Rp ${Math.round(n).toLocaleString('id-ID')}`
 export const rpShort = (n: number, lang: Lang) =>
   n >= 1e9 ? `Rp ${nf(lang, n / 1e9, 2)} ${lang === 'id' ? 'M' : 'bn'}` : n >= 1e6 ? `Rp ${nf(lang, n / 1e6, 1)} ${lang === 'id' ? 'jt' : 'm'}` : rp(n)
+const UNIT_EN: Record<string, [string, string]> = {
+  lembar: ['sheet', 'sheets'], karung: ['bag', 'bags'], kotak: ['box', 'boxes'], dus: ['carton', 'cartons'], stel: ['set', 'sets'], paket: ['pack', 'packs'],
+  unit: ['unit', 'units'], pcs: ['pc', 'pcs'], biji: ['piece', 'pieces'], batang: ['rod', 'rods'], rol: ['roll', 'rolls'], sak: ['sack', 'sacks'], buah: ['piece', 'pieces'],
+}
+/** a unit as people say it: sandbags are counted in karung (the world stores the empty sack as "lembar"); in English
+ *  the unit is translated and pluralised by the quantity */
+export function unitOf(lang: Lang, unit: string, qty = 2, category?: string): string {
+  const u = category === 'karung-pasir' && unit === 'lembar' ? 'karung' : unit
+  if (lang === 'id') return u
+  const e = UNIT_EN[u]
+  return e ? e[qty === 1 ? 0 : 1] : u
+}
 export const kecName = (s: WorldState, id: string) => s.region.kecamatan.find((k) => k.id === id)?.name ?? id
-export const bizName = (s: WorldState, id: string) => s.businesses.byId[id]?.name ?? id
+/** names two UMKM of the world share (the generator can repeat "Katering Bu Dewi" in two kecamatan) */
+const dupCache = new WeakMap<object, Set<string>>()
+function dupNames(t: WorldState['businesses']): Set<string> {
+  let d = dupCache.get(t)
+  if (!d) {
+    const seen = new Set<string>()
+    d = new Set<string>()
+    for (const id of t.ids) {
+      const n = t.byId[id]!.name
+      if (seen.has(n)) d.add(n)
+      else seen.add(n)
+    }
+    dupCache.set(t, d)
+  }
+  return d
+}
+/** a UMKM's name as shown: a name another UMKM shares carries its kecamatan, so two shops never read as one */
+export function shownName(s: WorldState, b: { name: string; kecamatanId: string }): string {
+  return dupNames(s.businesses).has(b.name) ? `${b.name} (${kecName(s, b.kecamatanId)})` : b.name
+}
+export const bizName = (s: WorldState, id: string) => {
+  const b = s.businesses.byId[id]
+  return b ? shownName(s, b) : id
+}
 
 /** the three example kecamatan: the pack's highest flood risk first (the flood example), then the two with most UMKM */
 export function exampleKecs(s: WorldState): [string, string, string] {
@@ -63,31 +98,36 @@ export function flashEl(el: Element | null, flash: (el: HTMLElement) => void) {
 }
 
 export interface SplitLine { bizId: string; category: string; name: Bi; qty: number; unit: string }
-export interface SplitPlan { lines: SplitLine[]; missing: { category: string; name: Bi }[] }
+export interface SplitPlan { lines: SplitLine[]; missing: { category: string; name: Bi; qty: number; unit: string }[] }
 /**
- * "Usulan bagi pesanan" over the WHOLE need list: the world's `splitSuggestion` splits the item the best card cannot
- * cover alone between two UMKM; every other item goes to a verified supplier in the shortlist (the split's two UMKM
- * first, then shortlist order; one with enough stock before one without). An item no verified local UMKM supplies is
- * listed in `missing`, so the suggestion never silently drops it. null = no split needed.
+ * "Usulan bagi pesanan" over the WHOLE need list, offered when the best card cannot cover an item alone (the world's
+ * `splitSuggestion`). Every item is allocated by stock: the split's two UMKM first, then shortlist order, each verified
+ * supplier of the item getting at most what it has (`qtyAvailable`), until the item is covered. What no verified local
+ * UMKM can supply (no supplier, or not enough stock between them) is listed in `missing` with the quantity left, so
+ * the suggestion never gives a UMKM more than it holds nor silently drops an item. null = no split needed.
  */
 export function splitPlan(s: WorldState, needId: string): SplitPlan | null {
   const n = s.catalogNeeds.byId[needId]
   const sp = splitSuggestion(s, needId)
   if (!n || sp.length !== 2) return null
   const top = catalogShortlist(s, needId).top
-  const item = (cat: string) => n.items.find((i) => i.category === cat)
-  const lines: SplitLine[] = sp.map((x) => ({ bizId: x.bizId, category: x.category, name: item(x.category)?.name ?? { id: x.category, en: x.category }, qty: x.qty, unit: item(x.category)?.unit ?? '' }))
+  const lines: SplitLine[] = []
   const missing: SplitPlan['missing'] = []
   const pref = (id: string) => { const i = sp.findIndex((x) => x.bizId === id); return i < 0 ? 2 : i }
   for (const it of n.items) {
-    if (it.category === sp[0]!.category) continue
     const avail = (c: (typeof top)[number]) => c.offer.lines.find((l) => l.category === it.category)?.qtyAvailable ?? 0
-    const sup = top
+    const sups = top
       .map((c, i) => ({ c, i }))
-      .filter(({ c }) => c.business.supplies.includes(it.category))
-      .sort((a, b) => Number(avail(b.c) >= it.qty) - Number(avail(a.c) >= it.qty) || pref(a.c.business.id) - pref(b.c.business.id) || a.i - b.i)[0]
-    if (!sup) missing.push({ category: it.category, name: it.name })
-    else lines.push({ bizId: sup.c.business.id, category: it.category, name: it.name, qty: it.qty, unit: it.unit })
+      .filter(({ c }) => c.business.supplies.includes(it.category) && avail(c) > 0)
+      .sort((a, b) => pref(a.c.business.id) - pref(b.c.business.id) || a.i - b.i)
+    let left = it.qty
+    for (const { c } of sups) {
+      if (left <= 0) break
+      const q = Math.min(left, avail(c))
+      lines.push({ bizId: c.business.id, category: it.category, name: it.name, qty: q, unit: it.unit })
+      left -= q
+    }
+    if (left > 0) missing.push({ category: it.category, name: it.name, qty: left, unit: it.unit })
   }
   return { lines, missing }
 }

@@ -350,6 +350,7 @@
   color: var(--dk-warn-ink);
 }
 .dk-sp-pill.is-watched,
+.dk-sp-pill.is-watch,
 .dk-sp-pill.is-stage-running {
   border-color: transparent;
   background: var(--dk-accent-12);

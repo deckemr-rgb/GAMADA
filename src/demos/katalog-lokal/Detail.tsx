@@ -4,12 +4,12 @@
  */
 import { Suspense, lazy, useMemo } from 'react'
 import { Button, LoadingText, Segmented, Stepper } from '../../demo-kit/ui'
-import type { CatalogNeed, Order, WorldState } from '../../demo-kit/world'
+import { formatTime, type CatalogNeed, type Order, type WorldState } from '../../demo-kit/world'
 import { catalogShortlist, needView, type NeedView } from '../../demo-kit/world/pasar-daerah'
 import AppLink from '../../components/AppLink'
 import { DEMO_READY } from '../registry'
 import { MatchBoard } from './MatchBoard'
-import { bizName, kecName, nf, rp, type Lang } from './model'
+import { bizName, kecName, nf, rp, rpShort, shownName, unitOf, type Lang } from './model'
 import type { T } from './strings'
 
 export const loadMap = () => import('./NeedMap')
@@ -86,7 +86,7 @@ export function NeedSpecCard({ need: n, source, sourceRef, hps, flags, kec, t, l
       <ul className="dk-kl-items" aria-label={t.items}>
         {n.items.map((i, k) => (
           <li key={k}>
-            <b className="dk-num">{nf(lang, i.qty)}</b> {i.unit} · {i.name[lang]}
+            <b className="dk-num">{nf(lang, i.qty)}</b> {unitOf(lang, i.unit, i.qty, i.category)} · {i.name[lang]}
             {i.spec && <span className="dk-kl-muted"> — {i.spec[lang]}</span>}
           </li>
         ))}
@@ -196,7 +196,7 @@ export default function Detail({ s, needId, picks, onPick, onClearPicks, onCompa
           <NeedMap s={s} needId={needId} cards={sl.top} waiting={sl.waiting} matched={matched} lang={lang} />
         </Suspense>
       ) : (
-        <MatchBoard key={needId} cards={sl.top} matched={matched} waiting={sl.waiting} picks={picks} onPick={onPick} kecName={kn} t={t} lang={lang} />
+        <MatchBoard key={needId} cards={sl.top} matched={matched} waiting={sl.waiting} picks={picks} onPick={onPick} kecName={kn} nameOf={(b) => shownName(s, b)} t={t} lang={lang} />
       )}
       {open && sl.top.length > 0 && (
         <div className="dk-kl-tray" data-kl="tray">
@@ -238,6 +238,52 @@ export default function Detail({ s, needId, picks, onPick, onClearPicks, onCompa
           <p className="dk-kl-muted">{t.noOrders}</p>
         )}
       </section>
+      {v.orders.length > 0 && <Outcome s={s} need={v.need} source={t.src[v.source]} orders={v.orders} t={t} lang={lang} />}
     </div>
+  )
+}
+
+const when = (at: number, t: T) => (at < 0 ? t.daysAgo(Math.ceil(-at / 1440)) : formatTime(at % 1440))
+
+/**
+ * "Hasil untuk daerah" + "Jejak keputusan": what the region got (Rp ordered, how many local UMKM in how many
+ * kecamatan, how much is paid) and the trail of who did what, when — published, chosen, confirmed, shipped, paid —
+ * read from the order fields the world records (at, confirmedAt, shipAt, paidAt).
+ */
+export function Outcome({ s, need, source, orders, t, lang }: { s: WorldState; need: CatalogNeed; source: string; orders: Order[]; t: T; lang: Lang }) {
+  const total = orders.reduce((a, o) => a + o.total, 0)
+  const paid = orders.filter((o) => o.status === 'dibayar').reduce((a, o) => a + o.total, 0)
+  const biz = new Set(orders.map((o) => o.businessId))
+  const kec = new Set([...biz].map((b) => s.businesses.byId[b]?.kecamatanId).filter(Boolean))
+  const rows: { at: number; k: string; text: string }[] = [{ at: need.at, k: 'need', text: t.trailNeed(need.code, source) }]
+  for (const o of [...orders].reverse()) {
+    const b = bizName(s, o.businessId)
+    rows.push({ at: o.at, k: 'order', text: t.trailOrder(o.code, b) })
+    if (o.confirmedAt != null) rows.push({ at: o.confirmedAt, k: 'conf', text: t.trailConf(b) })
+    if (o.shipAt != null) rows.push({ at: o.shipAt, k: 'ship', text: t.trailShip(b) })
+    if (o.status === 'dibayar') rows.push({ at: o.paidAt ?? o.at, k: 'paid', text: t.trailPaid(o.code) })
+  }
+  rows.sort((a, b) => a.at - b.at)
+  return (
+    <section className="dk-kl-outcome" aria-labelledby="kl-outcome-h" data-kl="outcome">
+      <h3 id="kl-outcome-h">{t.result}</h3>
+      <p className="dk-kl-outcome-line dk-num" data-kl="outcome-line">
+        {t.resultLine(rpShort(total, lang), biz.size, kec.size, rpShort(paid, lang))} <span className="dk-kl-sim">{t.sim}</span>
+      </p>
+      <p className="dk-kl-muted">{need.emergency ? t.rule : t.ruleNormal}</p>
+      <h4>{t.trail}</h4>
+      <ol className="dk-kl-trail" data-kl="trail">
+        {rows.map((r, i) => (
+          <li key={i} data-k={r.k}>
+            <time className="dk-num">{when(r.at, t)}</time> <span>{r.text}</span>
+          </li>
+        ))}
+      </ol>
+      {DEMO_READY.inti && (
+        <AppLink className="dk-kl-link" to="/demo/inti?tab=audit">
+          {t.trailAudit}
+        </AppLink>
+      )}
+    </section>
   )
 }

@@ -166,6 +166,22 @@ function Product() {
   langRef.current = lang
 
   const kpi = catalogKpi(s, now)
+  // money that reached local UMKM: every paid order of the last 60 days (the completed needs of the list included, so
+  // "Selesai (3)" and the spend tile tell the same story)
+  const spend = useMemo(() => {
+    let total = 0
+    let n = 0
+    const biz = new Set<string>()
+    for (const id of s.orders.ids) {
+      const o = s.orders.byId[id]!
+      const at = o.paidAt ?? o.at
+      if (o.status !== 'dibayar' || at > now || at < now - 60 * 1440) continue
+      total += o.total
+      n++
+      biz.add(o.businessId)
+    }
+    return { total, n, biz: biz.size }
+  }, [s.orders, now])
   const lists = useMemo(() => ({ terbuka: needList(s, now, 'terbuka'), dipesan: needList(s, now, 'dipesan'), selesai: needList(s, now, 'selesai') }), [s, now])
   const counts = { terbuka: lists.terbuka.length, dipesan: lists.dipesan.length, selesai: lists.selesai.length }
   // until the visitor picks a need, the newest open need is on screen (the 07:01 natural need slides in by itself)
@@ -392,7 +408,7 @@ function Product() {
             <Kpi label={t.kpiOpen} value={kpi.openNeeds} wrapLabel />
             <Kpi label={t.kpiVerified} value={kpi.verifiedLocal} wrapLabel />
             <Kpi label={t.kpiOrders} value={kpi.ordersToday} caption={t.kpiOrdersCap(kpi.ordersTodayBusinesses)} wrapLabel />
-            <Kpi label={t.kpiSpend} value={kpi.spendMonth} format={(v) => rpShort(v, lang)} caption={t.sim} wrapLabel />
+            <Kpi label={t.kpiSpend} value={spend.total} format={(v) => rpShort(v, lang)} caption={t.kpiSpendCap(spend.n, spend.biz)} wrapLabel />
           </KpiStrip>
           {staticLine}
           {sm ? (

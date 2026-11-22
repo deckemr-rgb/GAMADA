@@ -17,6 +17,8 @@ export interface TrailLane {
   auditId: string | null
   time: string | null
   text: string
+  /** what this lane will show once it lights (shown muted while it is still off) */
+  hint?: string
   more: number
 }
 export interface TrailLanesProps {
@@ -116,7 +118,7 @@ export function TrailLanes({ lanes, vertical, motion, onNode, onDrawn, labels }:
                 data-i={i}
                 data-audit={lit ? (l.auditId ?? '') : ''}
                 disabled={!lit}
-                aria-label={labels.aria(i + 1, l.name, stateText, lit ? l.text : '')}
+                aria-label={labels.aria(i + 1, l.name, stateText, lit ? l.text : l.state === 'off' ? (l.hint ?? '') : '')}
                 onClick={() => onNode(i)}
               >
                 <span className="dk-in-node-dot" aria-hidden="true">
@@ -126,6 +128,7 @@ export function TrailLanes({ lanes, vertical, motion, onNode, onDrawn, labels }:
                   <span className="dk-in-node-name">{l.name}</span>
                   <span className="dk-in-node-time">{stateText}</span>
                   {lit && <span className="dk-in-node-text">{l.text}</span>}
+                  {!lit && l.state === 'off' && l.hint && <span className="dk-in-node-text is-hint">{l.hint}</span>}
                   {lit && l.more > 0 && <span className="dk-in-node-more">{labels.more(l.more)}</span>}
                 </span>
               </button>

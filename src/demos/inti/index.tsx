@@ -207,7 +207,7 @@ function Inti() {
           <Suspense fallback={<LoadingText>{t.loading}</LoadingText>}>
             {/* keyed by tab: each module fades up on switch (CSS, transform / opacity; none under reduced motion) */}
             <div key={tab} className="dk-in-pane" data-in-pane={tab}>
-            {tab === 'data' && <Data scope={scope} root={root} setRoot={setRoot} onAudit={toAudit} />}
+            {tab === 'data' && <Data scope={scope} root={root} setRoot={setRoot} onAudit={toAudit} onViewAs={(r) => { setAs(r); go('id') }} />}
             {tab === 'id' && <IdTab role={role} as={as} setAs={setAs} />}
             {tab === 'agen' && <Agen role={role} scope={scope} onShowTrail={() => go('data')} />}
             {tab === 'kanal' && <Kanal scope={scope} filter={kanal} setFilter={setKanal} />}

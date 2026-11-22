@@ -23,11 +23,13 @@ function storyNeed(ctx: StoryCtx): string | null {
   for (const n of Object.values(s.catalogNeeds.byId)) if (n.by === 'ai' && (!best || n.at >= best.at)) best = { at: n.at, id: n.id }
   return best?.id ?? null
 }
-/** the order of that need */
+/** the order of that need the SME owner's phone shows: the one to the shop of Toko Autopilot (the split gives it its
+ *  share), else the first */
 function storyOrder(ctx: StoryCtx): string | null {
   const need = storyNeed(ctx)
-  const o = Object.values(ctx.world.get().orders.byId).find((x) => x.needId === need)
-  return o?.id ?? null
+  const s = ctx.world.get()
+  const mine = Object.values(s.orders.byId).filter((x) => x.needId === need)
+  return (mine.find((x) => x.businessId === s.meta.shopId) ?? mine[0])?.id ?? null
 }
 /** the business the story orders from: the shop of Toko Autopilot when it is on the board, else the first card */
 let chosen: string | null = null
@@ -48,9 +50,12 @@ async function pickTwo(ctx: StoryCtx): Promise<void> {
   for (const id of [chosen, other]) await ctx.click(`[data-kl-card="${CSS.escape(id)}"] [data-kl="pick"]`)
 }
 
+/** no single UMKM holds the whole need: take the split suggestion (each UMKM gets at most its own stock, the rest is
+ *  named as still missing); only when no split is offered, pick the offer */
 async function order(ctx: StoryCtx): Promise<void> {
   if (!chosen) return ctx.fallback('no chosen offer')
-  await ctx.click(`[data-kl-offer="${CSS.escape(chosen)}"] [data-kl="choose"]`)
+  if (await ctx.find('[data-kl="split-use"]', 1500)) await ctx.click('[data-kl="split-use"]')
+  else await ctx.click(`[data-kl-offer="${CSS.escape(chosen)}"] [data-kl="choose"]`)
   await ctx.click('[data-kl="next"]')
   await ctx.focus('[data-kl="pagu"]', 1200)
   await ctx.click('[data-kl="next"]')
@@ -103,6 +108,7 @@ export default defineStory({
   },
   duration: 90,
   role: 'ukpbj',
+  ecosystems: ['usaha-pintar', 'pasar-daerah'],
   speakers: {
     narr: { name: { id: 'Pemandu', en: 'Guide' }, kind: 'narrator' },
     officer: { name: { id: 'Pejabat pengadaan', en: 'Procurement officer' }, kind: 'officer' },
@@ -161,12 +167,13 @@ export default defineStory({
     { k: 'click', sel: '[data-kl="compare"]' },
     { k: 'await', sel: '[data-kl="compare-drawer"]', timeout: 8000 },
     { k: 'focus', sel: '.dk-kl-cmp-cols' },
+    { k: 'focus', sel: '[data-kl="split"]' },
     {
       k: 'say',
       speaker: 'officer',
       text: {
-        id: 'Dua penawaran berdampingan: foto etalase, harga satuan, stok dan perkiraan kirim. Saya bandingkan, pilih satu, lalu cek pagunya.',
-        en: 'Two offers side by side: storefront photo, unit price, stock and delivery estimate. I compare, pick one, then check the budget.',
+        id: 'Dua penawaran berdampingan: harga satuan, stok dan perkiraan kirim. Stok satu UMKM tidak cukup, jadi saya pakai usulan bagi pesanan: tiap UMKM sebanyak stoknya, sisanya tercatat untuk dibeli terpisah. Lalu cek pagunya.',
+        en: "Two offers side by side: unit price, stock and delivery estimate. No single SME has enough stock, so I use the split suggestion: each SME up to its own stock, the rest noted to buy separately. Then I check the budget.",
       },
       audio: 'kl-04',
       block: false,
@@ -176,7 +183,7 @@ export default defineStory({
     {
       k: 'say',
       speaker: 'narr',
-      text: { id: 'Pesanan dikirim dalam pagu anggaran. Keputusannya tetap pada pejabat pengadaan.', en: 'The order goes out within the budget. The decision stays with the procurement officer.' },
+      text: { id: 'Pesanan ke tiap UMKM dikirim dalam pagu anggaran. Keputusannya tetap pada pejabat pengadaan.', en: 'An order goes to each SME within the budget. The decision stays with the procurement officer.' },
       audio: 'kl-05',
       block: false,
     },
@@ -186,11 +193,22 @@ export default defineStory({
     {
       k: 'say',
       speaker: 'umkm',
-      text: { id: 'Ada pesanan dari Pemda. Stok saya cek, saya konfirmasi lalu kirim hari ini juga.', en: 'An order from the local government. I check my stock, confirm it and ship it today.' },
+      text: { id: 'Ada pesanan dari Pemda, sebanyak stok yang saya punya. Saya konfirmasi lalu kirim hari ini juga.', en: 'An order from the local government, as much as I have in stock. I confirm it and ship it today.' },
       audio: 'kl-06',
       block: false,
     },
     { k: 'run', label: 'confirm', fn: confirm },
+    { k: 'focus', sel: '[data-kl="receivable"]' },
+    {
+      k: 'say',
+      speaker: 'narr',
+      text: {
+        id: 'Pesanan resmi yang sudah dikonfirmasi tercatat sebagai piutang dari Pemda. Pemiliknya bisa memakai pesanan ini untuk mengajukan modal kerja di Rapor Usaha.',
+        en: 'A confirmed official order is recorded as a receivable from the government. The owner can use it to apply for working capital in Rapor Usaha.',
+      },
+      audio: 'kl-06b',
+      block: false,
+    },
     { k: 'run', label: 'ship', fn: async (ctx) => {
       const id = storyOrder(ctx)
       if (!id) return ctx.fallback('story order')
@@ -201,18 +219,19 @@ export default defineStory({
       k: 'photo',
       asset: 'kl-terpal',
       fallback: 'none',
-      caption: { id: 'Terpal siap dikirim. Ilustrasi AI, simulasi.', en: 'Tarps ready to ship. AI illustration, simulated.' },
+      caption: { id: 'Terpal siap dikirim. Ilustrasi, simulasi.', en: 'Tarps ready to ship. Illustration, simulated.' },
       hold: 600,
     },
 
     { k: 'beat', title: { id: 'Diterima dan dibayar', en: 'Received and paid' } },
     { k: 'run', label: 'pay', fn: pay },
+    { k: 'focus', sel: '[data-kl="outcome"]' },
     {
       k: 'say',
       speaker: 'narr',
       text: {
-        id: 'Barang diterima dan dibayar. Kebutuhan, pembanding, pesanan, pengiriman dan pembayaran tercatat di satu jejak. Semua data dan foto di cerita ini simulasi.',
-        en: 'The goods are received and paid. Need, comparison, order, shipment and payment sit on one record. All data and photos in this story are simulated.',
+        id: 'Bagian UMKM ini diterima dan dibayar; pesanan ke UMKM lain berjalan dengan cara yang sama. Kartu hasil menunjukkan berapa rupiah tinggal di daerah, ke berapa UMKM lokal di berapa kecamatan, dan jejak siapa memutuskan apa dan kapan. Semua data dan foto di cerita ini simulasi.',
+        en: "This SME's share is received and paid; the order to the other SME runs the same way. The result card shows how many rupiah stay in the region, with how many local SMEs in how many districts, and the trail of who decided what and when. All data and photos in this story are simulated.",
       },
       audio: 'kl-07',
     },

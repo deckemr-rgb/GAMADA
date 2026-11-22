@@ -25,7 +25,7 @@ const S = {
     grant: 'Setujui berbagi',
     none: 'Pilih minimal satu data',
     lessMin: 'Tanpa Omzet, Laporan keuangan, dan KYB, pengajuan modal belum bisa dikirim.',
-    note: 'Akses bisa dicabut kapan saja di tab Berbagi data. Data hanya dibaca analis kredit (simulasi).',
+    note: 'Dasar: persetujuan Anda sebagai pemilik data (UU 27/2022 tentang Pelindungan Data Pribadi). Akses bisa dicabut kapan saja di tab Berbagi data; setiap pemberian dan pencabutan tercatat di riwayat koperasi dan Audit Log. Data hanya dibaca analis kredit (simulasi).',
     explain: {
       omzet: 'Total penjualan per bulan dari Toko Autopilot',
       laporan: 'Laba rugi dan neraca dari Pajak Beres',
@@ -46,7 +46,7 @@ const S = {
     grant: 'Approve sharing',
     none: 'Pick at least one item',
     lessMin: 'Without turnover, financial statements and KYB the capital application cannot be sent.',
-    note: 'Access can be revoked at any time in the Data sharing tab. Only the credit analyst reads the data (simulated).',
+    note: 'Basis: your consent as the data owner (Law 27/2022 on Personal Data Protection). Access can be revoked at any time in the Data sharing tab; every grant and revocation is logged in the cooperative’s history and the Audit Log. Only the credit analyst reads the data (simulated).',
     explain: {
       omzet: 'Monthly sales total from Toko Autopilot',
       laporan: 'Profit & loss and balance sheet from Pajak Beres',

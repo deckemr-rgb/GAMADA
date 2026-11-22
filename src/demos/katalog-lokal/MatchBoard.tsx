@@ -12,6 +12,8 @@ import { DEMO_READY } from '../registry'
 import { nf, rp, type Lang } from './model'
 import type { T } from './strings'
 
+const plainName = (b: { name: string }) => b.name
+
 export interface MatchBoardProps {
   cards: Card[]
   /** business ids that have a match.made row on this need */
@@ -20,11 +22,13 @@ export interface MatchBoardProps {
   picks: readonly string[]
   onPick: (bizId: string) => void
   kecName: (id: string) => string
+  /** the UMKM name as shown (Katalog Lokal adds the kecamatan to a name two UMKM share); default: the name */
+  nameOf?: (b: { name: string; kecamatanId: string }) => string
   t: T
   lang: Lang
 }
 
-export function MatchBoard({ cards, matched, waiting, picks, onPick, kecName, t, lang }: MatchBoardProps) {
+export function MatchBoard({ cards, matched, waiting, picks, onPick, kecName, nameOf = plainName, t, lang }: MatchBoardProps) {
   const listRef = useRef<HTMLDivElement>(null)
   const [geo, setGeo] = useState<{ ys: number[]; h: number }>({ ys: [], h: 0 })
   const [drawn, setDrawn] = useState<Record<string, number>>({})
@@ -80,7 +84,7 @@ export function MatchBoard({ cards, matched, waiting, picks, onPick, kecName, t,
           </svg>
           <div className="dk-kl-cards">
             {cards.map((c) => (
-              <SupplierCard key={c.business.id} card={c} lit={matched.has(c.business.id)} picked={picks.includes(c.business.id)} canPick={picks.length < 3} onPick={onPick} kecName={kecName} t={t} lang={lang} />
+              <SupplierCard key={c.business.id} card={c} lit={matched.has(c.business.id)} picked={picks.includes(c.business.id)} canPick={picks.length < 3} onPick={onPick} kecName={kecName} nameOf={nameOf} t={t} lang={lang} />
             ))}
           </div>
         </div>
@@ -92,7 +96,7 @@ export function MatchBoard({ cards, matched, waiting, picks, onPick, kecName, t,
             {waiting.map((c) => (
               <li key={c.business.id} data-kl-wait={c.business.id}>
                 <span className="dk-kl-wait-name">
-                  <b>{c.business.name}</b>
+                  <b>{nameOf(c.business)}</b>
                   <span className="dk-kl-muted">
                     {kecName(c.business.kecamatanId)} · {nf(lang, c.km, 1)} {t.km} · {Math.round(c.score * 100)}% {t.match}
                   </span>
@@ -125,18 +129,20 @@ export interface SupplierCardProps {
   canPick: boolean
   onPick: (bizId: string) => void
   kecName: (id: string) => string
+  /** the UMKM name as shown (Katalog Lokal adds the kecamatan to a name two UMKM share); default: the name */
+  nameOf?: (b: { name: string; kecamatanId: string }) => string
   t: T
   lang: Lang
 }
 
-export function SupplierCard({ card: c, lit, picked, canPick, onPick, kecName, t, lang }: SupplierCardProps) {
+export function SupplierCard({ card: c, lit, picked, canPick, onPick, kecName, nameOf = plainName, t, lang }: SupplierCardProps) {
   const id = c.business.id
   const src = c.offer.source === 'bid' ? t.offerBid : c.offer.source === 'saran' ? t.offerSaran : t.offerKatalog
   const blocked = !picked && !canPick
   return (
-    <article className={`dk-kl-sc${lit ? ' is-lit' : ''}${picked ? ' is-picked' : ''}`} data-kl-card={id} data-score={c.score} aria-label={c.business.name}>
+    <article className={`dk-kl-sc${lit ? ' is-lit' : ''}${picked ? ' is-picked' : ''}`} data-kl-card={id} data-score={c.score} aria-label={nameOf(c.business)}>
       <header>
-        <b className="dk-kl-sc-name">{c.business.name}</b>
+        <b className="dk-kl-sc-name">{nameOf(c.business)}</b>
         <span className="dk-kl-pct dk-num" title={t.boardNote}>
           {Math.round(c.score * 100)}% <small>{t.match}</small>
         </span>

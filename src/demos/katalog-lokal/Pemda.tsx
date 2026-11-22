@@ -7,7 +7,7 @@ import { Button, Segmented, Textarea } from '../../demo-kit/ui'
 import { PhoneFrame } from '../../demo-kit/frames'
 import { formatTime, type CatalogNeed, type Order } from '../../demo-kit/world'
 import type { NeedTab } from '../../demo-kit/world/pasar-daerah'
-import { nf, rp, type Lang } from './model'
+import { nf, rp, unitOf, type Lang } from './model'
 import type { T } from './strings'
 
 export interface ComposerProps {
@@ -99,7 +99,7 @@ export function NeedList({ tab, onTab, counts, needs, selected, onOpen, kecName,
                   </span>
                   <b>{n.title[lang]}</b>
                   <span className="dk-kl-muted">
-                    {kecName(n.kecamatanId)} · {n.items.map((i) => `${nf(lang, i.qty)} ${i.unit}`).join(' + ')}
+                    {kecName(n.kecamatanId)} · {n.items.map((i) => `${nf(lang, i.qty)} ${unitOf(lang, i.unit, i.qty, i.category)}`).join(' + ')}
                     {m > 0 ? ` · ${m} UMKM ${t.match}` : ''}
                   </span>
                 </button>
@@ -132,7 +132,7 @@ export function PhonePeek({ biz, orders, minutes, onOpen, t, lang }: PhonePeekPr
     }
   }
   return (
-    <div className="dk-kl-peek" role="button" tabIndex={0} aria-label={`${t.phoneOpen} · ${t.phoneOf(biz)}`} onClick={onOpen} onKeyDown={onKey} data-kl="phone-peek">
+    <div className="dk-kl-peek" role="button" tabIndex={0} aria-label={`${t.phoneOpen} · ${t.phoneOf(biz)} · ${t.phoneFin}`} onClick={onOpen} onKeyDown={onKey} data-kl="phone-peek">
       <PhoneFrame label={t.phone} time={formatTime(minutes)} tilt={false} width={230}>
         <div className="dk-kl-peek-in" aria-hidden="true">
           <p className="dk-kl-peek-h">
@@ -153,6 +153,9 @@ export function PhonePeek({ biz, orders, minutes, onOpen, t, lang }: PhonePeekPr
           <span className="dk-kl-peek-cta">{t.phoneOpen} →</span>
         </div>
       </PhoneFrame>
+      <p className="dk-kl-muted dk-kl-peek-fin" aria-hidden="true">
+        {t.phoneFin}
+      </p>
       <span className="dk-sr">{lang === 'id' ? `${orders.length} pesanan` : `${orders.length} orders`}</span>
     </div>
   )

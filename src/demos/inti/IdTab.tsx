@@ -38,6 +38,22 @@ const S = {
     changes: (n: number) => `${n} sel diubah di pratinjau`,
     source: 'Sumber: definisi peran tiap produk (17 produk, 25 peran)',
     quick: 'Coba lihat sebagai',
+    dpi: 'Data & integrasi',
+    dpiCats: (r: string) => `Data yang terlihat untuk ${r}`,
+    cats: {
+      bank: 'Hanya data usaha yang dibagikan pemiliknya (omzet, laporan keuangan, KYB), selama masa persetujuan. Data pemda dan data warga tertutup.',
+      shop: 'Data usaha sendiri: penjualan, pajak, pesanan, skor. Data pemda dan data warga tertutup.',
+      gov: 'Data layanan publik sesuai tugas jabatan: aduan, surat, anggaran, wilayah. Data usaha hanya agregat, tanpa nama usaha.',
+      citizen: 'Aduan dan layanan Anda sendiri. Data warga lain, data pemda internal, dan data usaha tertutup.',
+    },
+    dpiWhere: 'Lokasi data',
+    where: 'Di demo ini hanya di peramban Anda, tanpa server. Saat pemasangan: pusat data yang ditetapkan pemda bersama Diskominfo.',
+    dpiKeep: 'Masa simpan',
+    keep: 'Di demo ini hilang saat Reset. Saat pemasangan: mengikuti jadwal retensi arsip daerah; data usaha yang dibagikan hanya selama masa persetujuan.',
+    dpiBasis: 'Dasar pemrosesan',
+    basis: 'UU 27/2022 tentang Pelindungan Data Pribadi: pelaksanaan tugas pemerintahan untuk layanan publik; persetujuan pemilik untuk data usaha yang dibagikan ke bank atau koperasi.',
+    dpiLink: 'Integrasi',
+    link: 'Satu akun (SSO) dan sistem yang sudah ada (persuratan, perencanaan anggaran, katalog elektronik) dihubungkan saat pemasangan; di demo ini belum terhubung.',
   },
   en: {
     account: 'GAMADA demo account',
@@ -63,6 +79,22 @@ const S = {
     changes: (n: number) => `${n} cells changed in the preview`,
     source: 'Source: each product’s role definitions (17 products, 25 roles)',
     quick: 'Try viewing as',
+    dpi: 'Data & integration',
+    dpiCats: (r: string) => `Data visible to ${r}`,
+    cats: {
+      bank: 'Only business data its owner shares (turnover, financial statements, KYB), for the consent period. Government and resident data stay closed.',
+      shop: 'The business’s own data: sales, tax, orders, score. Government and resident data stay closed.',
+      gov: 'Public-service data for the post’s duties: complaints, letters, budget, area. Business data only as aggregates, without business names.',
+      citizen: 'Your own complaints and services. Other residents’ data, internal government data and business data stay closed.',
+    },
+    dpiWhere: 'Data location',
+    where: 'In this demo only in your browser, no server. When installed: the data centre the local government sets with its communications office.',
+    dpiKeep: 'Retention',
+    keep: 'In this demo it is gone on Reset. When installed: the regional archive retention schedule; shared business data only for the consent period.',
+    dpiBasis: 'Legal basis',
+    basis: 'Law 27/2022 on Personal Data Protection: carrying out government duties for public services; the owner’s consent for business data shared with a bank or cooperative.',
+    dpiLink: 'Integration',
+    link: 'One account (SSO) and the existing systems (correspondence, budget planning, e-catalogue) are connected at installation; not connected in this demo.',
   },
 }
 
@@ -71,6 +103,9 @@ const ROLE_IDS = Object.keys(ROLES) as RoleId[]
 const HKEY = 'gamada:in:roles'
 /** contrasting roles one tap away (a bank partner sees only consented business data, a shop owner only its shop) */
 const QUICK: RoleId[] = ['bank-mitra', 'pemilik-toko', 'kepala-daerah']
+/** which data family a role sees (the Data & integrasi card) */
+const BIZ = new Set<RoleId>(['pemilik-toko', 'kasir', 'konsultan-pajak', 'supervisor-sales', 'agen-sales', 'analis-kyc', 'brand-manager', 'vendor', 'supplier'])
+const catOf = (r: RoleId): 'bank' | 'shop' | 'gov' | 'citizen' => (r === 'bank-mitra' ? 'bank' : r === 'warga' ? 'citizen' : BIZ.has(r) ? 'shop' : 'gov')
 let history: RoleId[] | null = null
 /* Mode Cerita ('story' world scope) keeps its own history, so a story's previews never show in the visitor's list */
 const inStory = () => world.scope() === 'story'
@@ -185,6 +220,23 @@ export default function IdTab({ role, as, setAs }: { role: RoleId; as: RoleId; s
           </section>
         )}
       </div>
+      <section className="dk-in-box dk-in-dpi" aria-labelledby="dk-in-dpi-h" data-in="dpi">
+        <h3 id="dk-in-dpi-h" className="dk-in-h3">
+          {L.dpi}
+        </h3>
+        <dl>
+          <dt>{L.dpiCats(name(as))}</dt>
+          <dd data-in="dpi-cats">{L.cats[catOf(as)]}</dd>
+          <dt>{L.dpiWhere}</dt>
+          <dd>{L.where}</dd>
+          <dt>{L.dpiKeep}</dt>
+          <dd>{L.keep}</dd>
+          <dt>{L.dpiBasis}</dt>
+          <dd>{L.basis}</dd>
+          <dt>{L.dpiLink}</dt>
+          <dd>{L.link}</dd>
+        </dl>
+      </section>
       <section className="dk-in-box">
         <p className="dk-in-muted dk-in-src">{L.source}</p>
         <AccessMatrix

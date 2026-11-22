@@ -43,6 +43,7 @@ const S = {
     chainTitle: 'Integritas jejak audit',
     chainLead: (n: number, head: string) => `${n.toLocaleString('id-ID')} baris berantai: setiap baris memuat sidik (hash) baris sebelumnya, jadi satu baris yang diubah diam-diam memutus rantai. Ujung rantai #${head}.`,
     chainSim: 'simulasi: dihitung ulang di peramban ini',
+    chainExport: 'Ekspor CSV / JSON memuat tanggal-jam lengkap (WIB) dan dua sidik per baris (hash sebelumnya, hash), jadi auditor bisa memeriksa rantainya di luar peramban.',
     verify: 'Periksa integritas',
     verifying: (k: number, n: number) => `Memeriksa ${k.toLocaleString('id-ID')} dari ${n.toLocaleString('id-ID')} baris…`,
     verified: (n: number, t: string) => `Utuh: ${n.toLocaleString('id-ID')} dari ${n.toLocaleString('id-ID')} baris cocok · diperiksa ${t}`,
@@ -76,6 +77,7 @@ const S = {
     chainTitle: 'Audit trail integrity',
     chainLead: (n: number, head: string) => `${n.toLocaleString('en-GB')} chained rows: every row carries the fingerprint (hash) of the row before it, so one row changed quietly breaks the chain. Chain head #${head}.`,
     chainSim: 'simulated: recomputed in this browser',
+    chainExport: 'The CSV / JSON export carries the full date-time (WIB) and two fingerprints per row (previous hash, hash), so an auditor can check the chain outside the browser.',
     verify: 'Check integrity',
     verifying: (k: number, n: number) => `Checking ${k.toLocaleString('en-GB')} of ${n.toLocaleString('en-GB')} rows…`,
     verified: (n: number, t: string) => `Intact: ${n.toLocaleString('en-GB')} of ${n.toLocaleString('en-GB')} rows match · checked ${t}`,
@@ -83,6 +85,7 @@ const S = {
   },
 }
 const all = (s: WorldState) => s
+const NL = String.fromCharCode(10)
 
 /** FNV-1a 32-bit, hex: the fingerprint of one row + the previous fingerprint (a tamper-evident chain, demo-grade) */
 function fnv(text: string, seed = 0x811c9dc5): string {
@@ -94,6 +97,13 @@ function fnv(text: string, seed = 0x811c9dc5): string {
   return h.toString(16).padStart(8, '0')
 }
 const rowText = (r: AuditRow) => `${r.id}|${r.at}|${r.type}|${r.product ?? ''}|${r.summary.id}`
+/** a world minute of the demo day as an ISO date-time in WIB (+07:00): "2026-11-22T07:04:00+07:00" */
+function isoOf(day: string, at: number): string {
+  const [y, m, d] = day.split('-').map(Number)
+  const t = new Date(Date.UTC(y!, m! - 1, d!, 0, Math.floor(at)))
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${t.getUTCFullYear()}-${p(t.getUTCMonth() + 1)}-${p(t.getUTCDate())}T${p(t.getUTCHours())}:${p(t.getUTCMinutes())}:00+07:00`
+}
 /** the chain over the rows in time order: each link = fnv(previous link + row) */
 function chainOf(rowsAsc: readonly AuditRow[]): string[] {
   const out: string[] = []
@@ -198,7 +208,32 @@ export default function Audit({ scope, role, filter, setFilter, flashId }: { sco
   const exp = (kind: 'csv' | 'json') => {
     if (!list.length) return
     const f = `audit-gamada-${s.regionId ?? 'daerah'}-${stamp}.${kind}`
-    download(f, kind === 'csv' ? auditCsv(list, lang as Lang) : auditJson(list), kind === 'csv' ? 'text/csv;charset=utf-8' : 'application/json')
+    // every exported row carries its full date-time and its two chain links, so the chain can be re-checked outside
+    // the browser: hash = fnv1a32(hash_sebelumnya + "|" + id|at|type|product|summary.id), rows in time order
+    const pos = new Map(asc.map((r, i) => [r.id, i]))
+    const link = (r: AuditRow) => {
+      const i = pos.get(r.id) ?? -1
+      return { iso: isoOf(s.day, r.at), prev: i > 0 ? chain[i - 1]! : '00000000', hash: i >= 0 ? chain[i]! : '' }
+    }
+    const body =
+      kind === 'csv'
+        ? [
+            `${auditCsv([], lang as Lang)},${lang === 'id' ? 'waktu_iso,hash_sebelumnya,hash' : 'time_iso,prev_hash,hash'}`,
+            ...list.map((r) => {
+              const one = auditCsv([r], lang as Lang)
+              const k = link(r)
+              return `${one.slice(one.indexOf(NL) + 1)},${k.iso},${k.prev},${k.hash}`
+            }),
+          ].join(NL)
+        : JSON.stringify(
+            (JSON.parse(auditJson(list)) as Record<string, unknown>[]).map((r, i) => {
+              const k = link(list[i]!)
+              return { ...r, timeIso: k.iso, prevHash: k.prev, hash: k.hash }
+            }),
+            null,
+            2,
+          )
+    download(f, body, kind === 'csv' ? 'text/csv;charset=utf-8' : 'application/json')
     setSaid(L.exported(list.length, f))
     shell.markMission('audit')
   }
@@ -267,6 +302,7 @@ export default function Audit({ scope, role, filter, setFilter, flashId }: { sco
           </Button>
         </div>
         <p className="dk-in-muted">{L.chainLead(asc.length, head)}</p>
+        <p className="dk-in-muted" data-in="chain-export">{L.chainExport}</p>
         {check && (
           <p className={`dk-in-chain-res${check.ok ? ' is-ok' : check.ok === false ? ' is-bad' : ''}`} role="status" data-in="verify-result" data-ok={check.ok === null ? '' : check.ok ? '1' : '0'}>
             {check.ok === null ? L.verifying(check.k, check.n) : check.ok ? L.verified(check.n, check.at) : L.broken(check.n, check.k)}

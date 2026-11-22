@@ -9,7 +9,7 @@ import { ActivityFeed, Button, Icon, Kpi, KpiStrip, motionMode } from '../../dem
 import { hhmm, rows, useClock, useWorld, world, type AuditEntry, type WorldState } from '../../demo-kit/world'
 import { TRAIL_SPINE, dataTrail, inboxKpi, activityRows, productOfAudit, scopeOf, type Scope } from '../../demo-kit/world/inti'
 import { useAiTraces } from '../../demo-kit/ai/trace'
-import { ROLES, type ProductSlug } from '../../content/products'
+import { ROLES, type ProductSlug, type RoleId } from '../../content/products'
 import { PulseStrip } from './PulseStrip'
 import { TrailLanes, type TrailLane } from './TrailLanes'
 import { PRODUCTS17, ROOT_KEYS, canLink, ecoOf, productName, pulseOf, refExists, rootsOf, type RootKey } from './model'
@@ -24,9 +24,11 @@ export interface DataProps {
   root: string | null
   setRoot: (r: string | null) => void
   onAudit: (auditId: string) => void
+  /** "Lihat platform sebagai …": opens Inti ID previewing that role */
+  onViewAs?: (role: RoleId) => void
 }
 
-export default function Data({ scope, root, setRoot, onAudit }: DataProps) {
+export default function Data({ scope, root, setRoot, onAudit, onViewAs }: DataProps) {
   const { t, lang } = useT()
   const shell = useShell()
   const s = useWorld(all)
@@ -58,9 +60,9 @@ export default function Data({ scope, root, setRoot, onAudit }: DataProps) {
       if (id && allow && !allow(s.auditLog.byId[id]?.entityRefs ?? [], s)) id = null
       id ??= mine[0]?.auditId ?? null
       const a = id ? s.auditLog.byId[id] : undefined
-      return { product: p, name, eco, state: a ? 'lit' : 'off', auditId: a?.id ?? null, time: a ? tm(hhmm(a.at), lang) : null, text: a?.summary[lang] ?? '', more: Math.max(0, mine.length - (a ? 1 : 0)) }
+      return { product: p, name, eco, state: a ? 'lit' : 'off', auditId: a?.id ?? null, time: a ? tm(hhmm(a.at), lang) : null, text: a?.summary[lang] ?? '', hint: t.laneHint[p], more: Math.max(0, mine.length - (a ? 1 : 0)) }
     })
-  }, [trail, s, usaha, lang, eff])
+  }, [trail, s, usaha, lang, eff, t])
   const litCount = lanes.filter((l) => l.state === 'lit').length
   const complete = lanes.every((l) => l.state === 'lit')
 
@@ -139,6 +141,17 @@ export default function Data({ scope, root, setRoot, onAudit }: DataProps) {
             <Kpi label={t.kpiUnread} value={unread} />
             <Kpi label={t.kpiAgents} value={traces.length} wrapLabel />
           </KpiStrip>
+          {onViewAs && (
+            <p className="dk-in-seeas" data-in="see-as">
+              <span className="dk-in-muted">{t.seeAs}:</span>
+              <button type="button" className="dk-in-root" data-in="see-as-bank" onClick={() => onViewAs('bank-mitra')}>
+                <span>{t.seeAsBank}</span>
+              </button>
+              <button type="button" className="dk-in-root" data-in="see-as-shop" onClick={() => onViewAs('pemilik-toko')}>
+                <span>{t.seeAsShop}</span>
+              </button>
+            </p>
+          )}
         </div>
       </div>
 

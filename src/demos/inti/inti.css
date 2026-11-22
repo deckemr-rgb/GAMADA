@@ -350,3 +350,19 @@ html[data-dk-calm] .dk-in-pane { animation: none; }
 .dk-in-chain-res { margin: 0; font: 600 var(--dk-t13) var(--dk-font); color: var(--dk-muted); }
 .dk-in-chain-res.is-ok { color: var(--dk-pos); }
 .dk-in-chain-res.is-bad { color: var(--dk-danger-ink, var(--dk-text)); }
+
+/* trace: the tool as words (its id sits in the step's details); the answer timing folded behind a summary */
+.dk-in-tl-tool { font-weight: 600; }
+.dk-in-tl-io.is-inline { display: inline-block; }
+.dk-in-tl-io.is-inline > span { display: block; color: var(--dk-muted); font-size: var(--dk-t12); }
+/* data trail: what each lane will show before it lights (muted, so a lit lane still stands out) */
+.dk-in-node-text.is-hint { color: var(--dk-muted); font-style: italic; }
+/* landing: "see as" shortcuts next to the KPI line */
+.dk-in-seeas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+/* Inti ID: data & integration card */
+.dk-in-dpi { display: grid; gap: 6px; }
+.dk-in-dpi dl { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: var(--dk-t13); }
+.dk-in-dpi dt { color: var(--dk-muted); }
+.dk-in-dpi dd { margin: 0; }
+.dk-in.is-sm .dk-in-dpi dl { grid-template-columns: minmax(0, 1fr); }
+.dk-in.is-sm .dk-in-dpi dd { margin-bottom: 6px; }

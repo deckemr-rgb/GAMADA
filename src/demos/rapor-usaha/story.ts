@@ -127,6 +127,17 @@ export default defineStory({
       hold: 600,
     },
     { k: 'focus', sel: '.dk-ru-scopedata' },
+    { k: 'focus', sel: '[data-ru="bd-check"]' },
+    {
+      k: 'say',
+      speaker: 'narr',
+      text: {
+        id: 'Omzet yang dibagikan dicocokkan dengan arus rekening; selisih besar ditandai lengkap dengan apa yang perlu diminta. SLIK OJK dan agunan tetap diperiksa di sistem koperasi sendiri.',
+        en: 'The shared turnover is matched against the account inflow; a large gap is flagged with what to ask for. SLIK OJK and collateral are still checked in the cooperative’s own system.',
+      },
+      audio: 'ru-06b',
+      block: false,
+    },
     { k: 'say', speaker: 'analyst', text: { id: 'Rekomendasinya layak. Keputusannya tetap di saya: setujui.', en: 'The recommendation says it qualifies. The decision is still mine: approve.' }, audio: 'ru-07', block: false },
     { k: 'click', sel: '[data-ru="approve-btn"]' },
     { k: 'await', event: 'loan.approved' },

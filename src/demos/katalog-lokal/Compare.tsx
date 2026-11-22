@@ -10,7 +10,7 @@ import { ScoreDial } from '../../demo-kit/viz'
 import { emit, useWorld, type EventMap, type WorldState } from '../../demo-kit/world'
 import { SCORE_BANDS, catalogShortlist, listingOf, needView, orderPayload } from '../../demo-kit/world/pasar-daerah'
 import { useI18n } from '../../lib/i18n'
-import { SLUG, bizName, nf, rp, splitByBiz, splitPlan } from './model'
+import { SLUG, bizName, nf, rp, shownName, splitByBiz, splitPlan, unitOf } from './model'
 import { SimPhoto } from '../../demo-kit/media/SimPhoto'
 
 /** the storefront photo of an offer: the first offered category with a photo (AI illustration, labelled SIMULASI by
@@ -38,11 +38,12 @@ const C = {
     total: 'Total',
     sim: 'simulasi',
     score: 'Skor Usaha',
+    legend: 'Kecocokan = cakupan barang, jarak, skor usaha, pajak dan kapasitas. Skor Usaha dari Rapor Usaha (pembukuan Toko Autopilot, pajak Pajak Beres, verifikasi Kenal Mitra), per tutup buku bulan lalu. Semua simulasi.',
     pick: (n: string) => `Pilih ${n}`,
     short: 'stok kurang dari permintaan',
     split: 'Usulan bagi pesanan',
     splitBtn: 'Pakai usulan bagi pesanan',
-    splitNone: (items: string) => `${items}: belum ada UMKM lokal terverifikasi; pesan terpisah di luar usulan ini.`,
+    splitNone: (items: string) => `Belum tercukupi UMKM lokal terverifikasi: ${items}. Sisa ini dipesan terpisah, di luar usulan ini.`,
     steps: ['Ringkas', 'Pagu', 'Kirim'],
     stepsLabel: 'Langkah pesanan',
     change: 'Ubah pilihan',
@@ -56,6 +57,7 @@ const C = {
     decide: 'Keputusan tetap pada pejabat pengadaan. Katalog Lokal melengkapi katalog elektronik nasional, tidak menggantikannya. Harga simulasi.',
     to: 'ke',
     photo: (item: string, biz: string) => `Foto etalase ${biz}: ${item} (ilustrasi AI, simulasi)`,
+    noPhoto: (item: string, biz: string) => `${biz} belum mengunggah foto ${item.toLowerCase()}`,
   },
   en: {
     title: 'Compare the offers',
@@ -69,11 +71,12 @@ const C = {
     total: 'Total',
     sim: 'simulated',
     score: 'Business Score',
+    legend: 'Match = item coverage, distance, business score, tax and capacity. Business Score from Rapor Usaha (Toko Autopilot books, Pajak Beres tax, Kenal Mitra checks), as of last month’s book close. All simulated.',
     pick: (n: string) => `Pick ${n}`,
     short: 'stock below the request',
     split: 'Split suggestion',
     splitBtn: 'Use the split suggestion',
-    splitNone: (items: string) => `${items}: no verified local SME yet; order it separately, outside this suggestion.`,
+    splitNone: (items: string) => `Not covered by verified local SMEs: ${items}. Order the rest separately, outside this suggestion.`,
     steps: ['Summary', 'Budget', 'Send'],
     stepsLabel: 'Order steps',
     change: 'Change the pick',
@@ -87,6 +90,7 @@ const C = {
     decide: 'The procurement official decides. Katalog Lokal complements the national e-catalogue, never replaces it. Simulated prices.',
     to: 'to',
     photo: (item: string, biz: string) => `${biz} storefront photo: ${item} (AI illustration, simulated)`,
+    noPhoto: (item: string, biz: string) => `${biz} has not uploaded a photo of the ${item.toLowerCase()} yet`,
   },
 }
 const whole = (s: WorldState) => s
@@ -141,7 +145,8 @@ export default function Compare({ needId, picks, onClose, onOrdered }: { needId:
     sent.current = true
     setBusy(true)
     const ids = plan.map((p) => emit('order.created', p, SLUG).payload.id).filter((x): x is string => !!x)
-    onOrdered(ids, plan[0]!.businessId)
+    // the SME side opens on the demo's own shop when the plan includes it (a split), else on the first UMKM
+    onOrdered(ids, (plan.find((p) => p.businessId === s.meta.shopId) ?? plan[0]!).businessId)
   }
   if (!v) return null
   const lead = (bizId: string, cats: string[]) => Math.max(1, ...cats.map((c) => listingOf(s, bizId, c).leadDays))
@@ -152,13 +157,21 @@ export default function Compare({ needId, picks, onClose, onOrdered }: { needId:
         {!choice ? (
           <>
             <div className="dk-kl-cmp-cols">
-              {cards.map((c) => {
+              {cards.map((c, ci) => {
                 const short = c.offer.lines.some((l) => l.qtyAvailable < l.qty)
                 const pl = c.offer.lines.find((l) => PHOTO[l.category])
-                const alt = pl ? L.photo(pl.name[lang], c.business.name) : ''
+                // one illustration per item: a second shop offering the same item shows the plain tile ("no storefront
+                // photo yet") rather than the same picture twice, which would read as copied evidence
+                const dup = !!pl && cards.slice(0, ci).some((o) => o.offer.lines.find((l) => PHOTO[l.category])?.category === pl.category)
+                const alt = pl ? (dup ? L.noPhoto(pl.name[lang], shownName(s, c.business)) : L.photo(pl.name[lang], shownName(s, c.business))) : ''
                 return (
                   <section key={c.business.id} className="dk-kl-cmp-col" data-kl-offer={c.business.id}>
-                    {pl && (
+                    {pl && dup && (
+                      <div className="dk-kl-cmp-photo dk-kl-cmp-phfb is-none" role="img" aria-label={alt}>
+                        <span aria-hidden="true">{alt}</span>
+                      </div>
+                    )}
+                    {pl && !dup && (
                       <SimPhoto
                         id={PHOTO[pl.category]!}
                         alt={alt}
@@ -173,7 +186,7 @@ export default function Compare({ needId, picks, onClose, onOrdered }: { needId:
                       />
                     )}
                     <header>
-                      <h3>{c.business.name}</h3>
+                      <h3>{shownName(s, c.business)}</h3>
                       <ScoreDial value={c.badges.score ?? 0} bands={SCORE_BANDS} label={{ id: C.id.score, en: C.en.score }} size="sm" />
                     </header>
                     <BizBadges badges={c.badges} bizId={c.business.id} />
@@ -199,7 +212,7 @@ export default function Compare({ needId, picks, onClose, onOrdered }: { needId:
                       <div>
                         <dt>{L.avail}</dt>
                         <dd className={`dk-num${short ? ' is-short' : ''}`}>
-                          {c.offer.lines.map((l) => `${nf(lang, l.qtyAvailable)} ${l.unit}`).join(' · ')}
+                          {c.offer.lines.map((l) => `${nf(lang, l.qtyAvailable)} ${unitOf(lang, l.unit, l.qtyAvailable, l.category)}`).join(' · ')}
                           {short && <small> ({L.short})</small>}
                         </dd>
                       </div>
@@ -215,18 +228,19 @@ export default function Compare({ needId, picks, onClose, onOrdered }: { needId:
                       </div>
                     </dl>
                     <Button variant="primary" onClick={() => setChoice(c.business.id)} data-kl="choose">
-                      {L.pick(c.business.name)}
+                      {L.pick(shownName(s, c.business))}
                     </Button>
                   </section>
                 )
               })}
             </div>
+            <p className="dk-kl-muted dk-kl-cmp-legend" data-kl="cmp-legend">{L.legend}</p>
             {split && (
               <div className="dk-kl-split" data-kl="split">
                 <b>{L.split}</b>
                 <span>{splitByBiz(split.lines).map((g) => `${bizName(s, g.bizId)}: ${g.lines.map((x) => `${x.name[lang]} ${nf(lang, x.qty)}`).join(', ')}`).join(' + ')}</span>
-                {split.missing.length > 0 && <small data-kl="split-missing">{L.splitNone(split.missing.map((m) => m.name[lang]).join(', '))}</small>}
-                <Button size="sm" variant="secondary" onClick={() => setChoice('split')}>
+                {split.missing.length > 0 && <small data-kl="split-missing">{L.splitNone(split.missing.map((m) => `${m.name[lang]} ${nf(lang, m.qty)} ${unitOf(lang, m.unit, m.qty, m.category)}`).join(', '))}</small>}
+                <Button size="sm" variant="secondary" onClick={() => setChoice('split')} data-kl="split-use">
                   {L.splitBtn}
                 </Button>
               </div>
@@ -242,7 +256,7 @@ export default function Compare({ needId, picks, onClose, onOrdered }: { needId:
                     <b>{bizName(s, p.businessId)}</b>
                     {p.items.map((i) => (
                       <span key={i.category} className="dk-num">
-                        {i.name[lang]} · {nf(lang, i.qty)} {i.unit} × {rp(i.price)} = {rp(i.qty * i.price)}
+                        {i.name[lang]} · {nf(lang, i.qty)} {unitOf(lang, i.unit, i.qty, i.category)} × {rp(i.price)} = {rp(i.qty * i.price)}
                       </span>
                     ))}
                   </li>

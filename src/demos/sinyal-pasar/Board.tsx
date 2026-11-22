@@ -17,8 +17,10 @@ export interface BoardItem {
   delta: string
   deltaHigh: boolean
   spark: number[]
-  status: 'anomaly' | 'warning' | 'normal'
+  status: 'anomaly' | 'warning' | 'watch' | 'normal'
   statusLabel: string
+  /** why a row is on watch (above its seasonal pattern and rising, not yet an anomaly) */
+  statusHint?: string
   openLabel: string
   sparkLabel: string
 }
@@ -51,7 +53,7 @@ const Row = memo(function Row({ r, active, hot, onOpen }: { r: BoardItem; active
           <Sparkline values={r.spark} label={r.sparkLabel} height={24} color={r.status === 'anomaly' ? 'var(--dk-danger)' : undefined} />
         </span>
         <span className="dk-sp-c-status">
-          <span className={`dk-sp-pill is-${r.status}`}>{r.statusLabel}</span>
+          <span className={`dk-sp-pill is-${r.status}`} title={r.statusHint}>{r.statusLabel}</span>
         </span>
       </button>
     </li>

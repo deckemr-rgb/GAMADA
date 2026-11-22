@@ -19,9 +19,10 @@ const id = {
   notFound: 'Data tidak ditemukan',
   notFoundBody: 'Tautan menunjuk data yang tidak ada di dunia demo ini.',
   sim: 'simulasi',
-  kpiLabel: 'Ringkasan ekonomi kabupaten (simulasi)',
-  kpiIndex: (m: string) => `Indeks kabupaten ${m}`,
+  kpiLabel: (a: string) => `Ringkasan ekonomi ${a} (simulasi)`,
+  kpiIndex: (m: string, a: string) => `Indeks ${a} ${m}`,
   kpiIndexCap: 'sementara · 100 = rata-rata 12 bulan',
+  asHead: 'Lihat sebagai Kepala Daerah: ringkasan 10 menit',
   kpiOmzet: (m: string) => `Omzet UMKM ${m}`,
   kpiHidden: 'Kecamatan disembunyikan',
   kpiHiddenCap: 'anonimitas: < 10 usaha',
@@ -49,15 +50,16 @@ const en: Dict = {
   notFound: 'Item not found',
   notFoundBody: 'The link points to data that does not exist in this demo world.',
   sim: 'simulated',
-  kpiLabel: 'Regency economy at a glance (simulated)',
-  kpiIndex: (m) => `Regency index ${m}`,
+  kpiLabel: (a) => `${a[0]!.toUpperCase()}${a.slice(1)} economy at a glance (simulated)`,
+  kpiIndex: (m, a) => `${a[0]!.toUpperCase()}${a.slice(1)} index ${m}`,
   kpiIndexCap: 'provisional · 100 = 12-month mean',
+  asHead: 'View as the Regional Head: the 10-minute summary',
   kpiOmzet: (m) => `MSME turnover ${m}`,
   kpiHidden: 'Districts hidden',
   kpiHiddenCap: 'anonymity: < 10 businesses',
   kpiTx: 'Transactions recorded today',
   kpiTxRp: (v, n) => `${v} · ${n} businesses in the panel`,
-  kpiTxHidden: (n) => `Rp hidden: only ${n} businesses in the panel (threshold 10)`,
+  kpiTxHidden: (n) => `Rp hidden: only ${n} business${n === 1 ? '' : 'es'} in the panel (threshold 10)`,
   vsPrev: 'vs last month',
   noFlood: 'No flood warning yet.',
   playFlood: 'Play the flood scenario (from Siaga Wilayah)',
@@ -74,6 +76,9 @@ export function useT(): { t: Dict; lang: Lang } {
   const { lang } = useI18n()
   return { t: STRINGS[lang], lang }
 }
+
+/** the region's own word: a kota (city) is not a kabupaten (regency) — "Indeks kota" for Padang, "Indeks kabupaten" for Bojonegoro */
+export const areaWord = (lang: Lang, regionName: string): string => (/^kota\b/i.test(regionName) ? (lang === 'id' ? 'kota' : 'city') : lang === 'id' ? 'kabupaten' : 'regency')
 
 /** number in the page language (id: 1.234,5 · en: 1,234.5) */
 export const nf = (lang: Lang, n: number, digits = 0): string =>

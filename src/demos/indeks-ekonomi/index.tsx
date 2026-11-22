@@ -14,11 +14,11 @@ import type { Mission } from '../../demo-kit/shell'
 import { intentProps, replaceQuery, usePreloadOnIntent, useShell } from '../../demo-kit/shell'
 import { BrowserFrame } from '../../demo-kit/frames'
 import { Button, Icon, IconButton, Kpi, KpiStrip, LoadingText, Menu, Skeleton, motionMode } from '../../demo-kit/ui'
-import { clock, isEvent, rows, useClock, useSession, useWorld, world, type WorldState } from '../../demo-kit/world'
+import { clock, isEvent, rows, useClock, setSession, useSession, useWorld, world, type WorldState } from '../../demo-kit/world'
 import { useWorldReady, type WorldModule } from '../../demo-kit/world/ready'
 import { MODAL_PROGRAM_ID, econFrame, econMonths, econPulse, econSeries } from '../../demo-kit/world/pasar-daerah'
 import { usePdStrings } from '../../demo-kit/i18n/pd'
-import { SLUG, monthLabel, nf, rpShort, useT, type IeRole, type TabId } from './strings'
+import { SLUG, areaWord, monthLabel, nf, rpShort, useT, type IeRole, type TabId } from './strings'
 import type { View } from './types'
 import './indeks-ekonomi.css'
 
@@ -326,15 +326,22 @@ function KpiRow({ months }: { months: string[] }) {
   const cur = kab.points[latest]?.index ?? 0
   const prev = kab.points[latest - 1]?.index ?? cur
   const mName = monthLabel(lang, ym).split(' ')[0]!
+  const area = areaWord(lang, useWorld((s) => s.region.name))
+  const role = useSession().role
   return (
     <div className="dk-ie-kpiwrap">
-      <KpiStrip label={t.kpiLabel} className="dk-ie-kpis">
-        <Kpi wrapLabel hero label={t.kpiIndex(mName)} value={cur} decimals={1} delta={Math.round((cur - prev) * 10) / 10} deltaFormat={(d) => nf(lang, d, 1)} deltaLabel={t.vsPrev} caption={t.kpiIndexCap} />
+      <KpiStrip label={t.kpiLabel(area)} className="dk-ie-kpis">
+        <Kpi wrapLabel hero label={t.kpiIndex(mName, area)} value={cur} decimals={1} delta={Math.round((cur - prev) * 10) / 10} deltaFormat={(d) => nf(lang, d, 1)} deltaLabel={t.vsPrev} caption={t.kpiIndexCap} />
         <Kpi wrapLabel label={t.kpiOmzet(mName)} value={frame.omzetTotal} format={(n) => rpShort(lang, n)} caption={`${nf(lang, frame.businessesTotal)} ${lang === 'id' ? 'usaha' : 'businesses'} · ${t.sim}`} />
         <Kpi wrapLabel label={t.kpiHidden} value={frame.hidden.length} caption={t.kpiHiddenCap} />
         <Kpi wrapLabel label={t.kpiTx} value={pulse.tx} caption={pulse.revenueVisible && pulse.revenue != null ? t.kpiTxRp(rpShort(lang, pulse.revenue), pulse.panelBusinesses) : t.kpiTxHidden(pulse.panelBusinesses)} />
       </KpiStrip>
       <span className="dk-ie-sim" data-ie="kpi-sim">{lang === 'id' ? 'Data simulasi' : 'Simulated data'}</span>
+      {role !== 'kepala-daerah' && (
+        <button type="button" className="dk-chip" data-ie="as-head" onClick={() => setSession({ role: 'kepala-daerah' })}>
+          {t.asHead}
+        </button>
+      )}
     </div>
   )
 }

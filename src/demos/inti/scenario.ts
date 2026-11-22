@@ -57,32 +57,35 @@ function plan(c: C): SimResponse {
   const w = x(c)
   const l = c.lang
   if (!w) return none(l)
-  const kec = w.alert?.kec ?? w.siti?.kec ?? (l === 'id' ? 'terdampak' : 'affected')
+  // the affected kecamatan by name; with no warning and no complaint yet, say so instead of a placeholder
+  const named = w.alert?.kec ?? w.siti?.kec ?? null
+  const kec = named ? (l === 'id' ? `Kec. ${named}` : named) : l === 'id' ? 'kecamatan yang nanti terdampak' : 'the district affected later'
   const I = 'rencana_banjir'
   const steps = [
-    { product: 'siaga-wilayah', action: w.alert ? (l === 'id' ? `Pantau peringatan banjir level ${w.alert.level} di Kec. ${kec}` : `Monitor the level ${w.alert.level} flood warning in ${kec}`) : (l === 'id' ? `Pasang peringatan banjir untuk Kec. ${kec}` : `Issue a flood warning for ${kec}`) },
-    { product: 'sapa-warga', action: w.siti?.cluster ? (l === 'id' ? `Gabungkan ${w.siti.cluster} aduan banjir sekitar ${w.siti.code} menjadi satu klaster` : `Merge the ${w.siti.cluster} flood complaints around ${w.siti.code} into one cluster`) : (l === 'id' ? `Kumpulkan aduan banjir warga Kec. ${kec}` : `Collect the residents’ flood complaints in ${kec}`) },
-    { product: 'meja-pimpinan', action: l === 'id' ? `Terbitkan instruksi Kepala Daerah untuk Kec. ${kec} (BPBD + Dinsos)` : `Issue the Regional Head’s instruction for ${kec} (BPBD + social office)` },
+    { product: 'siaga-wilayah', action: w.alert ? (l === 'id' ? `Pantau peringatan banjir level ${w.alert.level} di ${kec}` : `Monitor the level ${w.alert.level} flood warning in ${kec}`) : (l === 'id' ? `Pasang peringatan banjir untuk ${kec}` : `Issue a flood warning for ${kec}`) },
+    { product: 'sapa-warga', action: w.siti?.cluster ? (l === 'id' ? `Gabungkan ${w.siti.cluster} aduan banjir sekitar ${w.siti.code} menjadi satu klaster` : `Merge the ${w.siti.cluster} flood complaints around ${w.siti.code} into one cluster`) : (l === 'id' ? `Kumpulkan aduan banjir warga ${kec}` : `Collect the residents’ flood complaints in ${kec}`) },
+    { product: 'meja-pimpinan', action: l === 'id' ? `Siapkan draf instruksi untuk ${kec} (BPBD + Dinsos) · menunggu persetujuan Kepala Daerah` : `Prepare a draft instruction for ${kec} (BPBD + social office) · waiting for the Regional Head’s approval` },
     { product: 'awas-belanja', action: w.pump ? (l === 'id' ? `Periksa HPS paket ${w.pump.code} (${rp(w.pump.hps)}) terhadap harga pasar` : `Check the HPS of package ${w.pump.code} (${rp(w.pump.hps)}) against market prices`) : (l === 'id' ? 'Periksa HPS paket pompa darurat saat terbit' : 'Check the emergency pump package HPS once published') },
     { product: 'katalog-lokal', action: w.need ? (l === 'id' ? `Cocokkan kebutuhan ${w.need.code} dengan ${w.need.matches} UMKM terverifikasi` : `Match need ${w.need.code} with ${w.need.matches} verified SMEs`) : (l === 'id' ? `Cari UMKM lokal terverifikasi (${w.verifiedLocal} tersedia)` : `Find verified local SMEs (${w.verifiedLocal} available)`) },
   ]
   const toolCalls = [
-    { name: 'cek_peringatan', input: { product: 'siaga-wilayah', kecamatan: kec }, output: w.alert ? { alertId: w.alert.id, level: w.alert.level } : { status: l === 'id' ? 'tidak ada peringatan aktif' : 'no active warning' }, ms: stepMs(I, 0) },
-    { name: 'klaster_aduan', input: { product: 'sapa-warga', kecamatan: kec }, output: w.siti ? { complaint: w.siti.code, clusterSize: w.siti.cluster ?? 1 } : { complaints: 0 }, ms: stepMs(I, 1) },
-    { name: 'susun_instruksi', input: { product: 'meja-pimpinan', kecamatan: kec }, output: w.instruction ? { issuedAt: w.instruction.at, opd: w.instruction.opds } : { draft: true }, ms: stepMs(I, 2) },
+    { name: 'cek_peringatan', input: { product: 'siaga-wilayah', kecamatan: named }, output: w.alert ? { alertId: w.alert.id, level: w.alert.level } : { status: l === 'id' ? 'tidak ada peringatan aktif' : 'no active warning' }, ms: stepMs(I, 0) },
+    { name: 'klaster_aduan', input: { product: 'sapa-warga', kecamatan: named }, output: w.siti ? { complaint: w.siti.code, clusterSize: w.siti.cluster ?? 1 } : { complaints: 0 }, ms: stepMs(I, 1) },
+    { name: 'susun_instruksi', input: { product: 'meja-pimpinan', kecamatan: named }, output: w.instruction ? { issuedAt: w.instruction.at, opd: w.instruction.opds } : { draft: true, approval: 'kepala-daerah' }, ms: stepMs(I, 2) },
     { name: 'cek_hps', input: { product: 'awas-belanja', package: w.pump?.code ?? null }, output: w.pump ? { hps: w.pump.hps } : { status: l === 'id' ? 'paket belum terbit' : 'no package yet' }, ms: stepMs(I, 3) },
     { name: 'cari_umkm', input: { product: 'katalog-lokal', need: w.need?.code ?? null }, output: { matches: w.need?.matches ?? 0, verifiedLocal: w.verifiedLocal }, ms: stepMs(I, 4) },
   ]
   const lead = pick('plan', l === 'id'
-    ? [`Rencana banjir Kec. ${kec} dari aduan sampai pengadaan: 5 agen bekerja berurutan ${sim(l)}.`, `Untuk Kec. ${kec} saya jalankan 5 agen, dari Siaga Wilayah sampai Katalog Lokal ${sim(l)}.`]
-    : [`Flood plan for ${kec} from complaint to procurement: 5 agents run in order ${sim(l)}.`, `For ${kec} I run 5 agents, from Siaga Wilayah to Katalog Lokal ${sim(l)}.`])
+    ? [`Rencana banjir ${named ? `Kec. ${named}` : 'daerah'} dari aduan sampai pengadaan: 5 agen menyiapkan langkahnya berurutan ${sim(l)}.`, `Untuk ${named ? `Kec. ${named}` : 'banjir berikutnya'} saya siapkan 5 langkah, dari Siaga Wilayah sampai Katalog Lokal ${sim(l)}.`]
+    : [`Flood plan for ${named ?? 'the region'} from complaint to procurement: 5 agents prepare the steps in order ${sim(l)}.`, `For ${named ?? 'the next flood'} I prepare 5 steps, from Siaga Wilayah to Katalog Lokal ${sim(l)}.`])
+  const gate = l === 'id' ? 'Instruksi dan pengadaan baru berjalan setelah pejabatnya menyetujui di produknya; agen tidak memutuskan.' : 'The instruction and the procurement only go ahead once the official approves them in their product; the agent does not decide.'
   const facts = [
-    w.alert ? (l === 'id' ? `Peringatan level ${w.alert.level} aktif.` : `A level ${w.alert.level} warning is active.`) : (l === 'id' ? 'Belum ada peringatan aktif.' : 'No warning is active yet.'),
+    w.alert ? (l === 'id' ? `Peringatan level ${w.alert.level} aktif.` : `A level ${w.alert.level} warning is active.`) : (l === 'id' ? 'Belum ada peringatan aktif, jadi belum ada kecamatan terdampak.' : 'No warning is active yet, so no district is affected yet.'),
     w.pump ? (l === 'id' ? `HPS paket pompa ${w.pump.code}: ${rp(w.pump.hps)}.` : `Pump package ${w.pump.code} HPS: ${rp(w.pump.hps)}.`) : '',
     w.need ? (l === 'id' ? `${w.need.matches} UMKM cocok untuk ${w.need.code}.` : `${w.need.matches} SMEs match ${w.need.code}.`) : '',
   ].filter(Boolean).join(' ')
   return {
-    text: `${lead} ${facts}`,
+    text: `${lead} ${facts} ${gate}`,
     toolCalls,
     structured: { kind: 'plan', data: { steps } },
     followUps: l === 'id' ? ['Tampilkan jejak aduan Ibu Siti', 'Siapa yang bisa membuka Katalog Lokal?'] : ['Show the trail of Ibu Siti’s complaint', 'Who can open Katalog Lokal?'],

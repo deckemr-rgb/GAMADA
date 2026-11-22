@@ -43,8 +43,8 @@ const named = (w: IeCtx, text: string): { id: string; name: string; hidden: bool
 }
 const anonymity = (l: L, name: string): SimResponse => ({
   text: l === 'id'
-    ? `Kec. ${name} memiliki kurang dari 10 usaha terdaftar, jadi indeks, omzet, dan sektornya disembunyikan untuk menjaga anonimitas. Angkanya tetap dihitung dalam total kabupaten.`
-    : `${name} district has fewer than 10 registered businesses, so its index, turnover and sectors are hidden to protect anonymity. Its figures still count in the regency totals.`,
+    ? `Kec. ${name} memiliki kurang dari 10 usaha terdaftar, jadi indeks, omzet, dan sektornya disembunyikan untuk menjaga anonimitas. Angkanya tetap dihitung dalam total daerah.`
+    : `${name} district has fewer than 10 registered businesses, so its index, turnover and sectors are hidden to protect anonymity. Its figures still count in the regional totals.`,
 })
 
 function explain(c: C): SimResponse {
@@ -111,10 +111,10 @@ function brief(c: C): SimResponse {
   const p = w.programs.find((z) => z.measured)
   const headline = (l === 'id' ? `Ekonomi ${w.region} ${w.month.id}: indeks ${w.kab.index != null ? n1(w.kab.index, l) : '–'}, terendah Kec. ${low.name}` : `${w.region} economy, ${w.month.en}: index ${w.kab.index != null ? n1(w.kab.index, l) : '–'}, lowest ${low.name}`).slice(0, 120)
   const points = [
-    { text: l === 'id' ? `Indeks kabupaten ${w.kab.index != null ? n1(w.kab.index, l) : '–'} (${sg(w.kab.delta ?? 0, l)} poin dari bulan lalu).` : `Regency index ${w.kab.index != null ? n1(w.kab.index, l) : '–'} (${sg(w.kab.delta ?? 0, l)} points from last month).`, refs: ['kabupaten'] },
+    { text: l === 'id' ? `Indeks ${/^kota\b/i.test(w.region) ? 'kota' : 'kabupaten'} ${w.kab.index != null ? n1(w.kab.index, l) : '–'} (${sg(w.kab.delta ?? 0, l)} poin dari bulan lalu).` : `${/^kota\b/i.test(w.region) ? 'City' : 'Regency'} index ${w.kab.index != null ? n1(w.kab.index, l) : '–'} (${sg(w.kab.delta ?? 0, l)} points from last month).`, refs: ['kabupaten'] },
     { text: l === 'id' ? `Tertinggi Kec. ${high.name} (${n1(high.index, l)}), terendah Kec. ${low.name} (${n1(low.index, l)}).` : `Highest ${high.name} (${n1(high.index, l)}), lowest ${low.name} (${n1(low.index, l)}).`, refs: [high.id, low.id] },
     ...(w.events[0] ? [{ text: `${w.events[0].reason[l]} (${sg(w.events[0].delta, l)}).`, refs: [w.events[0].kec] }] : []),
-    ...(p ? [{ text: l === 'id' ? `${p.title.id}: efek ${sg(p.effectPct ?? 0, l)}% (selisih-ganda, simulasi).` : `${p.title.en}: effect ${sg(p.effectPct ?? 0, l)}% (diff-in-diff, simulated).`, refs: [p.id] }] : []),
+    ...(p ? [{ text: l === 'id' ? `${p.title.id}: efek harga ${sg(p.effectPct ?? 0, l)}%${p.didPct != null ? `, selisih-ganda ${sg(p.didPct, l)}%` : ''} (simulasi).` : `${p.title.en}: price effect ${sg(p.effectPct ?? 0, l)}%${p.didPct != null ? `, diff-in-diff ${sg(p.didPct, l)}%` : ''} (simulated).`, refs: [p.id] }] : []),
   ].slice(0, 5)
   const recommendations = l === 'id'
     ? [`Prioritaskan modal kerja UMKM di Kec. ${low.name}.`, 'Siapkan operasi pasar bila harga bahan pokok naik di atas pola musiman.', 'Pantau indeks kecamatan terdampak setiap minggu selama sebulan.']
