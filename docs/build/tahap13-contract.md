@@ -84,7 +84,7 @@ export default defineStory({
 - **Tipe** (`photo-types.ts`): `MediaAsset {id, group, kind: 'photo'|'scan', region?, widths[], formats: ('avif'|'webp')[], aspect, alt: Bi, label: 'ilustrasi-ai'|'ilustrasi'|'foto-stok', credit, bytes?}`; `mediaUrl(a, w, fmt)` (lewat `withBase`, jalan di GitHub Pages), `mediaSrcSet`, `resolveMedia(byId, id)` (id persis → id tanpa akhiran `-<region>` → null), `LABEL_TEXT`.
 - **Lokasi file:** `public/media/<group>/<id>-<w>.<avif|webp>`, lebar standar 480/960/1600 (1600 hanya bila dipakai layar lebar). `group` = slug produk.
 - **Manifest:** `src/demo-kit/media/manifest.ts` (`MEDIA`, `MEDIA_BY_ID`). **Hanya** di-import lewat `loadMediaManifest()`; tidak pernah statis. Id yang belum ada di manifest = fallback SVG, jadi layar boleh merujuk id terencana sebelum file jadi.
-- **SimPhoto** `{id, fallback: ReactNode, alt?, sizes?, aspect?, exif?: {at, place}, chips?, eager?, className?}`: `<picture>` AVIF+WebP, `loading="lazy"`, kotak `aspect-ratio` (tanpa layout shift), chip "SIMULASI" + chip label, chip EXIF opsional; fallback = node SVG yang diberikan pemanggil selama manifest dimuat, untuk id tak dikenal, saat gagal, dan saat offline. `prefetchMedia(ids, width)` untuk awal cerita.
+- **SimPhoto** `{id, fallback: ReactNode, alt?, sizes?, aspect?, exif?: {at, place}, chips?, eager?, className?}`: `<picture>` AVIF+WebP, `loading="lazy"`, kotak `aspect-ratio` (tanpa layout shift), chip "SIMULASI" (EN "SIMULATION") + chip label, chip EXIF opsional; fallback = node SVG yang diberikan pemanggil selama manifest dimuat, untuk id tak dikenal, saat gagal, dan saat offline. `prefetchMedia(ids, width)` untuk awal cerita.
 - **Pipeline** (lajur C, `tools/media.mjs`, `sharp` dari root repo): resep Canva di lampiran `tahap13-plan.md`. Watermark "SIMULASI" diagonal opasitas ±0,22 + chip "Ilustrasi AI · SIMULASI" ditanam di piksel, overlay SVG dibuat ulang per lebar. Keluaran AVIF q≈50 dan WebP q≈72. Skrip menulis entri manifest (termasuk `bytes`) dan baris credits. Unduhan mentah di `.shots/t13-<lajur>/`, dihapus setelah selesai.
 
 ## 3. Ref foto di world
@@ -107,7 +107,7 @@ export default defineStory({
 
 ## 5. Aturan kejujuran, ukuran, dan umum
 
-- **Label:** setiap foto bukti menampilkan chip "SIMULASI" dan label ("Ilustrasi AI" / "Foto stok" / "Ilustrasi"); watermark SIMULASI juga ada di piksel. Cerita selalu memuat catatan simulasi.
+- **Label:** setiap foto bukti menampilkan chip "SIMULASI" (EN "SIMULATION") dan label ("Ilustrasi AI" / "Foto stok" / "Ilustrasi"); watermark SIMULASI juga ada di piksel. Cerita selalu memuat catatan simulasi.
 - **Dilarang di gambar:** wajah (boleh punggung, tangan, sepatu bot, peralatan, atau tanpa orang), logo/merek, lambang daerah, stempel asli, plat nomor atau teks yang terbaca, logo WhatsApp. Spesimen dokumen tetap vektor dengan tampilan pindaian (NIK tidak valid, wajah bukan orang nyata). Nota/struk = pindaian vektor, bukan foto.
 - **Kredit:** `docs/assets/credits.md`, satu baris per id: sumber (Canva generate-image / stok + URL lisensi), prompt, media id, tanggal, label.
 - **Ukuran:** setiap demo first load ≤ 180 KB gzip (target 175; Meja Pimpinan ±170,7 dan Radar Isu ±172,7 sangat ketat). Home JS ≤ 253,6 KB. Foto 0 KB first load; ≤ 400 KB per cerita pada lebar yang ditampilkan. Runner, skrip, player, manifest semua lazy. `tools/budget.mjs` mengukur tab bawaan setelah networkidle + 3 s.
@@ -242,7 +242,7 @@ Kit cerita, kit foto, ref foto di world, jembatan motion, cerita Sapa Warga dan 
 | indeks-ekonomi | — | `ie-panen-padi` |
 | naskah-pintar, cek-berkas, awas-belanja, pajak-beres, juara-jualan, tenderpilot, inti | tidak ada foto (spesimen dokumen tetap vektor pindaian) | — |
 
-Semua foto berlabel `ilustrasi-ai` (belum ada `foto-stok`). Total `public/media` 5,3 MB (disk bebas ±19 GB saat dicek, 21 Nov sore). Membuat foto P2: prompt sudah ada di `tools/media.mjs` (ASSETS, `media: null`); hasilkan di Canva, isi media id, ekspor JPG 1600 ke `.shots/t13-c/raw/<id>.jpg`, lalu `node tools/media.mjs --only <id>` (menulis manifest + credits). Butuh foto yang tidak ada di daftar: tulis di handoff (WF 13-3).
+Semua foto berlabel `ilustrasi-ai` (belum ada `foto-stok`). Total `public/media` 5,3 MB saat itu (21 Nov sore); 7,1 MB setelah bagian 2. Membuat foto P2: prompt sudah ada di `tools/media.mjs` (ASSETS, `media: null`); hasilkan di Canva, isi media id, ekspor JPG 1600 ke `.shots/t13-c/raw/<id>.jpg`, lalu `node tools/media.mjs --only <id>` (menulis manifest + credits). Butuh foto yang tidak ada di daftar: tulis di handoff (WF 13-3).
 
 ### 9.4 Catatan terbuka
 - Pertanyaan untuk pemilik: hak pakai komersial foto Canva AI di paket pemilik (dicatat di `docs/assets/credits.md`). Sampai dikonfirmasi, foto dianggap aset demo.
@@ -299,3 +299,26 @@ Home JS 253,59 KB (batas 253,6). `/tur` 86,9 KB, EN 94,5; `/tur/7` 89,8 KB.
 - **Durasi 1×:** belum ada lajur yang mengukur cerita pada 1× dengan jam; skor persona sebaiknya menonton minimal satu cerita per kelompok pada 1×.
 - **Belum dikerjakan (di luar file lajur):** transisi rute `/demo/:slug` dan `/tur` tanpa lompatan chrome (`PageCurtain`/`RootLayout`); tinggi skeleton yang cocok (`.dk-shell-skel`, kit `Skeleton`).
 - **Uji sensitif beban:** crawl no-dead-controls Juara Jualan (`tests/e2e/tahap3/juara-jualan.spec.ts`, "Tugaskan coaching": kini gagal juga sendirian dan di HEAD; perlu ditelusuri di bagian 3, kemungkinan Escape tiba sebelum dialog lazy mendaftar ke tumpukan overlay); INP@390 dipengaruhi throttle mesin.
+
+## 11. Bagian 3 · putaran perbaikan (integrator FRI, 22 Nov 2026)
+
+Lajur FR-up dan FR-pd memperbaiki temuan persona di file produknya; integrator menerapkan handoff file bersama:
+- **Tender (world/up):** setiap templat tender punya instansi penerbit tetap (`TENDER_TPL[].opd`: RTLH → Disperkim, Posyandu → Dinkes, renovasi sekolah → Disdik, Linmas → Satpol PP, pipa air → PUPR, ATK → Kecamatan, dst.); tarikan rng tetap sama. Di kota, judul "Desa" menjadi "Kelurahan" (`kotaTitle`), juga alamat profil dan pelanggan pra-pesan. NIB/NPWP spesimen toko berbeda per daerah (Bojonegoro tetap).
+- **Banjir (engine, lazy):** faktor permintaan per jenis barang (`FLOOD_DEMAND_BY_TAG`: karung pasir ×4,4 = +340 %, terpal ×3,2, pompa ×2,6); payload `stock.forecastChanged.factors`; banner memakai faktor tertinggi.
+- **Toast rantai:** toast PO menjelaskan pra-pesan WA yang dipicunya ("Pra-pesan pelanggan masuk lewat WA untuk stok PO …"); beberapa `ledger.reviewed` berturut-turut menjadi satu toast yang diperbarui.
+- **Kenal Mitra:** gambar KTP di KYC mencetak NIK tersamar (`352211 271179 ••••`), sampel bersama tidak diubah (Cek Berkas tetap menampilkan NIK utuh sebagai bukti konsistensi).
+- **Pantau Merek:** unggahan berbahasa Inggris di aliran ID diberi tag penjelasan.
+- **Mode Cerita:** "Ambil alih" memunculkan toast "Anda kembali ke sandbox sendiri …" (lewat `useShellOptional().toast`, tanpa tambahan first load).
+- **Sinyal Pasar:** status "Perlu dipantau" untuk pasangan ≥ 5 % di atas pola musiman dan ≥ 10 % naik sepekan (belum anomali); KPI "Pelanggan UMKM" menghitung langganan toko skenario walau modul Usaha Pintar belum dimuat (tidak lagi 198 → 199 setelah cerita).
+- **Jejak AI:** jawaban di dunia cerita hanya disimpan di memori dan hanya tampil selama cerita (Inti "Agen berjalan (sesi ini)" tidak naik setelah cerita).
+- **Rapor Usaha EN:** label pembanding memakai nama jenis usaha berbahasa Inggris.
+
+Tidak dikerjakan: skor toko yang sama di semua daerah (butuh ±50 B di generator first load, Radar Isu EN sudah 174,96 dari batas 175); +10 per baris jurnal (dipatok tes 710 → 740); jam dunia selama cerita (semua node jejak Inti 07.00); toast menumpuk/dock menutupi grafik; Laporan Pajak Beres untuk persona BPR; peran pemilik Juara Jualan; ch14 tur (angka tur dibaca dari state tur, tidak ditemukan angka tetap).
+
+Ukuran setelah putaran ini: Radar Isu EN 179.164 B (174,96 KB), home 259.683 B (253,60 KB, batas 253,6 = 259.686 B: sisa 3 B), Sinyal Pasar pemilik-toko EN 176,7.
+
+## 12. Bagian 3 · gerbang akhir (FIN, 23 Nov 2026)
+
+- **Runner (`story/runner.ts`):** sebelum snapshot, runner menunggu antrean kejadian alami kosong (`naturalBacklog() === 0`, maks. ±3 s, pola yang sama dengan `jumpTo`). Di halaman lambat, jam pengunjung bisa sudah melewati menit yang kejadiannya belum diputar; tanpa tunggu ini, menit itu diputar ke world pengunjung setelah pulih (`meta.seq` bergeser). `ctx.fallback` diabaikan setelah run dihentikan (Ambil alih/×), sehingga `find()` yang terputus tidak lagi mencatat fallback sesudah `end:takeover`.
+- **Uji:** `awas-belanja-story.spec.ts` uji dokumen HPS menunggu header (count-up) sama dengan HPS di world sebelum membacanya.
+- Laporan: `docs/build/tahap13-laporan.md`; screenshot: `docs/shots/demo/tahap-13/`.

@@ -5,8 +5,12 @@ Dibangkitkan oleh `tools/media.mjs` (lajur C). Semua foto di `public/media/` ada
 "SIMULASI" diagonal (opasitas ±0,22) dan chip label di sudut kanan bawah yang ditanam di piksel; SimPhoto juga
 menampilkan chip "SIMULASI" + label di atas gambar. Metadata (EXIF/XMP) dibuang.
 
-Aturan isi yang diperiksa visual per foto: tanpa wajah, tanpa logo/merek, tanpa lambang daerah atau stempel, tanpa
-plat nomor atau teks yang terbaca, tampilan sesuai region.
+Aturan isi yang diperiksa visual per foto: tanpa wajah yang bisa dikenali, tanpa logo/merek, tanpa lambang daerah atau
+stempel, tanpa plat nomor atau teks yang terbaca, tampilan sesuai region. Catatan pemeriksaan ulang (Tahap 13 bagian 3):
+dua foto memuat sosok manusia kecil yang tidak bisa dikenali — `sw-air-rumah-bandung` (bingkai foto berisi potret
+seseorang di atas lemari, ±10 px tinggi pada varian 960) dan `sp-pasar-lapak` (satu orang buram berbaju putih di lorong
+jauh, tanpa wajah terlihat). Keduanya bukan orang nyata yang bisa dikenali; dibangkitkan ulang tanpa sosok/bingkai
+saat kuota Canva kembali.
 
 **Lisensi / pertanyaan pemilik:** gambar dibangkitkan di akun Canva milik pemilik proyek (konektor claude.ai Canva).
 Pemilik perlu memastikan paket Canva-nya mengizinkan penggunaan komersial gambar hasil AI (Canva AI / Magic Media
@@ -304,7 +308,7 @@ Membuat ulang: buka media id di Canva, `create-design` (referensi = media id, "s
 - Prompt: "Realistic photo: a small storeroom of an Indonesian home business with neat stacks of plain brown cardboard boxes on wooden pallets, concrete floor, one window, daylight. No people, no faces, no text, no logos, no signs, no shipping labels"
 
 ### pm-ulasan-pesanan
-- Status: dipakai
+- Status: tidak dipakai (cadangan untuk toko makanan; Pantau Merek kini memakai pm-ulasan-kemasan-rusak dan pm-ulasan-produk)
 - Grup/region: pantau-merek / netral
 - Label: Ilustrasi AI (chip "Ilustrasi AI · SIMULASI" + watermark SIMULASI diagonal di piksel)
 - Sumber: Canva generate-image (AI), lalu create-design + export-design JPG q92 w1600
