@@ -7,6 +7,7 @@ import { MapView, type MapLayer, type MapViewHandle } from '../../demo-kit/map'
 import type { LngLat, WorldState } from '../../demo-kit/world'
 import type { Card } from '../../demo-kit/world/pasar-daerah'
 import { kecName, nf, type Lang } from './model'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 type RawMap = {
   getSource(id: string): unknown
@@ -63,7 +64,7 @@ export default function NeedMap({ s, needId, cards, waiting, matched, lang }: { 
     <figure className="dk-kl-map" data-kl="map">
       <MapView regionId={s.regionId} layers={layers} initialView={{ center, zoom: 10.4 }} minHeight={320} ariaLabel={L ? 'Peta UMKM untuk kebutuhan ini' : 'Map of SMEs for this need'} onLayersReady={onLayersReady} fullscreenButton={false} notice={{ placement: 'bottom' }} />
       <figcaption className="dk-kl-muted">
-        {L ? `Kebutuhan di Kec. ${kecName(s, n?.kecamatanId ?? '')}; cincin 5, 10, 20 km. ` : `Need in ${kecName(s, n?.kecamatanId ?? '')}; rings at 5, 10, 20 km. `}
+        {L ? `Kebutuhan di ${kecLabel(kecName(s, n?.kecamatanId ?? ''), n?.kecamatanId)}; cincin 5, 10, 20 km. ` : `Need in ${kecName(s, n?.kecamatanId ?? '')}; rings at 5, 10, 20 km. `}
         {cards.map((c) => `${c.business.name} ${nf(lang, c.km, 1)} km`).join(' · ')}
       </figcaption>
     </figure>

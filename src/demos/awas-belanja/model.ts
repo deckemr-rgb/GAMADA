@@ -7,15 +7,20 @@
  */
 import type { Bi, Procurement, ProcurementFinding, WorldState } from '../../demo-kit/world'
 import { DAY_MIN, currentRegion, rows } from '../../demo-kit/world/util'
+import { headOf } from '../../demo-kit/docs/words'
 import { clock } from '../../demo-kit/world/clock'
 import { affiliationEdges, analyzeProcurement, hpsVsMarket, localBenchmarks, type AffiliationEdge, type ItemDeviation } from '../../demo-kit/world/satu-daerah'
 import { num, percent, rupiah } from '../../demo-kit/viz/format'
 import { DEMO_MOTION } from '../../lib/motion'
 import type { Lang } from './strings'
 
-/** the head of a kota is a Wali Kota (EN Mayor), of a kabupaten a Bupati (Regent): wording follows the running region */
+/** the head of a kota is a Wali Kota (EN Mayor), of a kabupaten a Bupati (Regent); in DIY (a provinsi pack) the memo
+ *  and the recommendation go to the Sekda DIY (docs/units headOf = region/gov.ts headTitle; never the Governor): wording follows the running region */
 export function headWord(t: string): string {
-  return currentRegion()?.type === 'kota' ? t.replace(/Bupati/g, 'Wali Kota').replace(/Regent/g, 'Mayor') : t
+  const p = currentRegion()
+  if (!p || p.type === 'kabupaten') return t
+  const h = headOf(p)
+  return t.replace(/Bupati/g, h.id).replace(/the Regent/g, `the ${h.en}`).replace(/Regent/g, h.en)
 }
 
 export const SLUG = 'awas-belanja' as const
@@ -367,7 +372,7 @@ export function memoModel(s: WorldState, procurementId: string, role: string, la
   return {
     role: r,
     number: r === 'inspektorat' ? `700/AB-${p.code}/${year}` : `027/AB-${p.code}/${year}`,
-    to: headWord(L(r === 'inspektorat' ? { id: `Bupati ${s.region.shortName}`, en: `Regent of ${s.region.shortName}` } : { id: `Pejabat Pembuat Komitmen (PPK) ${opd}`, en: `Commitment Officer (PPK), ${opd}` })),
+    to: headWord(L(r === 'inspektorat' ? (currentRegion()?.type === 'provinsi' ? { id: 'Bupati', en: 'Regent' } : { id: `Bupati ${s.region.shortName}`, en: `Regent of ${s.region.shortName}` }) : { id: `Pejabat Pembuat Komitmen (PPK) ${opd}`, en: `Commitment Officer (PPK), ${opd}` })),
     from: L(r === 'inspektorat' ? { id: 'Inspektur Daerah', en: 'Regional Inspector' } : { id: 'Kepala Bagian Pengadaan Barang/Jasa (UKPBJ)', en: 'Head of the Procurement Unit (UKPBJ)' }),
     cc: L(r === 'inspektorat' ? { id: `Kepala UKPBJ; Kepala ${opd}`, en: `Head of UKPBJ; Head of ${opd}` } : { id: `Inspektur Daerah; Kepala ${opd}`, en: `Regional Inspector; Head of ${opd}` }),
     subject: `${L(p.name)} (${p.code})`,

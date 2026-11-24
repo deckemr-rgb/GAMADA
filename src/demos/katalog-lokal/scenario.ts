@@ -11,6 +11,7 @@ import { world, type WorldState } from '../../demo-kit/world'
 import { catalogKpi, catalogShortlist, listingOf, needView, type MatchParts } from '../../demo-kit/world/pasar-daerah'
 import { parseNeed } from './parse'
 import { SLUG, kecName, nf, rp, splitByBiz, splitPlan } from './model'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 /** the context sent with each turn (≤ 6 KB): the need, its top 6 offers, HPS, Awas Belanja flags, KPIs */
 export interface KlContext {
@@ -83,7 +84,7 @@ function create(c: Ctx): SimResponse {
   return {
     text: T(
       L,
-      `Saya susun ${p.items.length} baris spesifikasi: ${items}${kec ? `, lokasi Kec. ${kec}` : ''}, kirim ≤ ${p.deliveryDays} hari${p.emergency ? ', ditandai darurat' : ''}${p.budget ? `, pagu ${rp(p.budget)}` : ''}.${kec ? '' : ' Kecamatan belum dikenali: pilih dari daftar.'} Periksa jumlahnya, lalu terbitkan.`,
+      `Saya susun ${p.items.length} baris spesifikasi: ${items}${kec ? `, lokasi ${kecLabel(kec)}` : ''}, kirim ≤ ${p.deliveryDays} hari${p.emergency ? ', ditandai darurat' : ''}${p.budget ? `, pagu ${rp(p.budget)}` : ''}.${kec ? '' : ' Kecamatan belum dikenali: pilih dari daftar.'} Periksa jumlahnya, lalu terbitkan.`,
       `I drafted ${p.items.length} specification line${p.items.length > 1 ? 's' : ''}: ${items}${kec ? `, location ${kec}` : ''}, delivery ≤ ${p.deliveryDays} days${p.emergency ? ', marked as emergency' : ''}${p.budget ? `, budget ${rp(p.budget)}` : ''}.${kec ? '' : ' The district was not recognised: pick it from the list.'} Check the quantities, then publish.`,
     ),
     structured: {

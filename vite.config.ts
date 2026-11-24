@@ -220,6 +220,10 @@ export default defineConfig({
               priority: 8,
               includeDependenciesRecursively: false,
             },
+            // Tahap 14: the region registry and the pack URL strings (import.meta.glob '?url', region/loader.ts) as one
+            // chunk: a fourth region otherwise split the URLs into a small chunk of their own (one more request per demo,
+            // one more preload entry in the home entry chunk)
+            { name: 'regions', test: /src[\\/]demo-kit[\\/]region[\\/](regions\.ts|packs[\\/][^\\/]+[\\/](pack|geo|desa)\.min\.json\?url)$/, priority: 8, includeDependenciesRecursively: false },
             { name: 'up-live', test: /src[\\/]demo-kit[\\/]world[\\/]up[\\/](boot|natural-up|audit-boot|labels|reactions-boot|reducers-boot)\.ts$/, priority: 8, includeDependenciesRecursively: false },
             {
               name: 'demo-core',

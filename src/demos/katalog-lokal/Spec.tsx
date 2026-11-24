@@ -13,6 +13,7 @@ import { useI18n } from '../../lib/i18n'
 import { parseNeed, type ParsedItem } from './parse'
 import { aiContext } from './scenario'
 import { SLUG, afterPaint, kecName, nf, rp, unitOf } from './model'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 const S = {
   id: {
@@ -38,7 +39,7 @@ const S = {
     open: 'Buka',
     force: 'Tetap terbitkan',
     sent: 'Diterbitkan',
-    title1: (items: string, kec: string, em: boolean) => `${em ? 'Darurat: ' : ''}${items} untuk Kec. ${kec}`,
+    title1: (items: string, kec: string, em: boolean) => `${em ? 'Darurat: ' : ''}${items} untuk ${kecLabel(kec)}`,
   },
   en: {
     title: 'Need specification',

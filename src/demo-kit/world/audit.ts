@@ -121,7 +121,10 @@ export function describe(e: AnyWorldEvent, s: WorldState): { summary: Bi; refs: 
       }
     case 'flood.alert': {
       const names = e.payload.kecamatanIds.map((k) => kecName(s, k)).join(', ')
-      return { summary: { id: `Peringatan banjir level ${e.payload.level}: Kec. ${names}`, en: `Flood warning level ${e.payload.level}: ${names}` }, refs: [ref('alerts', e.payload.id ?? '')] }
+      const summary = e.payload.variant === 'lahar'
+        ? e.payload.title ?? { id: `Peringatan lahar dingin level ${e.payload.level}: ${names}`, en: `Cold lahar warning level ${e.payload.level}: ${names}` }
+        : { id: `Peringatan banjir level ${e.payload.level}: Kec. ${names}`, en: `Flood warning level ${e.payload.level}: ${names}` }
+      return { summary, refs: [ref('alerts', e.payload.id ?? '')] }
     }
     case 'alert.broadcast': {
       const a = s.alerts.byId[e.payload.alertId]

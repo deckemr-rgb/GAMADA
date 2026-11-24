@@ -80,6 +80,8 @@ function topDistrict(s: WorldState, now: Minutes, cats: Set<string> | null) {
 const ClusterEvidence = lazy(() => import('../sapa-warga/evidence').then((m) => ({ default: m.ClusterEvidence })))
 /* a briefing item that cites complaints: their photos (lazy, on the item's "Bukti foto") */
 const PhotoEvidence = lazy(() => import('./PhotoEvidence'))
+/* Tahap 14: a provinsi pack (DIY) gets the kabupaten/kota summary + drill-down (lazy; never loaded elsewhere) */
+const Province = lazy(() => import('./province'))
 
 export function MapPanel({ selected, onSelect, onReady, onFly, note, onNoteDone, opdId, overlay, phone, evidence: evidenceFocus, onEvidenceClose }: {
   /** a cluster id whose photo evidence opens over the map (cross-product arrival, a briefing item's "Bukti foto"), or
@@ -114,6 +116,8 @@ export function MapPanel({ selected, onSelect, onReady, onFly, note, onNoteDone,
     onEvidenceClose?.()
   }
   const evHref = useCallback((focus: string) => withControls(demoHref('sapa-warga', session, focus)), [session])
+  const prov = pack?.type === 'provinsi'
+  const [kab, setKab] = useState<string | null>(null)
   // the map works on hourly windows: the layers change when the data changes, not every world minute
   const now = useNow(60)
   const [on, setOn] = useState<Record<Toggle, boolean>>({ choro: true, heat: false, hazard: false, zones: true, markets: false, projects: false })
@@ -179,8 +183,9 @@ export function MapPanel({ selected, onSelect, onReady, onFly, note, onNoteDone,
       { id: 'markets', kind: 'markers', visible: on.markets, items: marketItems },
       { id: 'projects', kind: 'markers', visible: on.projects, items: projectItems },
       { id: 'clusters', kind: 'markers', visible: (on.choro || on.heat) && clusterMarkers.length > 0, items: clusterMarkers },
+      { id: 'kab', kind: 'kabupaten', visible: prov, focusId: kab, padLeft: phone ? 0 : 250 },
     ],
-    [on, choroSpec, heat, marketItems, projectItems, clusterMarkers, zones, cells, phone],
+    [on, choroSpec, heat, marketItems, projectItems, clusterMarkers, zones, cells, phone, prov, kab],
   )
 
   // alerts arriving from Siaga Wilayah: make sure the zones layer is on
@@ -194,8 +199,8 @@ export function MapPanel({ selected, onSelect, onReady, onFly, note, onNoteDone,
   // the insight card steps aside when the map flies somewhere (an answer, a click); a chip brings it back
   const [tipHidden, setTipHidden] = useState(false)
   useEffect(() => {
-    if (selected) setTipHidden(true)
-  }, [selected])
+    if (selected || kab) setTipHidden(true)
+  }, [selected, kab])
   useEffect(() => {
     if (note) setTipHidden(false)
   }, [note])
@@ -245,7 +250,7 @@ export function MapPanel({ selected, onSelect, onReady, onFly, note, onNoteDone,
         </div>
       )}
       <div className="dk-mp-mapbox">
-        <div className={`dk-mp-mapover${overlay ? ' has-banner' : ''}`}>
+        <div className={`dk-mp-mapover${overlay ? ' has-banner' : ''}${prov && !phone ? ' is-prov' : ''}`}>
         {overlay}
         {!phone && (note || top) && tipHidden && (
           <button type="button" className="dk-mp-tipchip" onClick={() => setTipHidden(false)}>
@@ -288,7 +293,9 @@ export function MapPanel({ selected, onSelect, onReady, onFly, note, onNoteDone,
           </div>
         )}
         {on.choro && <Ramp spec={choroSpec} />}
+        {prov && !phone && <Suspense fallback={null}><Province focus={kab} onFocus={setKab} onFly={onFly} /></Suspense>}
       </div>
+      {prov && phone && <Suspense fallback={null}><Province focus={kab} onFocus={setKab} onFly={onFly} phone /></Suspense>}
     </section>
   )
 }

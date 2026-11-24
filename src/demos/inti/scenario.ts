@@ -7,6 +7,7 @@
  * every sentence names a kecamatan, a code, a product, an amount or a time.
  */
 import { registerScenario, registerStructuredSchema, type SimContext, type SimResponse } from '../../demo-kit/ai/chat'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 type Bi = { id: string; en: string }
 export interface IntiCtx {
@@ -59,7 +60,7 @@ function plan(c: C): SimResponse {
   if (!w) return none(l)
   // the affected kecamatan by name; with no warning and no complaint yet, say so instead of a placeholder
   const named = w.alert?.kec ?? w.siti?.kec ?? null
-  const kec = named ? (l === 'id' ? `Kec. ${named}` : named) : l === 'id' ? 'kecamatan yang nanti terdampak' : 'the district affected later'
+  const kec = named ? (l === 'id' ? kecLabel(named) : named) : l === 'id' ? 'kecamatan yang nanti terdampak' : 'the district affected later'
   const I = 'rencana_banjir'
   const steps = [
     { product: 'siaga-wilayah', action: w.alert ? (l === 'id' ? `Pantau peringatan banjir level ${w.alert.level} di ${kec}` : `Monitor the level ${w.alert.level} flood warning in ${kec}`) : (l === 'id' ? `Pasang peringatan banjir untuk ${kec}` : `Issue a flood warning for ${kec}`) },
@@ -76,7 +77,7 @@ function plan(c: C): SimResponse {
     { name: 'cari_umkm', input: { product: 'katalog-lokal', need: w.need?.code ?? null }, output: { matches: w.need?.matches ?? 0, verifiedLocal: w.verifiedLocal }, ms: stepMs(I, 4) },
   ]
   const lead = pick('plan', l === 'id'
-    ? [`Rencana banjir ${named ? `Kec. ${named}` : 'daerah'} dari aduan sampai pengadaan: 5 agen menyiapkan langkahnya berurutan ${sim(l)}.`, `Untuk ${named ? `Kec. ${named}` : 'banjir berikutnya'} saya siapkan 5 langkah, dari Siaga Wilayah sampai Katalog Lokal ${sim(l)}.`]
+    ? [`Rencana banjir ${named ? kecLabel(named) : 'daerah'} dari aduan sampai pengadaan: 5 agen menyiapkan langkahnya berurutan ${sim(l)}.`, `Untuk ${named ? kecLabel(named) : 'banjir berikutnya'} saya siapkan 5 langkah, dari Siaga Wilayah sampai Katalog Lokal ${sim(l)}.`]
     : [`Flood plan for ${named ?? 'the region'} from complaint to procurement: 5 agents prepare the steps in order ${sim(l)}.`, `For ${named ?? 'the next flood'} I prepare 5 steps, from Siaga Wilayah to Katalog Lokal ${sim(l)}.`])
   const gate = l === 'id' ? 'Instruksi dan pengadaan baru berjalan setelah pejabatnya menyetujui di produknya; agen tidak memutuskan.' : 'The instruction and the procurement only go ahead once the official approves them in their product; the agent does not decide.'
   const facts = [
@@ -132,7 +133,7 @@ function summary(c: C): SimResponse {
   if (!w) return none(l)
   const top = w.top.map((t) => `${t.name} ${t.count}`).join(', ')
   const text = pick('sum', l === 'id'
-    ? [`Hari ini ${w.today} kejadian tercatat di Audit Log; paling sibuk: ${top}. ${w.alert ? `Peringatan banjir Kec. ${w.alert.kec} aktif.` : 'Tidak ada peringatan banjir aktif.'} ${sim(l)}`, `${w.today} kejadian sejak pagi (${top}). ${w.inbox.unread} pesan belum dibaca di Inti Kanal. ${sim(l)}`]
+    ? [`Hari ini ${w.today} kejadian tercatat di Audit Log; paling sibuk: ${top}. ${w.alert ? `Peringatan banjir ${kecLabel(w.alert.kec)} aktif.` : 'Tidak ada peringatan banjir aktif.'} ${sim(l)}`, `${w.today} kejadian sejak pagi (${top}). ${w.inbox.unread} pesan belum dibaca di Inti Kanal. ${sim(l)}`]
     : [`Today ${w.today} events are in the Audit Log; busiest: ${top}. ${w.alert ? `The ${w.alert.kec} flood warning is active.` : 'No flood warning is active.'} ${sim(l)}`, `${w.today} events since the morning (${top}). ${w.inbox.unread} unread messages in Inti Channels. ${sim(l)}`])
   return { text, structured: { kind: 'insight', data: { indicator: l === 'id' ? 'Kejadian hari ini' : 'Events today', trend: 'naik', explanation: text } } }
 }

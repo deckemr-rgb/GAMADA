@@ -143,7 +143,7 @@ export const STRUCTURED_SCHEMAS = {
       'econ_index',
       'action_items_overdue',
     ]),
-    groupBy: z.enum(['none', 'kecamatan', 'opd', 'category', 'day', 'commodity', 'market']).default('none'),
+    groupBy: z.enum(['none', 'kecamatan', 'kabupaten', 'opd', 'category', 'day', 'commodity', 'market']).default('none'),
     range: z.enum(['today', '7d', '30d', '90d']).default('7d'),
     filter: z.object({ kecamatan: opt(80), category: opt(80), opd: opt(80), commodity: opt(80) }).optional(),
     chart: z.enum(['bar', 'line', 'table', 'none']).default('bar'),

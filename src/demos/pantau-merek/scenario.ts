@@ -11,6 +11,7 @@ import type { BrandCtx } from './ctx'
 import { OFFERS, announcementDraft, type Offer } from './announce-text'
 import { draftReply, signature } from './replies'
 import { tm } from './strings'
+import { kecLabel, kecWord } from '../../demo-kit/docs/units'
 
 type L = 'id' | 'en'
 type Ctx = SimContext<BrandCtx>
@@ -67,7 +68,7 @@ const intents: Intent<BrandCtx>[] = [
       return {
         text:
           l === 'id'
-            ? `Draf pengumuman untuk Kec. ${x.alert.kecs.join(', ')} siap. Disarankan tayang di ${chans.join(', ')} supaya pembeli di toko juga membacanya di struk.`
+            ? `Draf pengumuman untuk ${x.alert.kecs.length === 1 || kecWord(x.alert.kecs[0]) !== 'Kecamatan' ? x.alert.kecs.map((k) => kecLabel(k)).join(', ') : `Kec. ${x.alert.kecs.join(', ')}`} siap. Disarankan tayang di ${chans.join(', ')} supaya pembeli di toko juga membacanya di struk.`
             : `Draft notice for ${x.alert.kecs.join(', ')} is ready. Suggested channels: ${chans.join(', ')}, so walk-in buyers also see it on their receipt.`,
         structured: { kind: 'pantau-merek/announcement', data: { text, channels: ['marketplace', 'sosmed', 'ulasan-peta', 'wa-status', 'struk'], offer } },
         toolCalls: [{ name: 'draft_announcement', input: { alertId: x.alert.id, offer } }],

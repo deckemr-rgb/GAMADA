@@ -10,6 +10,7 @@ import { useWorld } from '../../demo-kit/world'
 import { econPulse, type econEvents } from '../../demo-kit/world/pasar-daerah'
 import { PD_STRINGS } from '../../demo-kit/i18n/pd'
 import { nf, sgn, useT } from './strings'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 type Ev = ReturnType<typeof econEvents>[number]
 
@@ -22,7 +23,7 @@ export default function Feed({ events, now }: { events: Ev[]; now: number }) {
       events.map((e) => {
         const name = region.kecamatan.find((k) => k.id === e.kecId)?.name ?? e.kecId
         const text = (l: 'id' | 'en') =>
-          e.hidden ? `Kec. ${name}: ${PD_STRINGS[l].anonHidden.toLowerCase()}` : `${e.reason[l]} · ${l === 'id' ? 'indeks' : 'index'} ${nf(l, e.index, 1)} (${sgn(l, e.delta)})`
+          e.hidden ? `${kecLabel(name)}: ${PD_STRINGS[l].anonHidden.toLowerCase()}` : `${e.reason[l]} · ${l === 'id' ? 'indeks' : 'index'} ${nf(l, e.index, 1)} (${sgn(l, e.delta)})`
         return { id: `${e.kecId}:${e.month}:${e.at}`, at: e.at, product: 'indeks-ekonomi', text: { id: text('id'), en: text('en') }, tone: e.delta < 0 ? 'warn' : 'ok' }
       }),
     [events, region],

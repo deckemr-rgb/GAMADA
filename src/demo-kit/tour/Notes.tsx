@@ -5,9 +5,9 @@
  * world. `useNotesBridge` is the main window's side (called by the Player).
  */
 import { useEffect, useRef, useState } from 'react'
-import { TOUR_CHAPTERS } from '../../content/tour'
 import { chapterOf, SUMMARY_N } from './chapters'
-import { fillText, useNarration } from './narration-load'
+import { chapterTitle } from '../../content/tour'
+import { fillText, useChapterTitles, useNarration } from './narration-load'
 import type { TourState } from './store'
 import { TOUR_STRINGS, fill } from './strings'
 import type { Fills, Lang } from './types'
@@ -96,6 +96,7 @@ export default function Notes({ lang: pageLang }: { lang: Lang }) {
   const t = TOUR_STRINGS[lang]
   const w = NOTES_STRINGS[lang]
   const narr = useNarration(lang)
+  const own = useChapterTitles(lang)
 
   useEffect(() => {
     const c = channel()
@@ -121,7 +122,7 @@ export default function Notes({ lang: pageLang }: { lang: Lang }) {
   const fills = msg?.fills ?? {}
   const elapsed = msg ? msg.elapsed + (msg.playing ? performance.now() - at : 0) : 0
   const dur = ((chapterOf(n)?.duration ?? 0) * 1000) / (msg?.rate || 1)
-  const nextTitle = !summary ? (n + 1 >= SUMMARY_N ? t.summary : TOUR_CHAPTERS.find((c) => c.n === n + 1)?.title[lang]) : null
+  const nextTitle = !summary ? (n + 1 >= SUMMARY_N ? t.summary : chapterTitle(n + 1, lang, own)) : null
 
   return (
     <section className="dk-tour-notes" lang={lang} aria-label={w.notes}>

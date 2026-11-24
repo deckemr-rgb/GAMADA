@@ -328,14 +328,14 @@ const id = {
   daySee: 'Lihat papan',
   dayNotes: {
     a4p: 'BPBD menyiapkan naskah peringatan dini untuk desa bantaran.',
-    a5p: 'Camat {kec} mulai menyiapkan Balai {Desa} untuk evakuasi.',
+    a5p: '{camat} mulai menyiapkan Balai {Desa} untuk evakuasi.',
     a2i: 'Pinjam pakai 4 pompa disetujui; pompa tiba di lokasi genangan. Instruksi {head} 09.15 soal pompa selesai.',
     a1p: 'Dinas PUPR mulai menangani tanggul {desa}; tim dan 1.500 karung pasir berangkat.',
     a4: 'BPBD menyiarkan peringatan dini ke desa bantaran.',
     a3p: 'Dinsos mulai memverifikasi 50 berkas bansos banjir.',
     a2: 'Pinjam pakai 4 pompa disetujui; pompa tiba di lokasi genangan.',
     a5: 'Balai {Desa} siap sebagai titik evakuasi.',
-    a6: 'Camat {kec} melaporkan titik evakuasi siap.',
+    a6: '{camat} melaporkan titik evakuasi siap.',
     a1: 'Rembesan tanggul {desa} tertangani.',
     a3: 'Dinsos menuntaskan verifikasi 50 berkas bansos.',
     instr: '{head} mengirim instruksi soal pompa (nota dinas di Surat Masuk); nota dinas PUPR tentang pompa ikut ditindaklanjuti.',
@@ -577,7 +577,7 @@ const en: Dict = {
   lPickOpd: 'Choose an agency…',
   lRemoveOpd: (o: string) => `Remove ${o}`,
   lNeedOpd: 'Choose at least one recipient agency.',
-  lApproved: (by: string, at: string) => `Dispositioned by ${/^(Regent|Mayor|Regional)/.test(by) ? 'the ' : ''}${by} · ${at}`,
+  lApproved: (by: string, at: string) => `Dispositioned by ${/^(Regent|Mayor|Regional|DIY|Assistant)/.test(by) ? 'the ' : ''}${by} · ${at}`,
   lTasksMade: (n: number) => `${n} ${pl(n, 'follow-up', 'follow-ups')} created for the recipient agencies`,
   lSeeTasks: 'View follow-ups',
   lStamp: 'DISPOSITION',
@@ -739,8 +739,8 @@ const en: Dict = {
   lTrailReceived: (t: string) => `Received ${t}`,
   lTrailRead: (t: string, lo: number, hi: number) => `Read by the AI ${t} · OCR confidence ${lo}–${hi}%`,
   lTrailDraft: (t: string, edited: boolean) => `${edited ? 'Draft edited by the Secretariat' : 'AI draft unchanged'} · submitted ${t}`,
-  lTrailApproved: (by: string, t: string) => `Approved by ${/^(Regent|Mayor|Regional)/.test(by) ? 'the ' : ''}${by} ${t} · simulated e-signature`,
-  lTrailDone: (by: string, t: string) => `Dispositioned by ${/^(Regent|Mayor|Regional)/.test(by) ? 'the ' : ''}${by} ${t}`,
+  lTrailApproved: (by: string, t: string) => `Approved by ${/^(Regent|Mayor|Regional|DIY|Assistant)/.test(by) ? 'the ' : ''}${by} ${t} · simulated e-signature`,
+  lTrailDone: (by: string, t: string) => `Dispositioned by ${/^(Regent|Mayor|Regional|DIY|Assistant)/.test(by) ? 'the ' : ''}${by} ${t}`,
   lTrailTasks: (n: number) => `${n} ${pl(n, 'follow-up', 'follow-ups')} created`,
   lTrailLinked: (no: number) => `Linked to meeting follow-up no. ${no}`,
   lLinked: (no: number, pic: string, due: string) => `Already handled in the 06:30 meeting: follow-up no. ${no} · ${pic} · ${due}`,
@@ -804,7 +804,8 @@ export function opdLabel(opd: { id: string; short: string } | undefined, opdId: 
     const en = OPD_EN[opdId] ?? opd?.short ?? opdId
     return compact ? en.replace(/\s*\(.*\)$/, '') : en
   }
-  return OPD_ID_OVERRIDE[opdId] ?? opd?.short ?? opdId
+  // Tahap 14: a provinsi pack names its own unit office ("Kapanewon/Kemantren"), not the national "Kecamatan"
+  return (PROV ? undefined : OPD_ID_OVERRIDE[opdId]) ?? opd?.short ?? opdId
 }
 
 const PIC_EN: Record<string, string> = {
@@ -815,6 +816,8 @@ const PIC_EN: Record<string, string> = {
   'Kepala BPBD': 'Head of the Disaster Agency',
   'Kepala Dinsos': 'Head of Social Affairs',
   Camat: 'District Head',
+  Panewu: 'Panewu',
+  'Mantri Pamong Praja': 'Mantri Pamong Praja',
   Sekda: 'Regional Secretary',
   Bupati: 'Regent',
   'Wali Kota': 'Mayor',
@@ -844,6 +847,8 @@ export function picLabel(pic: string, lang: Lang, opdId?: string): string {
   if (hit) return hit
   const camat = /^Camat (.+)$/.exec(pic)
   if (camat) return `Head of ${camat[1]} District`
+  // DIY unit heads keep their local titles in English (Panewu, Mantri Pamong Praja)
+  if (/^(Panewu|Mantri Pamong Praja) /.test(pic)) return pic
   const kep = /^Kepala (.+)$/.exec(pic)
   if (kep) {
     const known = OPD_SHORT[(kep[1] ?? '').toLowerCase()]
@@ -870,6 +875,10 @@ const SENDER_EN: Record<string, string> = {
   'Kepala Pelaksana BPBD Provinsi': 'Head of the Provincial Disaster Agency',
 }
 export function byText(by: string, lang: Lang): string {
+  // DIY: the leader's seat is the Sekda (decision #37), never the Governor
+  if (PROV && (by === 'Kepala Daerah' || by === 'Regional Head')) return lang === 'id' ? id.by['kepala-daerah'] : en.by['kepala-daerah']
+  // the region's current signer titles first (setHeadTitle: a kota's Wali Kota, DIY's Sekda DIY)
+  for (const k of Object.keys(id.by) as (keyof typeof id.by)[]) if (by === id.by[k] || by === en.by[k]) return lang === 'id' ? id.by[k] : en.by[k]
   for (const [i, e] of TITLES) if (by === i || by === e) return lang === 'id' ? i : e
   if (lang === 'en') {
     const hit = SENDER_EN[by]
@@ -884,18 +893,40 @@ export function byText(by: string, lang: Lang): string {
 /* ------------------------------------------------------------------ Tahap 7: head of a kota */
 /** the head-title strings of the dictionaries (a kabupaten's Bupati / Regent, the defaults above) */
 const ORIG = {
-  id: { role: id.roleNote['kepala-daerah'], by: { ...id.by }, opdWho: id.lOpdWho, addr: id.oAddr },
-  en: { role: en.roleNote['kepala-daerah'], by: { ...en.by }, opdWho: en.lOpdWho, addr: en.oAddr },
+  id: { role: id.roleNote['kepala-daerah'], by: { ...id.by }, opdWho: id.lOpdWho, addr: id.oAddr, nota: id.lNotaFrom, ld: id.ldLabel, fl: id.fLead },
+  en: { role: en.roleNote['kepala-daerah'], by: { ...en.by }, opdWho: en.lOpdWho, addr: en.oAddr, nota: en.lNotaFrom, ld: en.ldLabel, fl: en.fLead },
 }
-/** a kota is led by a Wali Kota (EN Mayor), a kabupaten by a Bupati (Regent): swap the head title in the role note,
- *  the signer titles, the OPD hint and the letterhead address (model.setMeetingRegion calls this when the region changes) */
-export function setHeadTitle(kota: boolean): void {
-  const sw = (v: string) => (kota ? v.replace(/Bupati/g, 'Wali Kota').replace(/Regent/g, 'Mayor') : v)
+/** Tahap 14: a provinsi pack is running (the kit's literal 'Kepala Daerah' reads as the Sekda, byText) */
+let PROV = false
+/** a kota is led by a Wali Kota (EN Mayor), a kabupaten by a Bupati (Regent); in DIY (a provinsi pack) approvals go to
+ *  the Sekda DIY (`head`, region/gov.ts headTitle; never the Governor, contract §5): swap the head title in the role
+ *  note, the signer titles, the OPD hint and the letterhead address (model.setMeetingRegion calls this on a region change) */
+export function setHeadTitle(type: string | undefined, head: { id: string; en: string } = { id: 'Bupati', en: 'Regent' }): void {
+  const kota = type === 'kota'
+  const prov = type === 'provinsi'
+  const sw = (v: string) =>
+    kota
+      ? v.replace(/Bupati/g, 'Wali Kota').replace(/Regent/g, 'Mayor')
+      : prov
+        ? v
+            .replace('Sekda a.n. Bupati', `Asisten Sekda a.n. ${head.id}`)
+            .replace('Sekda atau Bupati', head.id)
+            .replace(/Bupati/g, head.id)
+            .replace('Regional Secretary for the Regent', `Assistant Secretary for the ${head.en}`)
+            .replace('the Regional Secretary or the Regent', `the ${head.en}`)
+            .replace(/Regent/g, head.en)
+            .replace(/Kepala Daerah/g, head.id)
+            .replace(/Regional Head/g, head.en)
+        : v
+  PROV = prov
   for (const [d, o] of [[id, ORIG.id], [en, ORIG.en]] as const) {
     d.roleNote['kepala-daerah'] = sw(o.role)
     for (const k of Object.keys(o.by) as (keyof typeof d.by)[]) d.by[k] = sw(o.by[k])
     d.lOpdWho = sw(o.opdWho)
+    d.lNotaFrom = sw(o.nota)
+    d.ldLabel = sw(o.ld)
+    d.fLead = sw(o.fl)
     /* the letterhead address: a kota's government centre, not a kabupaten's */
-    d.oAddr = kota ? o.addr.replace(/Kabupaten/g, 'Kota').replace(/Regency/g, 'City') : o.addr
+    d.oAddr = kota ? o.addr.replace(/Kabupaten/g, 'Kota').replace(/Regency/g, 'City') : prov ? o.addr.replace(/Kabupaten/g, 'Daerah').replace(/Regency/g, 'Regional') : o.addr
   }
 }

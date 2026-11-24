@@ -4,7 +4,7 @@
  * carry the CONSUMING product as source (cross-product toasts). Registered by world/pd/chains.ts.
  */
 import type { AnyFollowUp, Bi, EventType, FollowUp, WorldEvent, WorldState } from '../types'
-import { distanceKm, monthOf, ref, round, rows } from '../util'
+import { currentRegion, distanceKm, monthOf, ref, round, rows } from '../util'
 import { hashString } from '../prng'
 import { PD } from './config'
 import { newMatchesFor } from './match'
@@ -22,7 +22,15 @@ const kecOfMarket = (s: WorldState, m: string) => s.markets.byId[m]?.kecamatanId
 export function shockMarkets(s: WorldState, kecIds: string[]): string[] {
   const risk = (k: string | null) => s.region.kecamatan.find((x) => x.id === k)?.riskFlood ?? 0
   const inside = rows(s.markets).filter((m) => m.kecamatanId && kecIds.includes(m.kecamatanId)).sort((a, b) => risk(b.kecamatanId) - risk(a.kecamatanId) || a.id.localeCompare(b.id))
-  if (inside.length) return inside.slice(0, 3).map((m) => m.id)
+  if (inside.length) {
+    const ids = inside.slice(0, 3).map((m) => m.id)
+    // Tahap 14 (a provinsi pack, DIY): the city's main market a short walk from the flood units shares the shock
+    // (spec §9.3 "dampak ke Pasar Beringharjo"); every kabupaten/kota pack keeps its markets as before
+    const shop = s.markets.byId[s.region.shopMarketId]
+    const near = (m: typeof shop) => !!m && kecIds.some((k) => { const c = s.region.kecamatan.find((x) => x.id === k)?.centroid; return !!c && distanceKm(m.coord, c) < 3 })
+    if (currentRegion()?.type === 'provinsi' && shop && !ids.includes(shop.id) && near(shop)) ids.unshift(shop.id)
+    return ids.slice(0, 3)
+  }
   const c = s.region.kecamatan.find((k) => k.id === kecIds[0])?.centroid
   if (!c) return []
   return rows(s.markets).sort((a, b) => distanceKm(a.coord, c) - distanceKm(b.coord, c) || a.id.localeCompare(b.id)).slice(0, 3).map((m) => m.id)

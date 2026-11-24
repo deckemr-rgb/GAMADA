@@ -14,7 +14,7 @@ import { tourStore, type StageSpec } from './store'
 // named static imports only: a dynamic import('../world') would pull the whole barrel namespace (incl. its demo-gen
 // re-exports) into the demo-core chunk and create a demo-core ⇄ demo-gen cycle that breaks every /demo page
 import { clock as wClock, loadWorld, resetWorld, rows as wRows, setNaturalEvents, setSession, world as wWorld } from '../world'
-import type { ChapterScript, FocusKey, Lang, Step } from './types'
+import type { ChapterScript, Fills, FocusKey, Lang, Step } from './types'
 import { withBase } from '../../lib/base'
 
 type WS = typeof import('./world-steps')
@@ -91,6 +91,8 @@ export const bindProgress = (el: HTMLElement | null): void => {
 let token = 0
 let fallbacks = 0
 const doneLog: Record<number, boolean> = {}
+/** ?e2e=1: the narration fills of each chapter when it ended (Tahap 14 test: narration numbers = stage numbers) */
+const fillsLog: Record<number, Fills> = {}
 const fallbackLog: string[] = []
 let stageKey = 0
 let stageReady = -1
@@ -150,6 +152,9 @@ export async function bootWorld(opts: { reset: boolean; regionId: string; seed: 
   const { loadRegion } = await import('../region/loader')
   setSession({ scope: 'tour', regionId: opts.regionId, seed: opts.seed, from: null, aiMode: 'sim', present: false })
   const pack = await loadRegion(opts.regionId)
+  // Tahap 14: a pack with lahar rivers (DIY) brings its scenario parts (the night's lahar warnings) before the world
+  // installs, so a generated, reset or restored tour world carries them the same way (lazy: only for that pack)
+  if (pack.scenario.lahar) (await import('../world/diy')).installDiy()
   const w = wWorld
   if (w.status() !== 'ready' || w.scope() !== 'tour' || w.get().regionId !== opts.regionId || w.get().seed !== opts.seed) await loadWorld(pack, opts.seed, { scope: 'tour' })
   if (opts.reset) await resetWorld({ clock: 6 * 60 })
@@ -244,7 +249,9 @@ async function runStep(step: Step, ch: ChapterScript, alive: () => boolean, ws: 
       }
       reveal(el)
       tourStore.set({ spot: inStage(el) ? step.sel : null })
-      const text = step.text[lang]
+      // Tahap 14: a provinsi pack (DIY) has kalurahan/kelurahan, not desa (decision #39): the typed question says "wilayah"
+      const t0 = step.text[lang]
+      const text = wWorld.pack()?.type === 'provinsi' ? t0.replace(/^Desa /, 'Wilayah ').replace('Which village', 'Which area') : t0
       const cps = step.k === 'type' ? (step.cps ?? 18) : 18
       for (let i = 1; i <= text.length; i++) {
         setFieldValue(el, text.slice(0, i))
@@ -297,13 +304,16 @@ async function playChapter(n: number, my: number): Promise<void> {
       // a poster plays only the world steps (plan §2.0)
       if (tourStore.get().poster && !['story', 'world', 'setClock', 'await', 'wait', 'caption'].includes(st.k)) continue
       await runStep(st, ch, alive, ws)
-      if (st.k === 'story' || st.k === 'world' || st.k === 'setClock') tourStore.set({ fills: ws.chapterFacts(n, lang) })
+      // every step that may change the world (a product click composes the briefing, the meeting writes its follow-ups)
+      // refreshes the narration numbers, so they always equal what the stage shows (Tahap 13 persona finding)
+      if (st.k !== 'wait') tourStore.set({ fills: ws.chapterFacts(n, lang) })
     }
     // the chapter's own keys always end true (idempotent)
     for (const k of ch.world) await ws.runKey(k)
     if (!alive()) return
     tourStore.set({ fills: ws.chapterFacts(n, lang), spot: null })
     doneLog[n] = ws.chapterDone(n)
+    fillsLog[n] = tourStore.get().fills
     const rest = chapterT0 + chapterMs - vt
     if (rest > 0) await delay(rest)
   } catch (e) {
@@ -327,6 +337,7 @@ async function showSummary(my: number): Promise<void> {
   tourStore.set({ phase: 'summary', n: SUMMARY_N, stage: null, spot: null, cap: null, busy: false, curtain: false, fills: ws.chapterFacts(SUMMARY_N, lang) })
   syncUrl(SUMMARY_N)
   doneLog[SUMMARY_N] = ws.chapterDone(SUMMARY_N)
+  fillsLog[SUMMARY_N] = tourStore.get().fills
   chapterT0 = vt
   chapterMs = SUMMARY_SECONDS * 1000
 }
@@ -455,6 +466,7 @@ export function exposeForTests(): void {
       return fallbacks
     },
     doneLog,
+    fillsLog,
     fallbackLog,
     listeners: tourTickerListeners,
     engine,

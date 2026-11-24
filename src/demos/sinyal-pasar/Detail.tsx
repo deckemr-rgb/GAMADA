@@ -19,6 +19,7 @@ import { cName, cUnit, mName } from './model'
 import { pct, rp, tm, type Lang } from './strings'
 import { ui, useUi } from './store'
 import './detail-photo.css'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 const keep = () => (new URLSearchParams(window.location.search).get('controls') === 'all' ? '&controls=all' : '')
 
@@ -39,7 +40,7 @@ const S = {
     summary: (item: string, p: string, d: number, now: string) => `${item} sekarang ${now}; prakiraan puncak ${p} dari pola musiman pada hari +${d} (proyeksi, simulasi).`,
     factors: 'Faktor prakiraan',
     factorsSum: (p: string) => `Puncak prakiraan ${p} =`,
-    econ: (k: string, i: string, m: string, d: string) => `Indeks ekonomi Kec. ${k} kini ${i} (${m} poin vs bulan lalu; ${d} poin dari kejadian hari ini). Angka yang sama di Indeks Ekonomi, simulasi.`,
+    econ: (k: string, i: string, m: string, d: string) => `Indeks ekonomi ${kecLabel(k)} kini ${i} (${m} poin vs bulan lalu; ${d} poin dari kejadian hari ini). Angka yang sama di Indeks Ekonomi, simulasi.`,
     umkmCost: (q: string, v: string, p: string, n: string) => `Dampak ke UMKM: warung yang membeli ${q} per minggu membayar sekitar ${v} lebih dari pola musiman bila puncak ${p} tercapai. ${n} UMKM berlangganan peringatan harga (jumlah saja, tanpa nama). Contoh hitungan, simulasi.`,
     actions: 'Tindakan',
     recommend: 'Rekomendasikan operasi pasar',

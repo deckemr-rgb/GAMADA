@@ -129,7 +129,34 @@ export interface ImageryLayer extends LayerBase {
   opacity?: number
 }
 
+/**
+ * Tahap 14: kabupaten/kota boundaries of a `type: 'provinsi'` pack (RegionGeo.kabupaten; nothing is drawn for other
+ * packs). `focusId` (a Kabupaten.id) raises that kabupaten's outline and fills the others' dim veil, and the camera
+ * frames it whenever the id changes (null: back to the whole province).
+ */
+export interface KabupatenLayer extends LayerBase {
+  kind: 'kabupaten'
+  focusId?: string | null
+  /** extra left padding (px) when framing the focus (a panel over the map's left side) */
+  padLeft?: number
+}
+/**
+ * Tahap 14 (decision #35): simulated lahar-dingin corridors (RegionGeo.hazards.lahar, a FLOOD VARIANT drawn on its
+ * own; "bukan peta resmi"). `activeRiverIds`: corridors under an active lahar alert are drawn stronger.
+ */
+export interface LaharLayer extends LayerBase {
+  kind: 'lahar'
+  activeRiverIds?: string[]
+}
+/** Tahap 14: RegionGeo.hazards.drought (e.g. Gunungkidul) when the pack has it; nothing otherwise. */
+export interface DroughtLayer extends LayerBase {
+  kind: 'drought'
+}
+
 export type MapLayer =
+  | KabupatenLayer
+  | LaharLayer
+  | DroughtLayer
   | KecamatanLayer
   | ZonesLayer
   | ImageryLayer

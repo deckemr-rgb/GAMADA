@@ -9,6 +9,7 @@ import type { Bi, WorldState } from '../../demo-kit/world'
 import { bidHistory, shopStockFor, vendorProfile } from '../../demo-kit/world/usaha-pintar'
 import type { SectionId } from './draft'
 import { bidLines, bidTotal, dateText, deadlineText, rp, type BidLine, type Lang } from './model'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 export const SECTION_TITLE: Record<SectionId, Bi> = {
   surat: { id: 'Surat Penawaran', en: 'Bid Letter' },
@@ -92,7 +93,7 @@ export function sectionText(id: SectionId, c: DocCtx, lang: Lang, ai: boolean): 
     case 'jadwal': {
       const st = c.stock.map((x) => `${x.name[lang]}: ${ai ? `${n(Math.min(x.onHand, x.need), lang)} ${x.unit} ${L ? 'dari stok gudang' : 'from warehouse stock'}${x.onHand < x.need ? (L ? `, sisa ${n(x.need - x.onHand, lang)} ${x.unit} lewat PO pemasok` : `, the remaining ${n(x.need - x.onHand, lang)} ${x.unit} through a supplier PO`) : ''}` : p}`).join('\n')
       return L
-        ? `Pengiriman ke posko Kec. ${ai ? c.kec : p} dalam ${ai ? '2 hari kalender' : p} sejak surat pesanan, memakai armada sendiri (pikap 1,5 ton).\n${st}\nSerah terima bertahap dengan berita acara per pengiriman; jadwal muat pukul 06.00–09.00.`
+        ? `Pengiriman ke posko ${ai ? kecLabel(c.kec) : `Kec. ${p}`} dalam ${ai ? '2 hari kalender' : p} sejak surat pesanan, memakai armada sendiri (pikap 1,5 ton).\n${st}\nSerah terima bertahap dengan berita acara per pengiriman; jadwal muat pukul 06.00–09.00.`
         : `Delivery to the ${ai ? c.kec : p} district post within ${ai ? '2 calendar days' : p} of the purchase order, by our own fleet (1.5-tonne pickup).\n${st}\nPhased handover with a report for each delivery; loading 06:00–09:00.`
     }
     case 'pengalaman': {

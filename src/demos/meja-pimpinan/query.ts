@@ -5,13 +5,14 @@
  * always agree. Loaded with the chat (lazy).
  */
 import type { Lang } from '../../lib/i18n'
-import { CATEGORY_LABEL, DAY_MIN, rows, type Bi, type ComplaintCategory, type Minutes, type WorldState } from '../../demo-kit/world'
+import { CATEGORY_LABEL, DAY_MIN, currentRegion, rows, type Bi, type ComplaintCategory, type Minutes, type WorldState } from '../../demo-kit/world'
 import { devOf, kecName, mpLeaderboard, opdShort, weekChange } from './data'
 import { riskRank } from './data-ext'
 import { topicLabel } from './strings'
 
 export type Metric = 'complaints' | 'sla_on_time' | 'ticket_backlog' | 'alerts' | 'mentions_negative' | 'procurement_risk' | 'sales' | 'prices' | 'econ_index' | 'action_items_overdue'
-export type GroupBy = 'none' | 'kecamatan' | 'opd' | 'category' | 'day' | 'commodity' | 'market'
+/** 'kabupaten' (Tahap 14): the kabupaten/kota of a provinsi pack (DIY); complaints only, other metrics read it as 'none' */
+export type GroupBy = 'none' | 'kecamatan' | 'kabupaten' | 'opd' | 'category' | 'day' | 'commodity' | 'market'
 export type Range = 'today' | '7d' | '30d' | '90d'
 export interface QuerySpec {
   metric: Metric
@@ -47,13 +48,15 @@ export interface QueryResult {
 }
 
 const METRICS = new Set<Metric>(['complaints', 'sla_on_time', 'ticket_backlog', 'alerts', 'mentions_negative', 'procurement_risk', 'sales', 'prices', 'econ_index', 'action_items_overdue'])
-const GROUPS = new Set<GroupBy>(['none', 'kecamatan', 'opd', 'category', 'day', 'commodity', 'market'])
+const GROUPS = new Set<GroupBy>(['none', 'kecamatan', 'kabupaten', 'opd', 'category', 'day', 'commodity', 'market'])
 
 /** Accept a structured `query` payload from either mode; null when it is not one we can draw. */
 export function parseSpec(data: Record<string, unknown>): QuerySpec | null {
   const metric = data.metric as Metric
   if (!METRICS.has(metric)) return null
-  const groupBy = GROUPS.has(data.groupBy as GroupBy) ? (data.groupBy as GroupBy) : 'none'
+  const g0 = GROUPS.has(data.groupBy as GroupBy) ? (data.groupBy as GroupBy) : 'none'
+  // per kabupaten/kota only in a provinsi pack and for complaints
+  const groupBy = g0 === 'kabupaten' && (metric !== 'complaints' || !currentRegion()?.kabupaten) ? 'none' : g0
   const range = (['today', '7d', '30d', '90d'] as const).includes(data.range as Range) ? (data.range as Range) : '7d'
   const chart = (['bar', 'line', 'table', 'none'] as const).includes(data.chart as QuerySpec['chart']) ? (data.chart as QuerySpec['chart']) : 'bar'
   const f = (data.filter ?? {}) as Record<string, unknown>
@@ -114,8 +117,9 @@ export function runQuery(s: WorldState, now: Minutes, spec: QuerySpec, lang: Lan
   const catF = categoryOf(spec.filter?.category)
   const opdF = opdOf(s, spec.filter?.opd)
   const today = Math.floor(now / DAY_MIN)
+  const kabOf = (kecId: string) => currentRegion()?.kecamatan.find((k) => k.id === kecId)?.kabupatenId ?? '-'
   const groupLabel = (g: GroupBy, key: string): string =>
-    g === 'kecamatan' ? kecName(s, key) : g === 'opd' ? opdShort(s, key) : g === 'category' ? (CATEGORY_LABEL[key as ComplaintCategory]?.[lang] ?? key) : key
+    g === 'kabupaten' ? (currentRegion()?.kabupaten?.find((b) => b.id === key)?.shortName ?? key) : g === 'kecamatan' ? kecName(s, key) : g === 'opd' ? opdShort(s, key) : g === 'category' ? (CATEGORY_LABEL[key as ComplaintCategory]?.[lang] ?? key) : key
   const res = (r: Partial<QueryResult> & Pick<QueryResult, 'title' | 'unit' | 'rows'>): QueryResult => ({
     spec, chart: spec.chart, total: r.rows.reduce((a, x) => a + x.value, 0), format: 'num', ...r,
   })
@@ -144,7 +148,7 @@ export function runQuery(s: WorldState, now: Minutes, spec: QuerySpec, lang: Lan
     case 'complaints': {
       const list = rows(s.complaints).filter((c) => (!catF || c.category === catF) && (!kecF.length || kecF.includes(c.kecamatanId)) && (!opdF || s.tickets.byId[c.ticketId]?.opdId === opdF))
       const what = catF ? (/^[A-Z]{2}/.test(L(lang, CATEGORY_LABEL[catF])) ? L(lang, CATEGORY_LABEL[catF]) : L(lang, CATEGORY_LABEL[catF]).toLowerCase()) : ''
-      const title = lang === 'id' ? `Aduan${what ? ` ${what}` : ''}${spec.groupBy === 'kecamatan' ? ' per kecamatan' : spec.groupBy === 'category' ? ' per kategori' : spec.groupBy === 'opd' ? ' per OPD' : spec.groupBy === 'day' ? ' per hari' : ''}` : `${what ? `${what[0]!.toUpperCase()}${what.slice(1)} complaints` : 'Complaints'}${spec.groupBy === 'kecamatan' ? ' by district' : spec.groupBy === 'category' ? ' by category' : spec.groupBy === 'opd' ? ' by agency' : spec.groupBy === 'day' ? ' per day' : ''}`
+      const title = lang === 'id' ? `Aduan${what ? ` ${what}` : ''}${spec.groupBy === 'kecamatan' ? ' per kecamatan' : spec.groupBy === 'kabupaten' ? ' per kabupaten/kota' : spec.groupBy === 'category' ? ' per kategori' : spec.groupBy === 'opd' ? ' per OPD' : spec.groupBy === 'day' ? ' per hari' : ''}` : `${what ? `${what[0]!.toUpperCase()}${what.slice(1)} complaints` : 'Complaints'}${spec.groupBy === 'kecamatan' ? ' by district' : spec.groupBy === 'kabupaten' ? ' by regency/city' : spec.groupBy === 'category' ? ' by category' : spec.groupBy === 'opd' ? ' by agency' : spec.groupBy === 'day' ? ' per day' : ''}`
       const unit = lang === 'id' ? `aduan, ${rangeText(spec.range, lang)} vs periode sebelumnya` : `complaints, ${rangeText(spec.range, lang)} vs the previous period`
       if (spec.groupBy === 'day') {
         const d = perDay(list, (c) => c.at)
@@ -153,7 +157,7 @@ export function runQuery(s: WorldState, now: Minutes, spec: QuerySpec, lang: Lan
         if (spec.forecast) out.forecast = forecastOf(d.values, s)
         return out
       }
-      const key = (c: (typeof list)[number]) => (spec.groupBy === 'kecamatan' ? c.kecamatanId : spec.groupBy === 'category' ? c.category : spec.groupBy === 'opd' ? (s.tickets.byId[c.ticketId]?.opdId ?? '-') : 'all')
+      const key = (c: (typeof list)[number]) => (spec.groupBy === 'kecamatan' ? c.kecamatanId : spec.groupBy === 'kabupaten' ? kabOf(c.kecamatanId) : spec.groupBy === 'category' ? c.category : spec.groupBy === 'opd' ? (s.tickets.byId[c.ticketId]?.opdId ?? '-') : 'all')
       const r = bucket(list, key, (c) => c.at > from && c.at <= now, (c) => c.at > from - span && c.at <= from)
       if (spec.groupBy === 'none') r.forEach((x) => (x.label = title))
       return res({ title, unit, rows: r, ...(spec.groupBy === 'kecamatan' && r[0] ? { kecamatanId: r[0].id } : kecF[0] ? { kecamatanId: kecF[0] } : {}) })

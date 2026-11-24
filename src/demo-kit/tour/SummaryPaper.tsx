@@ -3,13 +3,13 @@
  * the 6 numbers (the same `tourSummary` as the screen), products seen with minutes, the chapter list.
  */
 import { PRODUCT_BY_SLUG, type ProductSlug } from '../../content/products'
-import { TOUR, TOUR_CHAPTERS } from '../../content/tour'
+import { TOUR, TOUR_CHAPTERS, chapterTitle } from '../../content/tour'
 import { PaperFrame } from '../frames'
 import { TOUR_STRINGS, fill } from './strings'
 import { summaryNumbers } from './Summary'
 import type { Lang, TourSummary } from './types'
 
-export default function SummaryPaper({ lang, sum, region, seen }: { lang: Lang; sum: TourSummary; region: string; seen: Partial<Record<ProductSlug, number>> }) {
+export default function SummaryPaper({ lang, sum, region, seen, desk, titles }: { lang: Lang; sum: TourSummary; region: string; seen: Partial<Record<ProductSlug, number>>; desk?: string; titles?: Record<number, string> }) {
   const t = TOUR_STRINGS[lang]
   const day = new Intl.DateTimeFormat(lang === 'id' ? 'id-ID' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${TOUR.day}T12:00:00`))
   const nums = summaryNumbers(sum, lang)
@@ -33,6 +33,7 @@ export default function SummaryPaper({ lang, sum, region, seen }: { lang: Lang; 
           ))}
         </ul>
         <p>{fill(t.paperEvents, { n: sum.events.toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB') })}</p>
+        {desk ? <p data-tour="paper-desk">{t.sumDesk}: {desk}</p> : null}
         <p className="dk-tour-paper-fine">{t.paperNote}</p>
       </PaperFrame>
       <PaperFrame label={`${t.paperTitle} 2/2`}>
@@ -48,7 +49,7 @@ export default function SummaryPaper({ lang, sum, region, seen }: { lang: Lang; 
         <ol>
           {TOUR_CHAPTERS.map((c) => (
             <li key={c.n}>
-              {c.time ?? t.summary} · {c.title[lang]}
+              {c.time ?? t.summary} · {chapterTitle(c.n, lang, titles)}
             </li>
           ))}
         </ol>

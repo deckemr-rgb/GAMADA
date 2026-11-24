@@ -8,11 +8,11 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useShell } from '../../demo-kit/shell'
 import { Icon, flashNewRow, motionMode } from '../../demo-kit/ui'
-import { rows, useClock, useWorld, world, type WorldState } from '../../demo-kit/world'
+import { currentRegion, rows, useClock, useWorld, world, type WorldState } from '../../demo-kit/world'
 import { econEvents, econFrame, econPulse, econSeries } from '../../demo-kit/world/pasar-daerah'
 import { MapLegend, MapView, StepScrubber, alertZones, choropleth, type MapLayer, type MapViewHandle } from '../../demo-kit/map'
 import { usePdStrings } from '../../demo-kit/i18n/pd'
-import { monthLabel, monthShort, nf, sgn, useT, type Lang } from './strings'
+import { monthLabel, monthShort, nf, own, sgn, useT, type Lang } from './strings'
 import { BEZIER, DEMO_MOTION } from '../../lib/motion'
 import type { View } from './types'
 
@@ -111,14 +111,14 @@ export function MapStage({ view, compact }: { view: View; compact?: boolean }) {
   )
   const [legendOpen, setLegendOpen] = useState(false)
   if (!pack) return null
-  const legend = <MapLegend choropleth={choro} items={zones.length ? [{ id: 'z', label: L.zones, kind: 'line', tone: 'warn' }] : undefined} note={L.method} className="dk-ie-legend" />
+  const legend = <MapLegend choropleth={choro} items={zones.length ? [{ id: 'z', label: L.zones, kind: 'line', tone: 'warn' }] : undefined} note={own(L.method)} className="dk-ie-legend" />
   return (
     <div className={`dk-ie-stage${compact ? ' is-compact' : ''}`}>
       <div className="dk-ie-mapbox" data-tour="ie-map">
         <MapView
           regionId={pack.id}
           layers={layers}
-          ariaLabel={`${L.map} · ${monthLabel(lang, ym)}`}
+          ariaLabel={`${own(L.map)} · ${monthLabel(lang, ym)}`}
           minHeight={compact ? 300 : view.phone ? '52vh' : 460}
           selectedId={view.sel}
           onSelect={(id) => view.pick(id)}
@@ -247,7 +247,14 @@ export default function Peta({ view }: { view: View }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const events = useMemo(() => econEvents(world.get(), now), [econ, now])
   const list = useMemo<RankRow[]>(() => {
-    const name = (k: string) => region.kecamatan.find((x) => x.id === k)?.name ?? k
+    // Tahap 14: a name two DIY units share (Jetis: Bantul, Kota Yogyakarta) carries its kabupaten/kota
+    const pk = currentRegion()
+    const name = (k: string) => {
+      const n = region.kecamatan.find((x) => x.id === k)?.name ?? k
+      if (pk?.type !== 'provinsi' || region.kecamatan.filter((x) => x.name === n).length < 2) return n
+      const b = pk.kabupaten?.find((x) => x.id === pk.kecamatan.find((u) => u.id === k)?.kabupatenId)
+      return b ? `${n} (${b.shortName})` : n
+    }
     const ev = new Map<string, { delta: number; kind: string | null }>()
     for (const e of events) if (e.month === ym && !e.hidden && !ev.has(e.kecId)) ev.set(e.kecId, { delta: e.delta, kind: e.kind })
     const vis = frame.rank.map((r) => ({ id: r.kecId, name: name(r.kecId), index: r.index, delta: r.delta, hidden: false, event: ev.get(r.kecId) }))
@@ -279,7 +286,7 @@ export default function Peta({ view }: { view: View }) {
     <div className="dk-ie-peta">
       <MapStage view={view} />
       <div className="dk-ie-side" ref={sideRef}>
-        <TimelapseRank rows={list} selected={view.sel} onPick={(id) => view.pick(id)} flash={view.flash} title={L.rankOf(monthLabel(lang, ym))} lang={lang} anon={p.anonHidden} />
+        <TimelapseRank rows={list} selected={view.sel} onPick={(id) => view.pick(id)} flash={view.flash} title={own(L.rankOf(monthLabel(lang, ym)))} lang={lang} anon={p.anonHidden} />
         <section className="dk-ie-events" aria-label={L.events} data-ie="events">
           <h3 className="dk-ie-h3">{L.events}</h3>
           {feedOn ? (

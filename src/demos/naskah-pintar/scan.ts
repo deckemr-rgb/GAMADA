@@ -15,6 +15,7 @@ import { runBox, unionBox } from '../../demo-kit/docs/measure'
 import type { Bi, Box, LetterMeta, Run, SampleDoc, Shape } from '../../demo-kit/docs/types'
 import { floodAnchor } from '../../demo-kit/region/anchor'
 import type { RegionPack } from '../../demo-kit/region/types'
+import { areaIn, headOf, wordsOf } from '../../demo-kit/docs/words'
 
 /** the centre word of every specimen stamp */
 export const SPECIMEN = 'SPESIMEN'
@@ -39,12 +40,23 @@ function swapFor(pack: RegionPack | null): Swap | null {
   const hit = swapCache.get(pack)
   if (hit !== undefined) return hit
   const a = floodAnchor(pack)
-  const kota = pack.type === 'kota'
-  const S = pack.shortName
+  // Tahap 14, a provinsi pack (DIY): the local letters come from the anchor's kabupaten/kota (Kota Yogyakarta, its
+  // kemantren and kelurahan), and what a kabupaten letter addresses to the Bupati goes to the Sekda DIY (docs/words headOf;
+  // never the Governor, contract §5); the provincial agency's circular comes from the Pemerintah Daerah DIY
+  const prov = pack.type === 'provinsi'
+  const area = areaIn(pack, a.kecamatanId)
+  const kota = area.kota
+  const S = area.shortName
+  const head = headOf(prov ? pack : { type: area.kota ? 'kota' : 'kabupaten', shortName: S })
+  const ws = wordsOf(pack, a.kecamatanId, a.desaKind)
+  const kecW = ws.kec
+  const kecH = ws.head
+  const desaW = ws.desa
   const flood = a.floodKecamatan.filter((k) => k !== a.kecamatan)
   const others = pack.kecamatan.map((k) => k.name).filter((n) => n !== a.kecamatan && !a.floodKecamatan.includes(n))
   const pick = (list: string[], i: number, fb: string) => list[i] ?? list[0] ?? fb
   const kel = a.desaKind === 'kelurahan'
+  const kal = desaW === 'Kalurahan'
   const pairs: [string, string][] = []
   const add = (from: string, to: string) => {
     pairs.push([from, to])
@@ -52,15 +64,25 @@ function swapFor(pack: RegionPack | null): Swap | null {
   }
   // the provincial circular keeps "Bupati/Wali Kota se-<province>"
   add('Bupati/Wali Kota se-Jawa Timur', `Bupati/Wali Kota se-${pack.province}`)
+  if (prov) add('Pemerintah Provinsi Jawa Timur', `Pemerintah Daerah ${pack.name}`)
   add('Pemerintah Kabupaten Bojonegoro', `Pemerintah ${kota ? 'Kota' : 'Kabupaten'} ${S}`)
   add('Kabupaten Bojonegoro', `${kota ? 'Kota' : 'Kabupaten'} ${S}`)
   add('Kab. Bojonegoro', `${kota ? 'Kota' : 'Kab.'} ${S}`)
-  add('Bupati Bojonegoro', `${kota ? 'Wali Kota' : 'Bupati'} ${S}`)
-  add('Pemerintah Desa Ngujo', `${kel ? 'Kelurahan' : 'Pemerintah Desa'} ${a.desa}`)
-  add('Kepala Desa Ngujo', `${kel ? 'Lurah' : 'Kepala Desa'} ${a.desa}`)
-  add('Desa Ngujo', `${kel ? 'Kelurahan' : 'Desa'} ${a.desa}`)
-  pairs.push(['Ngujo village hall', `${a.desa} ${kel ? 'kelurahan' : 'village'} hall`])
-  pairs.push(['Head of Ngujo village', kel ? `Head of ${a.desa} kelurahan` : `Head of ${a.desa} village`])
+  add('Bupati Bojonegoro', prov ? head.id : `${kota ? 'Wali Kota' : 'Bupati'} ${S}`)
+  add('Pemerintah Desa Ngujo', `${kel ? 'Kelurahan' : `Pemerintah ${desaW}`} ${a.desa}`)
+  add('Kepala Desa Ngujo', `${ws.desaHead} ${a.desa}`)
+  add('Desa Ngujo', `${desaW} ${a.desa}`)
+  pairs.push(['Ngujo village hall', `${a.desa} ${kel ? 'kelurahan' : kal ? 'kalurahan' : 'village'} hall`])
+  pairs.push(['Head of Ngujo village', kel || kal ? `Head of ${a.desa} ${desaW.toLowerCase()}` : `Head of ${a.desa} village`])
+  add('Kecamatan Kalitidu', `${kecW} ${a.kecamatan}`)
+  const o0 = pick(others, 0, S)
+  add('Kecamatan Kapas', `${wordsOf(pack, pack.kecamatan.find((k) => k.name === o0)?.id).kec} ${o0}`)
+  add('Camat Kalitidu', `${kecH} ${a.kecamatan}`)
+  // the town kecamatan "Bojonegoro" in the flood lists is a kecamatan, not the kabupaten
+  const third = pick(flood, 2, pick(others, 0, a.kecamatan))
+  add('Kalitidu, Bojonegoro', `${a.kecamatan}, ${third}`)
+  add('Kalitidu, dan Bojonegoro', `${a.kecamatan}, dan ${third}`)
+  pairs.push(['Kalitidu and Bojonegoro', `${a.kecamatan} and ${third}`])
   add('Ngujo', a.desa)
   add('Kalitidu', a.kecamatan)
   add('Trucuk', pick(flood, 0, a.kecamatan))
@@ -72,10 +94,10 @@ function swapFor(pack: RegionPack | null): Swap | null {
   add('Jawa Timur', pack.province)
   add('Surabaya', CAPITAL[pack.province] ?? S)
   add('Bojonegoro', S)
-  if (kota) {
-    pairs.push(['Bupati', 'Wali Kota'])
-    pairs.push(['the Regent', 'the Mayor'])
-    pairs.push(['Regent', 'Mayor'])
+  if (kota || prov) {
+    pairs.push(['Bupati', head.id])
+    pairs.push(['the Regent', `the ${head.en}`])
+    pairs.push(['Regent', head.en])
   }
   const map = new Map<string, string>()
   for (const [f, t] of pairs) if (!map.has(f)) map.set(f, t)

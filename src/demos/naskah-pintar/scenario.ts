@@ -203,7 +203,7 @@ function reminder(ctx: Ctx): SimResponse {
     return T(lang, `${x} menit`, `${x} min`)
   }
   const lateTxt = lateBy > 0 ? T(lang, `sudah lewat ${span(lateBy)}`, `overdue by ${span(lateBy)}`) : T(lang, `tinggal ${span(lateBy)} lagi`, `${span(lateBy)} left`)
-  const src = it.source === 'meeting' ? T(lang, 'hasil rapat', 'from the meeting') : it.source === 'instruction' ? T(lang, 'instruksi Kepala Daerah', 'the Regional Head’s instruction') : it.source === 'letter' ? T(lang, 'disposisi surat', 'a letter disposition') : ''
+  const src = it.source === 'meeting' ? T(lang, 'hasil rapat', 'from the meeting') : it.source === 'instruction' ? T(lang, `instruksi ${byText('Kepala Daerah', 'id')}`, `the ${byText('Regional Head', 'en')}’s instruction`) : it.source === 'letter' ? T(lang, 'disposisi surat', 'a letter disposition') : ''
   const message =
     lang === 'id'
       ? `Yth. ${it.pic}, pengingat tindak lanjut ${src}: “${title}”, tenggat ${it.due} (${lateTxt}). Mohon kabari progresnya. ${it.from ?? 'Sekretariat Daerah'}`

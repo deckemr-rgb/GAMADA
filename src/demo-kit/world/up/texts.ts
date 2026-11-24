@@ -26,8 +26,12 @@ export const TENDER_TPL: { t: Bi; kbli: string; base: number; opd: string; items
   { t: { id: 'Pengadaan Spanduk Sosialisasi', en: 'Information Banners' }, kbli: '18111', base: 45_000_000, opd: 'diskominfo' },
 ]
 /** a kota has kelurahan, not desa: package titles follow the region ("Desa" → "Kelurahan") */
-export const kotaTitle = (t: Bi, kota: boolean): Bi =>
-  kota ? { id: t.id.replace(/\bDesa\b/g, 'Kelurahan'), en: t.en.replace(/\bVillage\b/g, 'Neighbourhood') } : t
+export const kotaTitle = (t: Bi, kota: boolean, prov = false): Bi =>
+  kota
+    ? { id: t.id.replace(/\bDesa\b/g, 'Kelurahan'), en: t.en.replace(/\bVillage\b/g, 'Neighbourhood') }
+    : prov // Tahap 14: DIY's units are kapanewon/kemantren and kalurahan/kelurahan (decision #39)
+      ? { id: t.id.replace(/\bDesa\b/g, 'Kalurahan/Kelurahan').replace(/\bKecamatan\b/g, 'Kapanewon/Kemantren'), en: t.en }
+      : t
 /** the 07:01 natural tender (non-emergency, matches the shop) */
 export const NATURAL_TENDER = {
   key: 'material-saluran-0701',

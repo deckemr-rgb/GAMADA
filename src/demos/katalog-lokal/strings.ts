@@ -3,6 +3,7 @@
  * their own lazy chunks (plan §5: strings split per side).
  */
 import { useI18n } from '../../lib/i18n'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 const id = {
   frame: 'Katalog Lokal · Sisi Pemda',
@@ -26,9 +27,9 @@ const id = {
   examples: 'Contoh',
   compose: 'Susun spesifikasi',
   composeEmpty: 'Tulis kebutuhan dulu atau pilih contoh',
-  ex1: (k: string) => `Butuh 2.000 karung pasir dan 50 terpal untuk Kec. ${k}, kirim 2 hari, darurat`,
-  ex2: (k: string) => `150 nasi kotak untuk rapat koordinasi di Kec. ${k}, kirim 3 hari, pagu 4 juta`,
-  ex3: (k: string) => `Seragam relawan 60 stel untuk Kec. ${k}, kirim 5 hari`,
+  ex1: (k: string) => `Butuh 2.000 karung pasir dan 50 terpal untuk ${kecLabel(k)}, kirim 2 hari, darurat`,
+  ex2: (k: string) => `150 nasi kotak untuk rapat koordinasi di ${kecLabel(k)}, kirim 3 hari, pagu 4 juta`,
+  ex3: (k: string) => `Seragam relawan 60 stel untuk ${kecLabel(k)}, kirim 5 hari`,
   ask: 'Tanya Katalog',
   needs: 'Daftar kebutuhan',
   tabs: { terbuka: 'Terbuka', dipesan: 'Dipesan', selesai: 'Selesai' },

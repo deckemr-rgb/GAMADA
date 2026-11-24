@@ -17,6 +17,7 @@ import { SLUG, SW, advanceClock, afterPaint, desaName, durText, isEmergency, kec
 import { fieldPhase, fieldPlan, fieldPosition, fieldView } from './field'
 import { triageNoteText } from './triage'
 import { CHANNEL_LABEL, STATUS_LABEL, STATUS_ORDER, URGENCY_LABEL, fill, stringsFor, useT } from './strings'
+import { kecLabel, placeWords } from '../../demo-kit/docs/units'
 
 const MiniMap = lazy(() => import('./MiniMap'))
 const Speak = lazy(() => import('./Speak'))
@@ -95,7 +96,7 @@ export default function TicketDetail({ ticketId, open, onClose, readOnly, person
   const tickets = useWorld((s) => s.tickets)
   const regionId = useWorld((s) => s.regionId)
   const day = useWorld((s) => s.day)
-  const place = useWorld((s) => (complaint ? `${desaName(s, complaint.kecamatanId, complaint.desaId)}, Kec. ${kecName(s, complaint.kecamatanId)}` : ''))
+  const place = useWorld((s) => (complaint ? `${desaName(s, complaint.kecamatanId, complaint.desaId)}, ${kecLabel(kecName(s, complaint.kecamatanId), complaint.kecamatanId)}` : ''))
   const [opd, setOpd] = useState<string>('')
   const [after, setAfter] = useState(false)
   const [reply, setReply] = useState('')
@@ -444,7 +445,7 @@ export default function TicketDetail({ ticketId, open, onClose, readOnly, person
               <p>
                 <b>{citizen.name}</b> · <span className="dk-num">{citizen.phone}</span>
                 <br />
-                <span className="dk-sw-muted">{citizen.address}</span>
+                <span className="dk-sw-muted">{placeWords(citizen.address)}</span>
               </p>
             )}
           </section>

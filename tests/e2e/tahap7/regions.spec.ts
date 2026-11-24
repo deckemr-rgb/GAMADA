@@ -1,5 +1,6 @@
 /**
- * Tahap 7 · region matrix (plan docs/build/tahap7-plan.md §6, item 8): 18 demos × {bojonegoro, bandung, padang}.
+ * Tahap 7 · region matrix (plan docs/build/tahap7-plan.md §6, item 8): 18 demos × {bojonegoro, bandung, padang}
+ * (Tahap 14: + diy, the Provinsi DIY pack: 18 × 4).
  * Each test opens `?region=<id>`, checks the world really is that region (the Tahap 7 boot race installed Bojonegoro
  * under a Bandung shell), the TopBar picker shows it, a name from that pack (kecamatan, market, river or the region's
  * short name) is visible in the canvas within 10 s, then switches region from the picker WITHOUT a reload (a window
@@ -22,11 +23,12 @@ interface PackLite {
   center: [number, number]
   bbox: [number, number, number, number]
   kecamatan: { name: string }[]
+  kabupaten?: { shortName: string }[]
   rivers?: { name: string }[]
   markets?: { name: string }[]
   languages: { regional: string[]; samples: { complaintTemplates: { lang: string; text: string }[] } }
 }
-const REGION_IDS = ['bojonegoro', 'bandung', 'padang'] as const
+const REGION_IDS = ['bojonegoro', 'bandung', 'padang', 'diy'] as const
 type RegionId = (typeof REGION_IDS)[number]
 const PACK = Object.fromEntries(
   REGION_IDS.map((id) => [id, JSON.parse(readFileSync(`src/demo-kit/region/packs/${id}/pack.json`, 'utf8')) as PackLite]),
@@ -37,12 +39,14 @@ const PACK = Object.fromEntries(
  * Tahap 8: its specimen gallery follows the active pack (test at the end of this file).
  */
 const NO_PLACE_ON_FIRST_SCREEN = new Set<string>(['awas-belanja', 'toko-autopilot', 'juara-jualan', 'inti'])
-const NEXT: Record<RegionId, RegionId> = { bojonegoro: 'bandung', bandung: 'padang', padang: 'bojonegoro' }
+const NEXT: Record<RegionId, RegionId> = { bojonegoro: 'bandung', bandung: 'padang', padang: 'diy', diy: 'bojonegoro' }
 /** WORLD.clockStart (07:00): a fresh region starts there */
 const CLOCK_START = 7 * 60
 
 function names(p: PackLite): string[] {
-  return [p.shortName, ...p.kecamatan.map((k) => k.name), ...(p.markets ?? []).map((m) => m.name), ...(p.rivers ?? []).map((r) => r.name)].filter((n) => n.length >= 4)
+  // the region's short name counts whatever its length ("DIY"); other names need 4+ letters to be specific
+  const rest = [...(p.kabupaten ?? []).map((b) => b.shortName), ...p.kecamatan.map((k) => k.name), ...(p.markets ?? []).map((m) => m.name), ...(p.rivers ?? []).map((r) => r.name)]
+  return [p.shortName, ...rest.filter((n) => n.length >= 4)]
 }
 
 const worldRegion = (page: Page) => page.evaluate(() => (window as G).__gamada.world.get().regionId as string)
@@ -81,8 +85,8 @@ for (const slug of SLUGS) {
         }, { timeout: 10_000, message: `a ${region} name in the ${slug} canvas` })
         .toBe(true)
       await expect(page.locator(ROOT[slug as Slug]).first()).toBeVisible()
-      // T8: the Naskah Pintar disposition hint names this region's head (kabupaten Bupati, kota Wali Kota)
-      if (slug === 'naskah-pintar') await expect(page.locator('.dk-guide-hint').filter({ hasText: 'Setujui sebagai Sekda' })).toContainText(region === 'bojonegoro' ? 'Setujui sebagai Bupati' : 'Setujui sebagai Wali Kota')
+      // T8: the Naskah Pintar disposition hint names this region's head (kabupaten Bupati, kota Wali Kota; T14 DIY Sekda DIY)
+      if (slug === 'naskah-pintar') await expect(page.locator('.dk-guide-hint').filter({ hasText: 'Setujui sebagai Sekda' })).toContainText(region === 'bojonegoro' ? 'Setujui sebagai Bupati' : region === 'diy' ? 'Setujui sebagai Sekda DIY' : 'Setujui sebagai Wali Kota')
 
       // switch from the picker: no reload, world reset to the new region's seed at the morning clock
       const to = NEXT[region]

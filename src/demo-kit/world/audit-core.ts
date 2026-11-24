@@ -5,6 +5,7 @@
 import type { AnyWorldEvent, Bi, EntityRef, WorldState } from './types'
 import { CATEGORY_LABEL } from './labels'
 import { fmtRp, ref } from './util'
+import { kecLabel } from '../docs/units'
 
 export const kecName = (s: WorldState, id: string) => s.region.kecamatan.find((k) => k.id === id)?.name ?? id
 export const commodity = (s: WorldState, id: string): Bi => s.region.commodities.find((c) => c.id === id)?.name ?? { id, en: id }
@@ -18,7 +19,7 @@ export function describeCore(e: AnyWorldEvent, s: WorldState): { summary: Bi; re
       const p = e.payload
       const c = CATEGORY_LABEL[p.category]
       return {
-        summary: { id: `Aduan ${p.code} (${c.id}) dari Kec. ${kecName(s, p.kecamatanId)}`, en: `Complaint ${p.code} (${c.en}) from ${kecName(s, p.kecamatanId)}` },
+        summary: { id: `Aduan ${p.code} (${c.id}) dari ${kecLabel(kecName(s, p.kecamatanId), p.kecamatanId)}`, en: `Complaint ${p.code} (${c.en}) from ${kecName(s, p.kecamatanId)}` },
         refs: [ref('complaints', p.id ?? ''), ref('tickets', p.ticketId ?? '')],
       }
     }

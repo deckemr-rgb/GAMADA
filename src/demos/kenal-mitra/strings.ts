@@ -3,6 +3,7 @@
  * ID + EN. The lazy tabs carry their own strings (strings-case.ts).
  */
 import { useI18n } from '../../lib/i18n'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 export type Lang = 'id' | 'en'
 
@@ -50,7 +51,7 @@ const id = {
   previewToggle: 'Pratinjau etalase Katalog Lokal',
   needsOpen: 'Kebutuhan terbuka',
   noNeeds: 'Belum ada kebutuhan pemda yang terbuka.',
-  needLine: (code: string, title: string, kec: string) => `${code} · ${title} · Kec. ${kec}`,
+  needLine: (code: string, title: string, kec: string) => `${code} · ${title} · ${kecLabel(kec)}`,
   badgeVerified: 'Terverifikasi',
   badgeUnverified: 'Belum diverifikasi',
   badgeTax: 'Pajak Rapi',

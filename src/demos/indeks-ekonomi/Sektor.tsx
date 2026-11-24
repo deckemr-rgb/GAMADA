@@ -11,11 +11,12 @@ import { dinkopCards, econFrame, econSectors } from '../../demo-kit/world/pasar-
 import { HatchBars } from './bars'
 import { areaWord, monthLabel, nf, rpShort, useT } from './strings'
 import type { View } from './types'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 const S = {
   id: {
     title: (m: string, w: string) => `Omzet per sektor · ${w} · ${m}`, kab: (a: string) => `seluruh ${a}`, all: (a: string) => `Tampilkan seluruh ${a}`, prev: 'Bulan sebelumnya', next: 'Bulan berikutnya',
-    src: (r: string) => `Struktur sektor dari profil ekonomi ${r} (simulasi); sektor dengan < 10 usaha digabung.`, hiddenSel: (k: string, a: string) => `Kec. ${k} disembunyikan (anonimitas): sektor ditampilkan untuk seluruh ${a}.`,
+    src: (r: string) => `Struktur sektor dari profil ekonomi ${r} (simulasi); sektor dengan < 10 usaha digabung.`, hiddenSel: (k: string, a: string) => `${kecLabel(k)} disembunyikan (anonimitas): sektor ditampilkan untuk seluruh ${a}.`,
     dinkop: 'Kartu Dinas Koperasi & UMKM (agregat, tanpa nama usaha)', perSector: 'UMKM per sektor', bins: 'Sebaran Skor Rapor Usaha', binsNote: 'kelompok < 10 usaha digabung',
     modal: 'Program modal kerja Koperasi', modalBody: (n: number, v: string, k: string) => `${n} pinjaman disetujui · ${v} · kecamatan ${k} (simulasi)`, modalNone: 'Belum ada pinjaman modal kerja yang disetujui.',
     katalog: 'Belanja lokal lewat Katalog Lokal', katalogBody: (v: string, n: number) => `${v} bulan ini · ${n} pesanan dibayar (simulasi)`, toImpact: 'Ukur dampak program modal', usaha: 'usaha',
@@ -43,7 +44,7 @@ export default function Sektor({ view }: { view: View }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const sectors = useMemo(() => econSectors(world.get(), ym, scope), [econ, ym, scope])
   const area = areaWord(lang, region.name)
-  const where = scope ? `Kec. ${kName(scope)}` : L.kab(area)
+  const where = scope ? kecLabel(kName(scope), scope) : L.kab(area)
   return (
     <div className="dk-ie-sektor" data-ie="sektor">
       <section className="dk-ie-card">

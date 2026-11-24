@@ -1019,7 +1019,8 @@ export function generateWorld(pack: RegionPack, seed: number, opts: { day?: stri
   const rfa = S('facilities')
   const facilities: Facility[] = []
   for (const l of pack.landmarks) {
-    if (l.kind === 'pasar') continue
+    // Tahap 14: natural features and the airport are map landmarks, not facilities with a capacity
+    if (l.kind === 'pasar' || l.kind === 'gunung' || l.kind === 'bandara' || l.kind === 'pantai' || l.kind === 'wisata') continue
     const cap = l.kind === 'rs' ? rfa.int(8, 30) * 10 : l.kind === 'puskesmas' ? rfa.int(10, 30) : l.kind === 'sekolah' ? rfa.int(15, 40) * 10 : 0
     facilities.push({ id: nid('facilities'), name: l.name, kind: l.kind, coord: roundCoord(l.coord), kecamatanId: l.kecamatanId ?? null, desaId: null, capacity: cap, occupied: l.kind === 'rs' ? Math.round(cap * rfa.float(0.55, 0.8)) : 0, origin: 'pack' })
   }
@@ -1027,8 +1028,11 @@ export function generateWorld(pack: RegionPack, seed: number, opts: { day?: stri
     const k = kecById.get(kid)
     if (!k) continue
     const picks = k.desa.length > 2 ? [k.desa[1]!, k.desa[k.desa.length - 1]!] : k.desa.slice(0, 1)
+    // Tahap 14: DIY's units are kalurahan / kelurahan (decision #39); every other pack keeps "Balai Desa"
+    const pk = pack.type === 'provinsi' ? pack.kecamatan.find((x) => x.id === kid) : undefined
     for (const d of picks) {
-      facilities.push({ id: nid('facilities'), name: `Posko pengungsian Balai Desa ${d.name}`, kind: 'pengungsian', coord: offsetKm(d.centroid, 0.05, 0.05), kecamatanId: k.id, desaId: d.id, capacity: rfa.int(12, 30) * 10, occupied: 0, origin: 'simulasi' })
+      const hall = pk ? (pk.desa.find((x) => x.id === d.id)?.kind === 'kelurahan' ? 'Kantor Kelurahan' : 'Balai Kalurahan') : 'Balai Desa'
+      facilities.push({ id: nid('facilities'), name: `Posko pengungsian ${hall} ${d.name}`, kind: 'pengungsian', coord: offsetKm(d.centroid, 0.05, 0.05), kecamatanId: k.id, desaId: d.id, capacity: rfa.int(12, 30) * 10, occupied: 0, origin: 'simulasi' })
     }
   }
 

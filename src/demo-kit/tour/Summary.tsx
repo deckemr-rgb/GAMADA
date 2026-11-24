@@ -63,11 +63,13 @@ export function useTourSummary(): TourSummary | null {
   return sum
 }
 
-export default function Summary({ lang, controls }: { lang: Lang; controls: ReactNode }) {
+export default function Summary({ lang, controls, titles }: { lang: Lang; controls: ReactNode; titles?: Record<number, string> }) {
   const t = TOUR_STRINGS[lang]
   const st = useTour()
   const sum = useTourSummary()
   const region = (st.fills.region as string) ?? ''
+  // Tahap 14: where today's summary goes (gov.ts sentToDesk: "Dikirim ke meja Bupati" · DIY "Dikirim ke meja Gubernur")
+  const desk = typeof st.fills.desk === 'string' ? st.fills.desk : ''
   const [paper, setPaper] = useState(false)
   const paperRef = useRef<HTMLDivElement>(null)
   const nums = useMemo(() => (sum ? summaryNumbers(sum, lang) : []), [sum, lang])
@@ -103,6 +105,14 @@ export default function Summary({ lang, controls }: { lang: Lang; controls: Reac
             {fill(t.sumTitle, { region })}
           </h1>
           <p className="dk-tour-body">{t.sumLead}</p>
+          {desk ? (
+            <p className="dk-tour-desk" data-tour="summary-desk">
+              <Icon name="send" size={16} />
+              <span>
+                {t.sumDesk} · {desk}
+              </span>
+            </p>
+          ) : null}
           <ul className="dk-tour-nums" data-tour="summary-numbers">
             {nums.map((x) => (
               <Num key={x.key} k={x.key} value={x.value} fmt={x.fmt} label={x.label} />
@@ -144,7 +154,7 @@ export default function Summary({ lang, controls }: { lang: Lang; controls: Reac
       <div ref={paperRef} className="dk-tour-paperbox">
         {paper && sum ? (
           <Suspense fallback={null}>
-            <SummaryPaper lang={lang} sum={sum} region={region} seen={st.seen} />
+            <SummaryPaper lang={lang} sum={sum} region={region} seen={st.seen} desk={desk} titles={titles} />
           </Suspense>
         ) : null}
       </div>

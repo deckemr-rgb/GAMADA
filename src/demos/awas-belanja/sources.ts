@@ -11,6 +11,7 @@
 import type { Bi, WorldState } from '../../demo-kit/world'
 import { localOffers, opdShort } from './model'
 import type { Lang } from './strings'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 export type SourceKind = 'lokal' | 'survei' | 'kontrak' | 'distributor' | 'katalog'
 
@@ -69,7 +70,7 @@ export function priceSources(s: WorldState, procurementId: string): ItemSources[
     // equal offers sit on whichever side is short
     for (const x of pts) if (x.price === m) below <= above ? below++ : above++
     const survey = kecs[Math.floor(h01(`${key}|kec`) * kecs.length)]?.name ?? ''
-    pts.push({ kind: 'survei', who: { id: `toko di Kec. ${survey}`, en: `shops in ${survey} district` }, date: back(day, 2 + Math.floor(h01(`${key}|sv`) * 4)), price: m, median: true })
+    pts.push({ kind: 'survei', who: { id: `toko di ${kecLabel(survey)}`, en: `shops in ${survey} district` }, date: back(day, 2 + Math.floor(h01(`${key}|sv`) * 4)), price: m, median: true })
     const fill: { kind: SourceKind; who: Bi; date: string }[] = [
       { kind: 'kontrak', who: { id: `${opd} ${year - 1}, disesuaikan inflasi`, en: `${opd} ${year - 1}, inflation-adjusted` }, date: `${year - 1}-${String(3 + Math.floor(h01(`${key}|k`) * 8)).padStart(2, '0')}-14` },
       { kind: 'distributor', who: { id: 'daftar harga November', en: 'November price list' }, date: back(day, 6 + Math.floor(h01(`${key}|d`) * 8)) },

@@ -3,6 +3,7 @@
  * and the number / month formatters every chunk shares. Each lazy tab keeps its own strings in its file.
  */
 import { useI18n } from '../../lib/i18n'
+import { currentRegion } from '../../demo-kit/world'
 
 export const SLUG = 'indeks-ekonomi'
 export type Lang = 'id' | 'en'
@@ -77,8 +78,13 @@ export function useT(): { t: Dict; lang: Lang } {
   return { t: STRINGS[lang], lang }
 }
 
-/** the region's own word: a kota (city) is not a kabupaten (regency) — "Indeks kota" for Padang, "Indeks kabupaten" for Bojonegoro */
-export const areaWord = (lang: Lang, regionName: string): string => (/^kota\b/i.test(regionName) ? (lang === 'id' ? 'kota' : 'city') : lang === 'id' ? 'kabupaten' : 'regency')
+/** the region's own word: a kota (city) is not a kabupaten (regency): "Indeks kota" for Padang, "Indeks kabupaten" for Bojonegoro, "Indeks provinsi" for DIY (a provinsi pack, name "Daerah Istimewa …") */
+export const areaWord = (lang: Lang, regionName: string): string =>
+  /^kota\b/i.test(regionName) ? (lang === 'id' ? 'kota' : 'city') : /^(provinsi|daerah istimewa)\b/i.test(regionName) ? (lang === 'id' ? 'provinsi' : 'province') : lang === 'id' ? 'kabupaten' : 'regency'
+
+/** Tahap 14: DIY's units are kapanewon / kemantren (decision #39), so a "kecamatan" label reads "wilayah" in a provinsi pack */
+export const own = (t: string): string =>
+  currentRegion()?.type === 'provinsi' ? t.replace(/([Kk])ecamatan/g, (_, k: string) => (k === 'K' ? 'Wilayah' : 'wilayah')).replace(/([Dd])istrict/g, (_, d: string) => (d === 'D' ? 'Area' : 'area')) : t
 
 /** number in the page language (id: 1.234,5 · en: 1,234.5) */
 export const nf = (lang: Lang, n: number, digits = 0): string =>

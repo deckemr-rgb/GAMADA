@@ -12,16 +12,17 @@ import { demoHref } from '../../demo-kit/shell'
 import { Button, Drawer } from '../../demo-kit/ui'
 import { SimPhoto } from '../../demo-kit/media/SimPhoto'
 import { TrendChart, type ChartMarker } from '../../demo-kit/viz'
-import { rows, useClock, useSession, useWorld, world } from '../../demo-kit/world'
+import { currentRegion, rows, useClock, useSession, useWorld, world } from '../../demo-kit/world'
 import { econEvents, econFrame, econSectors, econSeries, priceBoard } from '../../demo-kit/world/pasar-daerah'
 import { usePdStrings } from '../../demo-kit/i18n/pd'
 import { HatchBars } from './bars'
 import { areaWord, monthLabel, monthShort, nf, rpShort, sgn, useT } from './strings'
 import type { View } from './types'
+import { kecLabel, kecLabelEn, kecWord } from '../../demo-kit/docs/units'
 
 const S = {
-  id: { eyebrow: 'Kecamatan', idx: 'Indeks', d: 'vs bulan lalu', omzet: 'Omzet UMKM', biz: 'Usaha', trend: 'Indeks 12 bulan', kab: (a: string) => `${a[0]!.toUpperCase()}${a.slice(1)}`, sectors: 'Komposisi sektor', events: 'Kejadian hari ini', noEv: 'Belum ada kejadian ekonomi di kecamatan ini hari ini.', markets: 'Pasar di kecamatan ini', noMk: 'Tidak ada pasar terdata di kecamatan ini.', spSoon: 'Sinyal Pasar', explain: 'Jelaskan dengan AI', hidden: 'Kecamatan ini memiliki kurang dari 10 usaha terdaftar. Indeks, omzet, dan sektornya tidak ditampilkan di layar, briefing, maupun jawaban AI.', ask: (k: string) => `Jelaskan kecamatan ${k}`, src: 'Data simulasi · indeks dari omzet usaha terdaftar', photo: (k: string) => `Foto lapangan: sawah siap panen di Kec. ${k} yang kini masuk peringatan banjir. Panen yang tertunda menekan omzet bulan ini. Ilustrasi, simulasi.`, photoAlt: (k: string) => `Sawah menguning siap panen di Kec. ${k} (ilustrasi, simulasi)`, lender: 'Untuk bank daerah dan koperasi', lenderBody: (d: string, n: string) => `Indeks omzet usaha di kecamatan ini bergerak ${d} poin vs bulan lalu; ${n}. Penurunan omzet adalah tanda awal untuk memantau cicilan debitur di sini (agregat, simulasi).`, loans: (n: number, v: string) => `${n} pinjaman modal kerja aktif dari lembaga mitra (${v}, Rapor Usaha)`, loansFew: 'kurang dari 3 pinjaman aktif dari lembaga mitra, jumlahnya disembunyikan agar debitur tidak terkenali' },
-  en: { eyebrow: 'District', idx: 'Index', d: 'vs last month', omzet: 'MSME turnover', biz: 'Businesses', trend: '12-month index', kab: (a: string) => `${a[0]!.toUpperCase()}${a.slice(1)}`, sectors: 'Sector mix', events: 'Events today', noEv: 'No economic event in this district today.', markets: 'Markets in this district', noMk: 'No market recorded in this district.', spSoon: 'Sinyal Pasar', explain: 'Explain with AI', hidden: 'This district has fewer than 10 registered businesses. Its index, turnover and sectors are not shown on screen, in the briefing or in AI answers.', ask: (k: string) => `Explain the district ${k}`, src: 'Simulated data · index from registered business turnover', photo: (k: string) => `Field photo: ripe rice fields in ${k}, now under a flood warning. A delayed harvest weighs on this month's turnover. Illustration, simulated.`, photoAlt: (k: string) => `Ripe rice fields in ${k} (illustration, simulated)`, lender: 'For regional banks and cooperatives', lenderBody: (d: string, n: string) => `The business turnover index of this district moved ${d} points vs last month; ${n}. A turnover drop is an early sign to watch borrowers’ instalments here (aggregate, simulated).`, loans: (n: number, v: string) => `${n} active working-capital loans from partner lenders (${v}, Rapor Usaha)`, loansFew: 'fewer than 3 active loans from partner lenders, the number is hidden so no borrower can be recognised' },
+  id: { eyebrow: 'Kecamatan', idx: 'Indeks', d: 'vs bulan lalu', omzet: 'Omzet UMKM', biz: 'Usaha', trend: 'Indeks 12 bulan', kab: (a: string) => `${a[0]!.toUpperCase()}${a.slice(1)}`, sectors: 'Komposisi sektor', events: 'Kejadian hari ini', noEv: 'Belum ada kejadian ekonomi di kecamatan ini hari ini.', markets: 'Pasar di kecamatan ini', noMk: 'Tidak ada pasar terdata di kecamatan ini.', spSoon: 'Sinyal Pasar', explain: 'Jelaskan dengan AI', hidden: 'Kecamatan ini memiliki kurang dari 10 usaha terdaftar. Indeks, omzet, dan sektornya tidak ditampilkan di layar, briefing, maupun jawaban AI.', ask: (k: string) => `Jelaskan kecamatan ${k}`, src: 'Data simulasi · indeks dari omzet usaha terdaftar', photo: (k: string) => `Foto lapangan: sawah siap panen di ${k} yang kini masuk peringatan banjir. Panen yang tertunda menekan omzet bulan ini. Ilustrasi, simulasi.`, photoAlt: (k: string) => `Sawah menguning siap panen di ${k} (ilustrasi, simulasi)`, photoU: (k: string) => `Foto lapangan: warung di ${k} yang kini masuk peringatan banjir; usaha di bantaran tutup sementara dan omzet bulan ini tertekan. Ilustrasi, simulasi.`, photoAltU: (k: string) => `Warung kelontong di ${k} (ilustrasi, simulasi)`, lender: 'Untuk bank daerah dan koperasi', lenderBody: (d: string, n: string) => `Indeks omzet usaha di kecamatan ini bergerak ${d} poin vs bulan lalu; ${n}. Penurunan omzet adalah tanda awal untuk memantau cicilan debitur di sini (agregat, simulasi).`, loans: (n: number, v: string) => `${n} pinjaman modal kerja aktif dari lembaga mitra (${v}, Rapor Usaha)`, loansFew: 'kurang dari 3 pinjaman aktif dari lembaga mitra, jumlahnya disembunyikan agar debitur tidak terkenali' },
+  en: { eyebrow: 'District', idx: 'Index', d: 'vs last month', omzet: 'MSME turnover', biz: 'Businesses', trend: '12-month index', kab: (a: string) => `${a[0]!.toUpperCase()}${a.slice(1)}`, sectors: 'Sector mix', events: 'Events today', noEv: 'No economic event in this district today.', markets: 'Markets in this district', noMk: 'No market recorded in this district.', spSoon: 'Sinyal Pasar', explain: 'Explain with AI', hidden: 'This district has fewer than 10 registered businesses. Its index, turnover and sectors are not shown on screen, in the briefing or in AI answers.', ask: (k: string) => `Explain the district ${k}`, src: 'Simulated data · index from registered business turnover', photo: (k: string) => `Field photo: ripe rice fields in ${k}, now under a flood warning. A delayed harvest weighs on this month's turnover. Illustration, simulated.`, photoAlt: (k: string) => `Ripe rice fields in ${k} (illustration, simulated)`, photoU: (k: string) => `Field photo: a small shop in ${k}, now under a flood warning; riverbank businesses close for a while and this month's turnover is squeezed. Illustration, simulated.`, photoAltU: (k: string) => `A small grocery shop in ${k} (illustration, simulated)`, lender: 'For regional banks and cooperatives', lenderBody: (d: string, n: string) => `The business turnover index of this district moved ${d} points vs last month; ${n}. A turnover drop is an early sign to watch borrowers’ instalments here (aggregate, simulated).`, loans: (n: number, v: string) => `${n} active working-capital loans from partner lenders (${v}, Rapor Usaha)`, loansFew: 'fewer than 3 active loans from partner lenders, the number is hidden so no borrower can be recognised' },
 }
 const TONE: Record<string, ChartMarker['tone']> = { banjir: 'warn', program: 'ok', panen: 'info' }
 
@@ -45,6 +46,8 @@ export default function KecDrawer({ view, kecId, onClose }: { view: View; kecId:
   const ym = view.months[view.monthIdx]!
   const econ = useWorld((s) => s.econIndex)
   const name = useWorld((s) => s.region.kecamatan.find((k) => k.id === kecId)?.name ?? kecId)
+  const urban = currentRegion()?.type === 'kota' || kecWord(name, kecId) === 'Kemantren'
+  const place = lang === 'id' ? kecLabel(name, kecId) : kecLabelEn(name, kecId)
   const regionName = useWorld((s) => s.region.name)
   const frame = useWorld((s) => econFrame(s, ym))
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -89,7 +92,7 @@ export default function KecDrawer({ view, kecId, onClose }: { view: View; kecId:
   const keep = () => (new URLSearchParams(window.location.search).get('controls') === 'all' ? '&controls=all' : '')
 
   return (
-    <Drawer open onClose={onClose} title={`Kec. ${name}`} eyebrow={`${L.eyebrow} · ${monthLabel(lang, ym)}`} width={480} className="dk-ie-ov">
+    <Drawer open onClose={onClose} title={kecLabel(name)} eyebrow={`${lang === 'id' ? kecWord(name) : L.eyebrow} · ${monthLabel(lang, ym)}`} width={480} className="dk-ie-ov">
       <div className="dk-ie-drawer" data-ie="drawer" data-kec={kecId}>
         {hidden ? (
           <div className="dk-ie-hidbox" data-ie="drawer-hidden">
@@ -100,8 +103,9 @@ export default function KecDrawer({ view, kecId, onClose }: { view: View; kecId:
           <>
             {flooded && (
               <figure className="dk-ie-fieldphoto" data-ie="drawer-photo">
-                <SimPhoto id="ie-panen-padi" aspect={16 / 9} sizes="(max-width: 640px) 92vw, 440px" alt={L.photoAlt(name)} fallback={<FieldArt label={L.photoAlt(name)} />} />
-                <figcaption>{L.photo(name)}</figcaption>
+                {/* Tahap 14: a city unit (a kota pack, DIY's Kota Yogyakarta) has no rice fields: a shop on the bank instead */}
+                <SimPhoto id={urban ? 'tk-warung-etalase' : 'ie-panen-padi'} aspect={16 / 9} sizes="(max-width: 640px) 92vw, 440px" alt={(urban ? L.photoAltU : L.photoAlt)(place)} fallback={<FieldArt label={(urban ? L.photoAltU : L.photoAlt)(place)} />} />
+                <figcaption>{(urban ? L.photoU : L.photo)(place)}</figcaption>
               </figure>
             )}
             <dl className="dk-ie-stats">
@@ -119,7 +123,7 @@ export default function KecDrawer({ view, kecId, onClose }: { view: View; kecId:
               source={L.src}
               x={view.months.map((m) => monthShort(lang, m))}
               series={[
-                { id: 'kec', label: `Kec. ${name}`, values: series.points.map((x) => x.index ?? 0) },
+                { id: 'kec', label: kecLabel(name), values: series.points.map((x) => x.index ?? 0) },
                 { id: 'kab', label: L.kab(areaWord(lang, regionName)), values: kab.points.map((x) => x.index ?? 0), dashed: true },
               ]}
               format={(v) => nf(lang, v, 1)}

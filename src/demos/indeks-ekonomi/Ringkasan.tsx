@@ -10,6 +10,7 @@ import { econFrame, programImpact, programList } from '../../demo-kit/world/pasa
 import { MapStage } from './Peta'
 import { monthLabel, nf, sgn, useT } from './strings'
 import type { View } from './types'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 const S = {
   id: { drop: 'Penurunan terbesar', rise: 'Kenaikan terbesar', prog: 'Efek program', vs: 'vs bulan sebelumnya', open: 'Buka kecamatan', see: 'Lihat di Dampak', none: 'Tidak ada perubahan', instruct: 'Beri instruksi pemulihan', title: (m: string) => `Ringkasan ekonomi · ${m}`, eff: (e: string, d: string) => `efek harga ${e}% · selisih-ganda ${d}`, noProg: 'Belum ada program terukur.' },
@@ -42,7 +43,7 @@ export default function Ringkasan({ view }: { view: View }) {
         {drop && drop.delta < 0 ? (
           <button type="button" className="dk-ie-head is-down" data-ie="head-drop" onClick={() => view.pick(drop.kecId)}>
             <span className="dk-ie-hk">{L.drop}</span>
-            <b>Kec. {name(drop.kecId)}</b>
+            <b>{kecLabel(name(drop.kecId), drop.kecId)}</b>
             <span className="dk-num dk-ie-hv">{sgn(lang, drop.delta)}</span>
             <small>{lang === 'id' ? 'indeks' : 'index'} {nf(lang, drop.index, 1)} · {L.vs}</small>
           </button>
@@ -52,7 +53,7 @@ export default function Ringkasan({ view }: { view: View }) {
         {rise && rise.delta > 0 ? (
           <button type="button" className="dk-ie-head is-up" data-ie="head-rise" onClick={() => view.pick(rise.kecId)}>
             <span className="dk-ie-hk">{L.rise}</span>
-            <b>Kec. {name(rise.kecId)}</b>
+            <b>{kecLabel(name(rise.kecId), rise.kecId)}</b>
             <span className="dk-num dk-ie-hv">{sgn(lang, rise.delta)}</span>
             <small>{lang === 'id' ? 'indeks' : 'index'} {nf(lang, rise.index, 1)} · {L.vs}</small>
           </button>

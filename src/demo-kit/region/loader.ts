@@ -14,8 +14,7 @@
  * The resulting promise is cached (a failed load is evicted so a retry can succeed).
  * Packs are BUILT by tools/region/*.mjs from public sources — do not hand-edit the JSON.
  */
-import type { Lang } from '../../lib/i18n'
-import type { ComplaintCategory, FeatureCollection, RegionGeo, RegionPack } from './types'
+import type { FeatureCollection, RegionGeo, RegionPack } from './types'
 import { expandPack } from './wire'
 import { decodeTopo } from './topo'
 
@@ -23,7 +22,7 @@ export type { RegionPack, RegionGeo } from './types'
 
 import { REGIONS, DEFAULT_REGION_ID } from './regions'
 export { REGIONS, DEFAULT_REGION_ID, isRegionId } from './regions'
-export type { KnownRegionId } from './regions'
+export type { KnownRegionId, RegionEntry } from './regions'
 
 /* Only the URL strings are bundled (a few bytes each); the JSON is fetched on demand. */
 const PACK_URLS = import.meta.glob<string>('./packs/*/pack.min.json', { query: '?url', import: 'default', eager: true })
@@ -114,95 +113,5 @@ export function preloadRegion(id: string = DEFAULT_REGION_ID, withGeo = false, o
   if (withGeo) loadRegionGeo(id, opts).catch(() => {})
 }
 
-/* ------------------------------------------------------------------ text helpers */
-
-type Bi = { id: string; en: string }
-type Template = RegionPack['languages']['samples']['complaintTemplates'][number]
-
-const TYPE_LABEL: Record<RegionPack['type'], Bi> = {
-  kabupaten: { id: 'Kabupaten', en: 'Regency' },
-  kota: { id: 'Kota', en: 'City' },
-}
-
-const CATEGORY_LABEL: Record<ComplaintCategory, Bi> = {
-  banjir: { id: 'Banjir', en: 'Flood' },
-  'jalan-rusak': { id: 'Jalan rusak', en: 'Damaged road' },
-  sampah: { id: 'Sampah', en: 'Rubbish' },
-  pju: { id: 'Lampu jalan', en: 'Street light' },
-  'air-bersih': { id: 'Air bersih', en: 'Clean water' },
-  'pohon-tumbang': { id: 'Pohon tumbang', en: 'Fallen tree' },
-  pungli: { id: 'Pungli', en: 'Illegal levy' },
-  kesehatan: { id: 'Kesehatan', en: 'Health' },
-  sekolah: { id: 'Sekolah', en: 'School' },
-  adminduk: { id: 'Adminduk', en: 'Civil registry' },
-  bansos: { id: 'Bansos', en: 'Social aid' },
-  lainnya: { id: 'Lainnya', en: 'Other' },
-}
-
-const LANG_NAME: Record<string, Bi> = {
-  jv: { id: 'Basa Jawa', en: 'Javanese' },
-  su: { id: 'Basa Sunda', en: 'Sundanese' },
-  min: { id: 'Baso Minang', en: 'Minangkabau' },
-  bug: { id: 'Basa Ugi', en: 'Buginese' },
-  bjn: { id: 'Bahasa Banjar', en: 'Banjarese' },
-  mad: { id: 'Bhasa Madhura', en: 'Madurese' },
-  bal: { id: 'Basa Bali', en: 'Balinese' },
-  bat: { id: 'Bahasa Batak', en: 'Batak' },
-  other: { id: 'Bahasa daerah', en: 'Regional language' },
-}
-
-const PROVINCE_EN: Record<string, string> = {
-  'Jawa Timur': 'East Java',
-  'Jawa Tengah': 'Central Java',
-  'Jawa Barat': 'West Java',
-  'Sumatera Barat': 'West Sumatra',
-  'Sumatera Utara': 'North Sumatra',
-  'Sulawesi Selatan': 'South Sulawesi',
-  'Kalimantan Selatan': 'South Kalimantan',
-}
-
-export const pick = (b: Bi, lang: Lang): string => b[lang]
-
-/**
- * Language-aware labels for one pack. `name` is localised ("Bojonegoro Regency" in EN), numbers use the
- * locale's separators, and template text can be read in the regional language or a translation.
- */
-/** Intl formatters are costly to build (the region picker calls regionText for every pack on each render): one per language */
-const NF = new Map<Lang, [Intl.NumberFormat, Intl.NumberFormat]>()
-function formatters(lang: Lang): [Intl.NumberFormat, Intl.NumberFormat] {
-  let f = NF.get(lang)
-  if (!f) {
-    const loc = lang === 'id' ? 'id-ID' : 'en-GB'
-    f = [new Intl.NumberFormat(loc), new Intl.NumberFormat(loc, { maximumFractionDigits: 1, minimumFractionDigits: 1 })]
-    NF.set(lang, f)
-  }
-  return f
-}
-
-export function regionText(pack: RegionPack, lang: Lang) {
-  const [nf, nf1] = formatters(lang)
-  const type = TYPE_LABEL[pack.type][lang]
-  const desaCount = pack.kecamatan.reduce((a, k) => a + k.desa.length, 0)
-  return {
-    /** "Kabupaten Bojonegoro" / "Bojonegoro Regency" */
-    name: lang === 'id' ? pack.name : `${pack.shortName} ${type}`,
-    shortName: pack.shortName,
-    typeLabel: type,
-    /** "Bojonegoro, Jawa Timur" / "Bojonegoro, East Java" */
-    place: `${pack.shortName}, ${lang === 'en' ? (PROVINCE_EN[pack.province] ?? pack.province) : pack.province}`,
-    num: (n: number) => nf.format(n),
-    /** "1,4 juta" / "1.4 million" */
-    millions: (n: number) => `${nf1.format(n / 1e6)} ${lang === 'id' ? 'juta' : 'million'}`,
-    /** "1,4 juta jiwa · 28 kecamatan · 430 desa/kelurahan · 2.307 km²" */
-    summary: `${nf1.format(pack.stats.population / 1e6)} ${lang === 'id' ? 'juta jiwa' : 'million people'} · ${pack.kecamatan.length} ${lang === 'id' ? 'kecamatan' : 'districts'} · ${nf.format(desaCount)} ${lang === 'id' ? 'desa/kelurahan' : 'villages'} · ${nf.format(Math.round(pack.stats.area_km2))} km²`,
-    statsSource: `${lang === 'id' ? 'Sumber' : 'Source'}: ${pack.stats.source}`,
-    languageName: (code: string) => (LANG_NAME[code] ?? LANG_NAME.other!)[lang],
-    category: (c: ComplaintCategory) => CATEGORY_LABEL[c][lang],
-    /** template text in the regional language ('regional') or translated to the UI language */
-    template: (t: Template, mode: 'regional' | 'translation' = 'translation') => (mode === 'regional' ? t.text : t.translation[lang]),
-    kecamatanName: (id: string) => pack.kecamatan.find((k) => k.id === id)?.name ?? id,
-    /** short attribution line for a map corner: every distinct licence, de-duplicated */
-    attribution: [...new Set(pack.sources.filter((s) => /ODbL|CC BY/.test(s.license)).map((s) => (/ODbL/.test(s.license) ? '© OpenStreetMap contributors' : `HDX COD-AB (${s.license})`)))].join(' · '),
-  }
-}
-export type RegionText = ReturnType<typeof regionText>
+/* Text helpers: regionText() (the lab's full label set) lives in region/text.ts and regionLabel() (pickers) in
+ * demo-kit/i18n, so the demo chunks carry only the few labels they show (Tahap 14 size cut). */

@@ -12,6 +12,7 @@ import { useWorld, type WorldState } from '../../demo-kit/world'
 import { requirementsFor } from '../../demo-kit/world/usaha-pintar'
 import { useI18n } from '../../lib/i18n'
 import { dateText, deadlineText, rp, type Lang } from './model'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 const S = {
   id: {
@@ -34,7 +35,7 @@ const S = {
     total: 'Total HPS',
     reqs: 'Persyaratan penyedia',
     noItems: 'Rincian barang ada di dokumen pemilihan.',
-    place: (kec: string, date: string) => `Kec. ${kec}, ${date}`,
+    place: (kec: string, date: string) => `${kecLabel(kec)}, ${date}`,
     official: 'Pejabat Pembuat Komitmen',
     sign: 'ttd. (spesimen)',
     nip: 'NIP. — (spesimen)',

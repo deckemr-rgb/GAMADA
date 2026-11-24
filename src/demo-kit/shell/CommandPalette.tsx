@@ -70,13 +70,17 @@ export function CommandPalette({ open, onClose, product, onOpenProduct, actions 
         run: () => onOpenProduct(p),
       })
     }
+    // Tahap 14: a provinsi pack (DIY) seats the Sekda in the leader role (as the role picker)
+    const sek = REGIONS.find((x) => x.id === session.regionId && x.type === 'provinsi')?.shortName
     for (const r of product.roles) {
+      const sd = !!sek && r === 'kepala-daerah'
+      const label = sd ? (lang === 'id' ? `Sekda ${sek}` : `${sek} Regional Secretary`) : ROLES[r].name[lang]
       out.push({
         id: `r:${r}`,
         group: t.groupRoles,
-        label: ROLES[r].name[lang],
-        keywords: `${r} ${ROLES[r].name.id} ${ROLES[r].name.en} peran role`,
-        lead: <Avatar name={ROLES[r].name[lang]} initials={roleInitials(r, lang)} size={24} />,
+        label,
+        keywords: `${r} ${ROLES[r].name.id} ${ROLES[r].name.en} ${label} peran role`,
+        lead: <Avatar name={label} initials={sd ? 'SD' : roleInitials(r, lang)} size={24} />,
         current: r === session.role,
         run: () => setSession({ role: r }),
       })

@@ -8,6 +8,7 @@ import type { RegionPack } from '../../region/types'
 import { createParamSelector } from '../selectors'
 import { offsetKm, rows } from '../util'
 import { unit } from './base'
+import { desaHead, kecamatanHead } from '../../region/gov'
 
 /* ================================================================== Siaga Wilayah */
 
@@ -44,14 +45,18 @@ export function alertRecipients(s: WorldState, kecamatanIds: string[], opts: { d
   for (const kid of kecamatanIds) {
     const k = s.region.kecamatan.find((x) => x.id === kid)
     if (!k) continue
-    out.push({ id: `camat:${kid}`, title: { id: `Camat ${k.name}`, en: `Head of ${k.name} district (Camat)` }, kind: 'camat', kecamatanId: kid, desaId: null, phone: phone(`camat:${kid}`) })
+    // Tahap 14: a provinsi pack (DIY) names its own unit heads (Panewu / Mantri Pamong Praja, Lurah), titles only
+    const prov = opts.pack?.type === 'provinsi' ? opts.pack : null
+    const kh = prov ? kecamatanHead(prov, kid) : null
+    out.push({ id: `camat:${kid}`, title: kh ? { id: `${kh.id} ${k.name}`, en: `${kh.en} of ${k.name}` } : { id: `Camat ${k.name}`, en: `Head of ${k.name} district (Camat)` }, kind: 'camat', kecamatanId: kid, desaId: null, phone: phone(`camat:${kid}`) })
     const pk = opts.pack?.kecamatan.find((x) => x.id === kid)
     for (const d of k.desa) {
       if (desaSet && !desaSet.has(d.id)) continue
       const kel = pk?.desa.find((x) => x.id === d.id)?.kind === 'kelurahan'
+      const dh = prov ? desaHead(prov, kid, kel ? 'kelurahan' : 'desa') : null
       out.push({
         id: `${kel ? 'lurah' : 'kades'}:${d.id}`, kind: kel ? 'lurah' : 'kades', kecamatanId: kid, desaId: d.id, phone: phone(`desa:${d.id}`),
-        title: kel ? { id: `Lurah ${d.name}`, en: `Head of ${d.name} urban village (Lurah)` } : { id: `Kepala Desa ${d.name}`, en: `Head of ${d.name} village (Kades)` },
+        title: dh ? { id: `${dh.id} ${d.name}`, en: `${dh.en} of ${d.name}` } : kel ? { id: `Lurah ${d.name}`, en: `Head of ${d.name} urban village (Lurah)` } : { id: `Kepala Desa ${d.name}`, en: `Head of ${d.name} village (Kades)` },
       })
     }
   }

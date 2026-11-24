@@ -7,7 +7,8 @@ import type { ActionItem, Bi, Briefing, Complaint, EntityRef, Minutes, Ticket, W
 import type { ProductSlug } from '../../../content/products'
 import { createParamSelector, complaintKpi, slaOnTimePct, activeAlerts, negativeIssues, overdueActions, serviceIndex } from '../selectors'
 import { CATEGORY_LABEL } from '../labels'
-import { DAY_MIN, WORLD, hhmm, ref, rows } from '../util'
+import { DAY_MIN, WORLD, currentRegion, hhmm, ref, rows } from '../util'
+import { kecLabel, kecLabelEn } from '../../docs/units'
 import { kecName, desaName, opdShort, idNum, enNum, rpShort, n1, hm, devPct, topicLabel } from './base'
 import { gaugeName, gaugeLevelAt, gaugeOutlook } from './gauge'
 import { bansosBatch } from './bansos'
@@ -171,7 +172,7 @@ export function briefingItems(s: WorldState, now: Minutes): BriefingItem[] {
   const cl = rows(s.clusters).sort((a, b) => b.complaintIds.length - a.complaintIds.length)[0]
   if (cl) {
     push('sapa-warga', { id: `Klaster ${CATEGORY_LABEL[cl.category].id.toLowerCase()} di ${desaName(s, cl.kecamatanId, cl.desaId)}: ${cl.complaintIds.length} aduan`, en: `${CATEGORY_LABEL[cl.category].en} cluster in ${desaName(s, cl.kecamatanId, cl.desaId)}: ${cl.complaintIds.length} complaints` },
-      { id: `Kec. ${kecName(s, cl.kecamatanId)}, radius ${cl.radiusKm} km`, en: `${kecName(s, cl.kecamatanId)} district, ${cl.radiusKm} km radius` }, [ref('clusters', cl.id)])
+      { id: `${kecLabel(kecName(s, cl.kecamatanId), cl.kecamatanId)}, radius ${cl.radiusKm} km`, en: `${kecLabelEn(kecName(s, cl.kecamatanId), cl.kecamatanId)}, ${cl.radiusKm} km radius` }, [ref('clusters', cl.id)])
   } else {
     const flood = today.filter((c) => c.category === 'banjir')
     push('sapa-warga', { id: `${flood.length} aduan banjir sejak dini hari, belum membentuk klaster`, en: `${flood.length} flood reports since dawn, no cluster yet` },
@@ -184,7 +185,10 @@ export function briefingItems(s: WorldState, now: Minutes): BriefingItem[] {
     // an automatic warning (the clock's scenario alert, in Siaga Wilayah's domain) is worded as such: it is active,
     // only the broadcast to residents is still to be sent
     const auto = !alert.broadcast && isClockAlert(s, alert.id)
-    push('siaga-wilayah', { id: `Peringatan banjir level ${alert.level}: Kec. ${alert.kecamatanIds.map((x) => kecName(s, x)).join(', ')}`, en: `Flood warning level ${alert.level}: ${alert.kecamatanIds.map((x) => kecName(s, x)).join(', ')}` },
+    // Tahap 14: a provinsi pack (DIY) names each unit with its own word ("Kemantren Jetis, Kemantren Gondokusuman")
+    const prov = currentRegion()?.type === 'provinsi'
+    const units = (en: boolean) => alert.kecamatanIds.map((x) => (prov ? (en ? kecLabelEn : kecLabel)(kecName(s, x), x) : kecName(s, x))).join(', ')
+    push('siaga-wilayah', { id: `Peringatan banjir level ${alert.level}: ${prov ? '' : 'Kec. '}${units(false)}`, en: `Flood warning level ${alert.level}: ${units(true)}` },
       alert.broadcast
         ? { id: `Peringatan dini terkirim ke ${idNum(alert.broadcast.recipients)} penerima`, en: `Early warning sent to ${enNum(alert.broadcast.recipients)} recipients` }
         : auto
@@ -289,8 +293,8 @@ export function briefingItems(s: WorldState, now: Minutes): BriefingItem[] {
     const n = econRows.length
     const at = hhmm(Math.max(...econRows.map((e) => e.at)))
     push('indeks-ekonomi', n > 1
-      ? { id: `Indeks ekonomi diperbarui di ${n} kecamatan; terendah Kec. ${k}: ${idNum(low.row.index, 1)}`, en: `Economic index updated in ${n} districts; lowest ${k}: ${enNum(low.row.index, 1)}` }
-      : { id: `Indeks ekonomi Kec. ${k} diperbarui: ${idNum(low.row.index, 1)}`, en: `Economic index of ${k} updated: ${enNum(low.row.index, 1)}` },
+      ? { id: `Indeks ekonomi diperbarui di ${n} ${currentRegion()?.type === 'provinsi' ? 'wilayah' : 'kecamatan'}; terendah ${kecLabel(k, low.row.kecamatanId)}: ${idNum(low.row.index, 1)}`, en: `Economic index updated in ${n} districts; lowest ${k}: ${enNum(low.row.index, 1)}` }
+      : { id: `Indeks ekonomi ${kecLabel(k, low.row.kecamatanId)} diperbarui: ${idNum(low.row.index, 1)}`, en: `Economic index of ${k} updated: ${enNum(low.row.index, 1)}` },
     { id: `100 = rata-rata 12 bulan; pukul ${at.replace(':', '.')} (data simulasi)`, en: `100 = 12-month average; at ${at} (simulated data)` }, [low.r])
   }
   return out
@@ -303,7 +307,7 @@ export function instructionIdeas(s: WorldState, now: Minutes): { text: Bi; opdId
   const cl = rows(s.clusters).sort((a, b) => b.complaintIds.length - a.complaintIds.length)[0]
   const bpbd = opd('bpbd')
   const pupr = opd('pupr')
-  if (cl && bpbd) out.push({ text: { id: `Kerahkan pompa ke ${desaName(s, cl.kecamatanId, cl.desaId)}, Kec. ${kecName(s, cl.kecamatanId)}`, en: `Deploy pumps to ${desaName(s, cl.kecamatanId, cl.desaId)}, ${kecName(s, cl.kecamatanId)}` }, opdIds: [bpbd, ...(pupr ? [pupr] : [])], refs: [ref('clusters', cl.id)] })
+  if (cl && bpbd) out.push({ text: { id: `Kerahkan pompa ke ${desaName(s, cl.kecamatanId, cl.desaId)}, ${kecLabel(kecName(s, cl.kecamatanId), cl.kecamatanId)}`, en: `Deploy pumps to ${desaName(s, cl.kecamatanId, cl.desaId)}, ${kecName(s, cl.kecamatanId)}` }, opdIds: [bpbd, ...(pupr ? [pupr] : [])], refs: [ref('clusters', cl.id)] })
   const late = overdueActions(s, now)[0]
   if (late) out.push({ text: { id: `Selesaikan tindak lanjut "${late.title.id}" paling lambat besok`, en: `Close the follow-up "${late.title.en}" by tomorrow` }, opdIds: [late.opdId], refs: [ref('actionItems', late.id)] })
   const hoax = rows(s.hoaxAlerts).find((h) => h.status === 'aktif')

@@ -4,6 +4,7 @@
  */
 import { useCallback } from 'react'
 import { useI18n, type Lang } from '../../lib/i18n'
+import { currentRegion } from '../../demo-kit/world'
 
 export type Bi = { id: string; en: string }
 
@@ -38,13 +39,13 @@ export const S = {
   ctaAgri: { id: 'Lihat dampak pertanian', en: 'See farm impact' },
   ctaEnv: { id: 'Bandingkan citra sebelum/sesudah', en: 'Compare before/after imagery' },
   ctaPasca: { id: 'Hitung dampak pascabanjir', en: 'Compute the post-flood impact' },
-  ctaAsk: { id: 'Tanya Geo-AI soal dampaknya', en: 'Ask Geo-AI about the impact' },
   ctaModel: { id: 'Menghitung model desa…', en: 'Computing the village model…' },
   awasNoAlert: { id: 'Sungai AWAS {v} m ({t}) dan belum ada peringatan aktif. Kirim peringatan dini sekarang.', en: 'River at WARNING level {v} m ({t}) with no active warning. Send an early warning now.' },
   awasNoAlertRo: { id: 'Sungai AWAS {v} m ({t}) dan belum ada peringatan aktif dari BPBD.', en: 'River at WARNING level {v} m ({t}) with no active warning from BPBD yet.' },
   hudModel: { id: 'Model dijalankan {a}, berlaku s.d. {b} · slider = {t}', en: 'Model run at {a}, valid to {b} · slider = {t}' },
   hudModelPast: { id: 'Model {a}→{b}: puncak sudah lewat, peta mengikuti muka air yang surut', en: 'Model {a}→{b}: past the crest, the map follows the falling river' },
   valueLine: { id: 'Prediksi banjir 6 jam per desa, lalu peringatan dini ke HP camat, kades & warga (simulasi).', en: 'A 6-hour flood forecast per village, then an early warning to officials’ & residents’ phones (simulated).' },
+  valueLineP: { id: 'Prediksi banjir 6 jam per kalurahan/kelurahan, lalu peringatan dini ke HP pamong wilayah & warga (simulasi).', en: 'A 6-hour flood forecast per kalurahan/kelurahan, then an early warning to officials’ & residents’ phones (simulated).' },
   ctaConfirm: { id: 'Cek konfirmasi laporan warga', en: 'Check citizen confirmation' },
   kecCard: { id: 'Prediksi +6 j: {d} dari {n} desa tergenang · ±{p} warga (simulasi)', en: '+6 h forecast: {d} of {n} villages flooded · ±{p} people (simulated)' },
   kecFirst: { id: 'Air pertama ±{t} di {desa}', en: 'First water at ±{t} in {desa}' },
@@ -53,6 +54,9 @@ export const S = {
   kecNoRun: { id: 'Jalankan prediksi untuk melihat apakah kecamatan ini tergenang.', en: 'Run the forecast to see whether this district floods.' },
   kecShelter: { id: 'Posko terdekat: {s} (sisa {n} tempat, simulasi)', en: 'Nearest shelter: {s} ({n} places left, simulated)' },
   kecWarn: { id: 'Kirim peringatan ke kecamatan ini', en: 'Warn this district' },
+  kecWarnP: { id: 'Kirim peringatan ke wilayah ini', en: 'Warn this area' },
+  kecDryP: { id: 'Model +6 j: tidak ada kalurahan/kelurahan tergenang di wilayah ini.', en: '+6 h model: no kalurahan/kelurahan floods in this area.' },
+  kecNoRunP: { id: 'Jalankan prediksi untuk melihat apakah wilayah ini tergenang.', en: 'Run the forecast to see whether this area floods.' },
   kecWarned: { id: 'Sudah dalam zona peringatan level {l}', en: 'Already in a level-{l} warning zone' },
   scrub: { id: 'Prediksi genangan', en: 'Flood forecast' },
   hudDesa: { id: 'desa terdampak', en: 'villages affected' },
@@ -81,6 +85,8 @@ export const S = {
   lFacilities: { id: 'Fasilitas penting & pengungsian', en: 'Key facilities & shelters' },
   lFacilitiesHint: { id: 'RS, puskesmas, sekolah, posko (posko = simulasi)', en: 'hospitals, clinics, schools, shelters (shelters simulated)' },
   lZones: { id: 'Zona peringatan aktif', en: 'Active warning zones' },
+  /** Tahap 14: lahar dingin (a flood variant, DIY) */
+  lahar: { id: 'Lahar dingin', en: 'Cold lahar' },
   lImagery: { id: 'Citra satelit Sentinel-2 (2016)', en: 'Sentinel-2 satellite imagery (2016)' },
   lImageryHint: { id: 'mosaik bebas awan EOX 2016, CC BY 4.0 · bukan kondisi hari ini', en: 'EOX cloudless 2016 mosaic, CC BY 4.0 · not today’s conditions' },
   lHarvest: { id: 'Lahan pertanian: estimasi panen', en: 'Farmland: harvest estimate' },
@@ -92,13 +98,12 @@ export const S = {
   shelter: { id: 'Posko pengungsian', en: 'Shelter' },
   close: { id: 'Tutup', en: 'Close' },
   fold: { id: 'Ciutkan', en: 'Fold' },
-  insightChip: { id: 'Wawasan Geo-AI · {n} desa', en: 'Geo-AI insight · {n} villages' },
-  seeMap: { id: 'Lihat di peta', en: 'See on the map' },
+  insightChip: { id: 'Wawasan Geo-AI · {n} {local}', en: 'Geo-AI insight · {n} {local}' },
   openSapa: { id: 'Buka di Sapa Warga', en: 'Open in Sapa Warga' },
   insight: { id: 'Wawasan Geo-AI', en: 'Geo-AI insight' },
   insightRun: {
-    id: '{desa} desa di {kec} kecamatan diprediksi tergenang dalam 6 jam. Paling cepat di zona peringatan: {first} (±{t}). {conf}',
-    en: '{desa} villages in {kec} districts are predicted to flood within 6 hours. Earliest in the warning zone: {first} (±{t}). {conf}',
+    id: '{desa} {local} di {kec} {district} diprediksi tergenang dalam 6 jam. Paling cepat di zona peringatan: {first} (±{t}). {conf}',
+    en: '{desa} {local} in {kec} {district} are predicted to flood within 6 hours. Earliest in the warning zone: {first} (±{t}). {conf}',
   },
   insightConf: { id: '{n} aduan warga berada di zona prediksi — prediksi terkonfirmasi di lapangan.', en: '{n} citizen reports fall inside the predicted zone — confirmed on the ground.' },
   insightReports: { id: '{n} aduan banjir warga sudah masuk di area ini.', en: '{n} citizen flood reports already came in from this area.' },
@@ -127,7 +132,7 @@ export const S = {
   gaugePeak: { id: 'proyeksi puncak {v} m ±{t} ({st})', en: 'projected crest {v} m at ±{t} ({st})' },
   gaugeAwasAt: { id: 'lewat batas awas ±{t}', en: 'passes the warning level at ±{t}' },
   gaugeAtH: { id: 'Di posisi slider +{h} j ({t}): {v} m · {st}', en: 'At the slider’s +{h} h ({t}): {v} m · {st}' },
-  gaugeSimFc: { id: 'Pos pantau nyata, pembacaan & proyeksi simulasi (garis putus-putus = 6 jam ke depan)', en: 'Real gauge site, simulated readings & projection (dashed = next 6 hours)' },
+  gaugeSimFc: { id: 'Titik pantau simulasi, pembacaan & proyeksi simulasi (garis putus-putus = 6 jam ke depan)', en: 'Simulated gauge point, simulated readings & projection (dashed = next 6 hours)' },
   rainNone: { id: 'Radar menunjukkan awan hujan di barat. Prakiraan rinci dimuat saat prediksi dijalankan.', en: 'Radar shows rain clouds to the west. The detailed forecast loads when you run the prediction.' },
   rainDone: { id: 'Hujan reda: sel hujan sudah bergerak ke timur keluar wilayah; sungai surut perlahan (radar simulasi).', en: 'The rain has eased: the cells moved east out of the region; the river is slowly falling (simulated radar).' },
   rainOn: { id: '{n} sel hujan bergerak ke timur, puncak {peak} mm/jam, melintasi {kec}.', en: '{n} rain cells moving east, peak {peak} mm/h, crossing {kec}.' },
@@ -139,12 +144,16 @@ export const S = {
   cctvOff: { id: 'Tutup kamera', en: 'Close the camera' },
   gaugeDamUse: { id: 'Radar Isu memakai data ini untuk meluruskan isu bendungan', en: 'Radar Isu uses this reading to correct dam rumours' },
   lGauges: { id: 'Pos pantau tinggi air', en: 'Water-level gauges' },
-  lGaugesHint: { id: 'lokasi nyata, pembacaan simulasi', en: 'real sites, simulated readings' },
+  lGaugesHint: { id: 'waduk di lokasi nyata, titik sungai & pembacaan simulasi', en: 'dam at its real site, river point & readings simulated' },
   tagline: { id: 'Prediksi banjir 6 jam per desa, lalu peringatan dini ke camat & kades dalam satu alur.', en: 'A 6-hour flood forecast per village, then an early warning to district & village heads in one flow.' },
-  gaugeSim: { id: 'Pos pantau nyata, pembacaan simulasi', en: 'Real gauge site, simulated readings' },
+  /* Tahap 14 · a provinsi pack (DIY) has kapanewon/kemantren, kalurahan/kelurahan, panewu/mantri pamong praja and lurah */
+  taglineP: { id: 'Prediksi banjir 6 jam per kalurahan/kelurahan, lalu peringatan dini ke panewu, mantri pamong praja & lurah dalam satu alur.', en: 'A 6-hour flood forecast per kalurahan/kelurahan, then an early warning to the panewu, mantri pamong praja & lurah in one flow.' },
+  gaugeSim: { id: 'Lokasi waduk nyata, pembacaan simulasi', en: 'Real dam site, simulated readings' },
+  gaugeSimPt: { id: 'Titik pantau simulasi, pembacaan simulasi', en: 'Simulated gauge point, simulated readings' },
   alerts: { id: 'Peringatan aktif', en: 'Active warnings' },
   noAlerts: { id: 'Belum ada peringatan aktif hari ini.', en: 'No active warnings today.' },
   noAlertsHint: { id: 'Jalankan prediksi, lalu kirim peringatan dini ke kecamatan yang terdampak.', en: 'Run the forecast, then send an early warning to the affected districts.' },
+  noAlertsHintP: { id: 'Jalankan prediksi, lalu kirim peringatan dini ke kapanewon/kemantren yang terdampak.', en: 'Run the forecast, then send an early warning to the affected kapanewon/kemantren.' },
   readOnly: { id: 'Peringatan dini dikirim oleh BPBD. Peran Dinas Pertanian melihat status dan dampaknya.', en: 'Early warnings are sent by BPBD. The Agriculture Office role sees their status and impact.' },
   level: { id: 'Level', en: 'Level' },
   lv1: { id: 'Waspada', en: 'Advisory' },
@@ -193,7 +202,11 @@ export function nf(n: number, lang: Lang, d = 0): string {
 /** t(key, vars?) for the eager strings */
 export function useT(): { lang: Lang; t: (k: SKey, v?: Record<string, string | number>) => string } {
   const { lang } = useI18n()
-  const t = useCallback((k: SKey, v?: Record<string, string | number>) => (v ? fill(S[k][lang], v) : S[k][lang]), [lang])
+  // Tahap 14: a key with a provinsi variant (`<key>P`) reads it in a provinsi pack (DIY)
+  const t = useCallback((k0: SKey, v?: Record<string, string | number>) => {
+    const k = `${k0}P` in S && currentRegion()?.type === 'provinsi' ? (`${k0}P` as SKey) : k0
+    return v ? fill(S[k][lang], v) : S[k][lang]
+  }, [lang])
   return { lang, t }
 }
 

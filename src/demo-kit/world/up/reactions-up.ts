@@ -5,7 +5,8 @@
  * after the core reactions. Rule (self-test): never on a CORE_EVENT_TYPES type.
  */
 import type { AnyFollowUp, Bi, BrandMention, CatalogNeed, EventType, FollowUp, WorldEvent, WorldState } from '../types'
-import { DAY_MIN, distanceKm, ref, rows } from '../util'
+import { DAY_MIN, currentRegion, distanceKm, ref, rows } from '../util'
+import { kecLabel } from '../../docs/units'
 import { rescore } from '../reactions-core'
 import { BRAND_BURST, EMERGENCY_TENDER, UP } from './config'
 import { PRAPESAN_CLIP, desaName, kecName, pickBy, shopOutlets, unitOf } from './base'
@@ -244,7 +245,7 @@ function burstFor(e: WorldEvent<'flood.alert'>, s: WorldState): AnyFollowUp[] {
   const names = zone.map((k) => kecName(s, k))
   const out: AnyFollowUp[] = [fu('brand.alert', {
     businessId: shopId, topic: 'pengiriman', volume: BRAND_BURST.spikeMin, deltaPct: Math.round(((BRAND_BURST.spikeMin - baseline) / baseline) * 100), at: at0 + (BRAND_BURST.offsets[BRAND_BURST.alertIndex] ?? 6),
-    causeRef, baselinePer2h: baseline, cause: { id: `Banjir di Kec. ${names.join(', ')}: pengiriman tertunda`, en: `Flooding in ${names.join(', ')}: deliveries delayed` },
+    causeRef, baselinePer2h: baseline, cause: { id: `Banjir di ${currentRegion()?.type === 'provinsi' ? zone.map((k) => kecLabel(kecName(s, k), k)).join(', ') : `Kec. ${names.join(', ')}`}: pengiriman tertunda`, en: `Flooding in ${names.join(', ')}: deliveries delayed` },
   }, 'pantau-merek')]
   const handle = (i: number) => `${HANDLES[(i * 5 + day) % HANDLES.length]}${17 + ((i * 29) % 70)}`
   offsets.forEach((d, i) => {

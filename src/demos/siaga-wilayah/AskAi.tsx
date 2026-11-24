@@ -12,6 +12,7 @@ import { regionalLanguageLabel } from '../../demo-kit/i18n'
 import { canSend, draftLevel, swRole } from './data'
 import { geoContext } from './scenario'
 import { fill, type Bi } from './strings'
+import { forecastUnits } from './terms'
 import { ui } from './ui'
 import './more.css'
 
@@ -20,7 +21,7 @@ const T = {
   eyebrow: { id: 'Siaga Wilayah · {m}', en: 'Siaga Wilayah · {m}' },
   sim: { id: 'mode Simulasi', en: 'Simulation mode' },
   live: { id: 'mode Live', en: 'Live mode' },
-  hello: { id: 'Tanyakan situasi banjir, desa terdampak, muka air, posko, dampak panen, atau minta saya menyusun peringatan dini.{rl}', en: 'Ask about the flood situation, affected villages, water levels, shelters, the harvest impact, or ask me to draft an early warning.{rl}' },
+  hello: { id: 'Tanyakan situasi banjir, {local} terdampak, muka air, posko, dampak panen, atau minta saya menyusun peringatan dini.{rl}', en: 'Ask about the flood situation, affected {local}, water levels, shelters, the harvest impact, or ask me to draft an early warning.{rl}' },
   placeholder: { id: 'Tulis pertanyaan…', en: 'Type a question…' },
   send: { id: 'Kirim', en: 'Send' },
   stop: { id: 'Hentikan', en: 'Stop' },
@@ -34,6 +35,7 @@ const T = {
   translation: { id: 'Terjemahan', en: 'Translation' },
   q1: { id: 'Bagaimana situasi banjir sekarang?', en: "What's the flood situation now?" },
   q2: { id: 'Desa mana yang paling cepat tergenang?', en: 'Which villages flood first?' },
+  q2Diy: { id: 'Wilayah mana yang paling cepat tergenang?', en: 'Which areas flood first?' },
   q3: { id: 'Susun peringatan dini untuk {k}', en: 'Draft an early warning for {k}' },
   q4: { id: '{d} jebol ta?', en: 'Is {d} about to burst?' },
 } satisfies Record<string, Bi>
@@ -47,6 +49,8 @@ function rlHint(lang: 'id' | 'en'): string {
 
 export default function AskAi() {
   const { lang } = useI18n()
+  const pack = currentRegion()
+  const { local } = forecastUnits(pack, lang)
   const L = (k: keyof typeof T, v?: Record<string, string | number>) => (v ? fill(T[k][lang], v) : T[k][lang])
   const session = useSession()
   const role = swRole(session.role)
@@ -64,12 +68,12 @@ export default function AskAi() {
     setText('')
     void chat.send(q)
   }
-  const chips = chat.followUps.length ? chat.followUps : chat.messages.length ? [] : starters(L)
+  const chips = chat.followUps.length ? chat.followUps : chat.messages.length ? [] : starters(L, pack?.type === 'provinsi')
   return (
     <Drawer open onClose={() => ui.set({ aiOpen: false })} title={L('title')} eyebrow={L('eyebrow', { m: session.aiMode === 'live' ? L('live') : L('sim') })} width={440}>
       <div className="dk-sg-ai">
         <div className="dk-sg-ai-log" aria-live="polite">
-          <p className="dk-sg-ai-msg is-ai">{L('hello', { rl: rlHint(lang) })}</p>
+          <p className="dk-sg-ai-msg is-ai">{L('hello', { local, rl: rlHint(lang) })}</p>
           {chat.messages.map((m) => (
             <Msg key={m.id} m={m} L={L} canSend={canSend(role)} />
           ))}
@@ -122,11 +126,11 @@ export default function AskAi() {
 }
 
 /** starter questions named after this region's flood kecamatan and dam (no hard-coded place names) */
-function starters(L: (k: keyof typeof T, v?: Record<string, string | number>) => string): string[] {
+function starters(L: (k: keyof typeof T, v?: Record<string, string | number>) => string, province: boolean): string[] {
   const s = world.get()
   const kec = s.region.kecamatan.find((k) => k.id === s.region.floodKecamatanIds[0])?.name
   const dam = rows(s.gauges).find((g) => g.kind === 'waduk')?.name
-  return [L('q1'), L('q2'), ...(kec ? [L('q3', { k: kec })] : []), ...(dam ? [L('q4', { d: dam })] : [])]
+  return [L('q1'), L(province ? 'q2Diy' : 'q2'), ...(kec ? [L('q3', { k: kec })] : []), ...(dam ? [L('q4', { d: dam })] : [])]
 }
 
 function Msg({ m, L, canSend: send }: { m: ChatMessage; L: (k: keyof typeof T) => string; canSend: boolean }) {

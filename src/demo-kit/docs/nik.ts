@@ -5,11 +5,13 @@
  *   35 22 cc  (Kemendagri kecamatan code, e.g. Kalitidu 35.22.16)  birth date (women: DD + 40)  serial ≥ 9001 (specimen range)
  * The first six NIK digits are the Kemendagri / Dukcapil area code (Permendagri 72/2019), NOT the BPS code. The BPS
  * code (3522200 for Kalitidu) is only used for statistics. Region digits come from, in order:
- *   1. the region pack's `kecamatan[].kemendagri` ('35.22.16'),
- *   2. the built-in Bojonegoro table below (packs built before that field existed),
- *   3. the pack's BPS `code` (legacy fallback; ambiguous for codes that do not end in 0).
- * Tahap 7: parseNik / nikRegionName default to the CURRENT region (world/util currentRegion, set when a world loads) plus the
- * built-in table, so NIKs seeded for any pack pass and the bundled specimens (Bojonegoro codes) keep passing.
+ *   1. the region pack's `kecamatan[].kemendagri` ('35.22.16', '34.71.13' Jetis in Kota Yogyakarta, any province),
+ *   2. the document specimens' own kecamatan (SPECIMEN_KEC, when `kec` is a specimen id such as 'kalitidu'),
+ *   3. the specimens' own kabupaten table (35.22; a pack built before the kemendagri field existed: its Gayam and
+ *      Ngasem do not share a prefix), then the pack's BPS `code` (ambiguous for codes not ending in 0).
+ * Tahap 7/14: parseNik / nikRegionName default to the CURRENT region (world/util currentRegion, set when a world loads)
+ * plus the specimens' own codes, so NIKs seeded for any pack pass and the bundled specimens keep passing. No region is
+ * a default: DIY NIKs (34.xx) pass because the DIY pack carries its Kemendagri codes.
  */
 import { currentRegion } from '../world/util'
 
@@ -21,42 +23,20 @@ export const NIK = {
 } as const
 
 /**
- * Kemendagri kecamatan codes of Kabupaten Bojonegoro (35.22), keyed by region-pack kecamatan id. Public reference
- * data (Permendagri 72/2019, as listed in the cached wiki table tools/region/.cache/bojonegoro/wiki-bojonegoro.txt).
+ * The specimens' own kabupaten (Kabupaten Bojonegoro, 35.22): Kemendagri kecamatan digits by kecamatan id. Public
+ * reference data (Permendagri 72/2019). Used for step 3 above and as the specimens' NIK area (SPECIMEN_NIK_REGIONS);
+ * the names are the ids capitalised. Not a default region anywhere.
  */
-export const BOJONEGORO_KEMENDAGRI: Record<string, { name: string; code: string }> = {
-  ngraho: { name: 'Ngraho', code: '01' },
-  tambakrejo: { name: 'Tambakrejo', code: '02' },
-  ngambon: { name: 'Ngambon', code: '03' },
-  ngasem: { name: 'Ngasem', code: '04' },
-  bubulan: { name: 'Bubulan', code: '05' },
-  dander: { name: 'Dander', code: '06' },
-  sugihwaras: { name: 'Sugihwaras', code: '07' },
-  kedungadem: { name: 'Kedungadem', code: '08' },
-  kepohbaru: { name: 'Kepohbaru', code: '09' },
-  baureno: { name: 'Baureno', code: '10' },
-  kanor: { name: 'Kanor', code: '11' },
-  sumberrejo: { name: 'Sumberrejo', code: '12' },
-  balen: { name: 'Balen', code: '13' },
-  kapas: { name: 'Kapas', code: '14' },
-  bojonegoro: { name: 'Bojonegoro', code: '15' },
-  kalitidu: { name: 'Kalitidu', code: '16' },
-  malo: { name: 'Malo', code: '17' },
-  purwosari: { name: 'Purwosari', code: '18' },
-  padangan: { name: 'Padangan', code: '19' },
-  kasiman: { name: 'Kasiman', code: '20' },
-  temayang: { name: 'Temayang', code: '21' },
-  margomulyo: { name: 'Margomulyo', code: '22' },
-  trucuk: { name: 'Trucuk', code: '23' },
-  sukosewu: { name: 'Sukosewu', code: '24' },
-  kedewan: { name: 'Kedewan', code: '25' },
-  gondang: { name: 'Gondang', code: '26' },
-  sekar: { name: 'Sekar', code: '27' },
-  gayam: { name: 'Gayam', code: '28' },
+const SPECIMEN_KAB: Record<string, string> = {
+  ngraho: '01', tambakrejo: '02', ngambon: '03', ngasem: '04', bubulan: '05', dander: '06', sugihwaras: '07', kedungadem: '08',
+  kepohbaru: '09', baureno: '10', kanor: '11', sumberrejo: '12', balen: '13', kapas: '14', bojonegoro: '15', kalitidu: '16',
+  malo: '17', purwosari: '18', padangan: '19', kasiman: '20', temayang: '21', margomulyo: '22', trucuk: '23', sukosewu: '24',
+  kedewan: '25', gondang: '26', sekar: '27', gayam: '28',
 }
 
 /**
- * Kecamatan used by the document specimens (docs/samples). `code` = Kemendagri kecamatan digits (NIK digits 5–6),
+ * Kecamatan of the document specimens (docs/samples: Kabupaten Bojonegoro, 35.22, the specimens' own region; a demo
+ * shows them in the active region through docs/regional.ts). `code` = Kemendagri kecamatan digits (NIK digits 5–6),
  * `bps` = BPS code (statistics only).
  */
 export const SPECIMEN_KEC: Record<string, { name: string; code: string; bps: string }> = {
@@ -81,14 +61,15 @@ export interface NikKecamatan {
 
 const digits = (s: string | null | undefined) => (s ?? '').replace(/\D/g, '')
 
-/** 6-digit NIK region prefix (province + regency + kecamatan, Kemendagri) for a kecamatan or a Bojonegoro kecamatan id. */
+/** 6-digit NIK region prefix (province + regency + kecamatan, Kemendagri) for a pack kecamatan or a specimen kecamatan id. */
 export function nikRegion(kec: string | NikKecamatan): string {
   const k: NikKecamatan = typeof kec === 'string' ? { id: kec } : kec
   const kmd = digits(k.kemendagri)
   if (kmd.length === 6) return kmd
   const bps = digits(k.code)
-  const table = BOJONEGORO_KEMENDAGRI[k.id]
-  if (table && (!bps || bps.startsWith(NIK.province + NIK.regency))) return `${NIK.province}${NIK.regency}${table.code}`
+  const own = NIK.province + NIK.regency
+  const cc = (typeof kec === 'string' ? SPECIMEN_KEC[k.id]?.code : undefined) ?? SPECIMEN_KAB[k.id]
+  if (cc && (!bps || bps.startsWith(own))) return `${own}${cc}`
   if (bps.length >= 6) return bps.slice(0, 6)
   throw new Error(`no NIK region code for kecamatan ${k.id}`)
 }
@@ -98,28 +79,29 @@ export function nikRegions(kecamatan: readonly NikKecamatan[]): Set<string> {
   return new Set(kecamatan.map((k) => nikRegion(k)))
 }
 
-/** default for parseNik: every kecamatan of Kabupaten Bojonegoro */
-export const BOJONEGORO_NIK_REGIONS: ReadonlySet<string> = new Set(Object.keys(BOJONEGORO_KEMENDAGRI).map((id) => nikRegion(id)))
+/** the NIK prefixes of the document specimens' own kabupaten (35.22; specimen NIKs pass in every region, as specimens) */
+export const SPECIMEN_NIK_REGIONS: ReadonlySet<string> = new Set(Object.values(SPECIMEN_KAB).map((cc) => `${NIK.province}${NIK.regency}${cc}`))
 
 /** the current region's NIK prefixes (Kemendagri codes of its kecamatan; packs are validated to carry them) */
 const ownRegions = () => (currentRegion()?.kecamatan ?? []).map((k) => digits(k.kemendagri))
 
-/** parseNik's default: the current region's kecamatan (when a world is loaded) + the built-in specimen table */
-export const defaultNikRegions = (): ReadonlySet<string> => new Set([...ownRegions(), ...BOJONEGORO_NIK_REGIONS])
+/** parseNik's default: the current region's kecamatan (when a world is loaded) + the specimens' own kabupaten */
+export const defaultNikRegions = (): ReadonlySet<string> => new Set([...ownRegions(), ...SPECIMEN_NIK_REGIONS])
 
-/** "Kalitidu" style name for a NIK's region digits: the current region first, then the built-in table (null when unknown) */
+/** "Kalitidu" style name for a NIK's region digits: the current region first, then the specimens' kabupaten (null when unknown) */
 export function nikRegionName(nik: string): string | null {
   const s = digits(nik).slice(0, 6)
   const own = currentRegion()?.kecamatan.find((k) => digits(k.kemendagri) === s)
   if (own) return own.name
   if (s.slice(0, 4) !== NIK.province + NIK.regency) return null
-  return Object.values(BOJONEGORO_KEMENDAGRI).find((k) => k.code === s.slice(4, 6))?.name ?? null
+  const id = Object.keys(SPECIMEN_KAB).find((k) => SPECIMEN_KAB[k] === s.slice(4, 6))
+  return id ? id[0]!.toUpperCase() + id.slice(1) : null
 }
 
 const two = (n: number) => String(n).padStart(2, '0')
 
 /**
- * Build a specimen NIK. `kec` is a Bojonegoro kecamatan id or a region-pack kecamatan; `birth` is an ISO date
+ * Build a specimen NIK. `kec` is a specimen kecamatan id (SPECIMEN_KEC) or a region-pack kecamatan; `birth` is an ISO date
  * (YYYY-MM-DD).
  */
 export function makeNik(kec: string | NikKecamatan, birth: string, gender: 'L' | 'P', serial: number): string {

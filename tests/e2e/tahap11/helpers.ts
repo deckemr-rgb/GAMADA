@@ -15,7 +15,7 @@ import { W, settled } from '../tahap2/helpers'
 export const SIM_URL = /^https:\/\/[a-z0-9.-]+\.example\//
 /** the fictional fact-check organisations' hosts (SIM_FACT_CHECKERS) */
 export const FACT_HOST = /^https:\/\/(periksadulu|lumbungcekfakta|wartajernih)\.example\//
-export const REGIONS = ['bojonegoro', 'bandung', 'padang'] as const
+export const REGIONS = ['bojonegoro', 'bandung', 'padang', 'diy'] as const
 
 type Clock = { get(): { minutes: number }; setTime(t: number): void }
 const clockOf = (page: Page) => page.evaluate(() => (window as unknown as { __gamada: { clock: Clock } }).__gamada.clock.get().minutes)

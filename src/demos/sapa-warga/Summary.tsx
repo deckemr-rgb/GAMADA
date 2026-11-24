@@ -15,6 +15,7 @@ import { opdLeaderboard } from '../../demo-kit/world/satu-daerah'
 import { Kpis } from './Console'
 import { desaName, isEmergency, kecName } from './model'
 import { fill, useT } from './strings'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 export default function Summary({ openTicket, sm }: { openTicket: (id: string) => void; sm: boolean }) {
   const { lang } = useI18n()
@@ -108,7 +109,7 @@ export default function Summary({ openTicket, sm }: { openTicket: (id: string) =
                   <li key={c.id}>
                     <span>
                       <Icon name="alert" size={14} />
-                      <b>{`${desaName(ws, c.kecamatanId, c.desaId)}, Kec. ${kecName(ws, c.kecamatanId)}`}</b>
+                      <b>{`${desaName(ws, c.kecamatanId, c.desaId)}, ${kecLabel(kecName(ws, c.kecamatanId), c.kecamatanId)}`}</b>
                       <span className="dk-sw-muted">{fill(t.clusterOf, { n: c.complaintIds.length, km: c.radiusKm, time: hhmm(c.at).replace(':', '.') })}</span>
                     </span>
                     <Button size="sm" variant="secondary" iconEnd="arrowUpRight" onClick={() => goDesk(c.id)}>

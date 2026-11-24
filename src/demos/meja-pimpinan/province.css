@@ -1,0 +1,184 @@
+/* meja-pimpinan/province.css — Tahap 14 province summary + drill-down (lazy with province.tsx; DIY only) */
+.dk-mpv {
+  position: absolute;
+  left: 8px;
+  bottom: 44px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(236px, calc(100% - 16px));
+  max-height: calc(100% - 56px);
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--dk-line);
+  border-radius: 10px;
+  background: rgba(26, 22, 56, 0.94);
+  color: var(--dk-text);
+  font: 500 var(--dk-t12) var(--dk-font);
+}
+/* the wall: the AI insight / hoax banner move to the right of this panel, so neither covers the other */
+.dk-mp-mapover.is-prov {
+  left: 252px;
+  align-items: flex-end;
+}
+.dk-mpv.is-phone {
+  position: static;
+  width: auto;
+  max-height: none;
+}
+.dk-mpv-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-right: 26px;
+}
+.dk-mpv-head strong {
+  font: 600 var(--dk-t13) var(--dk-font);
+}
+.dk-mpv-head span,
+.dk-mpv-key,
+.dk-mpv-none {
+  margin: 0;
+  color: var(--dk-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+.dk-mpv-list,
+.dk-mpv-units,
+.dk-mpv-route {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dk-mpv-row,
+.dk-mpv-units button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 26px;
+  padding: 1px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dk-mpv-row:hover,
+.dk-mpv-row:focus-visible,
+.dk-mpv-units button:hover,
+.dk-mpv-units button:focus-visible {
+  border-color: var(--dk-line-act);
+  background: var(--dk-accent-12);
+}
+.dk-mpv-name,
+.dk-mpv-units button > span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-mpv-nums {
+  display: inline-flex;
+  gap: 8px;
+  color: var(--dk-muted);
+}
+.dk-mpv-nums > span {
+  min-width: 18px;
+  text-align: right;
+}
+.dk-mpv .is-late {
+  color: var(--dk-warn-ink);
+}
+.dk-mpv-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--dk-danger-ink);
+}
+.dk-mpv-back {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--dk-line);
+  border-radius: var(--dk-r-pill);
+  background: none;
+  color: var(--dk-accent);
+  font: 600 11px var(--dk-font);
+  cursor: pointer;
+}
+.dk-mpv-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--dk-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+.dk-mpv-stats b {
+  color: var(--dk-text);
+  font: 600 var(--dk-t13) var(--dk-font);
+}
+.dk-mpv-k {
+  margin: 2px 0 0;
+  color: var(--dk-faint);
+  font: 600 10px/14px var(--dk-font);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.dk-mpv-route li {
+  color: var(--dk-muted);
+  font-size: 11px;
+  line-height: 15px;
+}
+.dk-mpv-brief {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 2px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--dk-line);
+  color: var(--dk-muted);
+  font-size: 11px;
+  line-height: 15px;
+}
+.dk-mpv-brief svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--dk-accent);
+}
+.dk-mpv-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+.dk-mpv-chip {
+  position: absolute;
+  left: 8px;
+  bottom: 44px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--dk-line-act);
+  border-radius: var(--dk-r-pill);
+  background: rgba(26, 22, 56, 0.95);
+  color: var(--dk-accent);
+  font: 600 var(--dk-t12) var(--dk-font);
+  cursor: pointer;
+}

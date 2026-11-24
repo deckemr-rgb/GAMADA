@@ -4,12 +4,12 @@
  */
 import { useEffect, useRef } from 'react'
 import { PRODUCT_BY_SLUG, type ProductSlug } from '../../content/products'
-import { TOUR_CHAPTERS } from '../../content/tour'
+import { TOUR_CHAPTERS, chapterTitle } from '../../content/tour'
 import { Icon } from '../ui/icons'
 import { TOUR_STRINGS, fill } from './strings'
 import type { Lang } from './types'
 
-export function ChapterDrawer({ open, onClose, onPick, lang, current, seen }: { open: boolean; onClose: () => void; onPick: (n: number) => void; lang: Lang; current?: number; seen?: Partial<Record<ProductSlug, number>> }) {
+export function ChapterDrawer({ open, onClose, onPick, lang, current, seen, titles: own }: { open: boolean; onClose: () => void; onPick: (n: number) => void; lang: Lang; current?: number; seen?: Partial<Record<ProductSlug, number>>; titles?: Record<number, string> }) {
   const t = TOUR_STRINGS[lang]
   const list = useRef<HTMLOListElement>(null)
   useEffect(() => {
@@ -54,7 +54,7 @@ export function ChapterDrawer({ open, onClose, onPick, lang, current, seen }: { 
                   <span className="dk-tour-chrow-n">{String(ch.n).padStart(2, '0')}</span>
                   <span className="dk-tour-chrow-time">{ch.time ?? t.summary}</span>
                   <span className="dk-tour-chrow-body">
-                    <span className="dk-tour-chrow-title">{ch.title[lang]}</span>
+                    <span className="dk-tour-chrow-title">{chapterTitle(ch.n, lang, own)}</span>
                     {ch.products.length ? (
                       <span className="dk-tour-chips">
                         {ch.products.map((s) => (

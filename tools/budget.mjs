@@ -1,4 +1,4 @@
-// node tools/budget.mjs [port=4173] [dist=dist] (run from the repo root, against vite preview of a default-base build; BUDGET_OUT=<file> sets the JSON report, default .shots/budget.json; SITE_ONLY=1 skips the demos) — gzip -9, beyond home, JS + JSON, MapLibre engine/worker excluded (> 300 KB raw JS)
+// node tools/budget.mjs [port=4173] [dist=dist] (run from the repo root; every demo in all 4 regions incl. DIY (Tahap 14), against vite preview of a default-base build; BUDGET_OUT=<file> sets the JSON report, default .shots/budget.json; SITE_ONLY=1 skips the demos) — gzip -9, beyond home, JS + JSON, MapLibre engine/worker excluded (> 300 KB raw JS)
 import { chromium } from '@playwright/test'
 import { readFileSync, existsSync, statSync, writeFileSync, mkdirSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
@@ -92,9 +92,9 @@ for (const path of SITE) {
 }
 if (process.env.SITE_ONLY) { writeFileSync(OUT, JSON.stringify(out, null, 1)); await b.close(); process.exit(0) }
 // tahap 5 · tour: /tur and a cold /tur/7 (poster), ID and EN
-for (const path of ['/tur', '/tur/7']) {
+for (const path of ['/tur', '/tur/7', '/tur?region=diy']) {
   const i = sum((await run(path)).initial, home)
-  const en = sum((await run(path + '?lang=en')).initial, home)
+  const en = sum((await run(path + (path.includes('?') ? '&' : '?') + 'lang=en')).initial, home)
   out.demos[path] = { initial: i, en }
   console.log(`${path.padEnd(14)} initial ${k(i.tot)} (JS ${k(i.js)} + JSON ${k(i.json)}) · EN initial ${k(en.tot)}`)
 }
@@ -103,13 +103,17 @@ for (const slug of SLUGS) {
   const en = sum((await run(`/demo/${slug}?lang=en`)).initial, home)
   const bd = sum((await run(`/demo/${slug}?region=bandung`)).initial, home)
   const pd = sum((await run(`/demo/${slug}?region=padang&lang=en`)).initial, home)
-  out.demos[slug] = { initial: i, en, bandung: bd, padangEn: pd }
-  console.log(`${slug.padEnd(14)} ID ${k(i.tot)} (JS ${k(i.js)} + JSON ${k(i.json)}) · EN ${k(en.tot)} · Bandung ID ${k(bd.tot)} · Padang EN ${k(pd.tot)}`)
+  // tahap 14 · Provinsi DIY (its own pack + lazy DIY chunks), ID and EN
+  const dy = sum((await run(`/demo/${slug}?region=diy`)).initial, home)
+  const dyEn = sum((await run(`/demo/${slug}?region=diy&lang=en`)).initial, home)
+  out.demos[slug] = { initial: i, en, bandung: bd, padangEn: pd, diy: dy, diyEn: dyEn }
+  console.log(`${slug.padEnd(14)} ID ${k(i.tot)} (JS ${k(i.js)} + JSON ${k(i.json)}) · EN ${k(en.tot)} · Bandung ID ${k(bd.tot)} · Padang EN ${k(pd.tot)} · DIY ID ${k(dy.tot)} · DIY EN ${k(dyEn.tot)}`)
   for (const role of ROLE_LANDINGS[slug] ?? []) {
     const r = sum((await run(`/demo/${slug}?role=${role}`)).initial, home)
     const re = sum((await run(`/demo/${slug}?role=${role}&lang=en`)).initial, home)
-    out.demos[`${slug}?role=${role}`] = { initial: r, en: re }
-    console.log(`${(slug + ' ·' + role).padEnd(30)} initial ${k(r.tot)} · EN ${k(re.tot)}`)
+    const rd = sum((await run(`/demo/${slug}?role=${role}&region=diy&lang=en`)).initial, home)
+    out.demos[`${slug}?role=${role}`] = { initial: r, en: re, diyEn: rd }
+    console.log(`${(slug + ' ·' + role).padEnd(30)} initial ${k(r.tot)} · EN ${k(re.tot)} · DIY EN ${k(rd.tot)}`)
   }
 }
 writeFileSync(OUT, JSON.stringify(out, null, 1))

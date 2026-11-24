@@ -9,7 +9,7 @@ import { Button, Icon, Input } from '../../demo-kit/ui'
 import { useWorld } from '../../demo-kit/world'
 import { causeQuestion, risingCategory, useNow } from './data'
 import type { InstructionPreset } from './index'
-import { tr } from './strings'
+import { own, tr } from './strings'
 
 const load = () => import('./AskData')
 const AskData = lazy(load)
@@ -53,9 +53,9 @@ export function AskBox(props: AskProps) {
         </h3>
       </header>
       <div className="dk-mp-pb dk-mp-ask-body" tabIndex={0}>
-        <p className="dk-mp-meta">{on ? tr('loadingAsk', lang) : tr('askHint', lang)}</p>
+        <p className="dk-mp-meta">{on ? tr('loadingAsk', lang) : own(tr('askHint', lang))}</p>
         <div className="dk-mp-chips">
-          {[q1[lang], tr('askQ2', lang), tr('askQ3', lang)].map((q) => (
+          {[q1[lang], own(tr('askQ2', lang)), tr('askQ3', lang)].map((q) => (
             <button key={q} type="button" className="dk-mp-qchip" onClick={() => ask(q)}>
               {q}
             </button>

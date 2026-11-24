@@ -5,6 +5,7 @@
 import { activeAlerts, rows, type Bi, type WorldState } from '../../demo-kit/world'
 import { bansosBatch } from '../../demo-kit/world/satu-daerah'
 import { pad2, zoneKey, type CekBatch, type CekRow, type Finding, type ZoneSource } from './model'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 /** deterministic 0..1 per id (same FNV hash as the kit's satu-daerah `unit`) */
 function unit(key: string): number {
@@ -101,12 +102,12 @@ export function cekCsv(
             })
             .join('; '),
         )
-      if (f === 'luar-zona') notes.push(lang === 'id' ? `Alamat di Kec. ${o.kecName(r.doc.kecamatanId)}, di luar zona acuan` : `Address in ${o.kecName(r.doc.kecamatanId)} district, outside the reference zone`)
+      if (f === 'luar-zona') notes.push(lang === 'id' ? `Alamat di ${kecLabel(o.kecName(r.doc.kecamatanId), r.doc.kecamatanId)}, di luar zona acuan` : `Address in ${o.kecName(r.doc.kecamatanId)} district, outside the reference zone`)
       if (f === 'kurang' && r.missing) notes.push(r.missing[lang])
     }
     for (const n of r.sameName) {
       const o2 = b.rows[n - 1]
-      notes.push(lang === 'id' ? `Catatan: nama sama dengan #${pad2(n)} (NIK beda, Kec. ${o2 ? o.kecName(o2.doc.kecamatanId) : ''}); cek lapangan, bukan temuan` : `Note: same name as #${pad2(n)} (different NIK, ${o2 ? o.kecName(o2.doc.kecamatanId) : ''} district); field check, not a finding`)
+      notes.push(lang === 'id' ? `Catatan: nama sama dengan #${pad2(n)} (NIK beda, ${o2 ? kecLabel(o.kecName(o2.doc.kecamatanId), o2.doc.kecamatanId) : 'Kec.'}); cek lapangan, bukan temuan` : `Note: same name as #${pad2(n)} (different NIK, ${o2 ? o.kecName(o2.doc.kecamatanId) : ''} district); field check, not a finding`)
     }
     return [
       `#${pad2(i + 1)}`,

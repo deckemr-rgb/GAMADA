@@ -58,6 +58,9 @@ export const TOUR_CHAPTERS: readonly TourChapter[] = [
 
 export const chapterByNumber = (n: number): TourChapter | undefined => TOUR_CHAPTERS.find((c) => c.n === n)
 
+/** chapter n's title: a region tour's own title (DIY: tour/narration.diy.*) or this index's */
+export const chapterTitle = (n: number, lang: 'id' | 'en', own?: Record<number, string>): string => own?.[n] ?? chapterByNumber(n)?.title[lang] ?? ''
+
 /** Parses the /tur/:bab segment ("5"); anything else → undefined. */
 export function parseChapter(bab: string | undefined): TourChapter | undefined {
   if (!bab || !/^\d{1,2}$/.test(bab)) return undefined

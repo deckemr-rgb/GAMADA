@@ -13,6 +13,7 @@ import { FC_T0, arrivalAt, arrivals, clockText, confirmedIds, floodAlerts, flood
 import { KIND_LABEL } from './sites'
 import { nf } from './strings'
 import { impactAt, ui } from './ui'
+import { areaWords, forecastUnits, kecPre, unitLabel } from './terms'
 
 /* ------------------------------------------------------------------ context */
 export interface GeoCtx {
@@ -38,7 +39,7 @@ export interface GeoCtx {
 export function geoContext(lang: Lang = 'id'): GeoCtx {
   const s = world.get()
   const u = ui.get()
-  const kn = (id: string | null | undefined) => s.region.kecamatan.find((k) => k.id === id)?.name ?? id ?? '—'
+  const kn = (id: string | null | undefined) => (id ? lab(id) : '—')
   const dn = (k: string, d: string) => s.region.kecamatan.find((x) => x.id === k)?.desa.find((x) => x.id === d)?.name ?? d
   const cells = rows(s.rainCells)
   const g = riverGauge(s)
@@ -108,6 +109,23 @@ export function geoContext(lang: Lang = 'id'): GeoCtx {
 
 /* ------------------------------------------------------------------ helpers */
 const L = <T,>(lang: Lang, v: { id: T; en: T }): T => v[lang]
+/** a unit's name as lists and answers show it (Tahap 14: DIY's two "Jetis" carry their kabupaten/kota) */
+const lab = (id: string): string => {
+  const p = currentRegion()
+  return p ? unitLabel(p, id) : (world.get().region.kecamatan.find((k) => k.id === id)?.name ?? id)
+}
+const bare = (n: string) => n.replace(/ \([^)]+\)$/, '')
+/**
+ * who signs the simulated broadcast: a kabupaten/kota pack keeps its BPBD line; a provinsi pack (DIY) never puts
+ * simulated readings in the name of the real BPBD DIY (contract §5): "Tim siaga DIY (simulasi)", official info = the
+ * regional government's own channels
+ */
+function sender(g: GeoCtx): { id: string; en: string; infoId: string; infoEn: string } {
+  const p = currentRegion()
+  return p?.type === 'provinsi'
+    ? { id: `Tim siaga ${p.shortName} (simulasi)`, en: `${p.shortName} standby crews (simulated)`, infoId: 'Info resmi hanya dari kanal resmi pemda.', infoEn: "Official info only from the regional government's official channels." }
+    : { id: `BPBD ${g.region}`, en: `BPBD ${g.region}`, infoId: 'Info resmi hanya dari BPBD.', infoEn: 'Official info only from BPBD.' }
+}
 const read = (w: unknown): GeoCtx | null => (w && typeof w === 'object' && 'alerts' in w ? (w as GeoCtx) : null)
 const JAWA = /\b(banyu|kali|omah|omahe|dalan|akeh|udan|deres|piye|pira|piro|endi|ngendi|sing|wis|durung|saiki|mengko|kudu|ora|mboten|nggih|kula|kulo|panjenengan|wae|mawon|jebol|waduk|ngungsi|kebanjiran|munggah|dhuwur|pari|panen|neng|ning|kapan|opo|tekan|banjire|apa\s+wae)\b/gi
 const isJawa = (t: string) => (t.match(JAWA) ?? []).length >= 2
@@ -117,10 +135,11 @@ const ppl = (n: number, lang: Lang) => nf(Math.round(n / 100) * 100, lang)
 const LEVEL_NAME = { 1: { id: 'Waspada', en: 'Advisory' }, 2: { id: 'Siaga', en: 'Watch' }, 3: { id: 'Awas', en: 'Warning' }, 4: { id: 'Darurat', en: 'Emergency' } } as const
 
 function noForecast(ctx: SimContext): SimResponse {
+  const { local } = forecastUnits(currentRegion(), ctx.lang)
   return {
     text: L(ctx.lang, {
-      id: 'Model genangan belum dijalankan pagi ini. Tekan "Jalankan prediksi 6 jam" di bawah peta, lalu tanyakan lagi; saya akan membaca desa terdampak dan perkiraan warganya.',
-      en: 'The flood model has not been run this morning. Press "Run 6-hour forecast" under the map and ask again; I will read the affected villages and people.',
+      id: `Model genangan belum dijalankan pagi ini. Tekan "Jalankan prediksi 6 jam" di bawah peta, lalu tanyakan lagi. Saya akan membaca ${local} terdampak dan perkiraan warganya.`,
+      en: `The flood model has not been run this morning. Press "Run 6-hour forecast" under the map and ask again to see the affected ${local} and population estimates.`,
     }),
     followUps: [L(ctx.lang, { id: 'Bagaimana prakiraan hujan hari ini?', en: "What's today's rain forecast?" }), L(ctx.lang, { id: 'Berapa tinggi muka air sungai?', en: 'What is the river level?' })],
   }
@@ -146,7 +165,8 @@ export function draftAlert(g: GeoCtx, lang: Lang, level: 1 | 2 | 3 | 4 = 3, area
   const r = g.river
   const river = r ? riverOf(r.name) : L(lang, { id: 'sungai', en: 'the river' })
   const st = r ? (r.state === 'awas' ? (lang === 'id' ? 'AWAS' : 'WARNING') : r.state === 'siaga' ? (lang === 'id' ? 'SIAGA' : 'WATCH') : 'normal') : ''
-  const area = `${lang === 'id' ? 'Kec.' : kec.length > 1 ? 'the districts of' : 'District'} ${kec.join(', ')}${desa.length ? ` (${desa.join(', ')})` : ''}`
+  const area = `${areaWords(currentRegion(), kec, lang)}${desa.length ? ` (${desa.join(', ')})` : ''}`
+  const from = sender(g)
   const act = {
     1: { id: 'Pantau info resmi dan siapkan tas siaga.', en: 'Follow official updates and prepare a go-bag.' },
     2: { id: 'Siapkan evakuasi lansia, anak, dan disabilitas; amankan dokumen.', en: 'Prepare to evacuate the elderly, children and people with disabilities; secure documents.' },
@@ -156,18 +176,18 @@ export function draftAlert(g: GeoCtx, lang: Lang, level: 1 | 2 | 3 | 4 = 3, area
   const rising = !!r && r.trendPerH > 0.02
   const crestAhead = !!r && r.crest.level > r.level + 0.02
   const id = [
-    `[SIMULASI DEMO] [PERINGATAN DINI BANJIR · LEVEL ${level} ${lv}] BPBD ${g.region}:`,
+    `[SIMULASI DEMO] [PERINGATAN DINI BANJIR · LEVEL ${level} ${lv}] ${from.id}:`,
     r ? ` ${river} ${nf(r.level, 'id', 2)} m (${st})${rising ? ' dan naik' : ''}.` : '',
     t1 !== null ? ` Genangan ${t1 <= g.nowMin ? 'sudah mulai sejak' : 'diperkirakan mulai'} ±${clockText(t1, 'id')} di ${area}.` : ` Diperkirakan meluap di ${area}.`,
     r?.awasAt ? ` Sungai diperkirakan lewat batas awas ±${r.awasAt}${crestAhead ? `, puncak ±${r.crest.at}` : ''}.` : crestAhead && r ? ` Puncak diperkirakan ±${r.crest.at}.` : '',
-    ` ${act} Darurat: 112. Info resmi hanya dari BPBD.`,
+    ` ${act} Darurat: 112. ${from.infoId}`,
   ].join('')
   const en = [
-    `[DEMO SIMULATION] [FLOOD EARLY WARNING · LEVEL ${level} ${lv}] BPBD ${g.region}:`,
+    `[DEMO SIMULATION] [FLOOD EARLY WARNING · LEVEL ${level} ${lv}] ${from.en}:`,
     r ? ` the ${river} is at ${nf(r.level, 'en', 2)} m (${st})${rising ? ' and rising' : ''}.` : '',
     t1 !== null ? ` Flooding ${t1 <= g.nowMin ? 'has been under way since' : 'is expected from'} about ${clockText(t1, 'en')} in ${area}.` : ` Expected to overflow in ${area}.`,
     r?.awasAt ? ` The river is expected to pass the warning level at about ${r.awasAt}${crestAhead ? `, cresting around ${r.crest.at}` : ''}.` : crestAhead && r ? ` Crest expected around ${r.crest.at}.` : '',
-    ` ${act} Emergency: 112. Official info only from BPBD.`,
+    ` ${act} Emergency: 112. ${from.infoEn}`,
   ].join('')
   const message = lang === 'id' ? id : en
   return { level: level >= 3 ? 'awas' : level === 2 ? 'siaga' : 'waspada', areas: kec, message: message.slice(0, 600), channels: level >= 3 ? ['wa', 'sms', 'sirine'] : ['wa', 'sms'] }
@@ -183,14 +203,14 @@ function shelterName(name: string | undefined, lang: Lang): string {
 function sheltersNear(kecName: string): { name: string; kecamatan: string; left: number; km: number }[] {
   const s = world.get()
   const ks = s.region.kecamatan
-  const k = ks.find((x) => x.name.toLowerCase() === kecName.toLowerCase())
+  const k = ks.find((x) => lab(x.id).toLowerCase() === kecName.toLowerCase())
   const kx = 111.32 * Math.cos(((k?.centroid[1] ?? -7) * Math.PI) / 180)
   return shelters(s)
     .map((f) => {
       const fk = ks.find((x) => x.id === f.kecamatanId)
       const c = f.coord ?? fk?.centroid ?? [0, 0]
       const km = k ? Math.hypot((c[0] - k.centroid[0]) * kx, (c[1] - k.centroid[1]) * 110.57) : 0
-      return { name: f.name, kecamatan: fk?.name ?? '—', left: Math.max(0, f.capacity - shelterOcc(s, f, clock.get().minutes)), km: Math.round(km * 10) / 10 }
+      return { name: f.name, kecamatan: fk ? lab(fk.id) : '—', left: Math.max(0, f.capacity - shelterOcc(s, f, clock.get().minutes)), km: Math.round(km * 10) / 10 }
     })
     .sort((a, b) => a.km - b.km)
 }
@@ -198,7 +218,7 @@ function sheltersNear(kecName: string): { name: string; kecamatan: string; left:
 function richDraft(g: GeoCtx, lang: Lang, level: 1 | 2 | 3 | 4, areas?: string[]): ReturnType<typeof draftAlert> {
   const s = world.get()
   const kec = areas?.length ? areas : (g.forecast6h?.kecamatan.slice(0, 1).map((k) => k.name) ?? g.alerts[0]?.kecamatan ?? [])
-  const kecIds = new Set(s.region.kecamatan.filter((k) => kec.includes(k.name)).map((k) => k.id))
+  const kecIds = new Set(s.region.kecamatan.filter((k) => kec.includes(lab(k.id))).map((k) => k.id))
   const i6 = ui.get().impact6 ?? impactAt(6)
   const first = (i6?.desa ?? []).filter((d) => kecIds.has(d.kecamatanId)).sort((a, b) => a.onset - b.onset).slice(0, 3)
   const at = (h: number) => clockText(arrivalAt(h), lang)
@@ -219,6 +239,8 @@ function richDraft(g: GeoCtx, lang: Lang, level: 1 | 2 | 3 | 4, areas?: string[]
   const pack = currentRegion()
   const code = pack?.languages.regional[0]
   const rv = r ? riverOf(r.name) : ''
+  const from = sender(g)
+  const prov = pack?.type === 'provinsi'
   const local: Record<string, [string, string]> = {
     jv: [`Banyu ${rv || 'kali'} munggah, enggal ngungsi menyang posko.`, 'Banyu kali munggah, siap-siap ngungsi.'],
     su: [`Cai ${rv || 'walungan'} naek, geura ngungsi ka posko.`, 'Cai walungan naek, sasayagian ngungsi.'],
@@ -228,13 +250,19 @@ function richDraft(g: GeoCtx, lang: Lang, level: 1 | 2 | 3 | 4, areas?: string[]
   const jw = jwPair ? `(${regionalLanguageLabel(pack, lang === 'id' ? 'id' : 'en')}) ${level >= 3 ? jwPair[0] : jwPair[1]}` : ''
   const message =
     lang === 'id'
-      ? `[SIMULASI DEMO] [PERINGATAN DINI BANJIR · LEVEL ${level} ${lv}] BPBD ${g.region}: ${r ? `${river} ${nf(r.level, 'id', 2)} m (${st}) dan naik, ` : ''}diperkirakan meluap di Kec. ${kec.join(', ')}.${times ? ` Perkiraan air tiba: ${times}.` : ''} ${act} Darurat: 112. Info resmi hanya dari BPBD.${jw ? ` ${jw}` : ''}`
-      : `[DEMO SIMULATION] [FLOOD EARLY WARNING · LEVEL ${level} ${lv}] BPBD ${g.region}: ${r ? `the ${river} is at ${nf(r.level, 'en', 2)} m (${st}) and rising, ` : ''}expected to overflow in ${kec.join(', ')}.${times ? ` Water expected: ${times}.` : ''} ${act} Emergency: 112. Official info only from BPBD.${jw ? ` ${jw}` : ''}`
+      ? `[SIMULASI DEMO] [PERINGATAN DINI BANJIR · LEVEL ${level} ${lv}] ${from.id}: ${r ? `${river} ${nf(r.level, 'id', 2)} m (${st}) dan naik, ` : ''}diperkirakan meluap di ${areaWords(pack, kec, 'id')}.${times ? ` Perkiraan air tiba: ${times}.` : ''} ${act} Darurat: 112. ${from.infoId}${jw ? ` ${jw}` : ''}`
+      : `[DEMO SIMULATION] [FLOOD EARLY WARNING · LEVEL ${level} ${lv}] ${from.en}: ${r ? `the ${river} is at ${nf(r.level, 'en', 2)} m (${st}) and rising, ` : ''}expected to overflow in ${prov ? areaWords(pack, kec, 'en') : kec.join(', ')}.${times ? ` Water expected: ${times}.` : ''} ${act} Emergency: 112. ${from.infoEn}${jw ? ` ${jw}` : ''}`
   return { level: level >= 3 ? 'awas' : level === 2 ? 'siaga' : 'waspada', areas: kec, message: message.slice(0, 600), channels: level >= 3 ? ['wa', 'sms', 'sirine'] : ['wa', 'sms'] }
 }
 
 /** kecamatan named in a question (whole word, any case) */
-const kecInText = (text: string): string[] => kecSlot().filter((n) => new RegExp(`(^|[^\\p{L}])${n}([^\\p{L}]|$)`, 'iu').test(text))
+const kecInText = (text: string): string[] => {
+  // a qualified label ("Jetis (Bantul)") named in full picks that unit; a bare name matches every unit called so
+  const t = text.toLowerCase()
+  const labels = kecSlot()
+  const exact = labels.filter((n) => n.includes(' (') && t.includes(n.toLowerCase()))
+  return labels.filter((n) => exact.includes(n) || (!exact.some((e) => bare(e) === bare(n)) && new RegExp(`(^|[^\\p{L}])${bare(n)}([^\\p{L}]|$)`, 'iu').test(text)))
+}
 /** a horizon in hours named in a question ("3 jam", "2 h", "1 jam ke depan"), 1…6 */
 const hoursInText = (text: string): number | null => {
   const m = /(\d+(?:[.,]\d+)?)\s*(jam|j|h|hours?|hrs?)\b/i.exec(text)
@@ -250,7 +278,7 @@ function kecNear(text: string, topic: RegExp): string | null {
   if (!names.length) return null
   const at = text.search(topic)
   if (at < 0) return names[0]!
-  const pos = names.map((n) => ({ n, i: text.toLowerCase().indexOf(n.toLowerCase(), at) })).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i)
+  const pos = names.map((n) => ({ n, i: text.toLowerCase().indexOf(bare(n).toLowerCase(), at) })).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i)
   return pos[0]?.n ?? names[names.length - 1]!
 }
 const hLbl = (h: number, lang: Lang) => nf(h, lang, h % 1 ? 2 : 0)
@@ -260,15 +288,17 @@ function answerDesa(ctx: SimContext, _g: GeoCtx): SimResponse {
   const hz = hoursInText(ctx.text)
   const kn = kecInText(ctx.text)
   const s = world.get()
-  const kecIds = new Set(s.region.kecamatan.filter((k) => kn.includes(k.name)).map((k) => k.id))
-  const kName = (id: string) => s.region.kecamatan.find((k) => k.id === id)?.name ?? id
+  const pack = currentRegion()
+  const { local, district } = forecastUnits(pack, ctx.lang)
+  const kecIds = new Set(s.region.kecamatan.filter((k) => kn.includes(lab(k.id))).map((k) => k.id))
+  const kName = (id: string) => pack?.type === 'provinsi' ? `${kecPre(pack, id)} ${lab(id)}` : lab(id)
   const hLabel = hz ?? 6
   const imp = hz !== null && hz !== 6 ? impactAt(Math.round(hz * 4) / 4) : (ui.get().impact6 ?? impactAt(6))
   const until = clockText(FC_T0 + hLabel * 60, ctx.lang)
-  const scope = kn.length ? L(ctx.lang, { id: ` di Kec. ${kn.join(', ')}`, en: ` in ${kn.join(', ')}` }) : ''
+  const scope = kn.length ? L(ctx.lang, { id: ` di ${areaWords(pack, kn, 'id')}`, en: ` in ${kn.join(', ')}` }) : ''
   const rowsAll = (imp?.desa ?? []).filter((d) => !kecIds.size || kecIds.has(d.kecamatanId))
   if (!rowsAll.length)
-    return { text: L(ctx.lang, { id: `Model +${hLbl(hLabel, 'id')} jam (s.d. ${until}): belum ada desa tergenang${scope} (simulasi).`, en: `+${hLbl(hLabel, 'en')} h model (to ${until}): no village floods${scope} yet (simulated).` }), toolCalls: [{ name: 'flood_model', input: { hours: hLabel, kecamatan: kn }, output: { desa: 0 }, ms: 180 }] }
+    return { text: L(ctx.lang, { id: `Model +${hLbl(hLabel, 'id')} jam (s.d. ${until}): belum ada ${local} tergenang${scope} (simulasi).`, en: `+${hLbl(hLabel, 'en')} h model (to ${until}): no flooding${scope} yet (simulated).` }), toolCalls: [{ name: 'flood_model', input: { hours: hLabel, kecamatan: kn }, output: { desa: 0 }, ms: 180 }] }
   // no district named: the earliest villages INSIDE the warning zone (the same list as the warning card and the AI
   // draft), then an honest line about earlier local flooding outside it
   const zone = warnZone(s, ui.get().impact6 ?? impactAt(6))
@@ -287,8 +317,8 @@ function answerDesa(ctx: SimContext, _g: GeoCtx): SimResponse {
     }).join(', ')
     const early = outside.filter((d) => ks.includes(d.kecamatanId)).slice(0, 2).map((d) => `${d.name} ±${tt(d, ctx.lang)}`).join(', ')
     note = L(ctx.lang, {
-      id: ` Di luar zona peringatan ada genangan lokal sedikit lebih awal (${early}) di Kec. ${shareTxt} desa tergenang pada +6 j: warga terdampaknya jauh lebih sedikit, jadi model tidak memasukkannya ke 6 kecamatan zona; tambahkan di dialog peringatan bila perlu.`,
-      en: ` Outside the warning zone there is slightly earlier local flooding (${early}) in ${shareTxt} villages flooded at +6 h: far fewer people are affected, so the model leaves them out of the 6-district zone; add them in the warning dialog if needed.`,
+      id: ` Di luar zona peringatan ada genangan lokal sedikit lebih awal (${early}). Proporsi ${local} tergenang pada +6 jam: ${shareTxt}. Model memilih ${zone.length} ${district} dengan lebih banyak warga terdampak. Area lain dapat ditambahkan lewat dialog peringatan.`,
+      en: ` Some areas outside the warning zone flood a little earlier (${early}). Share of ${local} flooded at +6 h: ${shareTxt}. The model selects ${zone.length} ${district} with more people affected. You can add other areas in the warning dialog.`,
     })
   }
   const head = kn.length
@@ -296,10 +326,10 @@ function answerDesa(ctx: SimContext, _g: GeoCtx): SimResponse {
     : L(ctx.lang, { id: `Dalam ${hLbl(hLabel, 'id')} jam (s.d. ${until}), paling cepat tergenang di zona peringatan (${zone.map(kName).join(', ')}): ${list}.`, en: `Within ${hLbl(hLabel, 'en')} h (to ${until}), flooding first in the warning zone (${zone.map(kName).join(', ')}): ${list}.` })
   const text =
     head +
-    L(ctx.lang, { id: ` Total ${nf(rowsAll.length, 'id')} desa${scope}, ±${ppl(people, 'id')} warga (model turunan, simulasi).`, en: ` ${nf(rowsAll.length, 'en')} villages in total${scope}, ±${ppl(people, 'en')} people (derived model, simulated).` }) +
+    L(ctx.lang, { id: ` Total ${nf(rowsAll.length, 'id')} ${local}${scope}, ±${ppl(people, 'id')} warga (model turunan, simulasi).`, en: ` ${nf(rowsAll.length, 'en')} ${local} in total${scope}, ±${ppl(people, 'en')} people (derived model, simulated).` }) +
     note
-  const jw = isJawa(ctx.text) ? `Nggih. Ing ${hLbl(hLabel, 'id')} jam ngajeng, toya rumiyin dumugi ${top.slice(0, 3).map((d) => `${d.name} (±${tt(d, 'id')})`).join(', ')}. Sedaya wonten ${nf(rowsAll.length, 'id')} desa (simulasi).` : null
-  return { text: jw ?? text, translation: jw ? text : undefined, toolCalls: [{ name: 'flood_model', input: { hours: hLabel, ...(kn.length ? { kecamatan: kn } : {}) }, output: { desa: rowsAll.length }, ms: 180 }], followUps: [L(ctx.lang, { id: 'Berapa warga terdampak per kecamatan?', en: 'How many people per district?' }), L(ctx.lang, { id: 'Posko mana yang masih kosong?', en: 'Which shelters have room?' })] }
+  const jw = isJawa(ctx.text) ? `Nggih. Ing ${hLbl(hLabel, 'id')} jam ngajeng, toya rumiyin dumugi ${top.slice(0, 3).map((d) => `${d.name} (±${tt(d, 'id')})`).join(', ')}. Sedaya wonten ${nf(rowsAll.length, 'id')} ${forecastUnits(pack, 'id').local} (simulasi).` : null
+  return { text: jw ?? text, translation: jw ? text : undefined, toolCalls: [{ name: 'flood_model', input: { hours: hLabel, ...(kn.length ? { kecamatan: kn } : {}) }, output: { desa: rowsAll.length }, ms: 180 }], followUps: [L(ctx.lang, { id: `Berapa warga terdampak per ${district}?`, en: 'How many people are affected in each area?' }), L(ctx.lang, { id: 'Posko mana yang masih kosong?', en: 'Which shelters have room?' })] }
 }
 
 /** people in the flood zone, at the horizon asked ("dalam 3 jam", "2 jam lagi"), with the 6-hour figure beside it */
@@ -307,8 +337,10 @@ function answerPeople(ctx: SimContext, g: GeoCtx): SimResponse {
   const f = g.forecast6h!
   const hz = hoursInText(ctx.text)
   const s = world.get()
+  const pack = currentRegion()
+  const { local, district } = forecastUnits(pack, ctx.lang)
   const kn = kecInText(ctx.text)
-  const kecIds = new Set(s.region.kecamatan.filter((k) => kn.includes(k.name)).map((k) => k.id))
+  const kecIds = new Set(s.region.kecamatan.filter((k) => kn.includes(lab(k.id))).map((k) => k.id))
   const kName = (id: string) => s.region.kecamatan.find((k) => k.id === id)?.name ?? id
   const imp = hz !== null && hz !== 6 ? impactAt(Math.round(hz * 4) / 4) : (ui.get().impact6 ?? impactAt(6))
   const rowsH = (imp?.desa ?? []).filter((d) => !kecIds.size || kecIds.has(d.kecamatanId))
@@ -319,18 +351,18 @@ function answerPeople(ctx: SimContext, g: GeoCtx): SimResponse {
     a.p += d.people
     per.set(d.kecamatanId, a)
   }
-  const top = [...per.entries()].sort((a, b) => b[1].p - a[1].p).slice(0, 5).map(([k, v]) => `${kName(k)} ${ppl(v.p, ctx.lang)} (${v.n} ${L(ctx.lang, { id: 'desa', en: 'villages' })})`).join(', ')
+  const top = [...per.entries()].sort((a, b) => b[1].p - a[1].p).slice(0, 5).map(([k, v]) => `${kName(k)} ${ppl(v.p, ctx.lang)} (${v.n} ${local})`).join(', ')
   const total = rowsH.reduce((n, d) => n + d.people, 0)
-  const scope = kn.length ? L(ctx.lang, { id: ` di Kec. ${kn.join(', ')}`, en: ` in ${kn.join(', ')}` }) : ''
+  const scope = kn.length ? L(ctx.lang, { id: ` di ${areaWords(currentRegion(), kn, 'id')}`, en: ` in ${kn.join(', ')}` }) : ''
   const hLabel = hz ?? 6
   const until = clockText(FC_T0 + hLabel * 60, ctx.lang)
-  const six = hz !== null && hz !== 6 && !kn.length ? L(ctx.lang, { id: ` Bandingkan dalam 6 jam (s.d. ${clockText(FC_T0 + 360, 'id')}): ±${ppl(f.people, 'id')} warga di ${nf(f.desa, 'id')} desa.`, en: ` Compare within 6 h (to ${clockText(FC_T0 + 360, 'en')}): ±${ppl(f.people, 'en')} people in ${nf(f.desa, 'en')} villages.` }) : ''
+  const six = hz !== null && hz !== 6 && !kn.length ? L(ctx.lang, { id: ` Bandingkan dalam 6 jam (s.d. ${clockText(FC_T0 + 360, 'id')}): ±${ppl(f.people, 'id')} warga di ${nf(f.desa, 'id')} ${local}.`, en: ` Compare within 6 h (to ${clockText(FC_T0 + 360, 'en')}): ±${ppl(f.people, 'en')} people in ${nf(f.desa, 'en')} ${local}.` }) : ''
   return {
     text: rowsH.length
-      ? L(ctx.lang, { id: `Dalam ${hLbl(hLabel, 'id')} jam (s.d. ${until})${scope}: ±${ppl(total, 'id')} warga di ${nf(rowsH.length, 'id')} desa. Terbanyak: ${top}.${six} Penduduk desa diturunkan dari penduduk kecamatan di region pack, angka simulasi.`, en: `Within ${hLbl(hLabel, 'en')} h (to ${until})${scope}: ±${ppl(total, 'en')} people in ${nf(rowsH.length, 'en')} villages. Most: ${top}.${six} Village population is derived from district population in the region pack; simulated figures.` })
-      : L(ctx.lang, { id: `Dalam ${hLbl(hLabel, 'id')} jam (s.d. ${until})${scope}: belum ada desa tergenang (simulasi).${six}`, en: `Within ${hLbl(hLabel, 'en')} h (to ${until})${scope}: no village floods yet (simulated).${six}` }),
+      ? L(ctx.lang, { id: `Dalam ${hLbl(hLabel, 'id')} jam (s.d. ${until})${scope}: ±${ppl(total, 'id')} warga di ${nf(rowsH.length, 'id')} ${local}. Terbanyak: ${top}.${six} Model memperkirakan populasi lokal dari data ${district} di region pack (simulasi).`, en: `Within ${hLbl(hLabel, 'en')} h (to ${until})${scope}: ±${ppl(total, 'en')} people in ${nf(rowsH.length, 'en')} ${local}. Most: ${top}.${six} The model estimates local population from the region pack (simulated).` })
+      : L(ctx.lang, { id: `Dalam ${hLbl(hLabel, 'id')} jam (s.d. ${until})${scope}: belum ada ${local} tergenang (simulasi).${six}`, en: `Within ${hLbl(hLabel, 'en')} h (to ${until})${scope}: no flooding yet (simulated).${six}` }),
     toolCalls: [{ name: 'flood_model', input: { hours: hLabel, ...(kn.length ? { kecamatan: kn } : {}) }, output: { people: Math.round(total / 100) * 100 }, ms: 160 }],
-    followUps: [L(ctx.lang, { id: 'Susun peringatan dini untuk kecamatan terbanyak', en: 'Draft a warning for the top district' })],
+    followUps: [L(ctx.lang, { id: 'Susun peringatan dini untuk wilayah yang paling terdampak', en: 'Draft a warning for the most affected area' })],
   }
 }
 
@@ -376,7 +408,7 @@ function answerHarvest(ctx: SimContext, g: GeoCtx): SimResponse {
     return { text: L(ctx.lang, { id: `Estimasi panen masih skenario normal${kn.length ? ` (termasuk Kec. ${kn.join(', ')})` : ''}. Buka tab Pertanian dan geser ke "Pascabanjir" untuk menghitung penurunan dan potensi kerugian per kecamatan.`, en: `Harvest estimates are on the normal scenario${kn.length ? ` (including ${kn.join(', ')})` : ''}. Open the Agriculture tab and switch to "Post-flood" to compute the drop and the potential loss per district.` }) }
   const rice = harvestValues(s, 'change', 'padi')
   const named = kn.map((n) => {
-    const id = s.region.kecamatan.find((k) => k.name === n)?.id ?? ''
+    const id = s.region.kecamatan.find((k) => lab(k.id) === n)?.id ?? ''
     return `${n} ${nf(rice[id] ?? 0, ctx.lang, 1)} %`
   })
   const worst = h.worst.map((w) => `${w.kecamatan} ${nf(w.changePct, ctx.lang, 1)} %`).join(', ')
@@ -414,7 +446,7 @@ function withOthers(ctx: SimContext, g: GeoCtx, own: string, first: SimResponse)
 }
 
 /* ------------------------------------------------------------------ scenario */
-const kecSlot = (): string[] => world.get().region.kecamatan.map((k) => k.name)
+const kecSlot = (): string[] => world.get().region.kecamatan.map((k) => lab(k.id))
 
 export const geoScenario: Scenario<GeoCtx> = {
   product: 'siaga-wilayah',
@@ -428,15 +460,19 @@ export const geoScenario: Scenario<GeoCtx> = {
         if (!g) return noForecast(ctx)
         const f = g.forecast6h
         const al = g.alerts[0]
-        const id = `${f ? `Model 6 jam: ${nf(f.desa, 'id')} desa di ${f.kecamatanCount} kecamatan diprediksi tergenang, ±${ppl(f.people, 'id')} warga (simulasi). ` : 'Model genangan belum dijalankan. '}${g.river ? `${g.river.name} ${nf(g.river.level, 'id', 2)} m, status ${g.river.state === 'awas' ? 'AWAS' : g.river.state === 'siaga' ? 'SIAGA' : 'normal'} (siaga ${nf(g.river.siaga, 'id', 1)} m, awas ${nf(g.river.awas, 'id', 1)} m)${g.river.awasAt ? `, proyeksi lewat awas ±${g.river.awasAt}` : ''}. ` : ''}${al ? `Peringatan aktif level ${al.level} untuk ${al.kecamatan.join(', ')}${al.broadcast ? `, sudah disiarkan ke ${nf(al.recipients, 'id')} penerima` : ', belum disiarkan'}.` : 'Belum ada peringatan aktif.'}${g.reports.confirmed ? ` ${g.reports.confirmed} aduan warga mengonfirmasi prediksi.` : ''}`
-        const en = `${f ? `6-hour model: ${nf(f.desa, 'en')} villages in ${f.kecamatanCount} districts predicted to flood, ±${ppl(f.people, 'en')} people (simulated). ` : 'The flood model has not been run. '}${g.river ? `${g.river.name} ${nf(g.river.level, 'en', 2)} m, status ${g.river.state === 'awas' ? 'WARNING' : g.river.state === 'siaga' ? 'WATCH' : 'normal'} (watch ${nf(g.river.siaga, 'en', 1)} m, warning ${nf(g.river.awas, 'en', 1)} m)${g.river.awasAt ? `, projected past the warning level at ±${g.river.awasAt}` : ''}. ` : ''}${al ? `Active level-${al.level} warning for ${al.kecamatan.join(', ')}${al.broadcast ? `, broadcast to ${nf(al.recipients, 'en')} recipients` : ', not broadcast yet'}.` : 'No active warning.'}${g.reports.confirmed ? ` ${g.reports.confirmed} citizen reports confirm the forecast.` : ''}`
-        const jw = isJawa(ctx.text) ? `Nggih. ${f ? `Ing 6 jam ngajeng, ${nf(f.desa, 'id')} desa saged kebanjiran, kinten-kinten ${ppl(f.people, 'id')} tiyang (simulasi).` : 'Model banjir dereng dipun lampahaken.'} ${al ? `Peringatan level ${al.level} sampun aktif.` : 'Dereng wonten peringatan.'}` : null
-        return { text: jw ?? (ctx.lang === 'id' ? id : en), translation: jw ? (ctx.lang === 'id' ? id : en) : undefined, followUps: [L(ctx.lang, { id: 'Desa mana yang paling cepat tergenang?', en: 'Which villages flood first?' }), L(ctx.lang, { id: 'Susun peringatan dini', en: 'Draft an early warning' })] }
+        const pack = currentRegion()
+        const idUnits = forecastUnits(pack, 'id')
+        const enUnits = forecastUnits(pack, 'en')
+        const id = `${f ? `Model 6 jam: ${nf(f.desa, 'id')} ${idUnits.local} di ${f.kecamatanCount} ${idUnits.district} diprediksi tergenang, ±${ppl(f.people, 'id')} warga (simulasi). ` : 'Model genangan belum dijalankan. '}${g.river ? `${g.river.name} ${nf(g.river.level, 'id', 2)} m, status ${g.river.state === 'awas' ? 'AWAS' : g.river.state === 'siaga' ? 'SIAGA' : 'normal'} (siaga ${nf(g.river.siaga, 'id', 1)} m, awas ${nf(g.river.awas, 'id', 1)} m)${g.river.awasAt ? `, proyeksi lewat awas ±${g.river.awasAt}` : ''}. ` : ''}${al ? `Peringatan aktif level ${al.level} untuk ${al.kecamatan.join(', ')}${al.broadcast ? `, sudah disiarkan ke ${nf(al.recipients, 'id')} penerima` : ', belum disiarkan'}.` : 'Belum ada peringatan aktif.'}${g.reports.confirmed ? ` ${g.reports.confirmed} aduan warga mengonfirmasi prediksi.` : ''}`
+        const en = `${f ? `6-hour model: ${nf(f.desa, 'en')} ${enUnits.local} in ${f.kecamatanCount} ${enUnits.district} predicted to flood, ±${ppl(f.people, 'en')} people (simulated). ` : 'The flood model has not been run. '}${g.river ? `${g.river.name} ${nf(g.river.level, 'en', 2)} m, status ${g.river.state === 'awas' ? 'WARNING' : g.river.state === 'siaga' ? 'WATCH' : 'normal'} (watch ${nf(g.river.siaga, 'en', 1)} m, warning ${nf(g.river.awas, 'en', 1)} m)${g.river.awasAt ? `, projected past the warning level at ±${g.river.awasAt}` : ''}. ` : ''}${al ? `Active level-${al.level} warning for ${al.kecamatan.join(', ')}${al.broadcast ? `, broadcast to ${nf(al.recipients, 'en')} recipients` : ', not broadcast yet'}.` : 'No active warning.'}${g.reports.confirmed ? ` ${g.reports.confirmed} citizen reports confirm the forecast.` : ''}`
+        const jw = isJawa(ctx.text) ? `Nggih. ${f ? `Ing 6 jam ngajeng, ${nf(f.desa, 'id')} ${idUnits.local} saged kebanjiran, kinten-kinten ${ppl(f.people, 'id')} tiyang (simulasi).` : 'Model banjir dereng dipun lampahaken.'} ${al ? `Peringatan level ${al.level} sampun aktif.` : 'Dereng wonten peringatan.'}` : null
+        const first = pack?.type === 'provinsi' ? { id: 'Wilayah mana yang paling cepat tergenang?', en: 'Which areas flood first?' } : { id: 'Desa mana yang paling cepat tergenang?', en: 'Which villages flood first?' }
+        return { text: jw ?? (ctx.lang === 'id' ? id : en), translation: jw ? (ctx.lang === 'id' ? id : en) : undefined, followUps: [L(ctx.lang, first), L(ctx.lang, { id: 'Susun peringatan dini', en: 'Draft an early warning' })] }
       },
     },
     {
       id: 'desa',
-      examples: ['Desa mana saja yang terdampak 6 jam ke depan?', 'Daftar desa yang akan tergenang', 'Desa mana yang paling cepat banjir?', 'Desa mana yang paling berisiko 3 jam ke depan?', 'Which villages will be affected?', 'List the villages that will flood first', 'Which villages are most at risk in the next 2 hours?', 'Desa endi wae sing bakal kebanjiran?', 'Kampung endi sing kebanjiran dhisik?', 'Banyu wis tekan ngendi?', 'Banjire wis tekan desa endi?'],
+      examples: ['Desa mana saja yang terdampak 6 jam ke depan?', 'Daftar desa yang akan tergenang', 'Desa mana yang paling cepat banjir?', 'Desa mana yang paling berisiko 3 jam ke depan?', 'Wilayah mana yang paling cepat tergenang?', 'Kalurahan atau kelurahan mana yang terdampak?', 'Which villages will be affected?', 'List the villages that will flood first', 'Which villages are most at risk in the next 2 hours?', 'Which areas flood first?', 'Desa endi wae sing bakal kebanjiran?', 'Kampung endi sing kebanjiran dhisik?', 'Banyu wis tekan ngendi?', 'Banjire wis tekan desa endi?'],
       respond: (ctx) => {
         const g = read(ctx.world)
         if (!g || !g.forecast6h) return noForecast(ctx)
@@ -445,7 +481,7 @@ export const geoScenario: Scenario<GeoCtx> = {
     },
     {
       id: 'people',
-      examples: ['Berapa warga terdampak?', 'Berapa warga terdampak dalam 3 jam?', 'Berapa jiwa terdampak 2 jam lagi?', 'Jumlah penduduk di zona banjir per kecamatan', 'Berapa jiwa yang perlu dievakuasi?', 'How many people are affected?', 'How many people are affected in the next 3 hours?', 'Population in the flood zone by district', 'Pira wong sing kena banjir?'],
+      examples: ['Berapa warga terdampak?', 'Berapa warga terdampak dalam 3 jam?', 'Berapa jiwa terdampak 2 jam lagi?', 'Jumlah penduduk di zona banjir per kecamatan', 'Berapa warga terdampak per kapanewon/kemantren?', 'Berapa jiwa yang perlu dievakuasi?', 'How many people are affected?', 'How many people are affected in the next 3 hours?', 'How many people are affected in each area?', 'Population in the flood zone by district', 'Pira wong sing kena banjir?'],
       respond: (ctx) => {
         const g = read(ctx.world)
         if (!g || !g.forecast6h) return noForecast(ctx)
@@ -479,7 +515,7 @@ export const geoScenario: Scenario<GeoCtx> = {
         const st = r.state === 'awas' ? L(ctx.lang, { id: 'di atas batas AWAS', en: 'above the WARNING level' }) : r.state === 'siaga' ? L(ctx.lang, { id: 'di atas batas SIAGA', en: 'above the WATCH level' }) : rising ? L(ctx.lang, { id: 'di bawah batas siaga, tetapi naik', en: 'below the watch level but rising' }) : L(ctx.lang, { id: 'di bawah batas siaga', en: 'below the watch level' })
         const out = r.crest.level > r.level ? L(ctx.lang, { id: ` Proyeksi puncak ${nf(r.crest.level, 'id', 2)} m ±${r.crest.at}${r.awasAt ? `, lewat batas awas ±${r.awasAt}` : ''}.`, en: ` Projected crest ${nf(r.crest.level, 'en', 2)} m at ±${r.crest.at}${r.awasAt ? `, passing the warning level at ±${r.awasAt}` : ''}.` }) : ''
         return {
-          text: L(ctx.lang, { id: `${r.name}: ${nf(r.level, 'id', 2)} m pukul ${g.now}, ${st} (siaga ${nf(r.siaga, 'id', 1)} m, awas ${nf(r.awas, 'id', 1)} m). ${r.rise24h >= 0 ? 'Naik' : 'Turun'} ${nf(Math.abs(r.rise24h), 'id', 2)} m dalam 24 jam.${out} Pos pantau nyata, pembacaan & proyeksi simulasi.`, en: `${r.name}: ${nf(r.level, 'en', 2)} m at ${g.now}, ${st} (watch ${nf(r.siaga, 'en', 1)} m, warning ${nf(r.awas, 'en', 1)} m). ${r.rise24h >= 0 ? 'Up' : 'Down'} ${nf(Math.abs(r.rise24h), 'en', 2)} m in 24 h.${out} Real gauge site, simulated readings & projection.` }),
+          text: L(ctx.lang, { id: `${r.name}: ${nf(r.level, 'id', 2)} m pukul ${g.now}, ${st} (siaga ${nf(r.siaga, 'id', 1)} m, awas ${nf(r.awas, 'id', 1)} m). ${r.rise24h >= 0 ? 'Naik' : 'Turun'} ${nf(Math.abs(r.rise24h), 'id', 2)} m dalam 24 jam.${out} Titik pantau, pembacaan & proyeksi simulasi.`, en: `${r.name}: ${nf(r.level, 'en', 2)} m at ${g.now}, ${st} (watch ${nf(r.siaga, 'en', 1)} m, warning ${nf(r.awas, 'en', 1)} m). ${r.rise24h >= 0 ? 'Up' : 'Down'} ${nf(Math.abs(r.rise24h), 'en', 2)} m in 24 h.${out} Simulated gauge point, readings & projection.` }),
           toolCalls: [{ name: 'read_gauge', input: { gauge: r.name }, output: { level: r.level }, ms: 140 }],
         }
       },
@@ -501,11 +537,11 @@ export const geoScenario: Scenario<GeoCtx> = {
     },
     {
       id: 'draft',
-      examples: ['Susun peringatan dini untuk warga', 'Buatkan pesan peringatan banjir', 'Tulis draf peringatan level awas untuk kecamatan bantaran', 'Draft an early warning', 'Write a flood warning message for residents', 'Gawekna pengumuman peringatan banjir', 'Jieun peringatan banjir keur warga', 'Buekan paringatan banjia untuak warga', 'Tulung gawe pesen peringatan kanggo warga'],
+      examples: ['Susun peringatan dini untuk warga', 'Susun peringatan dini untuk wilayah yang paling terdampak', 'Buatkan pesan peringatan banjir', 'Tulis draf peringatan level awas untuk kecamatan bantaran', 'Draft an early warning', 'Draft a warning for the most affected area', 'Write a flood warning message for residents', 'Gawekna pengumuman peringatan banjir', 'Jieun peringatan banjir keur warga', 'Buekan paringatan banjia untuak warga', 'Tulung gawe pesen peringatan kanggo warga'],
       respond: (ctx) => {
         const g = read(ctx.world)
         if (!g) return noForecast(ctx)
-        const names = kecSlot().filter((n) => new RegExp(`\\b${n}\\b`, 'i').test(ctx.text))
+        const names = kecInText(ctx.text)
         const lvMatch = /\b(level|lv)\s*([1-4])\b/i.exec(ctx.text)?.[2]
         const level = (lvMatch ? Number(lvMatch) : /darurat|emergency/i.test(ctx.text) ? 4 : /waspada|advisory/i.test(ctx.text) ? 1 : /siaga|watch/i.test(ctx.text) ? 2 : 3) as 1 | 2 | 3 | 4
         const d = draftAlert(g, ctx.lang, level, names.length ? names : undefined, undefined, true)
@@ -609,8 +645,8 @@ export const geoScenario: Scenario<GeoCtx> = {
       examples: ['Dari mana sumber datanya?', 'Apakah data ini terhubung ke AWLR BBWS secara real-time?', 'Apakah terintegrasi dengan BMKG?', 'Data muka air diambil dari mana?', 'Where does the data come from?', 'Is this connected to real-time river gauges?', 'Is it integrated with BMKG?', 'Data e soko ngendi?'],
       respond: (ctx) => ({
         text: L(ctx.lang, {
-          id: 'Di demo ini: batas wilayah, sungai dan lokasi pos pantau adalah data publik nyata (region pack); pembacaan muka air, radar hujan, laporan warga dan posko adalah simulasi. Belum ada sambungan langsung ke AWLR balai wilayah sungai (BBWS/BWS) atau BMKG. Rancangan produksi: muka air ditarik dari telemetri AWLR BBWS lewat API (mis. tiap 15 menit), prakiraan cuaca & peringatan dari layanan data BMKG, laporan warga dari Sapa Warga; model genangan dihitung ulang setiap data baru masuk, dan sumber tiap angka tampil di panel "Sumber" peta.',
-          en: 'In this demo: boundaries, rivers and gauge sites are real public data (region pack); water readings, rain radar, citizen reports and shelters are simulated. There is no live link to the river basin authority’s (BBWS/BWS) AWLR gauges or BMKG yet. Production design: river levels pulled from the BBWS AWLR telemetry via API (e.g. every 15 minutes), weather forecasts & warnings from BMKG data services, citizen reports from Sapa Warga; the flood model re-runs on every new reading, and each figure keeps its source in the map’s "Sources" panel.',
+          id: 'Di demo ini: batas wilayah, sungai dan lokasi waduk adalah data publik nyata (region pack); titik pantau sungai, pembacaan muka air, radar hujan, laporan warga dan posko adalah simulasi. Belum ada sambungan langsung ke AWLR balai wilayah sungai (BBWS/BWS) atau BMKG. Rancangan produksi: muka air ditarik dari telemetri AWLR BBWS lewat API (mis. tiap 15 menit), prakiraan cuaca & peringatan dari layanan data BMKG, laporan warga dari Sapa Warga; model genangan dihitung ulang setiap data baru masuk, dan sumber tiap angka tampil di panel "Sumber" peta.',
+          en: 'In this demo: boundaries, rivers and the dam site are real public data (region pack); the river gauge point, water readings, rain radar, citizen reports and shelters are simulated. There is no live link to the river basin authority’s (BBWS/BWS) AWLR gauges or BMKG yet. Production design: river levels pulled from the BBWS AWLR telemetry via API (e.g. every 15 minutes), weather forecasts & warnings from BMKG data services, citizen reports from Sapa Warga; the flood model re-runs on every new reading, and each figure keeps its source in the map’s "Sources" panel.',
         }),
         followUps: [L(ctx.lang, { id: 'Siapa yang bisa melihat nomor HP warga penerima?', en: "Who can see recipients' phone numbers?" }), L(ctx.lang, { id: 'Berapa tinggi muka air sungai?', en: 'What is the river level?' })],
       }),

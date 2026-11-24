@@ -11,6 +11,7 @@ import { classColor, classOf, quantileBreaks, RAMP } from '../map/palette'
 import { loadRegionGeo } from '../region/loader'
 import type { RegionGeo } from '../region/types'
 import { fillStr, useSourceStr } from './strings'
+import { kecLabel } from '../docs/units'
 import type { IssueChoroplethProps } from './types'
 import './sources.css'
 
@@ -125,7 +126,7 @@ export function IssueChoropleth({ regionId, counts, kecamatan, onSelect, unplace
         <p className="dk-src-empty">{t.mapEmpty}</p>
       ) : (
         <>
-          <p className="dk-src-map-sum">{fillStr(list.length === 1 ? t.mapSummary1 : t.mapSummary, { n: list.length, k: top?.name ?? '', c: top?.n ?? 0 })}</p>
+          <p className="dk-src-map-sum">{fillStr(list.length === 1 ? t.mapSummary1 : t.mapSummary, { n: list.length, k: top?.name ?? '', kl: kecLabel(top?.name ?? '', top?.id), c: top?.n ?? 0 })}</p>
           <div className="dk-src-map-body">
             <div className="dk-src-map-geo">
               {drawn ? (
@@ -143,7 +144,7 @@ export function IssueChoropleth({ regionId, counts, kecamatan, onSelect, unplace
                         onPointerLeave={() => setHot((h) => (h === s.id ? null : h))}
                         onClick={onSelect && n ? () => onSelect(s.id) : undefined}
                       >
-                        <title>{fillStr(t.mapPick, { k: s.name || nameOf(s.id), n })}</title>
+                        <title>{fillStr(t.mapPick, { k: s.name || nameOf(s.id), kl: kecLabel(s.name || nameOf(s.id), s.id), n })}</title>
                       </path>
                     )
                   })}

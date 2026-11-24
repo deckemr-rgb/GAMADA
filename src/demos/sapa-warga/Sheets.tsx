@@ -12,6 +12,7 @@ import { Photo } from './photos'
 import { PERSONA_PHOTOS, PHOTO_META, bookQueue, bookingSlots, personaCitizen, slotLabel, type PersonaKey } from './model'
 import type { Staged } from './Phone'
 import { fill, useT } from './strings'
+import { placeWords } from '../../demo-kit/docs/units'
 
 function Sheet({ title, onClose, children, className }: { title: string; onClose: () => void; children: ReactNode; className?: string }) {
   const t = useT()
@@ -108,7 +109,7 @@ export function FormSheet({ persona, serviceId, onClose, onQueue }: { persona: P
   const [f, setF] = useState(() => ({
     name: c?.name ?? '',
     phone: c?.phone ?? '',
-    address: c?.address ?? '',
+    address: placeWords(c?.address ?? ''),
     business: BUSINESS[persona][lang],
     scale: t.scaleMicro,
   }))

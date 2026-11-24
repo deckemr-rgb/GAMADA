@@ -462,6 +462,9 @@ export interface Alert {
   broadcast: { at: Minutes; recipients: number; channels: string[]; desaIds?: string[] } | null
   /** citizen complaints (Sapa Warga) that confirm this alert on the ground ("Terkonfirmasi warga") */
   confirmedBy?: string[]
+  /** Tahap 14 (decision #35): a lahar-dingin warning is a FLOOD VARIANT: kind 'banjir', variant 'lahar', riverId one of
+   *  pack.scenario.lahar.riverIds; Siaga Wilayah draws RegionGeo.hazards.lahar for it. Absent on every other alert. */
+  variant?: 'lahar'
 }
 
 export interface RainCell {
@@ -1490,7 +1493,7 @@ export interface EventMap {
   'mention.created': Opt<Mention, 'id' | 'at'>
   /* Siaga Wilayah */
   'rain.forecast': { cells: Omit<RainCell, 'id' | 'at'>[]; horizonH: number; peakMmH: number; kecamatanIds: string[] }
-  'flood.alert': { id?: string; level: Alert['level']; kecamatanIds: string[]; desaIds?: string[]; riverId?: string | null; title?: Bi; expectedAt?: Minutes | null }
+  'flood.alert': { id?: string; level: Alert['level']; kecamatanIds: string[]; desaIds?: string[]; riverId?: string | null; title?: Bi; expectedAt?: Minutes | null; variant?: 'lahar' }
   'alert.broadcast': { alertId: string; channels: string[]; recipients?: number; desaIds?: string[]; message?: Bi }
   /** citizen flood complaints confirm a prediction / alert on the ground (Siaga Wilayah "Terkonfirmasi warga") */
   'flood.confirmed': { alertId: string | null; clusterId: string; kecamatanId: string; complaintIds: string[] }

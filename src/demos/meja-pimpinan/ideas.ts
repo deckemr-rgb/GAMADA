@@ -4,10 +4,11 @@
  */
 import type { ProductSlug } from '../../content/products'
 import type { Lang } from '../../lib/i18n'
-import { CATEGORY_LABEL, DAY_MIN, overdueActions, rows, ref, type Bi, type EntityRef, type Minutes, type WorldState } from '../../demo-kit/world'
+import { CATEGORY_LABEL, DAY_MIN, currentRegion, overdueActions, rows, ref, type Bi, type EntityRef, type Minutes, type WorldState } from '../../demo-kit/world'
 import { complaintsByKecamatan, instructionIdeas, kpiStrip } from '../../demo-kit/world/satu-daerah'
 import { MP, desaName, kecName, mpBriefingItems, mpLeaderboard, mpServiceIndex, opdShort, refId, riverNow } from './data'
 import { findOpd, riskiestProcurement, topRiser } from './data-ext'
+import { desaPre, kecPre } from './terms'
 
 /* ------------------------------------------------------------------ "Beri instruksi" ideas */
 
@@ -47,7 +48,7 @@ export function leaderIdeas(s: WorldState, now: Minutes): Idea[] {
     const [key, list] = [...by.entries()].sort((a, b) => b[1].length - a[1].length)[0]!
     const [kec = '', desa = ''] = key.split('|')
     add({
-      text: { id: `Kerahkan pompa portabel dan cek drainase di Desa ${desaName(s, kec, desa)}, Kec. ${kecName(s, kec)}, laporkan tiap 2 jam`, en: `Deploy portable pumps and check drainage in ${desaName(s, kec, desa)} village, ${kecName(s, kec)}; report every 2 hours` },
+      text: { id: `Kerahkan pompa portabel dan cek drainase di ${desaPre(kec, desa)} ${desaName(s, kec, desa)}, ${kecPre(kec)} ${kecName(s, kec)}, laporkan tiap 2 jam`, en: `Deploy portable pumps and check drainage in ${desaName(s, kec, desa)} village, ${kecName(s, kec)}; report every 2 hours` },
       opdIds: [bpbd, ...(pupr ? [pupr] : [])], refs: list.slice(0, 5).map((c) => ref('complaints', c.id)), source: 'sapa-warga',
     })
   }
@@ -56,7 +57,7 @@ export function leaderIdeas(s: WorldState, now: Minutes): Idea[] {
   const river = rows(s.gauges).find((g) => g.kind === 'sungai')
   const rv = riverNow(s, now)
   if (river && rv && bpbd && rv.state !== 'normal' && !rv.alerts)
-    add({ text: { id: `Kirim peringatan dini banjir dari Siaga Wilayah: ${rv.name.id} status ${rv.state === 'awas' ? 'AWAS' : 'SIAGA'}, siagakan posko di kecamatan bantaran sungai`, en: `Send the flood early warning from Siaga Wilayah: ${rv.name.en} at ${rv.state === 'awas' ? 'danger level (AWAS)' : 'alert level (SIAGA)'}; put the riverside districts' flood posts on standby` }, opdIds: [bpbd], refs: [ref('gauges', river.id)], source: 'siaga-wilayah', due: 'today' })
+    add({ text: { id: `Kirim peringatan dini banjir dari Siaga Wilayah: ${rv.name.id} status ${rv.state === 'awas' ? 'AWAS' : 'SIAGA'}, siagakan posko di ${currentRegion()?.type === 'provinsi' ? 'wilayah' : 'kecamatan'} bantaran sungai`, en: `Send the flood early warning from Siaga Wilayah: ${rv.name.en} at ${rv.state === 'awas' ? 'danger level (AWAS)' : 'alert level (SIAGA)'}; put the riverside districts' flood posts on standby` }, opdIds: [bpbd], refs: [ref('gauges', river.id)], source: 'siaga-wilayah', due: 'today' })
   else if (river && rv && bpbd && rv.level >= river.normal + (river.siaga - river.normal) * 0.6)
     add({ text: { id: `Siagakan posko banjir dan pantau muka air ${rv.name.id} tiap jam`, en: `Put flood posts on standby and monitor the ${rv.name.en} water level hourly` }, opdIds: [bpbd], refs: [ref('gauges', river.id)], source: 'siaga-wilayah' })
   // risky procurement not analysed yet

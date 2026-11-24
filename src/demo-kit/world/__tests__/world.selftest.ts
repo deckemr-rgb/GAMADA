@@ -26,14 +26,15 @@ import {
 } from '../satu-daerah'
 import type { AnyFollowUp, EventSource, WorldEvent, WorldState } from '../types'
 import { makeRng } from '../rng'
-import { TABLE_KEYS, WORLD, distanceKm, offsetKm, rows } from '../util'
+import { TABLE_KEYS, WORLD, distanceKm, offsetKm, rows, setCurrentRegion } from '../util'
 import type { Seq } from '../ids'
 import { nikRegion, nikRegions, parseNik } from '../../docs/nik'
 import { isProductSlug } from '../../../content/products'
 import { runUpSelftest } from './up.selftest'
 import { runPdSelftest } from './pd.selftest'
 import { runTourSelftest } from './tour.selftest'
-import { runRegionSwitchSelftest } from './region.selftest'
+import { runDiySelftest } from './diy.selftest'
+import { runGovSelftest, runRegionSwitchSelftest } from './region.selftest'
 import { runRadarSourcesSelftest } from './radar.selftest'
 import { runPhotosSelftest } from './photos.selftest'
 
@@ -54,7 +55,7 @@ function section(name: string) {
 const fs = (await import(/* @vite-ignore */ ['node', 'fs'].join(':'))) as { existsSync(p: URL): boolean; readFileSync(p: URL, enc: 'utf8'): string }
 const proc = (globalThis as unknown as { process: { exit(c: number): never; env: Record<string, string | undefined> } }).process
 const exit = (code: number) => proc.exit(code)
-// Tahap 7: REGION=bandung|padang runs every section on that pack instead of Bojonegoro (plan §6: once per pack)
+// Tahap 7: REGION=bandung|padang (Tahap 14: |diy) runs every section on that pack instead of Bojonegoro (plan §6: once per pack)
 const REGION_ID = proc.env.REGION || 'bojonegoro'
 const realPackPath = new URL(`../../region/packs/${REGION_ID}/pack.json`, import.meta.url)
 const packs: { label: string; pack: RegionPack }[] = [{ label: 'mini fixture', pack: MINI_PACK }]
@@ -283,6 +284,7 @@ section('reactions')
 /* ------------------------------------------------------------------ 2b. tahap-2 chains (Satu Daerah) */
 for (const { label, pack } of packs) {
   section(`tahap-2 cross-product chains — ${label}`)
+  setCurrentRegion(pack) // as the world store does when a world loads (texts and reactions read the running pack)
   let s = generateWorld(pack, 2026)
   const seq: Seq = { ...s.meta.seq }
   const flood = pack.scenario.floodKecamatanIds
@@ -462,6 +464,7 @@ for (const { label, pack } of packs) {
   ok(actionBoard(s, 740).length > 0 && letterInbox(s)[0]?.status === 'masuk', 'actionBoard + letterInbox')
   ok(consoleTickets(s, 740).length === s.tickets.ids.length, 'consoleTickets joins every ticket')
   checkTables(s, `${label} after chains`)
+  setCurrentRegion(null)
 }
 
 /* ------------------------------------------------------------------ 2c. natural 10:00 hoax */
@@ -716,9 +719,12 @@ await runPdSelftest(ok, section, packs)
 
 /* ------------------------------------------------------------------ 8. tahap 5: tour world scope + K6 determinism probe */
 await runTourSelftest(ok, section, packs)
+// Tahap 14 (lane E): the DIY lahar extension, DIY unit words, DIY narration honesty
+await runDiySelftest(ok, section, packs)
 
 /* ------------------------------------------------------------------ 9. tahap 7: region switch, anchors, no-dam hoax, NIK defaults */
 await runRegionSwitchSelftest(ok, section, packs)
+await runGovSelftest(ok, section, packs)
 
 /* ------------------------------------------------------------------ 10. Radar Isu source layer: enrichment invariants on all 3 packs */
 await runRadarSourcesSelftest(ok, section, packs)

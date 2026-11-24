@@ -109,7 +109,7 @@ export function editedSpec(s: WorldState): NotaInput | null {
   const pick = (prods.length >= 2 ? prods : rows(s.products).filter((p) => p.outletId === toko?.id)).slice(0, 2)
   if (!pick.length) return null
   return {
-    merchant: sp.name, address: sp.city, number: `NT-${sp.id.slice(3)}-${s.day.slice(2, 4)}${s.day.slice(5, 7)}`, date: isoDay(s.day, -1), time: '15:40', cashier: 'Admin',
+    merchant: sp.name, address: sp.city === 'luar daerah' ? `luar ${s.region.shortName}` : sp.city, number: `NT-${sp.id.slice(3)}-${s.day.slice(2, 4)}${s.day.slice(5, 7)}`, date: isoDay(s.day, -1), time: '15:40', cashier: 'Admin',
     items: pick.map((p, i) => ({ name: p.name, qty: i ? 2 : 3, unit: p.unit, price: p.cost })),
   }
 }
@@ -118,7 +118,7 @@ export function notaSpec(s: WorldState, po: PurchaseOrder, supplier: string): No
   const sp = s.suppliers.byId[po.supplierId]
   const at = po.notaAt ?? po.reply?.at ?? po.at
   return {
-    merchant: supplier, address: sp?.city ?? '', number: `INV/${po.code}`, date: isoOf(s, at), time: hhmm(at), cashier: 'Admin',
+    merchant: supplier, address: sp?.city === 'luar daerah' ? `luar ${s.region.shortName}` : (sp?.city ?? ''), number: `INV/${po.code}`, date: isoOf(s, at), time: hhmm(at), cashier: 'Admin',
     items: po.items.map((it) => {
       const p = s.products.byId[it.productId]
       return { name: p?.name ?? it.productId, qty: it.qty, unit: p?.unit ?? 'pcs', price: it.cost }

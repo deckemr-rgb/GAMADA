@@ -22,7 +22,7 @@ const T = {
   reply: { id: 'Tiket SW-2026-0142 dibuat. Petugas segera datang.', en: 'Ticket SW-2026-0142 created. An officer is on the way.' },
   console: { id: 'Konsol Petugas', en: 'Officer Console' },
   newT: { id: 'Baru', en: 'New' },
-  cat: { id: 'Banjir/Genangan · Kel. Kanor', en: 'Flooding · Kanor' },
+  cat: { id: 'Banjir/Genangan · Kec. Kanor', en: 'Flooding · Kanor' },
   urgent: { id: 'Mendesak', en: 'Urgent' },
   sla: { id: 'SLA 4 jam', en: 'SLA 4 h' },
   cluster: { id: 'Klaster banjir · 12 aduan → Meja Pimpinan', en: 'Flood cluster · 12 reports → Meja Pimpinan' },

@@ -10,6 +10,10 @@ import { activeFloodAlert, bidPayload, floodBanner, poSuggestions, repliesPayloa
 import { LENDERS, SCORE_BANDS, bandOf, loanOffer, opSimulate, orderPayload, catalogShortlist, raporOf } from '../world/pasar-daerah'
 import { dataTrail, platformPulse } from '../world/inti'
 import { playDayStory, sitiComplaint, storyDone, type StoryKey } from '../world/story'
+import { meetingBanjirNotesFor } from '../media/samples'
+import { wordsOf } from '../docs/words'
+import { floodAnchor } from '../region/anchor'
+import { desaHead, desaWord, govShort, headTitle, kecamatanHead, kecamatanWord, sentToDesk } from '../region/gov'
 import { CHAPTERS, chapterOf } from './chapters'
 import type { AwaitKey, Fills, FocusKey, Lang, TourSummary, WorldKey } from './types'
 
@@ -195,6 +199,20 @@ const KEYS: Record<Exclude<WorldKey, StoryKey>, KeyDef> = {
     run: (s) => {
       const m = rows(s.meetings).filter((x) => x.at >= 0 && x.at < 24 * 60 && !x.transcribed).sort((a, b) => a.at - b.at)[0]
       if (!m) return false
+      // Tahap 14 (Tahap 13 persona: "6 → 0 tindak lanjut"): the minutes always carry the follow-ups the meeting clip
+      // names (the same texts Naskah Pintar writes while it plays, so a product still playing adds no duplicate)
+      const pack = world.pack()
+      if (pack) {
+        const anchor = floodAnchor(pack)
+        const { head, kec, desa } = wordsOf(pack, anchor.kecamatanId, anchor.desaKind)
+        const places = pack.type === 'provinsi' ? { ...anchor, head, unit: kec, desaWord: desa } : anchor
+        const acts = meetingBanjirNotesFor(places).actions
+        const base = acts.map((a) => a.due.slice(0, 10)).sort()[0] ?? ''
+        const dueOf = (iso: string) => Math.round((Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${base}T00:00:00Z`)) / 864e5) * 24 * 60 + Number(iso.slice(11, 13)) * 60 + Number(iso.slice(14, 16))
+        const has = (t: string) => rows(s.actionItems).some((a) => a.source.kind === 'meeting' && a.source.id === m.id && a.title.id === t)
+        for (const a of acts)
+          if (!has(a.text.id)) emit('actionItem.created', { title: { id: a.text.id, en: a.text.en }, opdId: s.region.opd.some((o) => o.id === a.opdId) ? a.opdId : (s.region.opd[0]?.id ?? a.opdId), pic: a.pic, dueAt: dueOf(a.due), source: { kind: 'meeting', id: m.id } }, 'naskah-pintar')
+      }
       emit('meeting.transcribed', { meetingId: m.id, durationMin: m.durationMin }, 'naskah-pintar')
       return true
     },
@@ -315,27 +333,34 @@ export function awaitOf(key: AwaitKey, s: WorldState = world.get()): boolean {
 
 export function chapterFacts(n: number, lang: Lang, s: WorldState = world.get()): Fills {
   const now = clock.get().minutes
-  const f: Fills = { region: world.pack()?.shortName ?? s.region.name }
+  const pack = world.pack()
+  const f: Fills = { region: pack?.shortName ?? s.region.name }
   const a = alertOf(s)
   const kec0 = a?.kecamatanIds[0] ?? s.region.floodKecamatanIds[0]
   f.kec = kecName(s, kec0)
+  // Tahap 14: words a region narration may use (DIY: Kemantren / Mantri Pamong Praja / Lurah, Pemda DIY, Sekda DIY;
+  // the Governor only as the desk the summary is sent to, contract §5). Lower-case mid-sentence in Indonesian.
+  const low = (x: string) => (lang === 'id' ? x.toLowerCase() : x)
+  if (pack) {
+    f.Kw = kecamatanWord(pack, kec0)[lang]
+    f.kw = low(f.Kw)
+    f.kh = low(kecamatanHead(pack, kec0)[lang])
+    f.gov = govShort(pack)[lang]
+    f.head = headTitle(pack)[lang]
+    f.river = pack.rivers.find((r) => r.id === s.region.floodRiverId)?.name ?? ''
+  }
   switch (n) {
-    case 1: {
-      const r = rainScenario(s)
-      f.n = r.kecamatanIds.length
-      f.kecs = r.kecamatanIds.map((k) => kecName(s, k)).join(', ')
-      f.mm = r.peakMmH
+    case 1:
+    case 2:
+      laharFacts(f, s, lang)
+      if (n === 2) chapter2(f, s, a, lang)
+      else {
+        const r = rainScenario(s)
+        f.n = r.kecamatanIds.length
+        f.kecs = r.kecamatanIds.map((k) => kecName(s, k)).join(', ')
+        f.mm = r.peakMmH
+      }
       break
-    }
-    case 2: {
-      if (!a) break
-      const r = alertRecipients(s, a.kecamatanIds, { desaIds: a.desaIds, pack: world.pack() })
-      f.camat = r.filter((x) => x.kind === 'camat').length
-      f.k = r.filter((x) => x.kind !== 'camat').length
-      f.w = nf(a.broadcast ? Math.max(0, a.broadcast.recipients - r.length) : zoneCitizens(s, a.kecamatanIds, a.desaIds).length, lang)
-      f.r = nf(a.broadcast?.recipients ?? r.length + zoneCitizens(s, a.kecamatanIds, a.desaIds).length, lang)
-      break
-    }
     case 3: {
       const b = rows(s.briefings).filter((x) => x.at >= DAY0).sort((x, y) => y.at - x.at)[0]
       f.items = b?.items.length ?? 0
@@ -348,6 +373,8 @@ export function chapterFacts(n: number, lang: Lang, s: WorldState = world.get())
       f.code = c?.code ?? '—'
       f.k = cl?.complaintIds.length ?? 0
       f.desa = s.region.kecamatan.find((k) => k.id === c?.kecamatanId)?.desa.find((d) => d.id === c?.desaId)?.name ?? ''
+      f.photos = cl ? cl.complaintIds.filter((id) => !!s.complaints.byId[id]?.photo).length : 0
+      if (pack && c) f.dw = desaWord(pack, c.kecamatanId, pack.kecamatan.find((k) => k.id === c.kecamatanId)?.desa.find((d) => d.id === c.desaId)?.kind === 'kelurahan' ? 'kelurahan' : 'desa')[lang]
       break
     }
     case 5: {
@@ -355,14 +382,19 @@ export function chapterFacts(n: number, lang: Lang, s: WorldState = world.get())
       const ins = rows(s.instructions).find((i) => c?.clusterId && i.refs.includes(ref('clusters', c.clusterId)))
       f.opd1 = ins ? opdShort(s, ins.opdIds[0] ?? '') : ''
       f.opd2 = ins ? opdShort(s, ins.opdIds[1] ?? ins.opdIds[0] ?? '') : ''
-      const m = rows(s.meetings).filter((x) => x.transcribed && x.at >= 0).sort((x, y) => y.at - x.at)[0]
-      f.tasks = m?.actionItemIds.length ?? 6
+      // the meeting minuted TODAY (not an earlier one of the seed); before that, the follow-ups its clip will name
+      const tr = rows(s.auditLog).find((x) => x.type === 'meeting.transcribed' && x.at >= DAY0)
+      const mid = tr?.entityRefs.find((r) => r.startsWith('meetings:'))?.slice(9)
+      const m = mid ? s.meetings.byId[mid] : undefined
+      const pk = world.pack()
+      f.tasks = m ? m.actionItemIds.length : pk ? meetingBanjirNotesFor(floodAnchor(pk)).actions.length : 6
       break
     }
     case 6: {
       const h = hoaxOf(s)
       f.m = h?.clarification ? Math.max(1, h.clarification.at - h.at) : 0
       f.posts = rows(s.mentions).filter((x) => x.rumor && x.at >= DAY0).length
+      f.dam = s.meta.facts.hoax.damName
       break
     }
     case 7: {
@@ -461,8 +493,37 @@ export function chapterFacts(n: number, lang: Lang, s: WorldState = world.get())
       f.events = nf(platformPulse(s, now).todayCount, lang)
       break
     }
+    case 20:
+      if (pack) f.desk = sentToDesk(pack)[lang]
+      break
   }
   return f
+}
+
+/** chapters 1–2 (a pack with lahar rivers): the night's lahar warnings (world/diy) and the volcano */
+function laharFacts(f: Fills, s: WorldState, lang: Lang): void {
+  const pack = world.pack()
+  const lh = pack?.scenario.lahar
+  if (!pack || !lh) return
+  const la = rows(s.alerts).filter((x) => x.variant === 'lahar' && x.status === 'aktif').sort((x, y) => x.at - y.at)
+  const and = lang === 'id' ? ' dan ' : ' and '
+  f.volcano = pack.landmarks.find((l) => l.id === lh.volcanoLandmarkId)?.name ?? ''
+  f.lahar = la.map((x) => pack.rivers.find((r) => r.id === x.riverId)?.name ?? '').filter(Boolean).join(and)
+  const units = [...new Set(la.flatMap((x) => x.kecamatanIds))]
+  f.laharUnits = units.length ? `${kecamatanWord(pack, units[0])[lang]} ${units.map((k) => kecName(s, k)).join(and)}` : ''
+  f.laharN = la.length
+}
+
+function chapter2(f: Fills, s: WorldState, a: ReturnType<typeof alertOf>, lang: Lang): void {
+  if (!a) return
+  const pack = world.pack()
+  const r = alertRecipients(s, a.kecamatanIds, { desaIds: a.desaIds, pack })
+  f.camat = r.filter((x) => x.kind === 'camat').length
+  f.k = r.filter((x) => x.kind !== 'camat').length
+  f.w = nf(a.broadcast ? Math.max(0, a.broadcast.recipients - r.length) : zoneCitizens(s, a.kecamatanIds, a.desaIds).length, lang)
+  f.r = nf(a.broadcast?.recipients ?? r.length + zoneCitizens(s, a.kecamatanIds, a.desaIds).length, lang)
+  const d0 = r.find((x) => x.kind !== 'camat')
+  if (pack && d0) f.dh = lang === 'id' ? desaHead(pack, d0.kecamatanId, d0.kind === 'lurah' ? 'kelurahan' : 'desa').id.toLowerCase() : desaHead(pack, d0.kecamatanId, d0.kind === 'lurah' ? 'kelurahan' : 'desa').en
 }
 
 /* ------------------------------------------------------------------ done predicates (plan §2 "done") */

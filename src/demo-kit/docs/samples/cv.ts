@@ -6,6 +6,7 @@
 import { hashString } from '../../world/prng'
 import type { CvRecord, SampleDoc } from '../types'
 import { DocBuilder, INK, MUTED } from './builder'
+import { kecLabel, kecWord } from '../units'
 
 export { CV, generateCvs, cvFit, type CvCriteria } from './cv-data'
 
@@ -19,14 +20,14 @@ export function cvDoc(cv: CvRecord): SampleDoc {
   b.text(40, 290, 'KONTAK', { size: 12, weight: 700, ls: 0.12, fill: MUTED })
   b.field('telepon', { id: 'Telepon', en: 'Phone' }, cv.phone, 40, 316, { size: 13 })
   b.field('email', { id: 'E-mail', en: 'E-mail' }, cv.email, 40, 338, { size: 12 })
-  b.text(40, 360, `Kec. ${cv.kecamatan}`, { size: 13 })
+  b.text(40, 360, kecLabel(cv.kecamatan, cv.kecamatanId), { size: 13 })
   b.text(40, 410, 'KEAHLIAN', { size: 12, weight: 700, ls: 0.12, fill: MUTED })
   const skillRuns = cv.skills.map((s, i) => b.text(40, 436 + i * 22, `• ${s}`, { size: 13 }))
   b.fieldRuns('keahlian', { id: 'Keahlian', en: 'Skills' }, cv.skills.join(', '), skillRuns)
 
   b.field('nama', { id: 'Nama', en: 'Name' }, cv.name, 290, 100, { size: 30, weight: 700 })
   b.field('posisi', { id: 'Posisi dilamar', en: 'Position applied' }, cv.role, 290, 132, { size: 16, fill: '#0b6a59', weight: 600 })
-  b.para(290, 176, `Pelamar dengan ${cv.years} tahun pengalaman kerja, berdomisili di Kecamatan ${cv.kecamatan}. Terbiasa bekerja teliti, rapi, dan tepat waktu.`, 500, { lh: 22, size: 14, fill: MUTED })
+  b.para(290, 176, `Pelamar dengan ${cv.years} tahun pengalaman kerja, berdomisili di ${kecWord(cv.kecamatan, cv.kecamatanId)} ${cv.kecamatan}. Terbiasa bekerja teliti, rapi, dan tepat waktu.`, 500, { lh: 22, size: 14, fill: MUTED })
 
   b.text(290, 268, 'PENDIDIKAN', { size: 12, weight: 700, ls: 0.12, fill: MUTED })
   b.field('pendidikan', { id: 'Pendidikan', en: 'Education' }, `${cv.education} · ${cv.major}`, 290, 294, { weight: 600 }, { shown: cv.major })

@@ -4,6 +4,7 @@
  */
 import { useI18n } from '../../lib/i18n'
 import { hhmm } from '../../demo-kit/world'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 export const SLUG = 'toko-autopilot'
 export type Lang = 'id' | 'en'
@@ -52,7 +53,7 @@ const id = {
   playFlood: 'Putar skenario banjir (dari Siaga Wilayah)',
   floodWait: (title: string) => `${title} · prediksi permintaan sedang dihitung ulang…`,
   toForecast: 'Lihat di Prediksi',
-  oppTitle: (qty: string, item: string, kec: string, stock: string) => `Kebutuhan Pemda: ${qty} ${item} · Kec. ${kec} · stok Anda ${stock}`,
+  oppTitle: (qty: string, item: string, kec: string, stock: string) => `Kebutuhan Pemda: ${qty} ${item} · ${kecLabel(kec)} · stok Anda ${stock}`,
   oppSoon: 'Katalog Lokal',
   oppOpen: 'Buka di Katalog Lokal',
   brandChip: (pct: number) => `Keluhan pengiriman +${pct}%`,

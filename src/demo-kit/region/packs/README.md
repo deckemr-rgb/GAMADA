@@ -133,10 +133,60 @@ Notes
   Kapalo Koto.
 - TODO: `economy.umkmCount` is left empty, as for Bojonegoro.
 
-## Adding a fourth region
+## diy: Daerah Istimewa Yogyakarta (provinsi)
+
+The first `type: 'provinsi'` pack (docs/build/tahap14-contract.md): `kabupaten[]` with the 5 kabupaten/kota, every
+kapanewon/kemantren carries `kabupatenId`, and ids are `${kabupatenId}-${slug(name)}` (so Jetis in Bantul and Jetis in
+Kota Yogyakarta are `bantul-jetis` / `yogyakarta-jetis`). Local unit names (decision #39) are in `kabupaten[].terms`:
+kapanewon (panewu) + kalurahan (lurah) in the 4 kabupaten, kemantren (mantri pamong praja) + kelurahan in Kota
+Yogyakarta; the desa `kind` stays the legal status (`desa` = kalurahan, `kelurahan`). The display words come from
+`src/demo-kit/region/gov.ts`.
+
+| Layer | Source | Licence | Year |
+|---|---|---|---|
+| Kabupaten/kota (5), kapanewon/kemantren (78) + kalurahan/kelurahan (438) boundaries | [HDX COD-AB Indonesia](https://data.humdata.org/dataset/cod-ab-idn) (BPS / OCHA ROAP), admin3 + admin4, ADM2 `ID3401` Kulon Progo, `ID3402` Bantul, `ID3403` Gunungkidul, `ID3404` Sleman, `ID3471` Kota Yogyakarta, streamed out of the same remote ZIP as Bojonegoro. `geo.kabupaten` is dissolved from the simplified kapanewon/kemantren, so `geo.min.json` re-uses their arcs. | CC BY-IGO | 2020 (valid_on) |
+| Kemendagri code per kapanewon/kemantren (`kecamatan[].kemendagri`, e.g. Kemantren Jetis `34.71.02`, Kapanewon Jetis `34.02.09`, Cangkringan `34.04.17`; NIK / No. KK digits), kelurahan status (45 in Kota Yogyakarta + Wates in Kulon Progo) and the official spelling of every kalurahan | id.wikipedia.org "Daftar kapanewon dan kalurahan di Kabupaten …" / "Daftar kemantren dan kelurahan di Kota Yogyakarta" (tables citing Permendagri 72/2019), spot-checked in the build | CC BY-SA (facts) | 2026 |
+| Population per kapanewon/kemantren, total population, households (KK holders), land area, max altitude, economic sector shares | **Simulated figures** in `tools/region/data/sim-diy.mjs` (*angka simulasi berskala realistis*, rounded like Bojonegoro); skala mengacu ke publikasi BPS kabupaten/kota di DIY (dikutip, dibulatkan) | GAMADA simulation, not official statistics | 2026 (stands for 2025) |
+| Rivers (Kali Code, Gendol, Boyong, Opak, Progo, Winongo, Gajah Wong), Waduk Sermo, trunk/primary roads, markets, landmarks (Gunung Merapi, Waduk Sermo, Kompleks Kepatihan, RSUP Dr. Sardjito, Bandara Internasional Yogyakarta, Pantai Parangtritis/Glagah/Indrayanti, two Pemkab offices, RSUD) | OpenStreetMap via the Overpass API | ODbL 1.0, © OpenStreetMap contributors | 2026 |
+| Staple base prices, shown as **harga dasar simulasi** | **Simulated** in `tools/region/data/sim-diy.mjs`, same commodity ids as the other packs, rounded to Rp 50/100. Not official prices. | GAMADA simulation | 2026 |
+| Flood zone + `riskFlood` / `riskLandslide`, lahar-dingin corridors (`hazards.lahar`: Gendol, Boyong, upper Code), drought zone (`hazards.drought`: Gunungkidul) | **Derived by `build-diy.mjs`**: flood = distance to the city rivers (narrow decay) and to Opak/Progo/Oyo (wide decay) × a low-lying factor from the simulated altitude; lahar = a fixed-width corridor along each river from the Merapi slope; drought = the southern karst kapanewon of Gunungkidul (tinggi) and the rest of the plateau (sedang), an editorial choice. All labelled **simulasi, bukan peta resmi BNPB/BPPTKG**; no figure is attributed to a real agency. No earthquake/tsunami layer (decision #41). | Derived from the sources above | 2026 |
+| `kabupaten`, `opd`, `services`, `languages.samples`, `mainSector` | Editorial content in `tools/region/content/diy.mjs`: OPD with `level` (provinsi = Pemda DIY units such as BPBD DIY; kabupaten = the matching office of every kab/kota), the national requirements summary in DIY wording with adminduk/licensing at the kab/kota Disdukcapil/DPMPTSP (decision #38), and **contoh** Basa Jawa (ngoko + krama, Mataraman style) greetings and complaints with ID + EN, not reviewed by a native speaker (decision #40) | GAMADA editorial | — |
+
+Notes
+- Build: `node tools/region/fetch-diy.mjs && node tools/region/build-diy.mjs` (cache `tools/region/.cache/diy/`, git-ignored,
+  or `REGION_CACHE=<dir>`; `DRY=1` prints the gzip sizes without writing). Overpass is often busy (502/504): every
+  query retries with backoff on two public endpoints; a query that keeps failing leaves `<file>.failed` and the build
+  uses labelled approximations for that layer (recorded in the pack `sources`). The HTTP User-Agent is a generic client name.
+- HDX vs official spelling: kapanewon `Bambang Lipuro`, `Gedang Sari`, `Sapto Sari`, kemantren `Gedong Tengen`, kabupaten
+  `Gunung Kidul` are shipped as Bambanglipuro, Gedangsari, Saptosari, Gedongtengen, Gunungkidul. HDX writes many kalurahan
+  split ("Glagah Harjo"); the Wikipedia (Permendagri) spelling is used when the letters match, plus Glagaharjo,
+  Kepuharjo, Ngoro-oro, Botodayaan, Ngloro where the letters differ. Where the Wikipedia list has a typo (Wukisari,
+  Girijatih, Sumberejo) the HDX spelling is kept (Wukirsari, Girijati, Sumberrejo). The build fails on any unmatched name.
+- Kali Oyo has no named way in the OSM extract: its course is an **approximation** (labelled in `sources.rivers`).
+  The Jalan Malioboro landmark uses the centre point of its named [OpenStreetMap way](https://www.openstreetmap.org/way/357658484).
+- No Mal Pelayanan Publik is mapped, so services use the `dinas` channel instead of `mpp`.
+- Size (decision #36, contract §6): pack.min ~15.4 KB gz and geo.min ~12.6 KB gz. The DIY pack is 9 bytes larger than
+  the largest kabupaten/kota pack. The kapanewon are simplified at 150 m, the Kota
+  Yogyakarta kemantren (0.6–8 km²) at 30 m; the BPS `code` is not shipped; risk indices are in 0.05 steps.
+  desa.min ~21 KB gz (lazy).
+- Scenario (contract §4): Kali Code; flood kemantren Jetis, Gondokusuman, Danurejan; meeting in Kemantren Jetis,
+  embankment Kelurahan Cokrodiningratan; dam Waduk Sermo; shop market Pasar Beringharjo; lahar on Gendol, Boyong,
+  Code from Gunung Merapi.
+- TODO: `economy.umkmCount` left empty, as for the other packs.
+
+## Adding another region
 
 Copy the four scripts of an existing pack (`fetch-<id>.mjs`, `build-<id>.mjs`, `data/sim-<id>.mjs`,
 `content/<id>.mjs`), change the ADM2 code, the Kemendagri table and the editorial content, build, run
 `npx tsx tools/region/validate.mjs <id>`, add a section here, and add one entry (`id`, `name`, `shortName`, `type`,
-`province`) to `REGIONS` in `src/demo-kit/region/loader.ts`. Pack files are fetched lazily, so only that entry (a few
+`province`) to `REGIONS` in `src/demo-kit/region/regions.ts`. Pack files are fetched lazily, so only that entry (a few
 bytes) reaches a demo's first load.
+
+A **provinsi** pack (like `diy`) also needs `kabupaten[]` (each with its Kemendagri code and local `terms`), a
+`kabupatenId` on every kecamatan, kecamatan ids `${kabupatenId}-${slug}` (names repeat across kabupaten), `geo.kabupaten`
+dissolved from the kecamatan shapes, and `opd[].level` (adminduk/perizinan at the kabupaten/kota). Its registry entry
+has no `province` but a `nameEn`. After a pack change of a Radar Live region run `node tools/radar-regions.mjs` (the
+server's `regions.gen.ts`, written for the server `RegionId` regions only; `npm --prefix server/ai-proxy test` checks
+it is current) and add
+the id to the region lists of the e2e matrix (`tests/e2e/tahap7/regions.spec.ts`, `tahap2/region-lang.spec.ts`,
+`tahap11/helpers.ts`) and of `tools/budget.mjs`.

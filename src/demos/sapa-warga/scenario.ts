@@ -11,6 +11,7 @@
 import type { Intent, Scenario, SimContext, SimResponse } from '../../demo-kit/ai/types'
 import { CATEGORY_LABEL, type Bi, type ComplaintCategory } from '../../demo-kit/world'
 import { SW, classifyReport, isEmergency, replyLang, slaText, type SwContext, type SwService } from './model'
+import { desaIn, kecLabel, kecWord } from '../../demo-kit/docs/units'
 
 type Ctx = SimContext<SwContext>
 type Reg = 'jv' | 'su' | 'min'
@@ -70,7 +71,7 @@ const placeOf = (sv: SwService | undefined, x: SwContext): Bi => {
     case 'online':
       return { id: 'daring (online) dari HP, dengan pendampingan di MPP bila perlu', en: 'online from your phone, with help at the public service mall if needed' }
     case 'kecamatan':
-      return { id: `kantor kecamatan (PATEN)${kec ? ` Kec. ${kec}` : ''}`, en: `the district office (PATEN)${kec ? ` in ${kec}` : ''}` }
+      return { id: `kantor ${kecWord(kec).toLowerCase()} (PATEN)${kec ? ` ${kecLabel(kec)}` : ''}`, en: `the ${kecWord(kec) === 'Kecamatan' ? 'district' : kecWord(kec).toLowerCase()} office (PATEN)${kec ? ` in ${kec}` : ''}` }
     case 'dinas':
       return { id: `kantor ${sv.opd}`, en: `the ${sv.opd} office` }
     default:
@@ -176,7 +177,7 @@ function report(ctx: Ctx, matched: ComplaintCategory): SimResponse {
   const kec = named?.name ?? x.persona?.kecamatan ?? ''
   const desaId = named && named.id !== x.persona?.kecamatanId ? '' : (x.persona?.desaId ?? '')
   const desa = named && named.id !== x.persona?.kecamatanId ? '' : (x.persona?.desa ?? '')
-  const place = jc?.place ?? (desa ? `${desa}, Kec. ${kec}` : kec ? `Kec. ${kec}` : x.region)
+  const place = jc?.place ?? (desa ? `${desa}, ${kecLabel(kec, kecId)}` : kec ? kecLabel(kec, kecId) : x.region)
   const nToday = (x.today.byCategory[cat] ?? 0) + (jc ? 0 : 1)
   const label = CATEGORY_LABEL[cat]
   const tip = TIPS[cat]
@@ -356,7 +357,7 @@ const intents: Intent<SwContext>[] = [
       const x = w(ctx)
       const kec = x.persona?.kecamatan
       const ans: Bi = {
-        id: `Layanan tatap muka ada di Mal Pelayanan Publik (MPP) ${x.region} dan di kantor kecamatan (PATEN)${kec ? ` Kec. ${kec}` : ''}. Banyak layanan Dukcapil juga bisa daring. Titik lokasinya tercantum di tiket antrean.`,
+        id: `Layanan tatap muka ada di Mal Pelayanan Publik (MPP) ${x.region} dan di kantor ${kecWord(kec).toLowerCase()} (PATEN)${kec ? ` ${kecLabel(kec)}` : ''}. Banyak layanan Dukcapil juga bisa daring. Titik lokasinya tercantum di tiket antrean.`,
         en: `In-person services are at the ${x.region} Public Service Mall (MPP) and at the district office (PATEN)${kec ? ` in ${kec}` : ''}. Many civil-registry services are also online. The exact location is printed on your queue ticket.`,
       }
       return { ...say(ctx, ans), followUps: chips(ctx, [CHIP.queue, CHIP.mpp]) }
@@ -374,12 +375,12 @@ const intents: Intent<SwContext>[] = [
       const x = w(ctx)
       const a = x.alertHere
       const ans: Bi = a
-        ? { id: `Ya, ada peringatan dini banjir level ${a.level} untuk Kec. ${a.kecamatan} (BPBD). Siapkan tas siaga, utamakan lansia dan anak, dan ikuti arahan petugas desa. ${a.posko ? `Menuju posko pengungsian ${a.posko}, sesuai peringatan BPBD.` : 'Posko pengungsian dibuka di balai desa terdekat.'} Darurat: 112.`, en: `Yes, there is a level-${a.level} early flood warning for ${a.kecamatan} (BPBD). Prepare a go-bag, put the elderly and children first and follow the village officials. ${a.posko ? `Go to the shelter at ${a.posko}, as the BPBD warning says.` : 'Shelters are open at the nearest village hall.'} Emergency: 112.` }
+        ? { id: `Ya, ada peringatan dini banjir level ${a.level} untuk ${kecLabel(a.kecamatan)} (BPBD). Siapkan tas siaga, utamakan lansia dan anak, dan ikuti arahan petugas ${desaIn('', a.kecamatan).trim().toLowerCase()}. ${a.posko ? `Menuju posko pengungsian ${a.posko}, sesuai peringatan BPBD.` : 'Posko pengungsian dibuka di balai desa terdekat.'} Darurat: 112.`, en: `Yes, there is a level-${a.level} early flood warning for ${a.kecamatan} (BPBD). Prepare a go-bag, put the elderly and children first and follow the village officials. ${a.posko ? `Go to the shelter at ${a.posko}, as the BPBD warning says.` : 'Shelters are open at the nearest village hall.'} Emergency: 112.` }
         : { id: `Saat ini belum ada peringatan dini resmi untuk wilayah Anda${x.clusterHere ? `, tetapi ${x.clusterHere.complaints} laporan banjir di ${x.clusterHere.desa} sedang dipantau BPBD` : ''}. Bila air masuk rumah dan terus naik, segera ke tempat tinggi dan hubungi 112. Peringatan resmi akan masuk ke HP ini.`, en: `There is no official early warning for your area yet${x.clusterHere ? `, but ${x.clusterHere.complaints} flood reports in ${x.clusterHere.desa} are being watched by BPBD` : ''}. If water enters the house and keeps rising, move to higher ground and call 112. Official warnings will arrive on this phone.` }
       const jv: RegText = {
-        jv: a ? `Inggih, wonten peringatan banjir level ${a.level} kangge Kec. ${a.kecamatan}. Mangga siapaken tas siaga lan nderek arahan petugas desa.${a.posko ? ` Posko pengungsian wonten ${a.posko}.` : ''}` : 'Dereng wonten peringatan resmi. Menawi toya mlebet griya lan taksih minggah, enggal pindhah dhateng papan inggil lan telpon 112.',
-        su: a ? `Leres, aya peringatan banjir level ${a.level} kanggo Kec. ${a.kecamatan}. Mangga siapkeun tas siaga sareng tuturkeun arahan patugas.${a.posko ? ` Posko pangungsian aya di ${a.posko}.` : ''}` : 'Teu acan aya peringatan resmi. Upami cai asup ka imah sareng terus naek, enggal ngalih ka tempat nu luhur sareng nelepon 112.',
-        min: a ? `Yo, ado paringatan banjia level ${a.level} untuak Kec. ${a.kecamatan}. Tolong siapkan tas siaga jo ikuti arahan petugas.${a.posko ? ` Posko pangungsian ado di ${a.posko}.` : ''}` : 'Alun ado paringatan resmi. Kok aia masuak rumah jo taruih naiak, capek pindah ka tampek nan tinggi jo talepon 112.',
+        jv: a ? `Inggih, wonten peringatan banjir level ${a.level} kangge ${kecLabel(a.kecamatan)}. Mangga siapaken tas siaga lan nderek arahan petugas ${desaIn('', a.kecamatan).trim().toLowerCase()}.${a.posko ? ` Posko pengungsian wonten ${a.posko}.` : ''}` : 'Dereng wonten peringatan resmi. Menawi toya mlebet griya lan taksih minggah, enggal pindhah dhateng papan inggil lan telpon 112.',
+        su: a ? `Leres, aya peringatan banjir level ${a.level} kanggo ${kecLabel(a.kecamatan)}. Mangga siapkeun tas siaga sareng tuturkeun arahan patugas.${a.posko ? ` Posko pangungsian aya di ${a.posko}.` : ''}` : 'Teu acan aya peringatan resmi. Upami cai asup ka imah sareng terus naek, enggal ngalih ka tempat nu luhur sareng nelepon 112.',
+        min: a ? `Yo, ado paringatan banjia level ${a.level} untuak ${kecLabel(a.kecamatan)}. Tolong siapkan tas siaga jo ikuti arahan petugas.${a.posko ? ` Posko pangungsian ado di ${a.posko}.` : ''}` : 'Alun ado paringatan resmi. Kok aia masuak rumah jo taruih naiak, capek pindah ka tampek nan tinggi jo talepon 112.',
       }
       return { ...say(ctx, ans, jv), followUps: chips(ctx, [CHIP.flood, CHIP.status]) }
     },

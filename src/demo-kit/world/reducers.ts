@@ -4,7 +4,7 @@
  * Payload ids are already assigned by engine.prepare() when a reducer runs.
  */
 import type { Alert, EventType, Instruction, LngLat, MarketOperation, Program, WorldEvent, WorldState } from './types'
-import { DAY_MIN, WORLD, centroid, get, monthOf, patch, patchMany, upsert } from './util'
+import { DAY_MIN, WORLD, centroid, currentRegion, get, monthOf, patch, patchMany, upsert } from './util'
 import { CORE_REDUCERS, must } from './reducers-core'
 import { reduceMatch, reduceNeed } from './reducers-katalog'
 
@@ -153,8 +153,8 @@ export const REDUCERS: ReducerMap = {
     const names = p.kecamatanIds.map((k) => s.region.kecamatan.find((x) => x.id === k)?.name ?? k).join(', ')
     const alert: Alert = {
       id: must(p.id, 'alert id'), at: e.at, kind: 'banjir', level: p.level, kecamatanIds: p.kecamatanIds, desaIds: p.desaIds ?? [], riverId: p.riverId ?? s.region.floodRiverId,
-      expectedAt: p.expectedAt ?? null, status: 'aktif', broadcast: null,
-      title: p.title ?? { id: `Peringatan banjir level ${p.level} — Kec. ${names}`, en: `Flood warning level ${p.level} — ${names}` },
+      expectedAt: p.expectedAt ?? null, status: 'aktif', broadcast: null, ...(p.variant ? { variant: p.variant } : {}),
+      title: p.title ?? { id: `Peringatan banjir level ${p.level} — ${currentRegion()?.type === 'provinsi' ? '' : 'Kec. '}${names}`, en: `Flood warning level ${p.level} — ${names}` },
     }
     const zone = new Set(p.kecamatanIds)
     const shelters = s.facilities.ids.filter((id) => {

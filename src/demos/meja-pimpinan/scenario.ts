@@ -13,6 +13,7 @@ import { opdsInText, riskRank, riskiestProcurement, topRiser } from './data-ext'
 import type { AskContext } from './ideas'
 import { categoryOf, forecastOf, runQuery, type QueryResult, type QuerySpec, type Range } from './query'
 import { regionLabel, topicLabel } from './strings'
+import { kecPre } from './terms'
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -80,7 +81,7 @@ function topRiserCat(s: WorldState, now: Minutes, range: Range, not?: ComplaintC
 /** kecamatan named in the question (the region's own name does not count unless "kecamatan" / "district" is said) */
 export function kecInText(s: WorldState, text: string): string[] {
   const t = ` ${norm(text)} `
-  const explicit = /\b(kec|kecamatan|district|distrik)\b/i.test(text)
+  const explicit = /\b(kec|kecamatan|kapanewon|kemantren|district|distrik)\b/i.test(text)
   return s.region.kecamatan
     .filter((k) => t.includes(` ${norm(k.name)} `) && (explicit || norm(k.name) !== norm(s.region.shortName)))
     .sort((a, b) => t.indexOf(` ${norm(a.name)} `) - t.indexOf(` ${norm(b.name)} `))
@@ -151,7 +152,7 @@ const intents: Intent[] = [
       const late = overdueActions(s, now)
       const svc = mpServiceIndex(s, now)
       const si = svc.index
-      const id = `Per pukul ${hh(now)}: ${k.complaints.today} aduan masuk hari ini (${k.complaints.delta >= 0 ? '+' : ''}${k.complaints.delta} dibanding kemarin pada jam yang sama)${top && top.count ? `, terbanyak di Kec. ${top.name} (${top.count})` : ''}. SLA tepat waktu ${svc.sla}%, ${k.alerts ? `${k.alerts} peringatan aktif` : 'belum ada peringatan banjir aktif'}, ${k.negativeIssues} topik isu negatif dalam 24 jam, dan ${late.length} tindak lanjut lewat tenggat. Indeks layanan ${si}/100.`
+      const id = `Per pukul ${hh(now)}: ${k.complaints.today} aduan masuk hari ini (${k.complaints.delta >= 0 ? '+' : ''}${k.complaints.delta} dibanding kemarin pada jam yang sama)${top && top.count ? `, terbanyak di ${kecPre(top.kecamatanId)} ${top.name} (${top.count})` : ''}. SLA tepat waktu ${svc.sla}%, ${k.alerts ? `${k.alerts} peringatan aktif` : 'belum ada peringatan banjir aktif'}, ${k.negativeIssues} topik isu negatif dalam 24 jam, dan ${late.length} tindak lanjut lewat tenggat. Indeks layanan ${si}/100.`
       const en = `As of ${hh(now)}: ${k.complaints.today} complaints today (${k.complaints.delta >= 0 ? '+' : ''}${k.complaints.delta} vs yesterday at the same time)${top && top.count ? `, most in ${top.name} (${top.count})` : ''}. SLA on time ${svc.sla}%, ${k.alerts ? `${k.alerts} active alerts` : 'no active flood alert yet'}, ${k.negativeIssues} negative issue topics in 24 h, and ${late.length} follow-ups past due. Service index ${si}/100.`
       const spec: QuerySpec = { metric: 'complaints', groupBy: 'category', range: 'today', chart: 'bar' }
       const r = runQuery(s, now, spec, ctx.lang)
@@ -178,7 +179,7 @@ const intents: Intent[] = [
       const name = catName(cat, L)
       const per = RANGE_WORDS[range][L]
       const before = PREV_WORDS[range][L]
-      const place = kec.length ? (L === 'id' ? ` di ${kec.map((k) => `Kec. ${kecName(s, k)}`).join(', ')}` : ` in ${kec.map((k) => kecName(s, k)).join(', ')}`) : ''
+      const place = kec.length ? (L === 'id' ? ` di ${kec.map((k) => `${kecPre(k)} ${kecName(s, k)}`).join(', ')}` : ` in ${kec.map((k) => kecName(s, k)).join(', ')}`) : ''
       const instruct = L === 'id' ? `Instruksikan ${opdShort(s, s.region.categoryOpd[cat])} menangani ${name} di ${top?.label ?? s.region.shortName}` : `Instruct ${opdShort(s, s.region.categoryOpd[cat])} to handle ${lc(CATEGORY_LABEL[cat].en)} in ${top?.label ?? s.region.shortName}`
       if (cur <= prev) {
         // the premise is wrong: say so, give the numbers, and point at what DID rise (never explain a rise that did not happen)
@@ -200,7 +201,7 @@ const intents: Intent[] = [
       const head = L === 'id'
         ? `Aduan ${name}${place} ${per}: ${cur}, naik dari ${prev} pada ${before} (${pct(L, cur, prev)}).`
         : `${CATEGORY_LABEL[cat].en} complaints${place} ${per}: ${cur}, up from ${prev} ${before} (${pct(L, cur, prev)}).`
-      const where = top && !kec.length ? (L === 'id' ? ` Terbanyak di Kec. ${top.label} (${top.value}).` : ` Most in ${top.label} (${top.value}).`) : ''
+      const where = top && !kec.length ? (L === 'id' ? ` Terbanyak di ${kecPre(top.label)} ${top.label} (${top.value}).` : ` Most in ${top.label} (${top.value}).`) : ''
       const causes: string[] = []
       if (inFlood && cat !== 'banjir') causes.push(L === 'id' ? `${inFlood} dari ${cur} aduan berada di kecamatan yang juga melaporkan banjir pada periode ini; genangan kemungkinan mempercepat kerusakan` : `${inFlood} of ${cur} come from districts that also reported flooding in this period; standing water probably speeds up the damage`)
       if (rising > 0.5 && (cat === 'banjir' || cat === 'air-bersih')) causes.push(L === 'id' ? `muka air ${river!.name.id} naik ${nf1(L, rising)} m dalam 24 jam, kini ${nf1(L, river!.level)} m (status ${riverState(river!.state).id}, data simulasi), menandakan hujan lebat di hulu` : `the ${river!.name.en} rose ${nf1(L, rising)} m in 24 h, now ${nf1(L, river!.level)} m (${riverState(river!.state).en}; simulated data), a sign of heavy rain upstream`)
@@ -211,8 +212,8 @@ const intents: Intent[] = [
   {
     id: 'peringkat-kecamatan',
     examples: [
-      'Kecamatan mana yang paling banyak aduan?', 'Peringkat kecamatan menurut jumlah aduan', 'Daerah mana paling banyak keluhan minggu ini?', 'Lima kecamatan dengan aduan terbanyak',
-      'Which district has the most complaints?', 'Rank districts by complaints', 'Top districts by number of reports',
+      'Kecamatan mana yang paling banyak aduan?', 'Peringkat kecamatan menurut jumlah aduan', 'Daerah mana paling banyak keluhan minggu ini?', 'Lima kecamatan dengan aduan terbanyak', 'Wilayah mana paling banyak aduan?',
+      'Which district has the most complaints?', 'Which area has the most complaints?', 'Rank districts by complaints', 'Top districts by number of reports',
       'Kecamatan endi sing aduane paling akeh?', 'Wilayah endi sing paling akeh keluhan?',
     ],
     respond: (ctx) => {
@@ -354,8 +355,8 @@ const intents: Intent[] = [
     id: 'status-banjir',
     examples: [
       'Bagaimana status banjir dan muka air sungai?', 'Ada peringatan banjir aktif?', 'Kondisi muka air sungai sekarang', 'Berapa aduan banjir hari ini?',
-      'Kenapa peringatan aktif nol padahal sungai sudah tinggi?', 'Status {river} sekarang siaga atau awas?', 'Perlu kirim peringatan banjir?',
-      "What's the flood situation?", 'Are there active flood warnings?', 'How high is the river now?', 'Why are there no warnings while the river is high?',
+      'Kenapa peringatan aktif nol padahal sungai sudah tinggi?', 'Status {river} sekarang siaga atau awas?', 'Perlu kirim peringatan banjir?', 'Desa mana paling berisiko?', 'Wilayah mana paling berisiko banjir?',
+      "What's the flood situation?", 'Which village is most at risk?', 'Which area is most at risk?', 'Are there active flood warnings?', 'How high is the river now?', 'Why are there no warnings while the river is high?',
       'Banyu kali munggah ora?', 'Piye kahanan banjir saiki?', 'Omah kebanjiran akeh ora?',
     ],
     respond: (ctx) => {
@@ -567,7 +568,7 @@ const intents: Intent[] = [
       const instruction = draftInstruction(s, ctx.text, L, kec)
       const to = opds.length ? opds.map((o) => opdShort(s, o)).join(', ') : L === 'id' ? 'OPD terkait' : 'the relevant agency'
       const text = L === 'id'
-        ? `Draf instruksi siap untuk ${to}${kec ? `, lokasi Kec. ${kecName(s, kec)}` : ''}. Periksa lalu tekan "Tinjau & kirim": instruksi menjadi disposisi di Naskah Pintar dan tugas di setiap OPD.`
+        ? `Draf instruksi siap untuk ${to}${kec ? `, lokasi ${kecPre(kec)} ${kecName(s, kec)}` : ''}. Periksa lalu tekan "Tinjau & kirim": instruksi menjadi disposisi di Naskah Pintar dan tugas di setiap OPD.`
         : `Draft instruction ready for ${to}${kec ? `, location ${kecName(s, kec)}` : ''}. Check it and press "Review & send": it becomes a disposition in Naskah Pintar and a task at each agency.`
       return {
         text,
@@ -665,7 +666,7 @@ function outOfScope(ctx: SimContext): SimResponse {
   const opd = opdsInText(s, ctx.text)[0]
   const k = kec ? kecName(s, kec) : null
   const named = [
-    ...(k ? [L === 'id' ? `Berapa aduan di Kec. ${k} minggu ini?` : `How many complaints in ${k} this week?`] : []),
+    ...(k ? [L === 'id' ? `Berapa aduan di ${kecPre(k)} ${k} minggu ini?` : `How many complaints in ${k} this week?`] : []),
     ...(opd ? [L === 'id' ? `Bagaimana kinerja ${opdShort(s, opd)}?` : `How is ${opdShort(s, opd)} performing?`] : []),
   ]
   return {
@@ -717,7 +718,7 @@ function countAnswer(ctx: SimContext): SimResponse {
       : { metric: 'complaints', groupBy: 'kecamatan', range, chart: 'bar', ...(cat ? { filter: { category: cat } } : {}) }
   const r = runQuery(s, now, spec, L)
   const what = cat ? (L === 'id' ? `aduan ${catName(cat, L)}` : `${lc(CATEGORY_LABEL[cat].en)} complaints`) : L === 'id' ? 'aduan' : 'complaints'
-  const where = kec.length ? (L === 'id' ? ` di ${kec.map((k) => `Kec. ${kecName(s, k)}`).join(', ')}` : ` in ${kec.map((k) => kecName(s, k)).join(', ')}`) : L === 'id' ? ` di ${s.region.name}` : ` in ${regionLabel(s.region.name, 'en')}`
+  const where = kec.length ? (L === 'id' ? ` di ${kec.map((k) => `${kecPre(k)} ${kecName(s, k)}`).join(', ')}` : ` in ${kec.map((k) => kecName(s, k)).join(', ')}`) : L === 'id' ? ` di ${s.region.name}` : ` in ${regionLabel(s.region.name, 'en')}`
   const top = r.rows.find((x) => x.value > 0)
   const text = L === 'id'
     ? `${what[0]!.toUpperCase()}${what.slice(1)}${where}, ${RANGE_WORDS[range].id}: ${cur} (${PREV_WORDS[range].id}: ${prev}, ${cur > prev ? 'naik' : cur < prev ? 'turun' : 'sama'}).${top && !(kec.length && cat) ? ` Terbanyak: ${top.label} (${top.value}).` : ''} Data simulasi dari aduan Sapa Warga.`
@@ -735,7 +736,7 @@ function hh(m: number): string {
 /** "Instruksikan BPBD kerahkan pompa ke <kecamatan>" → a clear, measurable instruction: what, where, when to report */
 export function draftInstruction(s: WorldState, text: string, L: Lang, kec: string | undefined): string {
   const t = text.toLowerCase()
-  const where = kec ? (L === 'id' ? `di Kec. ${kecName(s, kec)}` : `in ${kecName(s, kec)}`) : ''
+  const where = kec ? (L === 'id' ? `di ${kecPre(kec)} ${kecName(s, kec)}` : `in ${kecName(s, kec)}`) : ''
   const at = (id: string, en: string) => (L === 'id' ? `${id}${where ? ` ${where}` : ''}` : `${en}${where ? ` ${where}` : ''}`)
   const what = /pompa|pump/.test(t)
     ? at('Kerahkan pompa portabel ke titik genangan', 'Deploy portable pumps to the waterlogged spots')

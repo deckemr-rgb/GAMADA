@@ -14,7 +14,7 @@ import { ChapterDrawer } from './ChapterDrawer'
 import { Constellation, RING_TOTAL, seenCount } from './Constellation'
 import { bindProgress, engine, setEngineLang } from './engine'
 import { BigClock, NarrationText } from './Narration'
-import { useNarration } from './narration-load'
+import { fillText, useChapterTitles, useNarration } from './narration-load'
 import { NOTES_STRINGS, useNotesBridge } from './Notes'
 import Stage, { AmbilAlih } from './Stage'
 import { tourStore, useTour } from './store'
@@ -31,6 +31,7 @@ export default function Player({ lang, onExit }: { lang: Lang; onExit: () => voi
   const st = useTour()
   const t = TOUR_STRINGS[lang]
   const narr = useNarration(lang)
+  const titles = useChapterTitles(lang)
   const phone = useMediaQuery('(max-width: 639.98px)')
   const tablet = useMediaQuery('(min-width: 640px) and (max-width: 1023.98px)')
   const root = useRef<HTMLDivElement>(null)
@@ -218,7 +219,7 @@ export default function Player({ lang, onExit }: { lang: Lang; onExit: () => voi
       </a>
       {summary ? (
         <Suspense fallback={<p className="dk-tour-loading">{t.loading}</p>}>
-          <Summary lang={lang} controls={<div id="dk-tour-controls">{controls}</div>} />
+          <Summary lang={lang} controls={<div id="dk-tour-controls">{controls}</div>} titles={titles} />
         </Suspense>
       ) : phone ? (
         <>
@@ -239,7 +240,7 @@ export default function Player({ lang, onExit }: { lang: Lang; onExit: () => voi
                 {st.n}/{TOTAL}
               </span>
               <BigClock lang={lang} />
-              <span className="dk-tour-peek-title">{entry ? entry.title : ''}</span>
+              <span className="dk-tour-peek-title">{entry ? fillText(entry.title, st.fills) : ''}</span>
               <button type="button" className="dk-tour-icon dk-tour-icon--main" onClick={() => engine.toggle()} aria-label={st.playing ? t.pause : t.play} data-tour-ctl="play-peek">
                 <Icon name={st.playing ? 'pause' : 'play'} size={20} />
               </button>
@@ -286,7 +287,7 @@ export default function Player({ lang, onExit }: { lang: Lang; onExit: () => voi
           </div>
         </div>
       )}
-      <ChapterDrawer open={st.drawer} onClose={closeDrawer} onPick={(n) => engine.go(n)} lang={lang} current={st.n} seen={st.seen} />
+      <ChapterDrawer open={st.drawer} onClose={closeDrawer} onPick={(n) => engine.go(n)} lang={lang} current={st.n} seen={st.seen} titles={titles} />
       {st.black ? <div className="dk-tour-black" aria-hidden="true" onClick={() => tourStore.set({ black: false })} /> : null}
     </div>
   )
@@ -298,6 +299,9 @@ function openNotes() {
   const q = new URLSearchParams({ notes: '1' })
   const l = p.get('lang')
   if (l) q.set('lang', l)
+  // Tahap 14: the notes window loads the same region's narration (DIY has its own)
+  const r = p.get('region')
+  if (r) q.set('region', r)
   window.open(withBase(`/tur?${q.toString()}`), 'gamada-tour-notes', 'popup,width=560,height=760')
 }
 

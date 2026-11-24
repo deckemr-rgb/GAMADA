@@ -7,7 +7,7 @@
  * corridor where the flood grows stays visible.
  */
 import { lazy, memo, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { LayerToggle, MapLegend, MapView, alertZones, choropleth, facilityMarkers, pointMarkers, MAPC, type LegendItem, type MapLayer, type MapViewHandle, type MarkerItem } from '../../demo-kit/map'
+import { LayerToggle, MapLegend, MapView, alertZones, choropleth, facilityMarkers, landmarkMarkers, pointMarkers, MAPC, type LegendItem, type MapLayer, type MapViewHandle, type MarkerItem } from '../../demo-kit/map'
 import { Icon, IconButton } from '../../demo-kit/ui'
 import { useShell } from '../../demo-kit/shell'
 import AppLink from '../../components/AppLink'
@@ -16,6 +16,7 @@ import { harvestValues } from '../../demo-kit/world/satu-daerah'
 import { allGauges, arrivalAt, arrivals, canSend, confirmedIds, floodAlerts, floodReports, forecastRain, gaugeName, gaugeNow, keyFacilities, clockText, levelState, productHref, riverGauge, riverLevelAt, shelterOcc, shelters, suggestedLevel, swRole, warnZone } from './data'
 import { S, fill, nf, useT, type SKey } from './strings'
 import { afterPaintDo, camMoved, ensureDesa, forgetDesa, mapReady, mapRef, ui, useUi, type LayerId } from './ui'
+import { forecastUnits, kecPre } from './terms'
 
 /* Tahap 13: the citizen's evidence photo of a picked Sapa Warga report (lazy chunk, loaded on the click) */
 const ComplaintEvidence = lazy(() => import('../sapa-warga/evidence').then((m) => ({ default: m.ComplaintEvidence })))
@@ -23,6 +24,8 @@ const ComplaintEvidence = lazy(() => import('../sapa-warga/evidence').then((m) =
 const clockBucket = () => Math.floor(clock.get().minutes / 10) * 10
 const rainOf = (s: WorldState) => s.rainCells
 const regionOf = (s: WorldState) => s.region
+/** Tahap 14: rivers under an active lahar warning (Alert kind 'banjir', variant 'lahar') */
+const laharOf = (s: WorldState) => rows(s.alerts).filter((a) => a.variant === 'lahar' && a.status === 'aktif').map((a) => a.riverId).join(',')
 /** a harvest drop (positive number) as "↓12,5 %" (also reads right inside the legend's "< x" / "≥ x" classes) */
 const fmtDrop = (lang: 'id' | 'en') => (v: number) => (v > 0 ? `↓${nf(v, lang, 1)} %` : '0 %')
 
@@ -102,6 +105,11 @@ export const MapStage = memo(function MapStage() {
     [reports, confirmed, lang],
   )
   const facItems = useMemo(() => facilityMarkers(facilities, lang), [facilities, lang])
+  // Tahap 14: packs with scenario.lahar (DIY): the corridors, the volcano marker, the warned rivers drawn stronger
+  const laharPack = !!pack?.scenario.lahar
+  const laharRivers = useWorld(laharOf)
+  const volcano = useMemo(() => (pack && laharPack ? landmarkMarkers(pack, lang, ['gunung']) : []), [pack, laharPack, lang])
+  const landmarks = useMemo(() => (pack ? landmarkMarkers(pack, lang, ['wisata']) : []), [pack, lang])
   const zones = useMemo(() => alertZones(alerts), [alerts])
   // the gauge reading follows the world clock (10-minute steps: the marker layer is not re-applied every minute)
   const tick = useSyncExternalStore(clock.subscribe, clockBucket, clockBucket)
@@ -138,9 +146,13 @@ export const MapStage = memo(function MapStage() {
     const L: MapLayer[] = [
       { id: 'imagery', kind: 'imagery', visible: on.imagery, opacity: 0.92 },
       { id: 'kec', kind: 'kecamatan', visible: on.kec, labels: choro ? 'name+value' : 'name' },
+      // Tahap 14: kabupaten/kota outlines of a provinsi pack (nothing is drawn for other packs)
+      { id: 'kab', kind: 'kabupaten', visible: on.kec },
       { id: 'desa', kind: 'desa', visible: on.desa },
       { id: 'rivers', kind: 'rivers', visible: on.rivers },
       { id: 'hazard', kind: 'hazard', visible: on.hazard },
+      { id: 'drought', kind: 'drought', visible: on.drought },
+      { id: 'lahar', kind: 'lahar', visible: on.lahar && laharPack, activeRiverIds: laharRivers ? laharRivers.split(',') : [] },
     ]
     if (choro) L.push(choro)
     L.push(
@@ -149,12 +161,14 @@ export const MapStage = memo(function MapStage() {
       { id: 'rain', kind: 'rain', visible: on.rain, cells, animate: false },
       { id: 'zones', kind: 'zones', visible: on.zones, zones },
       { id: 'facilities', kind: 'markers', visible: on.facilities, items: facItems },
+      { id: 'landmarks', kind: 'markers', visible: on.facilities && landmarks.length > 0, items: landmarks },
       { id: 'gauges', kind: 'markers', visible: on.gauges, items: gaugeItems, size: 'sm' },
       { id: 'changes', kind: 'markers', visible: on.changes, items: siteItems },
       { id: 'reports', kind: 'markers', visible: on.reports, items: reportItems, size: 'sm' },
+      { id: 'volcano', kind: 'markers', visible: on.lahar && volcano.length > 0, items: volcano },
     )
     return L
-  }, [on, choro, cells, zones, facItems, gaugeItems, siteItems, reportItems])
+  }, [on, choro, cells, zones, facItems, gaugeItems, siteItems, reportItems, laharPack, laharRivers, volcano, landmarks])
 
   // the map re-applies its layers in a deferred render: a switch / tab / scenario click paints first (INP), the map
   // follows in the next frame
@@ -310,6 +324,7 @@ function Insight({ narrow }: { narrow: boolean }) {
   const { size } = useShell()
   const off = useUi((s) => s.insightOff)
   if (!ran || !impact || size === 'sm' || off) return null
+  const units = forecastUnits(world.pack(), lang)
   // the earliest village of the warning zone (one definition with the warning card, the AI draft and Geo-AI)
   const first = arrivals(impact, warnZone(world.get(), impact)).inZone[0] ?? impact.desa[0]
   const inZone = new Set(impact.desa.map((d) => d.id))
@@ -319,7 +334,7 @@ function Insight({ narrow }: { narrow: boolean }) {
     return (
       <button type="button" className="dk-sg-chipbtn dk-sg-insight-chip" aria-expanded={false} onClick={() => setOpen(true)} data-sw="insight-chip">
         <Icon name="spark" size={16} />
-        {t('insightChip', { n: nf(impact.desa.length, lang) })}
+        {t('insightChip', { n: nf(impact.desa.length, lang), local: units.local })}
       </button>
     )
   return (
@@ -331,7 +346,7 @@ function Insight({ narrow }: { narrow: boolean }) {
         </p>
         <IconButton icon="close" label={narrow ? t('fold') : t('close')} size="sm" onClick={() => (narrow ? setOpen(false) : ui.set({ insightOff: true }))} />
       </div>
-      <p>{t('insightRun', { desa: nf(impact.desa.length, lang), kec: impact.kecamatanIds.length, first: first?.name ?? '—', t: clockText(arrivalAt(first?.onset ?? 0), lang), conf })}</p>
+      <p>{t('insightRun', { ...units, desa: nf(impact.desa.length, lang), kec: impact.kecamatanIds.length, first: first?.name ?? '—', t: clockText(arrivalAt(first?.onset ?? 0), lang), conf })}</p>
     </aside>
   )
 }
@@ -349,11 +364,15 @@ function Picked() {
     if (picked.layer === 'gauges') {
       const g = s.gauges.byId[picked.id]
       const m = clock.get().minutes
-      return g ? { kind: 'gauge' as const, title: gaugeName(g.name, lang), sub: `${S.gauge[lang]}: ${fill(S.gaugeOf[lang], { v: nf(riverLevelAt(g, m), lang, 2), s: nf(g.siaga, lang, 1), a: nf(g.awas, lang, 1) })}`, at: g.kind === 'sungai' ? m : g.updatedAt, kec: g.kecamatanId ?? '', desa: '', ok: false } : null
+      return g ? { kind: (g.kind === 'sungai' ? 'gauge' : 'dam') as 'gauge' | 'dam', title: gaugeName(g.name, lang), sub: `${S.gauge[lang]}: ${fill(S.gaugeOf[lang], { v: nf(riverLevelAt(g, m), lang, 2), s: nf(g.siaga, lang, 1), a: nf(g.awas, lang, 1) })}`, at: g.kind === 'sungai' ? m : g.updatedAt, kec: g.kecamatanId ?? '', desa: '', ok: false } : null
     }
     if (picked.layer === 'facilities') {
       const f = s.facilities.byId[picked.id]
       return f ? { kind: 'facility' as const, title: f.name, sub: f.kind === 'pengungsian' ? fill(S.sheltersOf[lang], { o: nf(shelterOcc(s, f, clock.get().minutes), lang), c: nf(f.capacity, lang), n: 1 }) : '', at: null, kec: f.kecamatanId ?? '', desa: f.desaId ?? '', ok: false } : null
+    }
+    if (picked.layer === 'landmarks') {
+      const landmark = world.pack()?.landmarks.find((l) => l.id === picked.id)
+      return landmark ? { kind: 'landmark' as const, title: landmark.name, sub: '© OpenStreetMap contributors', at: null, kec: landmark.kecamatanId ?? '', desa: '', ok: false } : null
     }
     return null
   }, shallowEqual)
@@ -382,15 +401,15 @@ function Picked() {
       </div>
       {site ? (
         <p>
-          {site.from[lang]} → {site.to[lang]} · Kec. {site.kecamatanName} · {nf(site.areaHa, lang)} ha ({t('sim')})
+          {site.from[lang]} → {site.to[lang]} · {kecPre(pack, pack?.kecamatan.find((k) => k.name === site.kecamatanName)?.id)} {site.kecamatanName} · {nf(site.areaHa, lang)} ha ({t('sim')})
         </p>
       ) : (
         <>
           <p>{item!.sub}</p>
           <p className="dk-sg-muted">
             {item!.at !== null ? `${clockText(item!.at, lang)} · ` : ''}
-            {item!.kec ? `Kec. ${kecName(item!.kec)}` : ''}
-            {item!.kind === 'gauge' ? ` · ${t('gaugeSim')}` : ''}
+            {item!.kec ? `${kecPre(pack, item!.kec)} ${kecName(item!.kec)}` : ''}
+            {item!.kind === 'gauge' ? ` · ${t('gaugeSimPt')}` : item!.kind === 'dam' ? ` · ${t('gaugeSim')}` : ''}
           </p>
           {item!.ok && (
             <span className="dk-sg-okbadge">
@@ -417,6 +436,7 @@ function Picked() {
 /* ------------------------------------------------------------------ tapped district: "will it flood, and when?" */
 function KecCard() {
   const { lang, t } = useT()
+  const { pack } = useShell()
   const sel = useUi((s) => s.selectedKec)
   const picked = useUi((s) => s.picked)
   const ran = useUi((s) => s.ran)
@@ -454,7 +474,7 @@ function KecCard() {
   return (
     <aside className="dk-sg-picked dk-sg-keccard" aria-live="polite">
       <div className="dk-sg-picked-head">
-        <strong>Kec. {k.name}</strong>
+        <strong>{kecPre(pack, k.id)} {k.name}</strong>
         <IconButton icon="close" label={t('close')} size="sm" onClick={() => ui.set({ selectedKec: null })} />
       </div>
       {!ran || !i6 ? (
@@ -488,7 +508,7 @@ function KecCard() {
 function Legend({ choro, narrow }: { choro: ReturnType<typeof choropleth> | null; narrow: boolean }) {
   const { lang, t } = useT()
   const on = useUi((s) => s.layers)
-  const { size } = useShell()
+  const { size, pack } = useShell()
   const [open, setOpen] = useState(false)
   const items = (
     [
@@ -500,6 +520,7 @@ function Legend({ choro, narrow }: { choro: ReturnType<typeof choropleth> | null
       on.facilities && { id: 'fac', label: S.shelter[lang], kind: 'icon', icon: 'home', tone: 'warn' },
       on.gauges && { id: 'gauges', label: S.lGauges[lang], kind: 'icon', icon: 'water', tone: 'info' },
       on.rivers && { id: 'rivers', label: S.lRivers[lang], kind: 'line', color: MAPC.river },
+      on.lahar && pack?.scenario.lahar && { id: 'lahar', label: S.lahar[lang], kind: 'fill', color: MAPC.affected },
     ] as (LegendItem | false)[]
   ).filter((x): x is LegendItem => !!x)
   if (size === 'sm' && !choro) return null

@@ -12,6 +12,8 @@ import { DAY_MIN, hhmm, rows } from '../../demo-kit/world/util'
 import type { ClipSegment } from '../../demo-kit/media/playback'
 import { MEETING_BANJIR, meetingBanjirFor, meetingBanjirNotesFor } from '../../demo-kit/media/samples'
 import { floodAnchor, type AnchorSource, type FloodAnchor } from '../../demo-kit/region/anchor'
+import { headOf, wordsOf, type UnitPack } from '../../demo-kit/docs/words'
+import type { MeetingPlaces } from '../../demo-kit/media/samples'
 import type { RoleId } from '../../content/products'
 import { STR, opdLabel, picLabel, setHeadTitle } from './strings'
 import { DEMO_MOTION } from '../../lib/motion'
@@ -30,7 +32,7 @@ export const NP = {
 } as const
 
 /** the places of the region's flood story (set by setMeetingRegion; index.tsx sets it before any tab renders) */
-let PLACES: FloodAnchor = { river: '', kecamatanId: '', kecamatan: '', desaId: '', desa: '', desaKind: 'desa', floodKecamatan: [], market: '' }
+let PLACES: FloodAnchor & MeetingPlaces = { river: '', kecamatanId: '', kecamatan: '', desaId: '', desa: '', desaKind: 'desa', floodKecamatan: [], market: '' }
 let HEAD: Bi = { id: 'Bupati', en: 'Regent' }
 export let CLIP = MEETING_BANJIR
 export let SEGS_VOICE: ClipSegment[] = CLIP.segments
@@ -65,16 +67,17 @@ const listEn = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')}
 
 /**
  * Region words inside a static string: {kec} the camat's kecamatan, {desa} the embankment desa/kelurahan, {Desa}
- * "Desa X" / "Kelurahan X", {hall} "X village hall" / "X ward hall", {river}, {market}, {head} Bupati / Wali Kota
- * (EN Regent / Mayor).
+ * "Desa X" / "Kelurahan X" (DIY "Kalurahan X"), {camat} "Camat X" (DIY "Mantri Pamong Praja X" / "Panewu X"), {hall} "X village
+ * hall" / "X ward hall", {river}, {market}, {head} Bupati / Wali Kota / Sekda DIY (EN Regent / Mayor / DIY Regional Secretary).
  */
 export function placeText(t: string, lang: Lang): string {
   const p = PLACES
   const kel = p.desaKind === 'kelurahan'
   return t
+    .replace(/\{camat\}/g, `${p.head ?? 'Camat'} ${p.kecamatan}`)
     .replace(/\{kec\}/g, p.kecamatan)
     .replace(/\{desa\}/g, p.desa)
-    .replace(/\{Desa\}/g, `${kel ? 'Kelurahan' : 'Desa'} ${p.desa}`)
+    .replace(/\{Desa\}/g, `${p.desaWord ?? (kel ? 'Kelurahan' : 'Desa')} ${p.desa}`)
     .replace(/\{hall\}/g, `${p.desa} ${kel ? 'ward hall' : 'village hall'}`)
     .replace(/\{river\}/g, p.river || (lang === 'id' ? 'sungai' : 'the river'))
     .replace(/\{market\}/g, p.market || (lang === 'id' ? 'pasar induk' : 'the main market'))
@@ -91,14 +94,18 @@ export let CONCLUSION: Bi = { id: '', en: '' }
 
 let regionKey = ''
 /** Rebuild the sample meeting for a region (no-op when unchanged). No pack → the kit's default clip. */
-export function setMeetingRegion(pack: (AnchorSource & { id?: string; type?: string }) | null): void {
+export function setMeetingRegion(pack: (AnchorSource & Pick<UnitPack, 'kabupaten'> & { id?: string; type?: string }) | null): void {
   const key = pack ? (pack.id ?? pack.shortName) : '-'
   if (key === regionKey) return
   regionKey = key
   if (pack) {
-    PLACES = floodAnchor(pack)
-    HEAD = pack.type === 'kota' ? { id: 'Wali Kota', en: 'Mayor' } : { id: 'Bupati', en: 'Regent' }
-    setHeadTitle(pack.type === 'kota')
+    const a = floodAnchor(pack)
+    // Tahap 14: a provinsi pack (DIY) names the unit in its kabupaten/kota's words (Mantri Pamong Praja, Kemantren …)
+    // and the head role is Sekda DIY (docs/units headOf = region/gov.ts headTitle; the Governor is never a signer, contract §5)
+    const w = wordsOf(pack, a.kecamatanId, a.desaKind)
+    PLACES = pack.type === 'provinsi' ? { ...a, head: w.head, unit: w.kec, desaWord: w.desa } : a
+    HEAD = headOf(pack)
+    setHeadTitle(pack.type, HEAD)
   }
   const P = PLACES
   CLIP = pack ? meetingBanjirFor(P) : MEETING_BANJIR
@@ -133,7 +140,7 @@ export function setMeetingRegion(pack: (AnchorSource & { id?: string; type?: str
   })
   SPEAKER_FIRST = [...seen.entries()].map(([id, seg]) => ({ id, seg }))
   SUMMARY = {
-    id: `Rapat koordinasi membahas kenaikan muka air ${river} dan rembesan tanggul ${P.desa}. Diputuskan: PUPR menangani tanggul hari ini, pinjam pakai 4 pompa, Dinsos memverifikasi 50 berkas bansos, BPBD menyiarkan peringatan dini, dan Camat ${P.kecamatan} menyiapkan titik evakuasi.`,
+    id: `Rapat koordinasi membahas kenaikan muka air ${river} dan rembesan tanggul ${P.desa}. Diputuskan: PUPR menangani tanggul hari ini, pinjam pakai 4 pompa, Dinsos memverifikasi 50 berkas bansos, BPBD menyiarkan peringatan dini, dan ${P.head ?? 'Camat'} ${P.kecamatan} menyiapkan titik evakuasi.`,
     en: `The coordination meeting covered the rising ${riverEn} and the ${P.desa} embankment seepage. Decided: Public Works fixes the embankment today, 4 pumps are borrowed, Social Affairs verifies 50 aid files, BPBD broadcasts early warnings and the Head of ${P.kecamatan} prepares an evacuation point.`,
   }
   CONCLUSION = {
@@ -332,7 +339,7 @@ export function npRole(r: RoleId): NpRole {
 export function signer(role: NpRole): string {
   return role === 'kepala-daerah' ? HEAD.id : 'Sekda'
 }
-/** the regional head's title in the current region (Bupati / Wali Kota) */
+/** the regional head's title in the current region (Bupati / Wali Kota / Sekda DIY) */
 export const headTitle = (): Bi => HEAD
 
 export { picLabel }
@@ -351,7 +358,7 @@ export const LETTER_LINKS: Readonly<Record<string, string>> = {
 /** person in charge of a new follow-up for an agency (titles only; a regency BPBD is run by its Kalaksa) */
 export function picFor(opd: { short: string } | undefined, opdId: string): string {
   if (opdId === 'bpbd') return 'Kalaksa BPBD'
-  if (opdId === 'kecamatan') return 'Camat'
+  if (opdId === 'kecamatan') return PLACES.head ?? 'Camat'
   return `Kepala ${opd?.short ?? opdId}`
 }
 

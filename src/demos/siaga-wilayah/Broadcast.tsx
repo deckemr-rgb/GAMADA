@@ -19,14 +19,27 @@ import { clock, emit, rows, settled, useSession, world, type AuditEntry } from '
 import { alertRecipients, floodScenarioAlert, zoneCitizens } from '../../demo-kit/world/satu-daerah'
 import { arrivalAt, chainText, clockText, draftLevel, floodAlerts, gaugeNow, levelState, productHref, recommendedKec, riverGauge, suggestedLevel, withSimMark } from './data'
 import { draftAlert, geoContext } from './scenario'
+import { areaWords, unitIdOf, unitLabel } from './terms'
+import { kabupatenOf } from '../../demo-kit/region/gov'
 import { fill, nf, type Bi } from './strings'
 import { focusFloodArea } from './Timeline'
-import { ensureDesa, impactAt, revealMap, ui, useUi } from './ui'
+import { ensureDesa, impactAt, revealMap, ui, useUi, withMap } from './ui'
 import './more.css'
 
 const T = {
   title: { id: 'Kirim peringatan dini', en: 'Send an early warning' },
+  titleLahar: { id: 'Kirim peringatan lahar dingin', en: 'Send a cold lahar warning' },
   desc: { id: 'Pilih level dan wilayah, periksa pratinjau WhatsApp, lalu kirim ke camat, kepala desa, dan warga di zona.', en: 'Pick the level and area, check the WhatsApp preview, then send to the district heads, village heads and residents in the zone.' },
+  /* Tahap 14 · a provinsi pack (DIY): its own unit words and officials (titles only), no message in the real BPBD's name */
+  descP: { id: 'Pilih level dan wilayah, periksa pratinjau WhatsApp, lalu kirim ke panewu / mantri pamong praja, lurah, dan warga di zona.', en: 'Pick the level and area, check the WhatsApp preview, then send to the panewu / mantri pamong praja, lurah and residents in the zone.' },
+  addKecP: { id: 'Tambah kapanewon/kemantren lain', en: 'Add another kapanewon/kemantren' },
+  addPickP: { id: 'Pilih kapanewon/kemantren…', en: 'Choose a kapanewon/kemantren…' },
+  scopeAllP: { id: 'Seluruh kalurahan/kelurahan', en: 'All kalurahan/kelurahan' },
+  scopeHitP: { id: 'Kalurahan/kelurahan terdampak ({n})', en: 'Affected kalurahan/kelurahan ({n})' },
+  ch_sirineP: { id: 'Sirine kampung', en: 'Neighbourhood siren' },
+  officialP: { id: 'Tim siaga {r} · akun demo (simulasi)', en: '{r} standby crews · demo account (simulated)' },
+  smsFromP: { id: 'SMS dari SIAGA-{r} · demo (simulasi)', en: 'SMS from SIAGA-{r} · demo (simulated)' },
+  needAreaP: { id: 'Pilih minimal satu kapanewon/kemantren.', en: 'Pick at least one kapanewon/kemantren.' },
   level: { id: 'Level peringatan', en: 'Warning level' },
   l1: { id: '1 Waspada', en: '1 Advisory' },
   l2: { id: '2 Siaga', en: '2 Watch' },
@@ -96,15 +109,28 @@ type Channel = (typeof CHANNELS)[number]
 
 export default function Broadcast() {
   const { lang } = useI18n()
-  const L = (k: keyof typeof T, v?: Record<string, string | number>) => (v ? fill(T[k][lang], v) : T[k][lang])
   const { pack, size } = useShell()
+  const prov = pack?.type === 'provinsi'
+  const L = (k0: keyof typeof T, v?: Record<string, string | number>) => {
+    const k = prov && `${k0}P` in T ? (`${k0}P` as keyof typeof T) : k0
+    return v ? fill(T[k][lang], v) : T[k][lang]
+  }
   // the AI draft adds one line in the region's language (scenario draftAlert: Jawa / Sunda / Minang)
   const rlName = ['jv', 'su', 'min'].includes(pack?.languages.regional[0] ?? '') ? regionalLanguageLabel(pack, lang) : null
   const rlLine = rlName ? (lang === 'id' ? `, dan satu kalimat ${rlName} untuk WA` : `, and one ${rlName} line for WA`) : ''
   const session = useSession()
+  const draft = useMemo(() => ui.get().draft, [])
+  const lahar = draft?.lahar
   const impact6 = useUi((s) => s.impact6)
   const s0 = useMemo(() => world.get(), [])
-  const kecName = (id: string) => s0.region.kecamatan.find((k) => k.id === id)?.name ?? id
+  // Tahap 14: DIY's two "Jetis" carry their kabupaten/kota ("Jetis (Bantul)"); the scenario resolves the label back
+  const kecName = (id: string) => (pack ? unitLabel(pack, id) : (s0.region.kecamatan.find((k) => k.id === id)?.name ?? id))
+  // the "add an area" list: a provinsi pack sorts it by kabupaten/kota and says which ("Bantul · Jetis")
+  const pickList = useMemo(() => {
+    const ks = s0.region.kecamatan.map((k) => ({ value: k.id, label: k.name, kab: prov && pack ? (kabupatenOf(pack, k.id)?.shortName ?? '') : '' }))
+    if (prov) ks.sort((a, b) => a.kab.localeCompare(b.kab) || a.label.localeCompare(b.label))
+    return ks.map((k) => ({ value: k.value, label: k.kab ? `${k.kab} · ${k.label}` : k.label }))
+  }, [s0, pack, prov])
 
   // the model's recommendation (one definition with the Prediksi list, Geo-AI and the insight card): the 6 kecamatan
   // with the most people in the +6 h zone; the chips add the scenario's river kecamatan
@@ -112,7 +138,7 @@ export default function Broadcast() {
   const suggested = useMemo(() => [...new Set([...recommended0, ...s0.region.floodKecamatanIds])].slice(0, 7), [recommended0, s0])
   const recommended = useMemo(() => (recommended0.length ? recommended0 : [s0.region.floodKecamatanIds[0] ?? s0.region.kecamatan[0]!.id]), [recommended0, s0])
   // opened before the village model was in (a fast double click): compute it now; Send waits for it
-  const modelReady = !!impact6
+  const modelReady = !!lahar || !!impact6
   useEffect(() => {
     if (!modelReady) void ensureDesa()
   }, [modelReady])
@@ -120,12 +146,13 @@ export default function Broadcast() {
   // the level the river gauge + its 6-hour outlook support (the same curve as the Situation card)
   const river = useMemo(() => riverGauge(s0), [s0])
   const gNow = useMemo(() => (river ? gaugeNow(river, clock.get().minutes) : null), [river])
-  const draft = useMemo(() => ui.get().draft, [])
   const [level, setLevel] = useState<Level>(draft?.level ?? suggestedLevel(gNow, river))
   const bodyRef = useRef<HTMLDivElement>(null)
   const touched = useRef(!!draft?.areas.length)
   const [kec, setKecState] = useState<string[]>(() => {
-    const fromDraft = draft?.areas.map((n) => s0.region.kecamatan.find((k) => k.name.toLowerCase() === n.toLowerCase())?.id).filter((x): x is string => !!x)
+    // an area is a unit id or a name; two DIY units share a name (Jetis in Bantul and Kota Yogyakarta): the scenario's flood unit wins
+    const fl = s0.region.floodKecamatanIds
+    const fromDraft = draft?.areas.map((n) => (pack && n.endsWith(')') ? unitIdOf(pack, n) : undefined) ?? s0.region.kecamatan.filter((k) => k.id === n || k.name.toLowerCase() === n.toLowerCase()).sort((x, y) => +(y.id === n) - +(x.id === n) || +fl.includes(y.id) - +fl.includes(x.id))[0]?.id).filter((x): x is string => !!x)
     return fromDraft?.length ? fromDraft : recommended
   })
   const setKec: typeof setKecState = (v) => {
@@ -146,17 +173,18 @@ export default function Broadcast() {
   useEffect(() => ui.set({ draft: null }), [])
 
   const hitDesa = useMemo(() => (impact6?.desa ?? []).filter((d) => kec.includes(d.kecamatanId)), [impact6, kec])
-  const desaIds = scope === 'hit' && hitDesa.length ? hitDesa.map((d) => d.id) : undefined
+  const desaIds = lahar?.desaIds ?? (scope === 'hit' && hitDesa.length ? hitDesa.map((d) => d.id) : undefined)
   const officials = useMemo(() => alertRecipients(s0, kec, { desaIds, pack }), [s0, kec, desaIds, pack])
   const citizens = useMemo(() => zoneCitizens(s0, kec, desaIds), [s0, kec, desaIds])
   const names = kec.map(kecName)
   const onsetH = hitDesa.length ? Math.min(...hitDesa.map((d) => d.onset)) : undefined
   const template = useMemo(() => {
+    if (lahar) return lahar.message
     const id = draftAlert(geoContext('id'), 'id', level, names, onsetH).message
     const en = draftAlert(geoContext('en'), 'en', level, names, onsetH).message
     return { id, en }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [level, names.join('|'), onsetH])
+  }, [lahar, level, names.join('|'), onsetH])
   const message = edited ?? template[lang]
   /** what actually leaves the demo: always marked as a simulation */
   const outgoing = withSimMark(message, lang)
@@ -178,7 +206,7 @@ export default function Broadcast() {
   })
   const askAi = () => {
     const lvName = { 1: 'waspada', 2: 'siaga', 3: 'awas', 4: 'darurat' }[level]
-    void chat.send(lang === 'id' ? `Susun peringatan dini level ${level} (${lvName}) untuk Kec. ${names.join(', ')}` : `Draft a level ${level} early warning for ${names.join(', ')}`)
+    void chat.send(lang === 'id' ? `Susun peringatan dini level ${level} (${lvName}) untuk ${prov ? '' : 'Kec. '}${names.join(', ')}` : `Draft a level ${level} early warning for ${names.join(', ')}`)
   }
   const aiMsg = chat.last
   const aiState = chat.busy ? 'busy' : aiMsg?.status === 'done' && aiMsg.structured?.some((x) => x.kind === 'alert') ? 'done' : null
@@ -191,21 +219,32 @@ export default function Broadcast() {
     await afterPaint()
     // the arrival time comes from the +6 h model rows of the chosen area, computed once here and stored with the
     // warning (never re-derived later from whatever the model state is then)
-    if (!ui.get().impact6) await ensureDesa()
+    if (!lahar && !ui.get().impact6) await ensureDesa()
     const i6 = ui.get().impact6 ?? impactAt(6)
-    if (!i6?.desa.length) return setStage('compose')
+    if (!lahar && !i6?.desa.length) return setStage('compose')
     const hd = (i6?.desa ?? []).filter((d) => kec.includes(d.kecamatanId))
     const onset = hd.length ? Math.min(...hd.map((d) => d.onset)) : null
     const s = world.get()
     const now = clock.get().minutes
     const gn = river ? gaugeNow(river, now) : null
-    const reuse = floodAlerts(s).find((a) => a.level === level && a.kecamatanIds.length === kec.length && kec.every((k) => a.kecamatanIds.includes(k)))
+    const available = lahar ? rows(s.alerts).filter((a) => a.variant === 'lahar' && a.status === 'aktif' && a.riverId === lahar.riverId) : floodAlerts(s)
+    const reuse = available.find((a) => a.level === level && a.kecamatanIds.length === kec.length && kec.every((k) => a.kecamatanIds.includes(k)))
     const evs: string[] = []
     let alertId = reuse?.id
-    if (!alertId) {
+    if (!alertId && lahar) {
+      const title = {
+        id: `Peringatan lahar dingin level ${level} — ${lahar.riverName} · ${areaWords(pack, names, 'id')}`,
+        en: `Cold lahar warning level ${level} — ${lahar.riverName} · ${areaWords(pack, names, 'en')}`,
+      }
+      const e = emit('flood.alert', { level, kecamatanIds: kec, desaIds, riverId: lahar.riverId, variant: 'lahar', title }, 'siaga-wilayah')
+      alertId = e.payload.id!
+      evs.push(e.id)
+    } else if (!alertId) {
       // the arrival clock time of the model run (07.00 anchor): the same time the AI draft, Geo-AI and the map card give
       const expectedAt = onset !== null ? arrivalAt(onset) : (gn?.awasAt ?? null)
-      const e = emit('flood.alert', { ...floodScenarioAlert(s, now, { level, kecamatanIds: kec, desaIds: desaIds ?? [] }), expectedAt }, 'siaga-wilayah')
+      // a provinsi pack titles it with each unit's own word ("Kemantren Jetis, …, Kapanewon Jetis"), never a bare duplicate
+      const title = prov ? { id: `Peringatan banjir level ${level} — ${areaWords(pack, names, 'id')}`, en: `Flood warning level ${level} — ${areaWords(pack, names, 'en')}` } : undefined
+      const e = emit('flood.alert', { ...floodScenarioAlert(s, now, { level, kecamatanIds: kec, desaIds: desaIds ?? [] }), expectedAt, ...(title ? { title } : {}) }, 'siaga-wilayah')
       alertId = e.payload.id!
       evs.push(e.id)
       // audit trail: who issued it and on what basis (shown on the active-warning card)
@@ -217,6 +256,8 @@ export default function Broadcast() {
     const b = emit('alert.broadcast', { alertId, channels, recipients: officials.length + citizens.length, desaIds, message: msg }, 'siaga-wilayah')
     evs.push(b.id)
     await settled()
+    // The training scenario also issues upstream lahar warnings when the Code warning is sent.
+    if (!lahar && world.pack()?.scenario.lahar) (await import('../../demo-kit/world/diy')).issueLahar()
     const w = world.get()
     const audit = rows(w.auditLog)
     // follow-ups (depth 1–2) of our two root events
@@ -264,7 +305,10 @@ export default function Broadcast() {
       revealMap()
     }
     // the whole new warning zone in view (the flood stretch the model framed), not one district close up
-    focusFloodArea()
+    if (lahar) {
+      ui.layer('lahar', true)
+      withMap((h) => h.fitKecamatan(kec[0]!))
+    } else focusFloodArea()
   }
   const footer =
     stage === 'done' ? (
@@ -283,7 +327,7 @@ export default function Broadcast() {
     )
 
   return (
-    <Modal open onClose={close} title={stage === 'done' ? L('sentTitle') : L('title')} description={stage === 'done' ? undefined : L('desc')} size="lg" footer={footer} dismissable={stage !== 'sending'}>
+    <Modal open onClose={close} title={stage === 'done' ? L('sentTitle') : L(lahar ? 'titleLahar' : 'title')} description={stage === 'done' ? undefined : L('desc')} size="lg" footer={footer} dismissable={stage !== 'sending'}>
       <div ref={bodyRef} hidden />
       {stage === 'done' && result ? (
         <Sent L={L} lang={lang} officials={officials} result={result} message={outgoing} session={session} region={s0.region.shortName} sm={size === 'sm'} />
@@ -297,7 +341,7 @@ export default function Broadcast() {
                 value={`${level}`}
                 onChange={(v) => {
                   setLevel(Number(v) as Level)
-                  setEdited(null)
+                  if (!lahar) setEdited(null)
                 }}
                 options={[1, 2, 3, 4].map((n) => ({ value: `${n}` as `${Level}`, label: L(`l${n}` as 'l1') }))}
               />
@@ -305,7 +349,7 @@ export default function Broadcast() {
                 <p className="dk-sg-fine dk-sg-basis" role="status">
                   {L('modelWait')}
                 </p>
-              ) : gNow && river && (
+              ) : !lahar && gNow && river && (
                 <p className="dk-sg-fine dk-sg-basis">
                   {L('basisLine', {
                     v: nf(gNow.level, lang, 2),
@@ -321,45 +365,51 @@ export default function Broadcast() {
             </fieldset>
             <fieldset className="dk-sg-fs">
               <legend>{L('area')}</legend>
-              <p className="dk-sg-fine">{L('suggested')}</p>
-              <div className="dk-sg-chips" role="group" aria-label={L('area')}>
-                {[...new Set([...suggested, ...kec])].map((id) => (
-                  <Chip
-                    key={id}
-                    selected={kec.includes(id)}
-                    onToggle={() => {
-                      setKec((k) => (k.includes(id) ? k.filter((x) => x !== id) : [...k, id]))
-                      setEdited(null)
+              {lahar ? (
+                <p>{lahar.riverName} ? {areaWords(pack, names, lang)}</p>
+              ) : (
+                <>
+                  <p className="dk-sg-fine">{L('suggested')}</p>
+                  <div className="dk-sg-chips" role="group" aria-label={L('area')}>
+                    {[...new Set([...suggested, ...kec])].map((id) => (
+                      <Chip
+                        key={id}
+                        selected={kec.includes(id)}
+                        onToggle={() => {
+                          setKec((k) => (k.includes(id) ? k.filter((x) => x !== id) : [...k, id]))
+                          setEdited(null)
+                        }}
+                      >
+                        {kecName(id)}
+                      </Chip>
+                    ))}
+                  </div>
+                  <Select
+                    aria-label={L('addKec')}
+                    value=""
+                    onChange={(e) => {
+                      const v = e.target.value
+                      if (v && !kec.includes(v)) {
+                        setKec((k) => [...k, v])
+                        setEdited(null)
+                      }
                     }}
-                  >
-                    {kecName(id)}
-                  </Chip>
-                ))}
-              </div>
-              <Select
-                aria-label={L('addKec')}
-                value=""
-                onChange={(e) => {
-                  const v = e.target.value
-                  if (v && !kec.includes(v)) {
-                    setKec((k) => [...k, v])
-                    setEdited(null)
-                  }
-                }}
-                options={[{ value: '', label: L('addPick') }, ...s0.region.kecamatan.filter((k) => !suggested.includes(k.id) && !kec.includes(k.id)).map((k) => ({ value: k.id, label: k.name }))]}
-              />
-              {!kec.length && <p className="dk-sg-err">{L('needArea')}</p>}
-              {hitDesa.length > 0 && (
-                <Segmented
-                  label={L('scope')}
-                  size="sm"
-                  value={scope}
-                  onChange={setScope}
-                  options={[
-                    { value: 'all', label: L('scopeAll') },
-                    { value: 'hit', label: L('scopeHit', { n: hitDesa.length }) },
-                  ]}
-                />
+                    options={[{ value: '', label: L('addPick') }, ...pickList.filter((k) => !suggested.includes(k.value) && !kec.includes(k.value))]}
+                  />
+                  {!kec.length && <p className="dk-sg-err">{L('needArea')}</p>}
+                  {hitDesa.length > 0 && (
+                    <Segmented
+                      label={L('scope')}
+                      size="sm"
+                      value={scope}
+                      onChange={setScope}
+                      options={[
+                        { value: 'all', label: L('scopeAll') },
+                        { value: 'hit', label: L('scopeHit', { n: hitDesa.length }) },
+                      ]}
+                    />
+                  )}
+                </>
               )}
             </fieldset>
             <fieldset className="dk-sg-fs">
@@ -394,9 +444,9 @@ export default function Broadcast() {
             <div className="dk-sg-fs">
               <div className="dk-sg-msghead">
                 <label htmlFor="sw-bc-msg">{L('message')}</label>
-                <Button size="sm" variant="secondary" icon="spark" onClick={askAi} onFocus={chat.prepare} onPointerEnter={chat.prepare} busy={chat.busy} data-sw="bc-ai">
+                {!lahar && <Button size="sm" variant="secondary" icon="spark" onClick={askAi} onFocus={chat.prepare} onPointerEnter={chat.prepare} busy={chat.busy} data-sw="bc-ai">
                   {chat.busy ? L('aiBusy') : L('ai')}
-                </Button>
+                </Button>}
               </div>
               <Textarea id="sw-bc-msg" rows={size === 'sm' ? 6 : 5} maxLength={600} value={message} onChange={(e) => setEdited(e.target.value)} />
               <p className="dk-sg-fine" aria-live="polite">

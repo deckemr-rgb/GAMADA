@@ -1,0 +1,99 @@
+/* siaga-wilayah/lahar.css — Tahap 14 lahar-dingin card (lazy with lahar.tsx; packs with scenario.lahar only) */
+.dk-sg-lahar-rain {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  color: var(--dk-text);
+  font-size: var(--dk-t12);
+}
+.dk-sg-lahar-rivers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dk-sg-lahar-rivers li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  padding: 2px 4px 2px 8px;
+  border: 1px solid var(--dk-line);
+  border-radius: 8px;
+}
+.dk-sg-lahar-rivers li.is-alert {
+  border-color: var(--dk-warn);
+}
+.dk-sg-lahar-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.dk-sg-lahar-st {
+  color: var(--dk-muted);
+  font-size: var(--dk-t12);
+}
+.dk-sg-lahar-rivers li.is-alert .dk-sg-lahar-st {
+  color: var(--dk-warn-ink);
+}
+.dk-sg-lahar-rivers .dk-sg-linkbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+}
+.dk-sg-lahar-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dk-sg-lahar-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--dk-line);
+}
+.dk-sg-lahar-k {
+  margin: 0;
+  color: var(--dk-faint);
+  font: 600 11px/16px var(--dk-font);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.dk-sg-lahar-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.dk-sg-lahar-tabs button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--dk-line);
+  border-radius: var(--dk-r-pill);
+  background: none;
+  color: var(--dk-muted);
+  font: 600 var(--dk-t12) var(--dk-font);
+  cursor: pointer;
+}
+.dk-sg-lahar-tabs button[aria-pressed='true'] {
+  border-color: var(--dk-line-act);
+  color: var(--dk-accent);
+}
+.dk-sg-lahar-msg blockquote {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--dk-warn);
+  border-radius: 4px;
+  background: var(--dk-warn-12);
+  color: var(--dk-text);
+  font-size: var(--dk-t13);
+  line-height: 1.45;
+}
+.dk-sg-lahar-msg > .dk-btn {
+  align-self: flex-start;
+}

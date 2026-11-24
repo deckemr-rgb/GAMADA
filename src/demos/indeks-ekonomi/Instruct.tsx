@@ -11,6 +11,7 @@ import { econFrame } from '../../demo-kit/world/pasar-daerah'
 import { DEMO_READY } from '../registry'
 import { SLUG, monthLabel, nf, sgn, useT } from './strings'
 import type { View } from './types'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 const OPDS = [
   { id: 'diskopumkm', label: { id: 'Dinas Koperasi & UMKM', en: 'Cooperatives & MSME Office' } },
@@ -20,7 +21,7 @@ const OPDS = [
 const S = {
   id: {
     title: 'Beri instruksi pemulihan', desc: 'Instruksi diteruskan ke Meja Pimpinan; Naskah Pintar menyiapkan suratnya.', opd: 'OPD penerima', text: 'Isi instruksi', send: 'Kirim instruksi', cancel: 'Batal', needOpd: 'Pilih minimal satu OPD.',
-    pre: (k: string, i: string, d: string, m: string) => `Susun langkah pemulihan ekonomi Kec. ${k}: indeks ${m} ${i} (${d} poin, simulasi). Prioritaskan modal kerja UMKM, pasokan bahan pokok, dan pantau 2 minggu.`,
+    pre: (k: string, i: string, d: string, m: string) => `Susun langkah pemulihan ekonomi ${kecLabel(k)}: indeks ${m} ${i} (${d} poin, simulasi). Prioritaskan modal kerja UMKM, pasokan bahan pokok, dan pantau 2 minggu.`,
   },
   en: {
     title: 'Issue a recovery instruction', desc: 'The instruction goes to Meja Pimpinan; Naskah Pintar prepares the letter.', opd: 'Receiving offices', text: 'Instruction', send: 'Send instruction', cancel: 'Cancel', needOpd: 'Choose at least one office.',

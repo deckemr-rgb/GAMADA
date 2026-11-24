@@ -7,7 +7,8 @@ import type { AnyFollowUp, Bi, WorldState } from './types'
 import { MEDIA_OUTLETS, PUMP_PACKAGE, SOCIAL_HANDLES } from './texts'
 import { EVENT_MENTION_TEXT, HOAX_SCENARIO, NOTIFY_TEXT, hoaxDam } from './scenario-texts'
 import { R_FLOOD_CLUSTER, R_LEDGER_SCORE, R_SALE_LEDGER, fu, react, rescore, type Reaction } from './reactions-core'
-import { DAY_MIN, WORLD, hhmm, monthOf, picOf, ref, rows } from './util'
+import { DAY_MIN, WORLD, currentRegion, hhmm, monthOf, picOf, ref, rows } from './util'
+import { kecLabel, kecLabelEn } from '../docs/units'
 
 export type { Reaction } from './reactions-core'
 
@@ -98,7 +99,7 @@ export const REACTIONS: Reaction[] = [
     const name = s.region.kecamatan.find((k) => k.id === kec)?.name ?? kec
     const bags = e.payload.level >= 3 ? 2000 : 1000
     return [fu('need.created', { by: 'reaction',
-      title: { id: `Karung pasir & terpal untuk Kec. ${name}`, en: `Sandbags & tarps for ${name} district` },
+      title: { id: `Karung pasir & terpal untuk ${kecLabel(name, kec)}`, en: `Sandbags & tarps for ${kecLabelEn(name, kec)}` },
       items: [
         { name: { id: 'Karung pasir', en: 'Sandbags' }, category: 'karung-pasir', qty: bags, unit: 'lembar' },
         { name: { id: 'Terpal 4x6 m', en: 'Tarp 4x6 m' }, category: 'terpal', qty: 50, unit: 'lembar' },
@@ -134,7 +135,9 @@ export const REACTIONS: Reaction[] = [
   react('instruction→disposition', 'instruction.issued', (e) => {
     const p = e.payload
     if (!p.id || !p.opdIds.length) return []
-    return [fu('letter.dispositioned', { subject: p.text, to: p.opdIds, note: p.text, by: 'Kepala Daerah', instructionId: p.id }, 'naskah-pintar')]
+    // Tahap 14: in a provinsi pack (DIY) the leader's seat is the Sekda (decision #37; never the Governor)
+    const pv = currentRegion()
+    return [fu('letter.dispositioned', { subject: p.text, to: p.opdIds, note: p.text, by: pv?.type === 'provinsi' ? `Sekda ${pv.shortName}` : 'Kepala Daerah', instructionId: p.id }, 'naskah-pintar')]
   }),
   react('instruction→action-items', 'instruction.issued', (e, s) => {
     const p = e.payload
@@ -266,8 +269,11 @@ export const REACTIONS: Reaction[] = [
     const kec = new Set(e.payload.kecamatanIds)
     const hit = new Map<string, { base: number; now: number }>()
     const total = new Map<string, number>()
+    // provinsi pack (DIY): the share is of the affected units' own kabupaten/kota supply, not the whole province
+    const kab = new Map(currentRegion()?.kabupaten ? currentRegion()!.kecamatan.map((k) => [k.id, k.kabupatenId]) : [])
+    const kabs = new Set(e.payload.kecamatanIds.map((k) => kab.get(k)))
     for (const h of rows(s.harvests)) {
-      if (!h.commodityId) continue
+      if (!h.commodityId || !kabs.has(kab.get(h.kecamatanId))) continue
       total.set(h.commodityId, (total.get(h.commodityId) ?? 0) + h.baselineTon)
       if (!kec.has(h.kecamatanId)) continue
       const v = hit.get(h.commodityId) ?? { base: 0, now: 0 }

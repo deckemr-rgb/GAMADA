@@ -4,6 +4,8 @@
  * their files so the first screen does not download them.
  */
 import type { Lang } from '../../lib/i18n'
+import { currentRegion } from '../../demo-kit/world'
+import type { GovSource } from '../../demo-kit/region/gov'
 
 export type Bi = { id: string; en: string }
 
@@ -24,7 +26,6 @@ export const S = {
   clockPlay: { id: 'Jalankan jam dunia', en: 'Run the world clock' },
   clockPause: { id: 'Jeda jam dunia', en: 'Pause the world clock' },
   skipHoax: { id: 'Lompat ke 10.30 · isu viral masuk →', en: 'Jump to 10:30 · a viral claim lands →' },
-  tryThis: { id: 'Coba ini', en: 'Try this' },
   briefingSiang: { id: 'Briefing Siang', en: 'Midday Briefing' },
   briefingSore: { id: 'Briefing Sore', en: 'Afternoon Briefing' },
   briefingMalam: { id: 'Briefing Malam', en: 'Evening Briefing' },
@@ -33,7 +34,6 @@ export const S = {
   instructSekda: { id: 'Teruskan instruksi', en: 'Forward instruction' },
   meeting: { id: 'Mode rapat', en: 'Meeting mode' },
   phone: { id: 'Lihat di HP', en: 'View on phone' },
-  hotspot: { id: 'Mulai di sini: briefing pagi tersusun sendiri dari 6 produk', en: 'Start here: the morning briefing assembles itself from 6 products' },
   // KPI
   kpis: { id: 'Indikator utama hari ini', en: "Today's key indicators" },
   kComplaints: { id: 'Aduan hari ini', en: 'Complaints today' },
@@ -42,7 +42,6 @@ export const S = {
   kNegative: { id: 'Isu negatif', en: 'Negative issues' },
   kOverdue: { id: 'Tindak lanjut terlambat', en: 'Overdue follow-ups' },
   kIndex: { id: 'Indeks layanan', en: 'Service index' },
-  cSla: { id: 'tiket selesai 30 hari', en: 'tickets closed, 30 days' },
   cAlertsNone: { id: 'tidak ada peringatan banjir', en: 'no flood warning' },
   cAlertsRiver: { id: 'belum ada peringatan · sungai {s} (simulasi)', en: 'no warning sent yet · river at {s} (simulated)' },
   cAlertsSome: { id: 'lihat zona di peta', en: 'see zones on the map' },
@@ -133,7 +132,6 @@ export const S = {
   lbRule: { id: 'SLA 30 hari = tepat waktu ÷ (tiket selesai + tiket terbuka lewat SLA). Skor = 50% SLA + 30% disiplin tindak lanjut + 20% kepuasan. Kurang dari {n} tiket: data belum cukup, tanpa peringkat.', en: 'SLA 30 days = on time ÷ (tickets closed + open tickets past SLA). Score = 50% SLA + 30% follow-up discipline + 20% satisfaction. Fewer than {n} tickets: not enough data, no rank.' },
   openScorecard: { id: 'Buka scorecard {o}', en: 'Open the {o} scorecard' },
   you: { id: 'Anda', en: 'You' },
-  noSla: { id: 'belum ada', en: 'none yet' },
   // timeline
   events: { id: 'Kejadian hari ini', en: "Today's events" },
   eventsEmpty: { id: 'Belum ada kejadian hari ini.', en: 'No events today yet.' },
@@ -143,7 +141,6 @@ export const S = {
   askLabel: { id: 'Pertanyaan data untuk asisten pimpinan', en: 'Data question for the leadership assistant' },
   askSend: { id: 'Tanya', en: 'Ask' },
   askHint: { id: 'Jawaban berupa teks, grafik, dan peta yang terbang ke kecamatan terkait.', en: 'Answers come as text, a chart, and the map flying to the district concerned.' },
-  askQ1: { id: 'Kenapa aduan jalan naik minggu ini?', en: 'Why are road complaints up this week?' },
   askQ2: { id: 'Kecamatan mana paling banyak aduan?', en: 'Which district has the most complaints?' },
   askQ3: { id: 'OPD mana yang paling lambat?', en: 'Which agency is the slowest?' },
   loadingAsk: { id: 'Menyiapkan asisten…', en: 'Preparing the assistant…' },
@@ -157,25 +154,31 @@ export const S = {
   simulated: { id: 'simulasi', en: 'simulated' },
   simData: { id: 'data simulasi', en: 'simulated data' },
   loading: { id: 'Memuat…', en: 'Loading…' },
-  instructionSent: { id: 'Instruksi terkirim', en: 'Instruction sent' },
-  briefingDone: { id: 'Briefing tersusun · {n} butir', en: 'Briefing composed · {n} items' },
 } satisfies Record<string, Bi>
 
 export type Key = keyof typeof S
 export const tr = (k: Key, lang: Lang): string => S[k][lang]
+/** Tahap 14: DIY's units are kapanewon / kemantren (decision #39): a "kecamatan" question or hint reads "wilayah" in a provinsi pack */
+export const own = (t: string): string => (currentRegion()?.type === 'provinsi' ? t.replace(/[Kk]ecamatan|district/, (m) => (m === 'district' ? 'area' : m[0] === 'K' ? 'Wilayah' : 'wilayah')) : t)
 /** fill {placeholders} */
 export const fill = (s: string, v: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m))
 export const trf = (k: Key, lang: Lang, v: Record<string, string | number>): string => fill(S[k][lang], v)
 export const nf = (lang: Lang, n: number, d = 0): string => n.toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB', { maximumFractionDigits: d, minimumFractionDigits: d })
 
-/** the region's name in the language: "Kabupaten Bojonegoro" → EN "Bojonegoro Regency" ("Kota X" → "X City") */
+/** the region's name in the language: "Kabupaten Bojonegoro" → EN "Bojonegoro Regency" ("Kota X" → "X City",
+ *  Tahap 14: "Daerah Istimewa Yogyakarta" → "Special Region of Yogyakarta", the pack's nameEn) */
 export const regionLabel = (name: string, lang: Lang): string =>
-  lang === 'en' ? name.replace(/^Kabupaten\s+(.+)$/i, '$1 Regency').replace(/^Kota\s+(.+)$/i, '$1 City') : name
+  lang === 'en' ? name.replace(/^Kabupaten\s+(.+)$/i, '$1 Regency').replace(/^Kota\s+(.+)$/i, '$1 City').replace(/^Daerah Istimewa\s+/i, 'Special Region of ') : name
 
-/** the regional head by title only (officials are never named): Bupati for a kabupaten, Wali Kota for a kota */
-export function leaderTitle(type: string | undefined): Bi {
-  return type === 'kota' ? { id: 'Wali Kota', en: 'Mayor' } : { id: 'Bupati', en: 'Regent' }
-}
+/**
+ * The role the briefing is prepared for, by title only (officials are never named): region/gov.ts headTitle — Bupati
+ * (kabupaten), Wali Kota (kota), Sekda DIY (a provinsi pack: the Governor of DIY is a real person, so nothing here
+ * speaks for him; a summary only goes "ke meja Gubernur", see province.tsx).
+ */
+export const leaderTitle = (r: GovSource | null | undefined): Bi =>
+  // the same table as region/gov.ts headTitle, inlined: importing it would put the whole gov chunk (≈ 0.65 KB gz) on
+  // this demo's first load, the tightest of all (tests/e2e/tahap14/d-provinsi.spec.ts checks the three heads)
+  r?.type === 'kota' ? { id: 'Wali Kota', en: 'Mayor' } : r?.type === 'provinsi' ? { id: `Sekda ${r.shortName}`, en: `${r.shortName} Regional Secretary` } : { id: 'Bupati', en: 'Regent' }
 
 /** public-issue topic keys of the world (Mention.topic) in both languages */
 const TOPIC: Record<string, Bi> = {

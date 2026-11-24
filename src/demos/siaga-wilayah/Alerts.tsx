@@ -16,6 +16,8 @@ import { mapRef, revealMap, ui, useUi } from './ui'
 /* Tahap 13: the gauge camera still and the field teams' ETAs load on the click / once a warning is out (lazy) */
 const Cctv = lazy(() => import('./Cctv'))
 const Response = lazy(() => import('./Response'))
+/* Tahap 14: the lahar-dingin card, only for packs with scenario.lahar (DIY) */
+const Lahar = lazy(() => import('./lahar'))
 
 const rainSummary = (s: WorldState) => {
   const c = rows(s.rainCells)
@@ -32,6 +34,11 @@ export function Alerts({ sm = false }: { sm?: boolean }) {
       {/* phones: the summary sits right under the map instead (index.tsx) */}
       {role === 'kepala-daerah' && !sm && <Exec />}
       <Situation />
+      {currentRegion()?.scenario.lahar && (
+        <Suspense fallback={null}>
+          <Lahar />
+        </Suspense>
+      )}
       <AlertList role={role} />
       <Teams />
       <Reports />
@@ -252,14 +259,16 @@ function AlertRow({ a, lang, canSend: send }: { a: Alert; lang: 'id' | 'en'; can
   const lv = levelKey(a.level)
   const arrived = a.expectedAt !== null && minutes >= a.expectedAt
   return (
-    <li className={`dk-sg-alert is-l${a.level}`} data-id={a.id}>
+    <li className={`dk-sg-alert is-l${a.level}`} data-id={a.id} data-variant={a.variant}>
       <button type="button" className="dk-sg-alert-main" onClick={() => {
+        if (a.variant) ui.layer('lahar', true)
         if (!a.kecamatanIds[0]) return
         revealMap()
         mapRef.current?.fitKecamatan(a.kecamatanIds[0])
       }}>
         <span className="dk-sg-lv">
           {t('level')} {a.level} · {S[lv][lang]}
+          {a.variant === 'lahar' && ` · ${S.lahar[lang]}`}
         </span>
         <strong>{a.title[lang]}</strong>
         <span className="dk-sg-muted">
@@ -286,7 +295,10 @@ function AlertRow({ a, lang, canSend: send }: { a: Alert; lang: 'id' | 'en'; can
             {t('sentTo', { n: nf(a.broadcast.recipients, lang), ch: a.broadcast.channels.join(', ').toUpperCase() })}
           </span>
         ) : send ? (
-          <Button size="sm" variant="secondary" icon="send" data-tour="sw-send-now" onClick={() => ui.set({ broadcastOpen: true, draft: { level: a.level, message: '', channels: ['wa', 'sms'], areas: a.kecamatanIds.map((k) => world.get().region.kecamatan.find((x) => x.id === k)?.name ?? k) } })}>
+          <Button size="sm" variant="secondary" icon="send" data-tour={a.variant ? undefined : 'sw-send-now'} onClick={() => {
+            if (a.variant === 'lahar') void import('./lahar').then(({ openLaharDraft }) => openLaharDraft(a, lang))
+            else ui.set({ broadcastOpen: true, draft: { level: a.level, message: '', channels: ['wa', 'sms'], areas: [...a.kecamatanIds] } })
+          }}>
             {t('sendNow')}
           </Button>
         ) : (

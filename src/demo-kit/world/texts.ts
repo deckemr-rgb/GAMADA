@@ -5,6 +5,7 @@
  * All names here are FICTIONAL.
  */
 import type { Bi, ComplaintCategory } from './types'
+import { currentRegion } from './util'
 
 export const MEDIA_OUTLETS = ['Warta Senja Raya', 'Kabar Simpang Kota', 'Sorot Kalangan', 'Gema Pelita Daerah', 'Rona Kabar', 'Ruang Warta 24', 'Titik Temu News', 'Jurnal Pinggir Kali']
 export const SOCIAL_HANDLES = ['@infowarga.kini', '@kabar.sekitar.id', '@sobat.lintas', '@jalan.kampung', '@ceritawarga', '@pantau.desa', '@suara.pinggiran', '@warung.diskusi', '@relawan.kali', '@anak.pasar']
@@ -283,10 +284,25 @@ export const MENTION_TEXT: { topic: string; s: number; t: Bi; v?: Bi[] }[] = [
     { id: 'Jadwal layanan adminduk keliling di Kec. {k} sudah diumumkan.', en: 'The mobile civil-registry schedule for {k} has been announced.' },
   ] },
 ]
-/** one phrasing of a mention template, chosen by `key` (deterministic, no rng draw) */
-export function mentionText(tpl: { t: Bi; v?: Bi[] }, key: number): Bi {
+/**
+ * one phrasing of a mention template, chosen by `key` (deterministic, no rng draw), in the running region's own words
+ * (Tahap 14): a kota is run by a Pemkot, DIY (a provinsi pack) by the Pemda, and DIY's kecamatan-level units are
+ * kapanewon (kemantren in Kota Yogyakarta). Pass `kecId` (the {k} unit) for the exact word; without it a DIY mention
+ * names the place alone. A kabupaten pack gets the template untouched.
+ */
+export function mentionText(tpl: { t: Bi; v?: Bi[] }, key: number, kecId?: string): Bi {
   const all = tpl.v?.length ? [tpl.t, ...tpl.v] : [tpl.t]
-  return all[Math.abs(Math.floor(key)) % all.length]!
+  const t = all[Math.abs(Math.floor(key)) % all.length]!
+  const p = currentRegion()
+  if (p?.type === 'kota') return { id: t.id.replace('Pemkab', 'Pemkot'), en: t.en }
+  if (p?.type !== 'provinsi') return t
+  const kab = p.kabupaten?.find((b) => b.id === p.kecamatan.find((k) => k.id === kecId)?.kabupatenId)
+  const w = kab ? (kab.terms.kecamatan === 'kemantren' ? 'Kemantren' : 'Kapanewon') : ''
+  // DIY: a real agency only as a unit, never as the actor of simulated events (contract §5)
+  return {
+    id: t.id.replace('Pemkab', 'Pemda').replace('Kec. ', w && `${w} `).replace('BPBD {r}', 'Tim siaga {r}'),
+    en: t.en.replace(' district', w && ` ${w.toLowerCase()}`).replace('{r} disaster agency', '{r} standby crews'),
+  }
 }
 
 /** the emergency pump package created by the flood.alert reaction (Awas Belanja analyses it later) */

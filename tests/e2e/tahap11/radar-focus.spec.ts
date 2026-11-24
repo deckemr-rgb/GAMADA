@@ -59,8 +59,8 @@ test('?focus= on a story with no post yet says so instead of failing (ID)', asyn
   expect(errors.filter(notNoise)).toEqual([])
 })
 
-// the per-story stack in the other two regions (Bojonegoro is covered above)
-for (const region of ['bandung', 'padang'] as const) {
+// the per-story stack in the other regions (Bojonegoro is covered above)
+for (const region of ['bandung', 'padang', 'diy'] as const) {
   test(`the first story shows the whole source stack (${region}, EN)`, async ({ page, errors }) => {
     await openDemo(page, 'radar-isu', { lang: 'en', extra: `region=${region}` })
     const ov = await openOverview(page)

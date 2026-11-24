@@ -28,6 +28,7 @@ import { useArrivals, useAutoClock } from './arrivals'
 import { useEmergencyTriage } from './triage'
 import { fill, useT } from './strings'
 import './sapa-warga.css'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 const loadDetail = () => import('./TicketDetail')
 const TicketDetail = lazy(loadDetail)
@@ -247,7 +248,7 @@ export default function SapaWarga(_props: DemoCanvasProps) {
         const s = world.get()
         const cl = s.clusters.byId[e.payload.clusterId ?? '']
         if (!cl) return
-        const place = `${desaName(s, cl.kecamatanId, cl.desaId)}, Kec. ${kecName(s, cl.kecamatanId)}`
+        const place = `${desaName(s, cl.kecamatanId, cl.desaId)}, ${kecLabel(kecName(s, cl.kecamatanId), cl.kecamatanId)}`
         setClusterNote({ id: cl.id, n: cl.complaintIds.length, place })
         if (cl.at === e.at) announce(fill(tRef.current.clusterFormed, { n: cl.complaintIds.length, place }))
         if (cl.at === e.at && performance.now() - lastCreate.current < 8000) {
@@ -291,7 +292,7 @@ export default function SapaWarga(_props: DemoCanvasProps) {
   })
 
   const tk = ticker?.split('|')
-  const tickerText = tk ? { key: tk[0]!, text: fill(t.newTicketTicker, { place: `Kec. ${tk[1]}`, time: tk[2] ?? '' }) } : null
+  const tickerText = tk ? { key: tk[0]!, text: fill(t.newTicketTicker, { place: kecLabel(tk[1] ?? ''), time: tk[2] ?? '' }) } : null
   const toConsole = useCallback(() => setTab('right'), [])
   const onTab = useCallback((v: Tab) => {
     if (v === 'right') warmMap()

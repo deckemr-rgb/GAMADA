@@ -19,6 +19,7 @@ import { CatalogPreview } from './CatalogPreview'
 import { KybChecks } from './KybChecks'
 import { afterPaint, casesOf, clockText, reasonCtx, scopedProgress, SLUG, type ReasonCheck } from './model'
 import { useCaseStr } from './strings-case'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 const loadMap = () => import('./LocationCheck')
 const LocationCheck = lazy(loadMap)
@@ -171,7 +172,7 @@ function KybCase({ req, onGoKyc }: { req: VerificationRequest; onGoKyc: (request
         <span className="dk-km-code dk-num">{req.code}</span>
         <b>{biz.name}</b>
         <span className="dk-km-muted">
-          {c.requestedBy(req.requestedBy)} · {prof.legal} · Kec. {kecOfBiz}
+          {c.requestedBy(req.requestedBy)} · {prof.legal} · {kecLabel(kecOfBiz)}
         </span>
         {req.priority && needCode && (
           <span className="dk-km-prio">
@@ -255,13 +256,13 @@ function KybCase({ req, onGoKyc }: { req: VerificationRequest; onGoKyc: (request
                 photo={kc.gps.photo}
                 distanceKm={kc.distanceKm}
                 far={far}
-                labels={{ title: k.mapTitle, pinNib: k.pinNib(biz.name), pinPhoto: `${k.pinPhoto} · Kec. ${photoKec}`, ring: k.ring, distance: k.distance(km), verdict: far ? k.far : k.near }}
+                labels={{ title: k.mapTitle, pinNib: k.pinNib(biz.name), pinPhoto: `${k.pinPhoto} · ${kecLabel(photoKec)}`, ring: k.ring, distance: k.distance(km), verdict: far ? k.far : k.near }}
                 site={{
                   // a food home business shows its kitchen, a sandbag/tarp supplier its sack store, others a stock room
                   id: biz.supplies.some((x) => /pangan|makan|tempe|kue|kuliner|food/i.test(x)) ? 'km-lokasi-usaha' : biz.supplies.some((x) => /terpal|karung/.test(x)) ? 'kl-karung-pasir' : 'km-gudang',
                   fallback: lokasi ? <DocArt doc={lokasi} label={lokasi.title[lang]} /> : null,
                   at: clockText(req.at, lang),
-                  place: `Kec. ${photoKec} · ${kc.gps.photo[1].toFixed(4)}, ${kc.gps.photo[0].toFixed(4)}`,
+                  place: `${kecLabel(photoKec)} · ${kc.gps.photo[1].toFixed(4)}, ${kc.gps.photo[0].toFixed(4)}`,
                   title: k.sitePhoto,
                   note: k.sitePhotoNote(far),
                 }}

@@ -11,7 +11,8 @@ import { gsap } from 'gsap'
 import { useI18n, type Lang } from '../../lib/i18n'
 import { DEMO, isEnabled, prefersReducedMotion } from '../../lib/motion'
 import { Badge, Chip, Segmented } from '../ui'
-import { DEFAULT_REGION_ID, loadRegion, loadRegionGeo, regionText, type RegionGeo, type RegionPack } from '../region/loader'
+import { DEFAULT_REGION_ID, loadRegion, loadRegionGeo, type RegionGeo, type RegionPack } from '../region/loader'
+import { regionText } from '../region/text'
 import type { ComplaintCategory, LandmarkKind } from '../region/types'
 import './region.css'
 
@@ -66,7 +67,7 @@ const T = {
 } satisfies Record<string, Bi | Record<string, Bi>>
 
 const LM_GLYPH: Record<LandmarkKind, string> = {
-  pasar: 'P', kantor: 'K', rs: '+', puskesmas: '+', sekolah: 'S', bendungan: 'B', mpp: 'M', pelabuhan: 'L', pengungsian: 'E',
+  pasar: 'P', kantor: 'K', rs: '+', puskesmas: '+', sekolah: 'S', bendungan: 'B', mpp: 'M', pelabuhan: 'L', pengungsian: 'E', gunung: 'G', bandara: 'A', pantai: 'T', wisata: 'W',
 }
 const LM_LABEL: Record<LandmarkKind, Bi> = {
   pasar: { id: 'Pasar', en: 'Market' },
@@ -78,6 +79,10 @@ const LM_LABEL: Record<LandmarkKind, Bi> = {
   mpp: { id: 'Mal Pelayanan Publik', en: 'Public service mall' },
   pelabuhan: { id: 'Pelabuhan', en: 'Port' },
   pengungsian: { id: 'Pengungsian', en: 'Shelter' },
+  gunung: { id: 'Gunung', en: 'Mountain' },
+  wisata: { id: 'Landmark wisata', en: 'Tourist landmark' },
+  bandara: { id: 'Bandara', en: 'Airport' },
+  pantai: { id: 'Pantai', en: 'Beach' },
 }
 
 type Layer = 'flood' | 'roads' | 'streams' | 'markets' | 'landmarks'

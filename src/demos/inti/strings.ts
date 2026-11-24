@@ -48,8 +48,8 @@ const id = {
   laneOff: 'belum ada',
   laneHint: {
     'sapa-warga': 'Aduan warga masuk dan dikelompokkan',
-    'siaga-wilayah': 'Peringatan banjir per kecamatan',
-    'meja-pimpinan': 'Instruksi Kepala Daerah ke OPD',
+    'siaga-wilayah': 'Peringatan banjir per wilayah',
+    'meja-pimpinan': 'Instruksi pimpinan ke OPD',
     'naskah-pintar': 'Surat tindak lanjut disiapkan',
     'awas-belanja': 'HPS pengadaan darurat diperiksa',
     'katalog-lokal': 'Barang dipesan dari UMKM lokal',
@@ -109,8 +109,8 @@ const en: Strings = {
   laneOff: 'not yet',
   laneHint: {
     'sapa-warga': 'A resident complaint comes in and is grouped',
-    'siaga-wilayah': 'Flood warning per district',
-    'meja-pimpinan': 'The Regional Head’s instruction to the offices',
+    'siaga-wilayah': 'Flood warning per area',
+    'meja-pimpinan': 'The leader’s instruction to the offices',
     'naskah-pintar': 'Follow-up letter prepared',
     'awas-belanja': 'Emergency procurement HPS checked',
     'katalog-lokal': 'Goods ordered from local SMEs',

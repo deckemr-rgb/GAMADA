@@ -9,7 +9,7 @@ import { useI18n, type Lang } from '../../lib/i18n'
 import { sfx } from '../../lib/audio'
 import AppLink from '../../components/AppLink'
 import { Avatar, Icon, IconButton, Menu, Segmented, Tooltip } from '../ui'
-import { REGIONS, preloadRegion } from '../region/loader'
+import { REGIONS, preloadRegion, type RegionEntry } from '../region/loader'
 import { CLOCK, clock, formatTime, getSession, setSession, useClock, useSession, type ClockSpeed } from '../world'
 // live-base directly, not the ai/ barrel: the barrel drags the scripted engine, intents and useAiChat (~9 KB gzip)
 // into every demo, also the ones without AI. live-base is dependency-free (the ai/ barrel re-exports it).
@@ -19,7 +19,7 @@ import { Picker } from './Picker'
 
 /* ------------------------------------------------------------------ region */
 
-type RegionEntry = { id: string; name: string; shortName: string; type: 'kabupaten' | 'kota'; province?: string }
+// Tahap 14: the registry row type (kabupaten | kota | provinsi)
 
 /**
  * Tahap 7: the region picker (spec §2.3, §7). With ≥ 2 packs in REGIONS it lists every region with its type (+ province
@@ -67,16 +67,19 @@ export function RegionSwitcher({ inline }: { inline?: boolean }) {
 export function RoleSwitcher({ product, inline, onPicked }: { product: ProductSlug; inline?: boolean; onPicked?: (name: string) => void }) {
   const t = useDemoStrings()
   const { lang } = useI18n()
-  const { role } = useSession()
+  const { role, regionId } = useSession()
   const roles = PRODUCT_BY_SLUG[product].roles
-  const name = (r: RoleId) => ROLES[r].name[lang]
+  // Tahap 14: in a provinsi pack (DIY) the leader's seat is the Sekda (decision #37; never the Governor, a real person)
+  const sek = REGIONS.find((x) => x.id === regionId && x.type === 'provinsi')?.shortName
+  const sd = (r: RoleId) => !!sek && r === 'kepala-daerah'
+  const name = (r: RoleId) => (sd(r) ? (lang === 'id' ? `Sekda ${sek}` : `${sek} Regional Secretary`) : ROLES[r].name[lang])
   const pick = (r: RoleId) => {
     sfx.click()
     const changed = r !== getSession().role
     setSession({ role: r })
     if (changed) onPicked?.(name(r))
   }
-  const lead = (r: RoleId, size: 24 | 32 = 24) => <Avatar name={name(r)} initials={roleInitials(r, lang)} size={size} />
+  const lead = (r: RoleId, size: 24 | 32 = 24) => <Avatar name={name(r)} initials={sd(r) ? 'SD' : roleInitials(r, lang)} size={size} />
   if (roles.length < 2) {
     return (
       <span className="dk-shell-chip" title={t.roleAs(name(role))}>

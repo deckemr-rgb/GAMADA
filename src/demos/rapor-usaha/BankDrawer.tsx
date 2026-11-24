@@ -17,6 +17,7 @@ import { SCOPES } from './ConsentCard'
 import { REC } from './Bank'
 import { LENDER, SLUG, jt, monthShort, pctText, rateText, rp, timeText, uiStore } from './model'
 import { useT } from './strings'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 const loadBrief = () => import('./Brief')
 const Brief = lazy(loadBrief)
@@ -283,7 +284,7 @@ function Body({ L, lang, loanId }: { L: L; lang: 'id' | 'en'; loanId: string }) 
           fallback={<ShopFront label={L.photoAlt(b.name)} />}
           alt={L.photoAlt(b.name)}
           aspect={16 / 10}
-          exif={{ at: timeText(loan.at, lang), place: `Kec. ${s.region.kecamatan.find((k) => k.id === b.kecamatanId)?.name ?? ''}` }}
+          exif={{ at: timeText(loan.at, lang), place: kecLabel(s.region.kecamatan.find((k) => k.id === b.kecamatanId)?.name ?? '', b.kecamatanId) }}
           sizes="(max-width: 640px) 92vw, 480px"
         />
         <p className="dk-ru-muted">

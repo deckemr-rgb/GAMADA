@@ -20,6 +20,8 @@ import { askContext } from './ideas'
 import { parseSpec, runQuery } from './query'
 import { QueryChart } from './QueryChart'
 import { draftInstruction, kecInText, scenarioFor } from './scenario'
+import { kecPre } from './terms'
+import { own } from './strings'
 import type { AskProps } from './AskBox'
 
 /** the scenario with this region's place names in its examples (re-registered when the region changes) */
@@ -40,7 +42,7 @@ const A = {
   thinking: { id: 'Asisten sedang menghitung', en: 'The assistant is computing' },
   steps: { id: 'Langkah agent', en: 'Agent steps' },
   stop: { id: 'Hentikan jawaban', en: 'Stop the answer' },
-  showKec: { id: 'Lihat Kec. {k} di peta', en: 'Show {k} on the map' },
+  showKec: { id: 'Lihat {p} {k} di peta', en: 'Show {k} on the map' },
   draft: { id: 'Draf instruksi', en: 'Draft instruction' },
   to: { id: 'Kepada', en: 'To' },
   due: { id: 'Tenggat', en: 'Due' },
@@ -199,9 +201,9 @@ export default function AskData({ onFly, onInstruct, onAnswered, leader, draft, 
       <div ref={logRef} className="dk-mp-pb dk-mp-log" tabIndex={0} aria-live="polite" aria-relevant="additions text">
         {chat.messages.length === 0 ? (
           <>
-            <p className="dk-mp-meta">{A.hint[lang]}</p>
+            <p className="dk-mp-meta">{own(A.hint[lang])}</p>
             <div className="dk-mp-chips" role="group" aria-label={A.suggestions[lang]}>
-              {[causeQuestion(rising)[lang], ...A.q[lang].slice(1)].map((q) => (
+              {[causeQuestion(rising)[lang], ...A.q[lang].slice(1)].map(own).map((q) => (
                 <button key={q} type="button" className="dk-mp-qchip" onClick={() => ask(q)}>
                   {q}
                 </button>
@@ -317,7 +319,7 @@ function StructuredView({ st, lang, onFly, onInstruct }: { st: Structured; lang:
         <QueryChart res={res} lang={lang} />
         {kec && (
           <Button size="sm" variant="ghost" icon="pin" onClick={() => onFly(kec, true)}>
-            {A.showKec[lang].replace('{k}', world.get().region.kecamatan.find((k) => k.id === kec)?.name ?? kec)}
+            {A.showKec[lang].replace('{p}', kecPre(kec)).replace('{k}', world.get().region.kecamatan.find((k) => k.id === kec)?.name ?? kec)}
           </Button>
         )}
       </div>

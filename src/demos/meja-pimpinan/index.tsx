@@ -247,8 +247,7 @@ export default function MejaPimpinan({ product }: DemoCanvasProps) {
   const [note, setNote] = useState<string | null>(null)
   const isOpd = role === 'kepala-opd'
   const isSekda = role === 'sekretariat'
-  const regionType = shell.pack?.type
-  const leader = useMemo(() => leaderTitle(regionType), [regionType])
+  const leader = useMemo(() => leaderTitle(shell.pack), [shell.pack])
   const { markMission } = shell
   const onFreshDone = useCallback(() => setFresh(false), [])
   const onListened = useCallback(() => markMission('listen'), [markMission])

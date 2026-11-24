@@ -19,7 +19,7 @@ const T = {
   cam: { id: 'Kamera pos pantau · CAM-01', en: 'Gauge camera · CAM-01' },
   still: { id: 'Gambar diam tiap 5 menit · terakhir {t}', en: 'Still every 5 minutes · last {t}' },
   level: { id: 'Muka air saat gambar diambil: {v} m ({st})', en: 'Water level when taken: {v} m ({st})' },
-  sim: { id: 'Ilustrasi AI, bukan rekaman kamera sungguhan. Lokasi pos nyata; gambar dan pembacaan simulasi.', en: 'AI illustration, not real camera footage. Real gauge site; image and readings simulated.' },
+  sim: { id: 'Ilustrasi AI, bukan rekaman kamera sungguhan. Titik pantau, gambar, dan pembacaan simulasi.', en: 'AI illustration, not real camera footage. Gauge point, image and readings simulated.' },
   normal: { id: 'normal', en: 'normal' },
   siaga: { id: 'SIAGA', en: 'WATCH' },
   awas: { id: 'AWAS', en: 'WARNING' },

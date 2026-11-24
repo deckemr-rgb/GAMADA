@@ -4,6 +4,7 @@
  */
 import { useI18n } from '../../lib/i18n'
 import type { Lang } from './model'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 const id = {
   product: 'TenderPilot',
@@ -86,7 +87,7 @@ const id = {
   // detail
   noTender: 'Pilih tender dari umpan untuk melihat detailnya.',
   back: 'Kembali ke umpan',
-  detailMeta: (code: string, opd: string, kec: string) => `${code} · ${opd} · Kec. ${kec}`,
+  detailMeta: (code: string, opd: string, kec: string) => `${code} · ${opd} · ${kecLabel(kec)}`,
   hpsLabel: 'HPS (simulasi)',
   deadlineLabel: 'Tenggat',
   methodLabel: 'Metode',

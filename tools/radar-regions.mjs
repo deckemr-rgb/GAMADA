@@ -26,11 +26,21 @@ const PERSONAL = /(^|\s)(dr|drs|dra|h|hj|ir|prof|kh|k\.h|st|sri|raden|r)\.?(\s|$
 
 const keepName = (n) => typeof n === 'string' && n.trim() !== '' && !PERSONAL.test(n)
 
+/** the server's RegionId union (server/ai-proxy/src/collect/types.ts) */
+function liveRegions(root) {
+  const src = readFileSync(join(root, 'server/ai-proxy/src/collect/types.ts'), 'utf8')
+  const union = src.match(/export type RegionId = ([^\r\n]+)/)?.[1] ?? ''
+  return new Set([...union.matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]))
+}
+
 export function renderRegions(root = ROOT) {
   const dir = join(root, 'src/demo-kit/region/packs')
   const ids = readdirSync(dir, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(join(dir, d.name, 'pack.json')))
     .map((d) => d.name)
+    // Tahap 14: only the regions Radar Live collects for (server RegionId in src/collect/types.ts); a pack without a
+    // collector (diy) stays Simulasi-only in Radar Isu until it is added there
+    .filter((id) => liveRegions(root).has(id))
     .sort()
   const regions = {}
   for (const id of ids) {

@@ -20,6 +20,13 @@ export interface MeetingPlaces {
   kecamatan: string
   desa: string
   desaKind: 'desa' | 'kelurahan'
+  /**
+   * Tahap 14 (optional; a kabupaten/kota pack leaves them out): the unit words of the region, e.g. DIY (region/gov.ts)
+   * head "Mantri Pamong Praja" / "Panewu", unit "Kemantren" / "Kapanewon", desa "Kelurahan" / "Kalurahan". Titles only.
+   */
+  head?: string
+  unit?: string
+  desaWord?: string
 }
 
 /** the default world's places (the clip as recorded in Tahap 2) */
@@ -28,9 +35,12 @@ const DEFAULT_PLACES: MeetingPlaces = { river: 'Bengawan Solo', floodKecamatan: 
 const listId = (a: readonly string[]) => (a.length < 2 ? (a[0] ?? '') : `${a.slice(0, -1).join(', ')}, dan ${a[a.length - 1]}`)
 const listEn = (a: readonly string[]) => (a.length < 2 ? (a[0] ?? '') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`)
 
+/** "Camat Kalitidu" · DIY "Mantri Pamong Praja Jetis" / "Panewu Cangkringan" (title only) */
+const headOf = (p: MeetingPlaces) => `${p.head ?? 'Camat'} ${p.kecamatan}`
+
 function meetingLines(p: MeetingPlaces) {
   const river = p.river || 'sungai'
-  const Kind = p.desaKind === 'kelurahan' ? 'Kelurahan' : 'Desa'
+  const Kind = p.desaWord ?? (p.desaKind === 'kelurahan' ? 'Kelurahan' : 'Desa')
   const kind = Kind.toLowerCase()
   const hallEn = p.desaKind === 'kelurahan' ? 'ward hall' : 'village hall'
   const areasEn = p.desaKind === 'kelurahan' ? 'riverside wards' : 'riverside villages'
@@ -45,8 +55,8 @@ function meetingLines(p: MeetingPlaces) {
     { speaker: 'dinsos', text: 'Dapur umum sudah siap tiga titik. Kami butuh data penerima bansos yang sudah diverifikasi.', en: 'Three public kitchens are ready. We need verified aid-recipient data.' },
     { speaker: 'sekda', text: 'Dinas Sosial verifikasi berkas pendaftar bansos banjir, target lima puluh berkas hari ini, lewat Cek Berkas.', en: 'Social Affairs verifies flood-aid applications, fifty files today, through Cek Berkas.' },
     { speaker: 'bpbd', text: `Kami siapkan peringatan dini untuk ${kind} di bantaran. Siaran lewat kanal resmi jam sepuluh.`, en: `We will prepare early warnings for ${areasEn}, broadcast on official channels at ten.` },
-    { speaker: 'camat', text: `Kecamatan siapkan balai ${kind} ${p.desa} sebagai titik evakuasi sementara, termasuk untuk lansia.`, en: `The district will prepare ${p.desa} ${hallEn} as a temporary evacuation point, including for the elderly.` },
-    { speaker: 'sekda', text: `Baik. Camat ${p.kecamatan} laporkan kesiapan titik evakuasi sore ini. Rapat evaluasi besok pukul delapan.`, en: `Good. The Head of ${p.kecamatan} reports evacuation readiness this afternoon. Review meeting tomorrow at eight.` },
+    { speaker: 'camat', text: `${p.unit ?? 'Kecamatan'} siapkan balai ${kind} ${p.desa} sebagai titik evakuasi sementara, termasuk untuk lansia.`, en: `The ${p.unit?.toLowerCase() ?? 'district'} will prepare ${p.desa} ${hallEn} as a temporary evacuation point, including for the elderly.` },
+    { speaker: 'sekda', text: `Baik. ${headOf(p)} laporkan kesiapan titik evakuasi sore ini. Rapat evaluasi besok pukul delapan.`, en: `Good. The Head of ${p.kecamatan} reports evacuation readiness this afternoon. Review meeting tomorrow at eight.` },
   ]
 }
 
@@ -62,7 +72,7 @@ export function meetingBanjirFor(p: MeetingPlaces): SpeechClip {
       { id: 'pupr', label: { id: 'Kadis PUPR', en: 'Head of Public Works' } },
       { id: 'bpbd', label: { id: 'Kalaksa BPBD', en: 'Head of the Disaster Agency' } },
       { id: 'dinsos', label: { id: 'Kadinsos', en: 'Head of Social Affairs' } },
-      { id: 'camat', label: { id: `Camat ${p.kecamatan}`, en: `Head of ${p.kecamatan} District` } },
+      { id: 'camat', label: { id: headOf(p), en: p.head ? headOf(p) : `Head of ${p.kecamatan} District` } },
     ],
     segments,
     peaks: peaksForClip(segments, 140, 11),
@@ -73,9 +83,9 @@ export const MEETING_BANJIR: SpeechClip = meetingBanjirFor(DEFAULT_PLACES)
 
 /** What the minutes extractor should find in a meeting clip (segment ids → items), for Naskah Pintar. */
 export function meetingBanjirNotesFor(p: MeetingPlaces) {
-  const Kind = p.desaKind === 'kelurahan' ? 'Kelurahan' : 'Desa'
+  const Kind = p.desaWord ?? (p.desaKind === 'kelurahan' ? 'Kelurahan' : 'Desa')
   const hallEn = p.desaKind === 'kelurahan' ? 'ward hall' : 'village hall'
-  const camat = `Camat ${p.kecamatan}`
+  const camat = headOf(p)
   return {
     decisions: [
       { seg: 's5', text: { id: `Dinas PUPR menangani tanggul ${p.desa} hari ini`, en: `Public Works repairs the ${p.desa} embankment today` } },

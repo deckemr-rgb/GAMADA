@@ -118,6 +118,9 @@ export function processWith(h: Handlers, state: WorldState, seq: Seq, events: Wo
       }
       s = next
       processed.push(e)
+      const applied = e as AnyWorldEvent
+      // Lahar has its own corridor. The basin flood reactions belong to the main flood scenario.
+      if (applied.type === 'flood.alert' && applied.payload.variant === 'lahar') continue
       const depth = e.depth ?? 0
       for (const r of h.reactions) {
         if (r.on !== e.type) continue

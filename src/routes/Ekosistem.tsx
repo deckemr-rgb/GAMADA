@@ -10,6 +10,7 @@ import { useRef } from 'react'
 import { useEcoI18n } from '../content/i18n/useEco'
 import { ECOSYSTEMS, ECOSYSTEM_STATS, PRODUCT_BY_SLUG, productsOf, type EcoId } from '../content/products'
 import { TOUR, TOUR_CHAPTERS, chapterByNumber } from '../content/tour'
+import { TOUR_DIY } from '../content/tourDiy'
 import { HUB_FLOW, HUB_FLOW_CHAPTER, useEcoPages, type EcoPagesCopy } from '../content/ecoPages'
 import { useReveal } from '../lib/reveal'
 import Section from '../components/ui/Section'
@@ -63,6 +64,12 @@ export default function Ekosistem() {
               </ButtonLink>
               <ButtonLink to="/tur" variant="ghost">
                 {P.hub.tour.pick}
+              </ButtonLink>
+            </CtaBand>
+            {/* Tahap 14: the DIY tour as its own card (never the default tour) */}
+            <CtaBand id="eco-tour-diy" title={TOUR_DIY.title[lang]} lead={TOUR_DIY.lead[lang]}>
+              <ButtonLink to={TOUR_DIY.to} icon={<Icon name="play" size={18} />}>
+                {TOUR_DIY.cta[lang]}
               </ButtonLink>
             </CtaBand>
           </Section>

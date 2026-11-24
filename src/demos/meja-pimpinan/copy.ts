@@ -42,7 +42,7 @@ export const copy: ProductCopy = {
     },
     {
       title: { id: 'Pertanyaan menjadi grafik', en: 'A question becomes a chart' },
-      body: { id: '"Desa mana paling berisiko?" dijawab dengan peringkat desa dan grafik, bukan tumpukan tabel.', en: '"Which village is most at risk?" is answered with a ranking and a chart, not a pile of tables.' },
+      body: { id: 'Tanyakan wilayah mana yang paling berisiko untuk melihat peringkat dan grafiknya.', en: 'Ask which areas are most at risk to see their ranking and chart.' },
       frame: 'jawab',
     },
     {

@@ -14,6 +14,7 @@ import type { MarkerItem } from '../../demo-kit/map/types'
 import Sketch, { type SketchPoint } from './Sketch'
 import { fieldPhase, fieldPlan, fieldPosition, fieldView, type FieldPhase } from './field'
 import { STATUS_LABEL } from './strings'
+import { kecLabel, kecLabelEn } from '../../demo-kit/docs/units'
 
 const MiniMap = lazy(() => import('./MiniMap'))
 
@@ -26,7 +27,7 @@ const T = {
   tiba: { id: 'Tiba di lokasi {at}', en: 'Arrived on site at {at}' },
   menangani: { id: 'Sedang menangani di lokasi sejak {at}', en: 'Working on site since {at}' },
   selesai: { id: 'Penanganan selesai', en: 'Work finished' },
-  dist: { id: '{km} km dari posko Kec. {kec} · rute perkiraan (simulasi)', en: '{km} km from the {kec} district post · approximate route (simulated)' },
+  dist: { id: '{km} km dari posko {kec} · rute perkiraan (simulasi)', en: '{km} km from the {kecEn} post · approximate route (simulated)' },
   routeMap: { id: 'Peta rute petugas menuju lokasi laporan', en: 'Map of the crew route to the report location' },
   crewPin: { id: 'Posisi petugas', en: 'Crew position' },
   post: { id: 'Posko', en: 'Post' },
@@ -107,7 +108,7 @@ export function OfficerCard({ ticketId }: { ticketId: string }) {
   const { center, zoom } = fieldView(plan)
   const markers: MarkerItem[] = [
     ...plan.route.slice(1, -1).map((c, i): MarkerItem => ({ id: `r${i}`, coord: c, icon: 'dot', label: tx('routeMap', lang), tone: 'info' })),
-    { id: 'post', coord: plan.from, icon: 'building', label: `${tx('post', lang)} ${info.opd} · Kec. ${info.kec}`, tone: 'neutral' },
+    { id: 'post', coord: plan.from, icon: 'building', label: `${tx('post', lang)} ${info.opd} · ${kecLabel(info.kec)}`, tone: 'neutral' },
     { id: 'site', coord: plan.to, icon: 'pin', label: tx('site', lang), tone: 'danger' },
     ...(phase === 'menuju' ? [{ id: 'crew', coord: crew, icon: 'truck' as const, label: tx('crewPin', lang), tone: 'accent' as const }] : []),
   ]
@@ -125,7 +126,7 @@ export function OfficerCard({ ticketId }: { ticketId: string }) {
       {phase !== 'selesai' && (
         <>
           <LiveMap key={info.key} center={center} zoom={zoom} markers={markers} sketch={sketch} label={tx('routeMap', lang)} regionId={info.regionId} />
-          <p className="dk-sw-field-fine">{tx('dist', lang, { km: nf(plan.km, lang), kec: info.kec })}</p>
+          <p className="dk-sw-field-fine">{tx('dist', lang, { km: nf(plan.km, lang), kec: kecLabel(info.kec), kecEn: kecLabelEn(info.kec) })}</p>
         </>
       )}
     </section>

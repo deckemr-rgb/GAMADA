@@ -2,12 +2,13 @@
  * tour/Opener.tsx — the dusk opener: the region drawn as a dot cloud of its desa centroids (from the pack, no extra
  * geometry) appearing out of a fog layer (opacity only), a clock face whose hands spin to 06:00 (rotate only),
  * "Satu Hari di {region}", "Mulai tur (±8 menit)" and "Pilih bab". Reduced motion / ?off=tourCinematics /
- * ?static=1: the final state at once.
+ * ?static=1: the final state at once. Tahap 14: a region picker (REGIONS; the default region first) sets ?region=.
  */
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { DEMO_MOTION, EASE } from '../../lib/motion'
 import AppLink from '../../components/AppLink'
+import { REGIONS, type RegionEntry } from '../region/regions'
 import { Icon } from '../ui/icons'
 import { TOUR_STRINGS, fill } from './strings'
 import type { Lang } from './types'
@@ -18,7 +19,11 @@ export interface RegionDots {
   pts: [number, number][]
 }
 
-export function Opener({ lang, region, minutes, cinematic, onStart, onPick, busy, pickRef }: { lang: Lang; region: RegionDots | null; minutes: number; cinematic: boolean; onStart: () => void; onPick: () => void; busy: boolean; pickRef: React.RefObject<HTMLButtonElement | null> }) {
+/** the REGIONS row's name ("Kota Bandung", "Daerah Istimewa Yogyakarta"); EN: nameEn or "<shortName> Regency / City" */
+const TYPE_EN: Record<RegionEntry['type'], string> = { kabupaten: 'Regency', kota: 'City', provinsi: 'Province' }
+const regionName = (r: RegionEntry, lang: Lang) => (lang === 'id' ? r.name : (r.nameEn ?? `${r.shortName} ${TYPE_EN[r.type]}`))
+
+export function Opener({ lang, region, minutes, cinematic, onStart, onPick, busy, pickRef, regionId, onRegion }: { lang: Lang; region: RegionDots | null; minutes: number; cinematic: boolean; onStart: () => void; onPick: () => void; busy: boolean; pickRef: React.RefObject<HTMLButtonElement | null>; regionId: string; onRegion: (id: string) => void }) {
   const t = TOUR_STRINGS[lang]
   const map = useRef<SVGGElement>(null)
   const fog = useRef<HTMLDivElement>(null)
@@ -70,6 +75,16 @@ export function Opener({ lang, region, minutes, cinematic, onStart, onPick, busy
           {fill(t.title, { region: name })}
         </h1>
         <p className="dk-tour-op-lead">{t.lead}</p>
+        <label className="dk-tour-region">
+          <span className="dk-tour-region-l">{t.regionPick}</span>
+          <select className="dk-tour-region-sel" value={regionId} onChange={(e) => onRegion(e.currentTarget.value)} disabled={busy} data-tour-ctl="region">
+            {REGIONS.map((r) => (
+              <option key={r.id} value={r.id}>
+                {regionName(r, lang)}
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="dk-tour-op-ctas">
           <button type="button" className="dk-tour-btn dk-tour-btn--accent dk-tour-btn--lg" onClick={onStart} disabled={busy} aria-busy={busy || undefined} data-tour-ctl="start">
             <Icon name="play" size={18} />

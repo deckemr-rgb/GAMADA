@@ -23,6 +23,7 @@ import {
 } from './model'
 import { Thread, emptyConv, warmEvidence, type Conv, type MsgMeta, type ThreadActions } from './Thread'
 import { fill, useT } from './strings'
+import { placeWords } from '../../demo-kit/docs/units'
 
 const loadVoice = () => import('./VoiceSheet')
 const loadSheets = () => import('./Sheets')
@@ -528,7 +529,7 @@ function Chat({ persona, convs, onCreated, openSheet, staged, setStaged, voiceRe
   const tips = useMemo(() => {
     const icons: Record<PersonaKey, ('mic' | 'camera' | 'bell' | 'checkCircle' | 'calendar' | 'search' | 'share')[]> = { siti: ['mic', 'camera', 'share', 'bell'], raka: ['checkCircle', 'calendar', 'mic'], darmo: ['mic', 'calendar', 'search'] }
     const txt = fill(persona === 'siti' ? t.tipsSiti : persona === 'raka' ? t.tipsRaka : t.tipsDarmo, { rl: rlName })
-    // Ibu Siti's last tip (the BPBD warning) is a way to make it happen: send one from Siaga Wilayah, then come back
+    // Ibu Siti's last tip opens Siaga Wilayah so visitors can send a warning to this phone.
     const goSiaga = () => {
       const href = `${demoHref('siaga-wilayah', getSession())}&role=bpbd`
       const dev = new URLSearchParams(window.location.search).get('controls') === 'all'
@@ -740,7 +741,7 @@ export function Phone({ persona, setPersona, convs, onCreated, flat, toConsole, 
       </div>
       {cur && (
         <p className="dk-sw-pinfo">
-          <span className="dk-num">{fill(t.years, { n: cur.age })}</span> · {cur.address} · <b>{fill(t[STORY[persona]], { rl: rlName })}</b>
+          <span className="dk-num">{fill(t.years, { n: cur.age })}</span> · {placeWords(cur.address)} · <b>{fill(t[STORY[persona]], { rl: rlName })}</b>
         </p>
       )}
       <Chat

@@ -1,8 +1,8 @@
 /**
  * Region + language + role per demo (spec §6, §15; Tahap 7 plan §6 item 8): every demo opens on each of the three
- * region packs (Bojonegoro, Bandung, Padang; the bar shows the region on the picker button), switches ID → EN → ID
+ * region packs (Bojonegoro, Bandung, Padang, Tahap 14 DIY; the bar shows the region on the picker button), switches ID → EN → ID
  * from the bar without a reload or errors (the canvas text really changes), and, on Bojonegoro, honours `?role=` for
- * the alternative role in EN. 18 demos × 3 regions × ID/EN. The pack names + picker switch are in
+ * the alternative role in EN. 18 demos × 4 regions × ID/EN. The pack names + picker switch are in
  * tests/e2e/tahap7/regions.spec.ts.
  */
 import { test, expect } from '../fixtures'
@@ -14,6 +14,7 @@ const REGIONS = [
   ['bojonegoro', 'Bojonegoro'],
   ['bandung', 'Bandung'],
   ['padang', 'Padang'],
+  ['diy', 'DIY'],
 ] as const
 
 for (const slug of SLUGS) {

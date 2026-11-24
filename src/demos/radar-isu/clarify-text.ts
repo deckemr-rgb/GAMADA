@@ -4,6 +4,9 @@
  * by title only; no invented phone numbers or links. Shape = the shared 'clarification' structured kind.
  */
 import type { RadarCtx } from './ctx'
+import { kecLabel } from '../../demo-kit/docs/units'
+import { govShort } from '../../demo-kit/region/gov'
+import { currentRegion } from '../../demo-kit/world/util'
 
 export type Tone = 'tegas' | 'menenangkan' | 'informatif'
 type L = 'id' | 'en'
@@ -50,6 +53,18 @@ const nf = (n: number, lang: L, d = 1) =>
   })
 const tm = (hhmm: string, lang: L) => (lang === 'id' ? hhmm.replace(':', '.') : hhmm)
 
+/**
+ * Tahap 14, DIY (contract §5): the heads of BPBD DIY and Diskominfo DIY are real officials, so in a provinsi pack the
+ * draft names nobody as the speaker of its quotes; the humas fills in the spokesperson before publishing.
+ */
+function unquote(d: ClarificationData): ClarificationData {
+  if (currentRegion()?.type !== 'provinsi') return d
+  const t = JSON.stringify(d)
+    .replace(/,” (tegas|jelas|ujar) Kepala (BPBD|Diskominfo)\./g, '.” (contoh kutipan juru bicara: isi nama dan jabatan sebelum terbit)')
+    .replace(/,” (said|explained) the Head of the (Disaster Management Agency|Communications Office)\./g, '.” (sample spokesperson quote: add the name and title before publishing)')
+  return JSON.parse(t) as ClarificationData
+}
+
 export function clarification(x: RadarCtx, tone: Tone, lang: L): ClarificationData {
   const dam = x.dam?.name ?? (lang === 'id' ? 'bendungan' : 'the dam')
   const level = nf(x.dam?.level ?? 0, lang, 2)
@@ -64,12 +79,12 @@ export function clarification(x: RadarCtx, tone: Tone, lang: L): ClarificationDa
   // water inside homes), never "nothing is happening" while water is in houses
   const sw = x.sapa
   const rv = x.river
-  const factsId = sw ? [sw.inHomes ? 'air masuk ke dalam rumah' : '', sw.evac ? `${sw.evac} permintaan evakuasi` : '', sw.dike ? 'tanggul kecil desa yang rembes' : ''].filter(Boolean) : []
+  const factsId = sw ? [sw.inHomes ? 'air masuk ke dalam rumah' : '', sw.evac ? `${sw.evac} permintaan evakuasi` : '', sw.dike ? 'tanggul kecil yang rembes' : ''].filter(Boolean) : []
   const factsEn = sw
     ? [sw.inHomes ? 'water inside homes' : '', sw.evac ? `${sw.evac} evacuation request${sw.evac === 1 ? '' : 's'}` : '', sw.dike ? 'a small village embankment seeping' : ''].filter(Boolean)
     : []
   const swIdP = sw
-    ? `Banjir di Kec. ${sw.kecamatan} yang dilaporkan warga lewat Sapa Warga (${sw.count} laporan sejak pukul ${tm(sw.since, lang)}${sw.desa ? `, terakhir dari ${sw.desa}` : ''}${factsId.length ? `: ${factsId.join(', ')}` : ''}) nyata dan tidak berasal dari bendungan. Laporan tersebut sudah diteruskan ke petugas untuk ditangani.${sw.evac ? ' Warga yang membutuhkan bantuan evakuasi diminta melapor lewat Sapa Warga atau posko terdekat.' : ' Warga di lokasi banjir tetap diminta waspada dan melapor bila air naik.'}`
+    ? `Banjir di ${kecLabel(sw.kecamatan)} yang dilaporkan warga lewat Sapa Warga (${sw.count} laporan sejak pukul ${tm(sw.since, lang)}${sw.desa ? `, terakhir dari ${sw.desa}` : ''}${factsId.length ? `: ${factsId.join(', ')}` : ''}) nyata dan tidak berasal dari bendungan. Laporan tersebut sudah diteruskan ke petugas untuk ditangani.${sw.evac ? ' Warga yang membutuhkan bantuan evakuasi diminta melapor lewat Sapa Warga atau posko terdekat.' : ' Warga di lokasi banjir tetap diminta waspada dan melapor bila air naik.'}`
     : ''
   const swEnP = sw
     ? `The flooding residents reported through Sapa Warga in ${sw.kecamatan} (${sw.count} reports since ${sw.since}${sw.desa ? `, the latest from ${sw.desa}` : ''}${factsEn.length ? `: ${factsEn.join(', ')}` : ''}) is real and does not come from the dam. The reports have been passed to field officers.${sw.evac ? ' Residents who need help to evacuate should report through Sapa Warga or the nearest post.' : ' Residents in the flooded spots should stay alert and report if the water rises.'}`
@@ -108,7 +123,7 @@ export function clarification(x: RadarCtx, tone: Tone, lang: L): ClarificationDa
           3,
           swIdP,
         ).join('\n\n'),
-        socialCaption: `[HOAKS] ${dam} TIDAK jebol. Tinggi muka air ${level} m, di bawah batas siaga ${siaga} m (pos pantau, pukul ${at}). Jangan teruskan pesan berantai. Info kebencanaan resmi hanya dari kanal resmi Pemkab. #CekFakta #${region.replace(/\s+/g, '')}`,
+        socialCaption: `[HOAKS] ${dam} TIDAK jebol. Tinggi muka air ${level} m, di bawah batas siaga ${siaga} m (pos pantau, pukul ${at}). Jangan teruskan pesan berantai. Info kebencanaan resmi hanya dari kanal resmi ${govShort(currentRegion() ?? { shortName: region }).id}. #CekFakta #${region.replace(/\s+/g, '')}`,
         infographicPoints: ptsSw(
           [
             serious ? `${dam} TIDAK jebol` : `${dam} AMAN, tidak jebol`,
@@ -135,8 +150,8 @@ export function clarification(x: RadarCtx, tone: Tone, lang: L): ClarificationDa
           swIdP,
         ).join('\n\n'),
         socialCaption: serious
-          ? `Bapak/Ibu, ${dam} TIDAK jebol. Tinggi muka air ${level} m, masih di bawah batas siaga ${siaga} m (pukul ${at}). Banjir di beberapa titik${sw ? ` (Kec. ${sw.kecamatan})` : ''} nyata dan sedang ditangani; warga bantaran tetap waspada. Mohon kabar “bendungan jebol” tidak diteruskan, cek info resmi Pemkab, dan laporkan banjir lewat Sapa Warga.`
-          : `Bapak/Ibu, ${dam} dalam kondisi AMAN. Tinggi muka air ${level} m, masih di bawah batas siaga ${siaga} m (pukul ${at}). Petugas terus berjaga. Bila menerima kabar “bendungan jebol”, mohon tidak diteruskan dan cek info resmi Pemkab. Terima kasih sudah saling menjaga.`,
+          ? `Bapak/Ibu, ${dam} TIDAK jebol. Tinggi muka air ${level} m, masih di bawah batas siaga ${siaga} m (pukul ${at}). Banjir di beberapa titik${sw ? ` (${kecLabel(sw.kecamatan)})` : ''} nyata dan sedang ditangani; warga bantaran tetap waspada. Mohon kabar “bendungan jebol” tidak diteruskan, cek info resmi ${govShort(currentRegion() ?? { shortName: region }).id}, dan laporkan banjir lewat Sapa Warga.`
+          : `Bapak/Ibu, ${dam} dalam kondisi AMAN. Tinggi muka air ${level} m, masih di bawah batas siaga ${siaga} m (pukul ${at}). Petugas terus berjaga. Bila menerima kabar “bendungan jebol”, mohon tidak diteruskan dan cek info resmi ${govShort(currentRegion() ?? { shortName: region }).id}. Terima kasih sudah saling menjaga.`,
         infographicPoints: ptsSw(
           [
             serious ? `${dam} tidak jebol dan terus dipantau` : `${dam} aman dan terus dipantau`,
@@ -166,7 +181,7 @@ export function clarification(x: RadarCtx, tone: Tone, lang: L): ClarificationDa
         ),
       },
     }
-    return P[tone]
+    return unquote(P[tone])
   }
   const P: Record<Tone, ClarificationData> = {
     tegas: {
@@ -231,5 +246,5 @@ export function clarification(x: RadarCtx, tone: Tone, lang: L): ClarificationDa
       infographicPoints: ptsSw([`Water level: ${level} m`, `Normal ${normal} m · alert ${siaga} m`, 'Monitored every hour', 'No structural damage', 'Early warnings via official channels'], swEnPt),
     },
   }
-  return P[tone]
+  return unquote(P[tone])
 }

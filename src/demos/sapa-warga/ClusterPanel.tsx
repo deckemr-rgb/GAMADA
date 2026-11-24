@@ -14,6 +14,7 @@ import { demoHref } from '../../demo-kit/shell'
 import { DAY_MIN, WORLD, hhmm, isEvent, onEvent, rows, useClock, useSession, useWorld, world, type LngLat, type WorldState } from '../../demo-kit/world'
 import { desaName, formingCluster, kecName, neighbourReport } from './model'
 import { fill, useT } from './strings'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 const MiniMap = lazy(() => import('./MiniMap'))
 const TARGETS: ProductSlug[] = ['meja-pimpinan', 'siaga-wilayah', 'radar-isu']
@@ -64,7 +65,7 @@ export default function ClusterPanel({ focus, openTicket }: { focus: string | nu
     [],
   )
   const s = world.get()
-  const place = (kec: string, desa: string) => `${desaName(s, kec, desa)}, Kec. ${kecName(s, kec)}`
+  const place = (kec: string, desa: string) => `${desaName(s, kec, desa)}, ${kecLabel(kecName(s, kec), kec)}`
   const siti = s.citizens.byId[s.meta.personas.siti]
   const center: LngLat = cur?.center ?? forming?.center ?? siti?.coord ?? s.region.kecamatan[0]?.centroid ?? [0, 0]
   const heat = useMemo(() => flood.map((c) => ({ coord: c.coord, weight: c.urgency === 'tinggi' ? 1.4 : 1 })), [flood])
@@ -83,7 +84,7 @@ export default function ClusterPanel({ focus, openTicket }: { focus: string | nu
     [flood, clusters],
   )
   const focusCl = cur ?? clusters[0] ?? null
-  const tag = focusCl ? fill(t.clusterTag, { place: `${desaName(s, focusCl.kecamatanId, focusCl.desaId)}, Kec. ${kecName(s, focusCl.kecamatanId)}`, n: focusCl.complaintIds.length }) : null
+  const tag = focusCl ? fill(t.clusterTag, { place: `${desaName(s, focusCl.kecamatanId, focusCl.desaId)}, ${kecLabel(kecName(s, focusCl.kecamatanId), focusCl.kecamatanId)}`, n: focusCl.complaintIds.length }) : null
   const go = (slug: ProductSlug, id: string) => {
     const href = demoHref(slug, session, focusFor(world.get(), slug, id))
     const dev = new URLSearchParams(window.location.search).get('controls') === 'all'

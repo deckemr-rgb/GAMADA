@@ -11,8 +11,17 @@ import {
   CATEGORY_LABEL, DAY_MIN, WORLD, clock, currentRegion, distanceKm, emit, formatId, hhmm, rows,
   photoRefFor, type Bi, type Citizen, type ComplaintCategory, type ComplaintChannel, type EventMap, type LngLat, type PhotoRef, type Urgency, type WorldState,
 } from '../../demo-kit/world'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 export const SLUG = 'sapa-warga' as const
+
+/** the kabupaten/kota short name of a unit in a provinsi pack (DIY: "Sleman", "Yogyakarta"); null elsewhere */
+function kabShort(kecId: string): string | null {
+  const p = currentRegion()
+  if (p?.type !== 'provinsi') return null
+  const kid = p.kecamatan.find((k) => k.id === kecId)?.kabupatenId
+  return p.kabupaten?.find((b) => b.id === kid)?.shortName ?? null
+}
 
 /* ------------------------------------------------------------------ constants (module-local) */
 export const SW = {
@@ -195,7 +204,7 @@ export function replyLang(text: string, ui: Lang): 'jv' | 'su' | 'min' | Lang {
 /* ------------------------------------------------------------------ classification (reports) */
 
 const REPORT_RULES: [ComplaintCategory, RegExp][] = [
-  ['banjir', /banjir|banjia|caah|cileuncang|kakeueum|tagenang|tanggua|marembeh|kabanjiran|genang|kebanjiran|banyu(ne)? munggah|toya minggah|tanggul|mrembes|meluap|luap|flood|waterlog|air (sudah )?masuk|sepinggang|selutut/i],
+  ['banjir', /banjir|banjia|caah|cileuncang|kakeueum|tagenang|tanggua|marembeh|kabanjiran|genang|kebanjiran|banyu(ne)? munggah|toya minggah|tanggul|mrembes|meluap|luap|flood|waterlog|air (sudah )?masuk|sepinggang|selutut|(kali|banyu|toya)\S* .{0,12}mundhak|toya .{0,20}mlebet|lahar/i],
   ['pohon-tumbang', /pohon tumbang|tumbang|tangkal .{0,12}rubuh|wit .{0,12}ambruk|fallen tree|tree (has )?fallen/i],
   ['pju', /lampu (jalan|dalan|penerangan)|\bpju\b|penerangan jalan|street ?light|lampu .{0,20}(mati|pareum)|peteng|poek/i],
   ['jalan-rusak', /jalan (rusak|ruksak|berlubang)|berlubang|lubang|bolong|aspal|pothole|road (is )?(damaged|broken)|dalan(e)? (rusak|bolong)|margi .{0,10}rusak|ambles/i],
@@ -256,7 +265,7 @@ export const kecName = (s: WorldState, id: string): string => s.region.kecamatan
 export const desaName = (s: WorldState, kec: string, desa: string): string => s.region.kecamatan.find((k) => k.id === kec)?.desa.find((d) => d.id === desa)?.name ?? desa
 export const opdShort = (s: WorldState, id: string): string => s.region.opd.find((o) => o.id === id)?.short ?? id
 export const opdForCategory = (s: WorldState, c: ComplaintCategory): string => s.region.categoryOpd[c]
-export const placeOf = (s: WorldState, kec: string, desa: string): string => `${desaName(s, kec, desa)}, Kec. ${kecName(s, kec)}`
+export const placeOf = (s: WorldState, kec: string, desa: string): string => `${desaName(s, kec, desa)}, ${kecLabel(kecName(s, kec), kec)}`
 
 /** the predicted next complaint code (SW-YYYY-####); the world may assign another if something else lands first */
 export function nextComplaintCode(s: WorldState): string {
@@ -473,7 +482,8 @@ export function buildContext(s: WorldState, pack: RegionPack | null, key: Person
   const categoryOpd: Record<string, string> = {}
   for (const k of Object.keys(s.region.categoryOpd) as ComplaintCategory[]) categoryOpd[k] = opdShort(s, s.region.categoryOpd[k])
   return {
-    region: s.region.shortName,
+    // Tahap 14: MPP and civil-registry services belong to the kabupaten/kota, so in DIY the persona's own kab/kota
+    region: (c && kabShort(c.kecamatanId)) || s.region.shortName,
     now: hhmm(now),
     persona: c ? { key, name: c.name, gender: c.gender, age: c.age, lang: c.lang, kecamatanId: c.kecamatanId, kecamatan: kecName(s, c.kecamatanId), desaId: c.desaId, desa: desaName(s, c.kecamatanId, c.desaId), address: c.address } : null,
     services,

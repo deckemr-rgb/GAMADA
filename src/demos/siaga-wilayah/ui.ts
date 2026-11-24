@@ -11,7 +11,7 @@ import { world, type Harvest } from '../../demo-kit/world'
 import type { ChangeSite } from './sites'
 
 export type TabId = 'alerts' | 'forecast' | 'agri' | 'env'
-export type LayerId = 'kec' | 'desa' | 'rivers' | 'hazard' | 'rain' | 'flood' | 'reports' | 'facilities' | 'zones' | 'imagery' | 'harvest' | 'landslide' | 'changes' | 'gauges'
+export type LayerId = 'kec' | 'desa' | 'rivers' | 'hazard' | 'rain' | 'flood' | 'reports' | 'facilities' | 'zones' | 'imagery' | 'harvest' | 'landslide' | 'changes' | 'gauges' | 'lahar' | 'drought'
 export type Crop = Harvest['crop']
 export type AgriMetric = 'estimate' | 'change' | 'ndvi'
 
@@ -72,6 +72,7 @@ export interface AlertDraft {
   message: string
   channels: string[]
   areas: string[]
+  lahar?: { riverId: string; riverName: string; desaIds: string[]; message: { id: string; en: string } }
 }
 
 export const INITIAL_LAYERS: Record<LayerId, boolean> = {
@@ -89,6 +90,9 @@ export const INITIAL_LAYERS: Record<LayerId, boolean> = {
   landslide: false,
   changes: false,
   gauges: true,
+  // Tahap 14: only packs with scenario.lahar / hazards.drought draw anything (DIY); switched in lahar.tsx
+  lahar: true,
+  drought: false,
 }
 
 const initial = (): UiState => ({

@@ -97,18 +97,25 @@ const IDS = {
   rivers: 'dk-rivers',
   roads: 'dk-roads',
   hazard: 'dk-hazard',
+  kab: 'dk-kab',
+  lahar: 'dk-lahar',
+  drought: 'dk-drought',
   mask: 'dk-mask',
   outline: 'dk-outline',
   flood: 'dk-flood',
 } as const
 
-type FixedKind = 'kecamatan' | 'desa' | 'rivers' | 'roads' | 'hazard'
+type FixedKind = 'kecamatan' | 'desa' | 'rivers' | 'roads' | 'hazard' | 'kabupaten' | 'lahar' | 'drought'
 const FIXED_LAYERS: Record<FixedKind | 'choropleth', string[]> = {
   kecamatan: ['dk-kec-fill', 'dk-kec-casing', 'dk-kec-line', 'dk-outline-line'],
   desa: ['dk-desa-fill', 'dk-desa-line'],
   rivers: ['dk-rivers-area', 'dk-rivers-line'],
   roads: ['dk-roads-line'],
   hazard: ['dk-hazard-fill', 'dk-hazard-line'],
+  /* Tahap 14: provinsi packs (kabupaten/kota outlines + focus veil), lahar-dingin corridors, drought areas */
+  kabupaten: ['dk-kab-veil', 'dk-kab-line'],
+  lahar: ['dk-lahar-fill', 'dk-lahar-line'],
+  drought: ['dk-drought-fill'],
   choropleth: ['dk-choro-fill', 'dk-choro-hatch'],
 }
 
@@ -270,6 +277,9 @@ export class MapEngine {
   private markerGroups = new Map<string, { zb: number; size: 'sm' | 'md'; groups: MarkerGroup[] }>()
   /** the camera still shows the fitted region (no user move / flight since) → refit on resize */
   private autoFit = true
+  /** Tahap 14: focused kabupaten of a provinsi pack (undefined = not applied yet for this region) */
+  private kabFocus: string | null | undefined = undefined
+  private laharKey = ''
 
   static async create(o: EngineOptions): Promise<MapEngine> {
     let style: StyleSpecification
@@ -512,6 +522,12 @@ export class MapEngine {
     map.addSource(IDS.rivers, { type: 'geojson', data: fc(geo.rivers.features as Feature[]) })
     map.addSource(IDS.roads, { type: 'geojson', data: fc((geo.roads?.features ?? []) as Feature[]) })
     map.addSource(IDS.hazard, { type: 'geojson', data: fc(geo.hazards.flood.features as Feature[]) })
+    // Tahap 14: empty for packs without them (the layers then draw nothing)
+    map.addSource(IDS.kab, { type: 'geojson', data: fc((geo.kabupaten?.features ?? []).map((f) => withId(f as Feature))), promoteId: 'id' })
+    map.addSource(IDS.lahar, { type: 'geojson', data: fc((geo.hazards.lahar?.features ?? []) as Feature[]) })
+    map.addSource(IDS.drought, { type: 'geojson', data: fc((geo.hazards.drought?.features ?? []) as Feature[]) })
+    this.kabFocus = undefined
+    this.laharKey = ''
 
     // region outline + "spotlight" mask (outside dimmed). Rings come from shared kecamatan edges.
     const rings = outerRings(this.kec.flatMap((k) => k.polys)).filter((r) => Math.abs(ringArea(r)) > 1e-4)
@@ -559,6 +575,28 @@ export class MapEngine {
       source: IDS.hazard,
       paint: { 'line-color': MAPC.hazardHigh, 'line-opacity': 0.45, 'line-width': 1, 'line-dasharray': [2, 2] },
       layout: { visibility: 'none' },
+    })
+    map.addLayer({
+      id: 'dk-drought-fill',
+      type: 'fill',
+      source: IDS.drought,
+      paint: { 'fill-color': MAPC.affected, 'fill-opacity': ['match', ['get', 'level'], 'tinggi', 0.2, 0.11] },
+      layout: { visibility: 'none' },
+    })
+    // lahar dingin: warm tone, dashed edge; corridors under an active alert are drawn stronger (applyLahar)
+    map.addLayer({
+      id: 'dk-lahar-fill',
+      type: 'fill',
+      source: IDS.lahar,
+      paint: { 'fill-color': TONE_BADGE.warn[0], 'fill-opacity': 0.2 },
+      layout: { visibility: 'none' },
+    })
+    map.addLayer({
+      id: 'dk-lahar-line',
+      type: 'line',
+      source: IDS.lahar,
+      paint: { 'line-color': TONE_BADGE.warn[0], 'line-opacity': 0.7, 'line-width': 1.2, 'line-dasharray': [3, 2] },
+      layout: { visibility: 'none', 'line-join': 'round' },
     })
     map.addLayer({
       id: 'dk-rivers-area',
@@ -637,6 +675,21 @@ export class MapEngine {
       paint: { 'line-color': MAPC.outline, 'line-opacity': 0.75, 'line-width': 1.6 },
       layout: { visibility: 'none', 'line-join': 'round' },
     })
+    // Tahap 14: kabupaten/kota of a provinsi pack: a dim veil over the others while one is focused, then the outlines
+    map.addLayer({
+      id: 'dk-kab-veil',
+      type: 'fill',
+      source: IDS.kab,
+      paint: { 'fill-color': MAPC.mask, 'fill-opacity': 0 },
+      layout: { visibility: 'none' },
+    })
+    map.addLayer({
+      id: 'dk-kab-line',
+      type: 'line',
+      source: IDS.kab,
+      paint: { 'line-color': MAPC.outline, 'line-opacity': ['case', st('focus'), 1, 0.7] as ExpressionSpecification, 'line-width': ['case', st('focus'), 3.2, 1.8] as ExpressionSpecification },
+      layout: { visibility: 'none', 'line-join': 'round' },
+    })
   }
 
   private ensureHatch(): void {
@@ -673,7 +726,7 @@ export class MapEngine {
 
   private applySpecs(): void {
     if (!this.pack) return
-    const fixedOn: Record<string, boolean> = { kecamatan: false, desa: false, rivers: false, roads: false, hazard: false }
+    const fixedOn: Record<string, boolean> = { kecamatan: false, desa: false, rivers: false, roads: false, hazard: false, kabupaten: false, lahar: false, drought: false }
     let choro: ChoroplethLayer | null = null
     const seen = new Set<string>()
     for (const s of this.specs) {
@@ -684,7 +737,16 @@ export class MapEngine {
         case 'rivers':
         case 'roads':
         case 'hazard':
+        case 'drought':
           fixedOn[s.kind] = fixedOn[s.kind] || on
+          break
+        case 'kabupaten':
+          fixedOn.kabupaten = fixedOn.kabupaten || on
+          if (on) this.applyKabFocus(s.focusId ?? null, s.padLeft ?? 0)
+          break
+        case 'lahar':
+          fixedOn.lahar = fixedOn.lahar || on
+          if (on) this.applyLahar(s.activeRiverIds ?? [])
           break
         case 'choropleth':
           if (on) choro = s
@@ -738,6 +800,36 @@ export class MapEngine {
     this.refreshLabelText()
     this.scheduleLabels()
     this.checkDesa()
+  }
+
+  /** Tahap 14: veil + outline state of the focused kabupaten; a changed focus frames it (null: the whole province) */
+  private applyKabFocus(id: string | null, padLeft = 0): void {
+    if (id === this.kabFocus) return
+    const prev = this.kabFocus
+    this.kabFocus = id
+    if (prev) this.map.setFeatureState({ source: IDS.kab, id: prev }, { focus: false })
+    const f = id ? this.geo?.kabupaten?.features.find((x) => String(x.properties?.id ?? x.id) === id) : undefined
+    if (id && f) this.map.setFeatureState({ source: IDS.kab, id }, { focus: true })
+    this.map.setPaintProperty('dk-kab-veil', 'fill-opacity', f ? (['case', ['coalesce', ['feature-state', 'focus'], false], 0, 0.45] as ExpressionSpecification) : 0)
+    // the first apply for a region keeps the region framing
+    if (prev === undefined && !f) return
+    if (!f) return this.fitRegion()
+    const [W, S, E, N] = bboxOfPolys(polysOf(f.geometry as never))
+    this.autoFit = false
+    const pad = this.padding(24)
+    // a left panel only counts while the map is wide enough to frame the kabupaten beside it
+    if (padLeft && this.map.getContainer().clientWidth > padLeft * 2.2) pad.left = Math.max(pad.left, padLeft)
+    this.map.fitBounds([[W, S], [E, N]], { padding: pad, duration: anim() ? ENGINE.flyDur * 1000 : 0, essential: true })
+  }
+
+  /** Tahap 14: corridors of the rivers under an active lahar alert drawn stronger */
+  private applyLahar(active: string[]): void {
+    const key = active.join(',')
+    if (key === this.laharKey) return
+    this.laharKey = key
+    const hot = ['in', ['get', 'riverId'], ['literal', active]] as ExpressionSpecification
+    this.map.setPaintProperty('dk-lahar-fill', 'fill-opacity', active.length ? (['case', hot, 0.46, 0.14] as ExpressionSpecification) : 0.2)
+    this.map.setPaintProperty('dk-lahar-line', 'line-width', active.length ? (['case', hot, 2.2, 1] as ExpressionSpecification) : 1.2)
   }
 
   private applyChoropleth(spec: ChoroplethLayer | null): void {

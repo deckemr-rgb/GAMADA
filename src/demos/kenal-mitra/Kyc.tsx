@@ -9,6 +9,8 @@ import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState
 import { Link } from 'react-router'
 import { DocArt, DocViewer, ExtractPanel, TamperToggle, nikMatchesBirth, parseNik, readPrompt, simulateExtract, type SampleDoc } from '../../demo-kit/docs'
 import { BAMBANG, IDENTITY, JOKO, SITI, type KtpPerson } from '../../demo-kit/docs/samples/identity'
+import { regionalDoc, regionalExtract, swapFor, swapText } from '../../demo-kit/docs/regional'
+import { currentRegion } from '../../demo-kit/world/util'
 import { PhoneFrame } from '../../demo-kit/frames'
 import { useCamera } from '../../demo-kit/media'
 import { demoHref, useShell } from '../../demo-kit/shell'
@@ -84,7 +86,9 @@ function KycCase({ req }: { req: VerificationRequest }) {
   const risk = useWorld((s) => kycRisk(kycInputOf(s, req.subjectId)), shallowEqual)
   const input = useWorld((s) => kycInputOf(s, req.subjectId), shallowEqual)
   const sampleId = docRec?.sampleId ?? 'ktp-joko'
-  const doc: SampleDoc | undefined = useMemo(() => IDENTITY.find((d) => d.id === sampleId), [sampleId])
+  // Tahap 14: the KTP specimen as a document of the active region (province, kabupaten/kota, unit words, NIK area code)
+  const swap = useMemo(() => swapFor(currentRegion()), [session.regionId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const doc: SampleDoc | undefined = useMemo(() => regionalDoc(IDENTITY.find((d) => d.id === sampleId), swap), [sampleId, swap])
   // the KTP picture prints the NIK masked like the extraction (area + birth code, serial hidden); the checks read the full
   // specimen number (persona: a full 16-digit NIK on screen in a KYC product)
   const shownDoc: SampleDoc | undefined = useMemo(
@@ -130,10 +134,10 @@ function KycCase({ req }: { req: VerificationRequest }) {
   /* ---------------------------------------------------------------- the analyst's read */
   // the NIK keeps its area + birth-date code readable, the serial masked (as in Cek Berkas)
   const extracted = useMemo(() => {
-    const x = doc ? simulateExtract(doc, { lang }) : null
+    const x = doc ? regionalExtract(simulateExtract(doc, { lang }), swap) : null
     if (!x) return null
     return { ...x, fields: x.fields.map((f) => (/^\d{16}$/.test(f.value.replace(/\s/g, '')) ? { ...f, value: `${f.value.replace(/\s/g, '').slice(0, 6)} ${f.value.replace(/\s/g, '').slice(6, 12)} ••••` } : f)) }
-  }, [doc, lang])
+  }, [doc, lang, swap])
   const total = extracted?.fields.length ?? 0
   const [shown, setShown] = useState(flow.step === 'sent' && verdict ? total : 0)
   const reading = flow.step === 'sent' && shown < total
@@ -197,7 +201,7 @@ function KycCase({ req }: { req: VerificationRequest }) {
               <dd className="dk-num">{dmyOf(person.p.birth)}</dd>
               <dt>{k.fAddr}</dt>
               <dd>
-                {title(person.p.street)}, Desa {title(person.p.desa)}
+                {title(swapText(person.p.street, swap))}, {swapText(`Desa ${title(person.p.desa)}`, swap)}
               </dd>
               <dt>{k.fRtRw}</dt>
               <dd className="dk-num">{rtPlus(person.p.rtrw)}</dd>

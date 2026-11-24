@@ -769,7 +769,7 @@ function ArchiveLetter({ row, S, lang, day, opds, nav }: { row: Row; S: NpDict; 
             </div>
             <div>
               <dt>{S.lFrom}</dt>
-              <dd>{nota ? (lang === 'id' ? 'Kepala Daerah' : 'Regional Head') : row.from}</dd>
+              <dd>{nota ? byText(lang === 'id' ? 'Kepala Daerah' : 'Regional Head', lang) : row.from}</dd>
             </div>
             <div>
               <dt>{S.lNumber}</dt>

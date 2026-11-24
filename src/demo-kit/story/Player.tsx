@@ -18,7 +18,7 @@ import { SimPhoto } from '../media/SimPhoto'
 import { subscribeOverlays } from '../ui/Overlay'
 import { useShellOptional } from '../shell/context'
 import { Waveform } from '../media/Waveform'
-import { getSession, world } from '../world'
+import { currentRegion, getSession, world } from '../world'
 import { worldReady } from './snapshot'
 import { exposeStoryForTests, runner, setStoryLang } from './runner'
 import { storyStore, useStory } from './state'
@@ -27,13 +27,23 @@ import { voiceLevel, voiceSupported, setVoicePref } from './voice'
 import type { StoryPlayerProps, StoryTranscriptProps, StoryWaveProps } from './types'
 import './story.css'
 
+/**
+ * Tahap 14: in a provinsi pack (DIY) the leader's seat is the Sekda (decision #37, contract §5: the Gubernur DIY is a
+ * real person and never speaks, decides or signs here), so the scripts' "Kepala Daerah" / "regional head" read so
+ */
+export function ownLead(t: string, lang: 'id' | 'en'): string {
+  const p = currentRegion()
+  if (p?.type !== 'provinsi') return t
+  return lang === 'id' ? t.replace(/[Kk]epala [Dd]aerah/g, `Sekda ${p.shortName}`) : t.replace(/[Rr]egional [Hh]ead/g, `${p.shortName} Regional Secretary`)
+}
+
 export function StoryTranscript({ lines, speakers, current, lang }: StoryTranscriptProps) {
   const t = STORY_STRINGS[lang]
   const shown = lines.slice(-3)
   const row = (l: (typeof lines)[number], on: boolean) => (
     <li key={l.id} className={`dk-story-line${on ? ' is-on' : ''}`} data-speaker={speakers[l.speaker]?.kind}>
-      <span className="dk-story-who">{speakers[l.speaker]?.name[lang] ?? l.speaker}</span>
-      <span className="dk-story-text">{l.text[lang]}</span>
+      <span className="dk-story-who">{ownLead(speakers[l.speaker]?.name[lang] ?? l.speaker, lang)}</span>
+      <span className="dk-story-text">{ownLead(l.text[lang], lang)}</span>
     </li>
   )
   return (
@@ -243,12 +253,12 @@ export default function Player({ script, onClose }: StoryPlayerProps) {
   const phLabel = ph?.caption?.[lang] ?? t.photoLabel
 
   return createPortal(
-    <div ref={dock} className={`dk-story${side.left ? ' is-left' : ''}${side.top ? ' is-top' : ''}`} role="region" aria-label={`${t.player}: ${script.title[lang]}`} data-story-phase={st.phase} data-story-id={script.id}>
+    <div ref={dock} className={`dk-story${side.left ? ' is-left' : ''}${side.top ? ' is-top' : ''}`} role="region" aria-label={`${t.player}: ${ownLead(script.title[lang], lang)}`} data-story-phase={st.phase} data-story-id={script.id}>
       <header className="dk-story-head">
         <span className="dk-story-badge">{t.player}</span>
         <div className="dk-story-title">
-          <strong>{script.title[lang]}</strong>
-          {st.beat && <span className="dk-story-beat">{st.beat[lang]}</span>}
+          <strong>{ownLead(script.title[lang], lang)}</strong>
+          {st.beat && <span className="dk-story-beat">{ownLead(st.beat[lang], lang)}</span>}
         </div>
         <IconButton icon="close" label={t.close} size="sm" onClick={close} data-story="close" />
       </header>
@@ -269,7 +279,7 @@ export default function Player({ script, onClose }: StoryPlayerProps) {
             fallback={script.fallbackArt && ph.fallback && ph.fallback !== 'none' ? script.fallbackArt(ph.fallback, phLabel) : <PhotoSketch label={phLabel} />}
             className="dk-story-photo"
           />
-          {ph.caption && <p className="dk-story-caption">{ph.caption[lang]}</p>}
+          {ph.caption && <p className="dk-story-caption">{ownLead(ph.caption[lang], lang)}</p>}
         </div>
       )}
       <StoryTranscript lines={st.lines} speakers={script.speakers} current={st.current} lang={lang} />

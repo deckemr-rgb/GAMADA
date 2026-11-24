@@ -5,6 +5,7 @@
 import { useDeferredValue, useMemo, useSyncExternalStore } from 'react'
 import type { RoleId } from '../../content/products'
 import type { WorldScope } from './persist'
+import { DEFAULT_REGION_ID } from '../region/regions'
 
 export const DEFAULT_SEED = 2026
 
@@ -21,7 +22,7 @@ export interface DemoSession {
   from: string | null
 }
 
-let session: DemoSession = { regionId: 'bojonegoro', seed: DEFAULT_SEED, role: 'warga', aiMode: 'sim', present: false, lang: 'id', scope: 'default', from: null }
+let session: DemoSession = { regionId: DEFAULT_REGION_ID, seed: DEFAULT_SEED, role: 'warga', aiMode: 'sim', present: false, lang: 'id', scope: 'default', from: null }
 const subs = new Set<() => void>()
 
 export function getSession(): DemoSession {

@@ -90,7 +90,7 @@ export function buildExport(s: WorldState, now: number, lang: L) {
   const rv = riverAlert(s, now)
   const evidenceSapa = sw
     ? lang === 'id'
-      ? `Sapa Warga: ${sw.count} laporan banjir di Kec. ${sw.kecamatan} sejak ${hm(sw.since, lang)} (${sw.evac} permintaan evakuasi, ${sw.dike ? 'tanggul desa rembes' : 'tanpa laporan tanggul'}); ${sw.regionCount} laporan banjir 24 jam di seluruh daerah. Bukan dari bendungan.`
+      ? `Sapa Warga: ${sw.count} laporan banjir di ${sw.kecamatan} sejak ${hm(sw.since, lang)} (${sw.evac} permintaan evakuasi, ${sw.dike ? 'tanggul kecil rembes' : 'tanpa laporan tanggul'}); ${sw.regionCount} laporan banjir 24 jam di seluruh daerah. Bukan dari bendungan.`
       : `Sapa Warga: ${sw.count} flood reports in ${sw.kecamatan} since ${hm(sw.since, lang)} (${sw.evac} evacuation request${sw.evac === 1 ? '' : 's'}, ${sw.dike ? 'a village embankment seeping' : 'no embankment report'}); ${sw.regionCount} flood reports region-wide in 24 h. Not from the dam.`
     : null
   const evidenceRiver = rv ? `${rv.name}: ${rv.level} m (${lang === 'id' ? 'batas siaga' : 'alert level'} ${rv.siaga} m) · ${rv.status.toUpperCase()} · ${hm(rv.updatedAt, lang)}` : null

@@ -18,7 +18,7 @@ import { clock, isEvent, rows, useClock, setSession, useSession, useWorld, world
 import { useWorldReady, type WorldModule } from '../../demo-kit/world/ready'
 import { MODAL_PROGRAM_ID, econFrame, econMonths, econPulse, econSeries } from '../../demo-kit/world/pasar-daerah'
 import { usePdStrings } from '../../demo-kit/i18n/pd'
-import { SLUG, areaWord, monthLabel, nf, rpShort, useT, type IeRole, type TabId } from './strings'
+import { SLUG, areaWord, monthLabel, nf, own, rpShort, useT, type IeRole, type TabId } from './strings'
 import type { View } from './types'
 import './indeks-ekonomi.css'
 
@@ -333,7 +333,7 @@ function KpiRow({ months }: { months: string[] }) {
       <KpiStrip label={t.kpiLabel(area)} className="dk-ie-kpis">
         <Kpi wrapLabel hero label={t.kpiIndex(mName, area)} value={cur} decimals={1} delta={Math.round((cur - prev) * 10) / 10} deltaFormat={(d) => nf(lang, d, 1)} deltaLabel={t.vsPrev} caption={t.kpiIndexCap} />
         <Kpi wrapLabel label={t.kpiOmzet(mName)} value={frame.omzetTotal} format={(n) => rpShort(lang, n)} caption={`${nf(lang, frame.businessesTotal)} ${lang === 'id' ? 'usaha' : 'businesses'} · ${t.sim}`} />
-        <Kpi wrapLabel label={t.kpiHidden} value={frame.hidden.length} caption={t.kpiHiddenCap} />
+        <Kpi wrapLabel label={own(t.kpiHidden)} value={frame.hidden.length} caption={t.kpiHiddenCap} />
         <Kpi wrapLabel label={t.kpiTx} value={pulse.tx} caption={pulse.revenueVisible && pulse.revenue != null ? t.kpiTxRp(rpShort(lang, pulse.revenue), pulse.panelBusinesses) : t.kpiTxHidden(pulse.panelBusinesses)} />
       </KpiStrip>
       <span className="dk-ie-sim" data-ie="kpi-sim">{lang === 'id' ? 'Data simulasi' : 'Simulated data'}</span>

@@ -14,12 +14,13 @@ import { PRODUCT_BY_SLUG, ROLES, isProductSlug, type RoleId } from '../../conten
 import { registerIntiScenario, type IntiCtx } from './scenario'
 import { PRODUCTS17, day0, productName, pulseOf, rootsOf } from './model'
 import { tm, useT, type Lang } from './strings'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 const S = {
   id: {
     title: 'Konsol orkestrator Inti',
     lead: 'Satu permintaan, beberapa agen di beberapa produk. Jawaban dan langkahnya muncul di jejak berpikir.',
-    chipFlood: (k: string | null) => (k ? `Tangani banjir Kec. ${k} dari aduan sampai pengadaan` : 'Tangani banjir dari aduan sampai pengadaan'),
+    chipFlood: (k: string | null) => (k ? `Tangani banjir ${kecLabel(k)} dari aduan sampai pengadaan` : 'Tangani banjir dari aduan sampai pengadaan'),
     chipTrail: 'Tampilkan jejak aduan Ibu Siti',
     chipAccess: 'Siapa yang bisa membuka Rapor Usaha?',
     chipDay: 'Ringkas hari ini',

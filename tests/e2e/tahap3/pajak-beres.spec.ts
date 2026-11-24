@@ -196,8 +196,8 @@ test('Pajak Beres · alive within 10 s: the clock runs and a natural sale lands 
   expect(errors.filter(notNoise)).toEqual([])
 })
 
-test('Pajak Beres · regions Bandung + Padang: no crash, no "Bojonegoro" text', async ({ page, errors }) => {
-  for (const region of ['bandung', 'padang']) {
+test('Pajak Beres · regions Bandung + Padang + DIY: no crash, no "Bojonegoro" text', async ({ page, errors }) => {
+  for (const region of ['bandung', 'padang', 'diy']) {
     await open(page, { extra: `region=${region}` })
     await expect(page.locator('.dk-pb-doc').first()).toBeVisible()
     expect(await page.locator('.dk-pb').first().innerText()).not.toContain('Bojonegoro')

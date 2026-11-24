@@ -11,6 +11,7 @@ import { bidHistory, requirementsFor, vendorProfile, winScore } from '../../demo
 import { SECTIONS, getDraft, type SectionId } from './draft'
 import { bidOf, countdown, deadlineText, rp } from './model'
 import { SECTION_TITLE, docCtx, sectionText } from './sections'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 /** the context sent with each turn (≤ 6 KB): tender, requirements, price advice, profile, history */
 export interface TpContext {
@@ -77,7 +78,7 @@ function summary(ctx: Ctx): SimResponse {
   const items = w.tender.items.map((i) => `${i.qty.toLocaleString('id-ID')} ${i.unit} ${i.name}`).join(T(L, ' dan ', ' and '))
   const text = T(
     L,
-    `${w.tender.code} · ${w.tender.title} dari ${w.tender.opd}, lokasi Kec. ${w.tender.kecamatan}. Nilai HPS ${rp(w.tender.hps)} (simulasi)${items ? ` untuk ${items}` : ''}. Peluang menang ${w.probability}% dengan ${w.tender.competitors} pesaing. Syarat lengkap ${w.requirements.length - miss.length} dari ${w.requirements.length}${miss.length ? `; yang kurang: ${miss.map((r) => r.label).join(', ')}` : ''}. Tenggat ${w.tender.deadline}.`,
+    `${w.tender.code} · ${w.tender.title} dari ${w.tender.opd}, lokasi ${kecLabel(w.tender.kecamatan)}. Nilai HPS ${rp(w.tender.hps)} (simulasi)${items ? ` untuk ${items}` : ''}. Peluang menang ${w.probability}% dengan ${w.tender.competitors} pesaing. Syarat lengkap ${w.requirements.length - miss.length} dari ${w.requirements.length}${miss.length ? `; yang kurang: ${miss.map((r) => r.label).join(', ')}` : ''}. Tenggat ${w.tender.deadline}.`,
     `${w.tender.code} · ${w.tender.title} from ${w.tender.opd}, in ${w.tender.kecamatan} district. HPS ${rp(w.tender.hps)} (simulated)${items ? ` for ${items}` : ''}. Win chance ${w.probability}% against ${w.tender.competitors} competitors. ${w.requirements.length - miss.length} of ${w.requirements.length} requirements complete${miss.length ? `; missing: ${miss.map((r) => r.label).join(', ')}` : ''}. Deadline ${w.tender.deadline}.`,
   )
   return {

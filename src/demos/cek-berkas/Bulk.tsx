@@ -17,6 +17,7 @@ import { useI18n, type Lang } from '../../lib/i18n'
 import { bulkLog, saveWorldSoon, CEK, maskNik, nikTail, pad2, STATUS_OF, summarize, zoneKey, type BulkFile, type BulkResult, type CekBatch, type CekRole, type CekRow, type Finding, type ZoneSource } from './model'
 import { cekBatch, cekBatchFor, cekCsv } from './batch'
 import { STR, type CekStrings } from './strings'
+import { desaIn, kecLabel } from '../../demo-kit/docs/units'
 
 const ZoneMap = lazy(() => import('./ZoneMap').then((m) => ({ default: memo(m.default) })))
 
@@ -495,7 +496,7 @@ const Card = memo(function Card({ row: r, i, state, dim, pairOrder, tabbable, ke
 
 function Address({ row, lang, kecName, desaName }: { row: CekRow; lang: Lang; kecName: (id: string) => string; desaName: (k: string, d: string) => string }) {
   const desa = desaName(row.doc.kecamatanId, row.doc.desaId)
-  return <>{lang === 'id' ? `${desa ? `Desa ${desa}, ` : ''}Kec. ${kecName(row.doc.kecamatanId)}` : `${desa ? `${desa} village, ` : ''}${kecName(row.doc.kecamatanId)} district`}</>
+  return <>{lang === 'id' ? `${desa ? `${desaIn(desa, '', row.doc.kecamatanId)}, ` : ''}${kecLabel(kecName(row.doc.kecamatanId), row.doc.kecamatanId)}` : `${desa ? `${desa} village, ` : ''}${kecName(row.doc.kecamatanId)} district`}</>
 }
 
 /** a queued file: who and where, no result yet */

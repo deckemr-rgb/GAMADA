@@ -23,6 +23,8 @@ import { approveDue } from './approvals'
 import { NP, clockText, npRole, opdName, placeText, setMeetingRegion, type NpRole } from './model'
 import { opdLabel, useStr } from './strings'
 import './naskah-pintar.css'
+import { headOf } from '../../demo-kit/docs/words'
+import { currentRegion } from '../../demo-kit/world/util'
 
 /* memo: a tab click re-renders the shell of the page first (the tab bar answers at once), the panels follow in the
    deferred render below (INP) */
@@ -322,10 +324,13 @@ export const missions: readonly Mission[] = [
   {
     id: 'disposisi-surat',
     label: { id: 'Disposisikan 1 surat', en: 'Disposition 1 letter' },
-    /* the head title follows the world's region (a kota: Wali Kota / Mayor; a kabupaten: Bupati / Regent), read when
+    /* the head title follows the world's region (a kota: Wali Kota / Mayor; a kabupaten: Bupati / Regent; DIY: Sekda DIY), read when
        the guide renders (it can render before the canvas has set the meeting region) */
     get hint() {
-      const h = /^kota\s/i.test(world.get().region?.name ?? '') ? { id: 'Wali Kota', en: 'Mayor' } : { id: 'Bupati', en: 'Regent' }
+      const p = currentRegion()
+      const h = p ? headOf(p) : { id: 'Bupati', en: 'Regent' }
+      // Tahap 14: in DIY the head IS the Sekda (Sekda DIY), so the hint names one approval, not the same office twice
+      if (p?.type === 'provinsi') return { id: `Tab Surat Masuk (di HP: Surat) → pilih surat → “Baca & susun disposisi” → Ajukan ke ${h.id} → Setujui sebagai ${h.id}.`, en: `Incoming tab (Letters on a phone) → pick a letter → “Read & draft disposition” → Submit to the ${h.en} → Approve as the ${h.en}.` }
       return { id: `Tab Surat Masuk (di HP: Surat) → pilih surat → “Baca & susun disposisi” → Ajukan ke Sekda → Setujui sebagai Sekda (atau Setujui sebagai ${h.id}).`, en: `Incoming tab (Letters on a phone) → pick a letter → “Read & draft disposition” → Submit to the Regional Secretary → Approve as the Regional Secretary (or Approve as the ${h.en}).` }
     },
     done: (e) => isEvent(e, 'letter.dispositioned') && e.source === 'naskah-pintar' && !e.payload.instructionId && !isAutoDisposition(e.payload.letterId),

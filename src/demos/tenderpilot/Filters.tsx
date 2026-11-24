@@ -3,6 +3,7 @@
  * Inline above the feed on wide screens, inside a bottom Drawer on phones.
  */
 import { Field, Select } from '../../demo-kit/ui'
+import { currentRegion } from '../../demo-kit/world'
 import type { FeedFilters } from '../../demo-kit/world/usaha-pintar'
 import type { Strings } from './strings'
 
@@ -35,7 +36,7 @@ export default function Filters({ f, counts, all, kecs, onChange, t }: { f: Filt
             data-tp="f-loc"
             value={f.kecamatanId ?? ''}
             onChange={(e) => onChange({ ...f, kecamatanId: e.target.value || null })}
-            options={[{ value: '', label: `${t.fAllKec} (${all})` }, ...kecs.map((k) => ({ value: k.id, label: `${k.name} (${k.n})` }))]}
+            options={[{ value: '', label: `${currentRegion()?.type === 'provinsi' ? t.fAllKec.replace('kecamatan', 'wilayah').replace('districts', 'areas') : t.fAllKec} (${all})` }, ...kecs.map((k) => ({ value: k.id, label: `${k.name} (${k.n})` }))]}
           />
         )}
       </Field>

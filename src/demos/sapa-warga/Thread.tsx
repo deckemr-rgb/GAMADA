@@ -7,7 +7,7 @@
 import { lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react'
 import { useI18n, type Lang } from '../../lib/i18n'
 import type { ChatMessage, Structured } from '../../demo-kit/ai/chat'
-import { CATEGORY_LABEL, emit, hhmm, photoId, shallowEqual, useWorld, type Bi, type CitizenMessage, type ComplaintCategory, type LngLat, type PhotoRef, type TicketStatus } from '../../demo-kit/world'
+import { CATEGORY_LABEL, currentRegion, emit, hhmm, photoId, shallowEqual, useWorld, type Bi, type CitizenMessage, type ComplaintCategory, type LngLat, type PhotoRef, type TicketStatus } from '../../demo-kit/world'
 import { Icon } from '../../demo-kit/ui'
 import { ChatStamp } from '../../demo-kit/ui/ChatStamp'
 import { useShell } from '../../demo-kit/shell'
@@ -16,6 +16,7 @@ import { preloadDemo } from '../registry'
 import { FakeQr, LocationTile, StaticWave } from './tiles'
 import { SLUG, looksEnglish, slaText, slashBreak, type Created, type PhotoId } from './model'
 import { STATUS_LABEL, STATUS_ORDER, fill, toolLabel, useT } from './strings'
+import { desaIn, kecLabel } from '../../demo-kit/docs/units'
 
 const Speak = lazy(() => import('./Speak'))
 /* the realistic evidence photo and the live maps are lazy chunks: they only exist once the citizen has acted */
@@ -122,7 +123,7 @@ function TicketCard({ data, created, msgId, actions }: { data: Record<string, un
           </span>
           {cat && <span>{slashBreak(CATEGORY_LABEL[cat][lang])}</span>}
           {urg && <span className={hi ? 'is-hi' : undefined}>{fill(t.level, { u: urgWord })}</span>}
-          {(loc?.desa || loc?.kecamatan) && <span>{[loc.desa ? `Ds. ${loc.desa}` : '', loc.kecamatan ? `Kec. ${loc.kecamatan}` : ''].filter(Boolean).join(' · ')}</span>}
+          {(loc?.desa || loc?.kecamatan) && <span>{[loc.desa ? desaIn(loc.desa, loc.kecamatan, null, 'Ds.') : '', loc.kecamatan ? kecLabel(loc.kecamatan) : ''].filter(Boolean).join(' · ')}</span>}
           {forwarded && (
             <span className="is-fwd">
               {fill(t.fwdTo, { opd: live.opd })}
@@ -420,7 +421,8 @@ function WorldMessage({ msg, hidden, latest, onAsk }: { msg: CitizenMessage; hid
         <section className="dk-sw-card is-warn" aria-label={t.warning}>
           <header>
             <Icon name="alert" size={16} />
-            <span>{t.warning} · BPBD</span>
+            {/* Tahap 14: in DIY the simulated warning is not shown as sent by the real BPBD DIY (contract §5) */}
+            <span>{t.warning} · {currentRegion()?.type === 'provinsi' ? (lang === 'id' ? 'simulasi' : 'simulated') : 'BPBD'}</span>
             <b className="dk-num">{hhmm(msg.at).replace(':', '.')}</b>
           </header>
           <p>{msg.text[lang]}</p>

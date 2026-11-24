@@ -55,12 +55,15 @@ export function NarrationText({ entry, fills, cap, lang, n, total, compact = fal
       tw?.kill()
     }
   }, [caption])
+  // Tahap 14: announced once the chapter's facts are in (never "… butir dari … produk" while the world prepares)
+  const lead = body.split(/(?<=[.!?])\s/)[0] ?? ''
+  const ready = !!entry && !lead.includes('…') && !title.includes('…')
   useEffect(() => {
-    if (!entry) return
-    setLive(`${fill(t.chapterOf, { n, total })}. ${title}. ${body.split(/(?<=[.!?])\s/)[0] ?? ''}`)
+    if (!ready) return
+    setLive(`${fill(t.chapterOf, { n, total })}. ${title}. ${lead}`)
     lastCap.current = Date.now()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [n, entry, lang])
+  }, [n, entry, lang, ready])
   useEffect(() => {
     if (!caption || Date.now() - lastCap.current < 5000) return
     lastCap.current = Date.now()

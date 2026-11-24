@@ -12,7 +12,8 @@ import { PRODUCT_BY_SLUG } from '../../content/products'
 import AppLink from '../../components/AppLink'
 import { demoHref } from '../../demo-kit/shell'
 import { Button, Chip, Field, Icon, Modal, Segmented, Textarea, animatePose, motionMode, type IconName } from '../../demo-kit/ui'
-import { DAY_MIN, clock, emit, hhmm, settled, useSession, world, type Bi, type Minutes } from '../../demo-kit/world'
+import { DAY_MIN, clock, currentRegion, emit, hhmm, settled, useSession, world, type Bi, type Minutes } from '../../demo-kit/world'
+import { govShort } from '../../demo-kit/region/gov'
 import { opdShort, withControls } from './data'
 import { leaderIdeas, presetFor, type Idea } from './ideas'
 import type { InstructionPreset } from './index'
@@ -44,6 +45,9 @@ const D = {
   marketOp: { id: 'menyetujui rekomendasi operasi pasar', en: 'approves the market-operation recommendation' },
   sendTo: { id: 'Akan dikirim ke:', en: 'Will be sent to:' },
   sendNone: { id: 'Belum ada OPD tujuan: pilih minimal satu.', en: 'No agency yet: pick at least one.' },
+  // Tahap 14, a provinsi pack (decision #38): who handles what
+  kabTag: { id: 'kab/kota', en: 'regency/city' },
+  provNote: { id: 'OPD {g} menangani urusan provinsi. Adminduk, perizinan, dan {w} adalah unit kabupaten/kota (bertanda "kab/kota"): instruksi diteruskan ke unit di wilayah terkait.', en: '{g} agencies handle provincial matters. Civil registry, licensing and {w} are regency/city units (tagged "regency/city"): the instruction goes to the unit in the area concerned.' },
 }
 type Due = 'today' | 'tomorrow' | 'd3'
 
@@ -72,6 +76,9 @@ export default function InstructionDialog({ open, onClose, preset: given }: { op
   const [pick, setPick] = useState<string | null>(preset?.text ? 'preset' : null)
   const [text, setText] = useState<Bi>(preset?.text ?? { id: '', en: '' })
   const [opds, setOpds] = useState<string[]>(preset?.opdIds ?? [])
+  // Tahap 14: a provinsi pack tags the kabupaten/kota-level offices (Disdukcapil, DPMPTSP, kapanewon …)
+  const prov = useMemo(() => { const p = currentRegion(); return p?.type === 'provinsi' ? p : null }, [])
+  const kabLevel = useMemo(() => new Set((prov?.opd ?? []).filter((o) => o.level === 'kabupaten').map((o) => o.id)), [prov])
   // urgent wording (a hoax clarification, "hari ini", "segera") defaults to today
   const [due, setDue] = useState<Due>(() => given?.due ?? preset?.due ?? (/hari ini|segera|darurat|today|urgent|immediately/i.test(preset?.text?.[lang] ?? '') ? 'today' : 'tomorrow'))
   // the agencies were filled by a suggestion (not chosen by hand): typing a new text clears them once
@@ -231,9 +238,11 @@ export default function InstructionDialog({ open, onClose, preset: given }: { op
             {allOpds.map((o) => (
               <Chip key={o.id} selected={opds.includes(o.id)} icon={opds.includes(o.id) ? 'check' : undefined} onToggle={() => { autoOpds.current = false; setOpds((l) => (l.includes(o.id) ? l.filter((x) => x !== o.id) : [...l, o.id])) }}>
                 {o.short}
+                {kabLevel.has(o.id) && <span className="dk-mp-meta"> · {D.kabTag[lang]}</span>}
               </Chip>
             ))}
           </div>
+          {prov && <p className="dk-mp-meta" data-mp="prov-route">{D.provNote[lang].replace('{g}', govShort(prov)[lang]).replace('{w}', lang === 'id' ? 'kapanewon/kemantren' : 'kapanewon/kemantren offices')}</p>}
         </fieldset>
         <p className="dk-mp-sendto" aria-live="polite">
           <Icon name="send" size={12} />

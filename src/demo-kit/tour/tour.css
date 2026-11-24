@@ -258,6 +258,52 @@
   font-size: 1.08rem;
   line-height: 1.55;
 }
+/* Tahap 14: the opener's region picker (a native select: keyboard + screen reader for free, 44 px target) */
+.dk-tour-region {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
+}
+.dk-tour-region-l {
+  color: var(--c-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.dk-tour-region-sel {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--c-line-strong);
+  background: var(--c-surface-2);
+  color: var(--c-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dk-tour-region-sel:focus-visible {
+  outline: 2px solid var(--c-peach-soft);
+  outline-offset: 2px;
+}
+.dk-tour-region-sel option {
+  background: var(--c-ink);
+  color: var(--c-text);
+}
+/* the summary's destination line ("Dikirim ke meja …") */
+.dk-tour-desk {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--c-line-strong);
+  color: var(--c-text);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
 .dk-tour-op-ctas {
   display: flex;
   flex-wrap: wrap;

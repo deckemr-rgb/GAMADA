@@ -7,6 +7,7 @@ import { DAY_MIN, rows } from '../util'
 import { CATEGORY_REF } from './config'
 import { newMatchesFor } from './match'
 import { NATURAL_NEEDS, fill } from './texts'
+import { kecLabel } from '../../docs/units'
 
 /** the next natural (non-emergency) need: a template whose category ≥ 3 verified businesses supply, least recently used today */
 export function naturalNeedPayload(s: WorldState, now: number): EventMap['need.created'] | null {
@@ -24,7 +25,8 @@ export function naturalNeedPayload(s: WorldState, now: number): EventMap['need.c
   const qty = tpl.q[0] + (h % (tpl.q[1] - tpl.q[0] + 1))
   const ref0 = CATEGORY_REF[tpl.cat]
   return {
-    title: fill(tpl.t, { kec: kec.name, qty }), items: [{ name: tpl.item, category: tpl.cat, qty, unit: ref0?.unit ?? tpl.unit }], kecamatanId: kec.id,
+    // Tahap 14: "Kec. X" in the running region's words (DIY "Kapanewon X" / "Kemantren X"; unchanged elsewhere)
+    title: fill({ id: tpl.t.id.replace('Kec. {kec}', kecLabel(kec.name, kec.id)), en: tpl.t.en }, { kec: kec.name, qty }), items: [{ name: tpl.item, category: tpl.cat, qty, unit: ref0?.unit ?? tpl.unit }], kecamatanId: kec.id,
     deadlineDays: 3 + (h % 5), emergency: false, cause: null, by: 'natural',
   }
 }

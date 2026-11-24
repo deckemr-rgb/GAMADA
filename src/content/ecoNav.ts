@@ -104,7 +104,7 @@ export const SITE_COUNTS = {
   /** = ECOSYSTEM_STATS.roles (roles a visitor can switch to across the demos) */
   roles: 25,
   /** region packs a demo can run on = REGIONS in demo-kit/region/loader.ts */
-  regions: 3,
+  regions: 4,
 } as const
 
 /** Interactive demos = number of DEMO_READY entries in src/demos/registry.ts (Inti included). */

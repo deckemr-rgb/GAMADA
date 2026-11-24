@@ -26,27 +26,34 @@ import { getPerfTier, onDegrade } from '../lib/perf'
 import { FULLSCREEN_VERT, GLSL_NOISE, clearGL, createGL, destroyGL, effectDpr, hexToRgb, mountCanvas, programOk, sizeGL } from '../lib/gl'
 import '../styles/webgl.css'
 
+/*
+ * Uniforms: uFlow accumulated fall offset · uSeam seam centre (viewport fraction from the top) · uHalf half band
+ * height (viewport fraction) · uIntensity 0..1 · uSpeed 0..1 normalised scroll speed · uAspect width / height.
+ * In main(): y 0 = top of the viewport · dy -1..1 inside the band · ax isotropic x · ridge 1 on the ridge lines · q is
+ * slightly elongated along the fall · the second mist term is a light haze inside. (Kept out of the GLSL string so the
+ * home bundle does not ship them, Tahap 14 size budget.)
+ */
 const FRAG = /* glsl */ `
 precision highp float;
 varying vec2 vUv;
 uniform float uTime;
-uniform float uFlow;       // accumulated fall offset
-uniform float uSeam;       // seam centre, viewport fraction from the top
-uniform float uHalf;       // half band height (viewport fraction)
-uniform float uIntensity;  // 0..1
-uniform float uSpeed;      // 0..1 normalised scroll speed
-uniform float uAspect;     // width / height
+uniform float uFlow;
+uniform float uSeam;
+uniform float uHalf;
+uniform float uIntensity;
+uniform float uSpeed;
+uniform float uAspect;
 uniform vec3 uTint;
 uniform vec3 uTrough;
 ${GLSL_NOISE}
 
 void main() {
   float x = vUv.x;
-  float y = 1.0 - vUv.y;                 // 0 = top of the viewport
-  float dy = (y - uSeam) / uHalf;        // -1..1 inside the band
+  float y = 1.0 - vUv.y;
+  float dy = (y - uSeam) / uHalf;
   if (abs(dy) > 1.5) { gl_FragColor = vec4(0.0); return; }
 
-  float ax = x * uAspect;                // isotropic x
+  float ax = x * uAspect;
   float t = uTime;
 
   // ---- band envelope with wavy, noisy edges (each edge wobbles independently)
@@ -66,7 +73,7 @@ void main() {
   vec2 rp = vec2(ax * 3.2, y * 6.5 - uFlow * 0.35);
   vec2 warp = vec2(fbm(rp * 0.8 + vec2(t * 0.15, 0.0)), fbm(rp * 0.8 + vec2(5.2, t * 0.18)));
   float n = fbm(rp + warp * (1.4 + uSpeed * 1.6));
-  float ridge = 1.0 - abs(n * 2.0 - 1.0);                      // 1 on the ridge lines
+  float ridge = 1.0 - abs(n * 2.0 - 1.0);
   float hRipple = sin(y * (70.0 + uSpeed * 60.0) - t * 7.0 + n * 9.0) * 0.5 + 0.5;
   float caustic = pow(ridge, 7.0) * (0.75 + 0.5 * uSpeed) + pow(hRipple, 10.0) * (0.15 + 0.5 * uSpeed) * ridge;
   float trough = smoothstep(0.55, 0.15, ridge);
@@ -80,7 +87,7 @@ void main() {
     vec2 f = fract(g) - 0.5;
     vec2 j = (hash22(id + fk * 17.0) - 0.5) * 0.6;
     float on = step(0.86, hash21(id * 1.31 + fk * 7.0));
-    vec2 q = (f - j) * vec2(1.0, 0.8);                          // slightly elongated along the fall
+    vec2 q = (f - j) * vec2(1.0, 0.8);
     float r = length(q);
     drops += on * (smoothstep(0.08, 0.02, r) + 0.25 * smoothstep(0.16, 0.06, r));
   }
@@ -89,7 +96,7 @@ void main() {
   float edgeDist = abs(abs(dyw) - 0.8);
   float mistN = fbm(vec2(ax * 3.0 - t * 0.2, y * 5.0 + t * 0.35));
   float mist = exp(-edgeDist * edgeDist * 14.0) * (0.45 + 0.55 * mistN);
-  mist += (1.0 - smoothstep(0.0, 1.3, abs(dyw))) * 0.18 * mistN; // light haze inside
+  mist += (1.0 - smoothstep(0.0, 1.3, abs(dyw))) * 0.18 * mistN;
 
   // ---- composite (premultiplied, back to front)
   vec4 c = vec4(0.0);

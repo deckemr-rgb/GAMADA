@@ -8,6 +8,8 @@
  * a programme or a number.
  */
 import { registerScenario, registerStructuredSchema, type SimContext, type SimResponse } from '../../demo-kit/ai/chat'
+import { kecLabel } from '../../demo-kit/docs/units'
+import { areaWord } from './strings'
 
 type Bi = { id: string; en: string }
 export interface IeCtx {
@@ -43,7 +45,7 @@ const named = (w: IeCtx, text: string): { id: string; name: string; hidden: bool
 }
 const anonymity = (l: L, name: string): SimResponse => ({
   text: l === 'id'
-    ? `Kec. ${name} memiliki kurang dari 10 usaha terdaftar, jadi indeks, omzet, dan sektornya disembunyikan untuk menjaga anonimitas. Angkanya tetap dihitung dalam total daerah.`
+    ? `${kecLabel(name)} memiliki kurang dari 10 usaha terdaftar, jadi indeks, omzet, dan sektornya disembunyikan untuk menjaga anonimitas. Angkanya tetap dihitung dalam total daerah.`
     : `${name} district has fewer than 10 registered businesses, so its index, turnover and sectors are hidden to protect anonymity. Its figures still count in the regional totals.`,
 })
 
@@ -63,10 +65,10 @@ function explain(c: C): SimResponse {
       ? (l === 'id' ? ' Kecamatan ini masuk wilayah peringatan banjir aktif; aktivitas usaha kemungkinan tertahan.' : ' The district is inside the active flood warning; business activity is likely held back.')
       : (l === 'id' ? ' Perubahannya kemungkinan berkaitan dengan pola musiman panen dan belanja rumah tangga.' : ' The change is likely related to the seasonal harvest and household spending pattern.')
   const lead = pick('ex', l === 'id'
-    ? [`Indeks ekonomi Kec. ${cell.name} ${w.month.id} ${n1(cell.index, l)} (${sg(cell.delta, l)} poin dari bulan lalu).`, `Kec. ${cell.name}: indeks ${n1(cell.index, l)} pada ${w.month.id}, berubah ${sg(cell.delta, l)} poin.`]
+    ? [`Indeks ekonomi ${kecLabel(cell.name)} ${w.month.id} ${n1(cell.index, l)} (${sg(cell.delta, l)} poin dari bulan lalu).`, `${kecLabel(cell.name)}: indeks ${n1(cell.index, l)} pada ${w.month.id}, berubah ${sg(cell.delta, l)} poin.`]
     : [`${cell.name} district’s economic index for ${w.month.en} is ${n1(cell.index, l)} (${sg(cell.delta, l)} points from last month).`, `${cell.name} district: index ${n1(cell.index, l)} in ${w.month.en}, a change of ${sg(cell.delta, l)} points.`])
   const text = `${lead}${why} ${l === 'id' ? '(simulasi)' : '(simulated)'}`
-  return { text, structured: { kind: 'insight', data: { indicator: l === 'id' ? `Indeks ekonomi Kec. ${cell.name}` : `${cell.name} economic index`, trend, explanation: text.slice(0, 600), kecamatan: [cell.name] } } }
+  return { text, structured: { kind: 'insight', data: { indicator: l === 'id' ? `Indeks ekonomi ${kecLabel(cell.name)}` : `${cell.name} economic index`, trend, explanation: text.slice(0, 600), kecamatan: [cell.name] } } }
 }
 
 function ranking(c: C): SimResponse {
@@ -109,15 +111,15 @@ function brief(c: C): SimResponse {
   const low = [...w.cells].sort((a, b) => a.index - b.index)[0]!
   const high = [...w.cells].sort((a, b) => b.index - a.index)[0]!
   const p = w.programs.find((z) => z.measured)
-  const headline = (l === 'id' ? `Ekonomi ${w.region} ${w.month.id}: indeks ${w.kab.index != null ? n1(w.kab.index, l) : '–'}, terendah Kec. ${low.name}` : `${w.region} economy, ${w.month.en}: index ${w.kab.index != null ? n1(w.kab.index, l) : '–'}, lowest ${low.name}`).slice(0, 120)
+  const headline = (l === 'id' ? `Ekonomi ${w.region} ${w.month.id}: indeks ${w.kab.index != null ? n1(w.kab.index, l) : '–'}, terendah ${kecLabel(low.name)}` : `${w.region} economy, ${w.month.en}: index ${w.kab.index != null ? n1(w.kab.index, l) : '–'}, lowest ${low.name}`).slice(0, 120)
   const points = [
-    { text: l === 'id' ? `Indeks ${/^kota\b/i.test(w.region) ? 'kota' : 'kabupaten'} ${w.kab.index != null ? n1(w.kab.index, l) : '–'} (${sg(w.kab.delta ?? 0, l)} poin dari bulan lalu).` : `${/^kota\b/i.test(w.region) ? 'City' : 'Regency'} index ${w.kab.index != null ? n1(w.kab.index, l) : '–'} (${sg(w.kab.delta ?? 0, l)} points from last month).`, refs: ['kabupaten'] },
-    { text: l === 'id' ? `Tertinggi Kec. ${high.name} (${n1(high.index, l)}), terendah Kec. ${low.name} (${n1(low.index, l)}).` : `Highest ${high.name} (${n1(high.index, l)}), lowest ${low.name} (${n1(low.index, l)}).`, refs: [high.id, low.id] },
+    { text: l === 'id' ? `Indeks ${areaWord('id', w.region)} ${w.kab.index != null ? n1(w.kab.index, l) : '–'} (${sg(w.kab.delta ?? 0, l)} poin dari bulan lalu).` : `${areaWord('en', w.region).replace(/^./, (c) => c.toUpperCase())} index ${w.kab.index != null ? n1(w.kab.index, l) : '–'} (${sg(w.kab.delta ?? 0, l)} points from last month).`, refs: ['kabupaten'] },
+    { text: l === 'id' ? `Tertinggi ${kecLabel(high.name)} (${n1(high.index, l)}), terendah ${kecLabel(low.name)} (${n1(low.index, l)}).` : `Highest ${high.name} (${n1(high.index, l)}), lowest ${low.name} (${n1(low.index, l)}).`, refs: [high.id, low.id] },
     ...(w.events[0] ? [{ text: `${w.events[0].reason[l]} (${sg(w.events[0].delta, l)}).`, refs: [w.events[0].kec] }] : []),
     ...(p ? [{ text: l === 'id' ? `${p.title.id}: efek harga ${sg(p.effectPct ?? 0, l)}%${p.didPct != null ? `, selisih-ganda ${sg(p.didPct, l)}%` : ''} (simulasi).` : `${p.title.en}: price effect ${sg(p.effectPct ?? 0, l)}%${p.didPct != null ? `, diff-in-diff ${sg(p.didPct, l)}%` : ''} (simulated).`, refs: [p.id] }] : []),
   ].slice(0, 5)
   const recommendations = l === 'id'
-    ? [`Prioritaskan modal kerja UMKM di Kec. ${low.name}.`, 'Siapkan operasi pasar bila harga bahan pokok naik di atas pola musiman.', 'Pantau indeks kecamatan terdampak setiap minggu selama sebulan.']
+    ? [`Prioritaskan modal kerja UMKM di ${kecLabel(low.name)}.`, 'Siapkan operasi pasar bila harga bahan pokok naik di atas pola musiman.', 'Pantau indeks kecamatan terdampak setiap minggu selama sebulan.']
     : [`Prioritise MSME working capital in ${low.name} district.`, 'Prepare a market operation if staple prices rise above the seasonal pattern.', 'Track the affected districts’ index weekly for a month.']
   const caveat = l === 'id' ? `Semua angka simulasi; ${w.hidden.length} kecamatan dengan < 10 usaha disembunyikan.` : `All figures simulated; ${w.hidden.length} districts with < 10 businesses are hidden.`
   const text = `${headline}.\n${points.map((z) => `- ${z.text}`).join('\n')}\n${l === 'id' ? 'Rekomendasi' : 'Recommendations'}: ${recommendations.join(' ')}\n${caveat}`

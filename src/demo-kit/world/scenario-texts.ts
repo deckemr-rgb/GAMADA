@@ -4,6 +4,24 @@
  * generator, so a first visit does not download them before the visitor acts. All names are FICTIONAL.
  */
 import type { Bi, EventMap, Minutes } from './types'
+import { currentRegion } from './util'
+
+/**
+ * Tahap 14: a template in the running region's words. A kota is run by a Pemkot; DIY (a provinsi pack) by the Pemda,
+ * and its kecamatan-level units differ per kabupaten/kota (kapanewon, kemantren), so a DIY text that lists units says
+ * "wilayah" ("the … area") instead of "Kec.", and simulated warnings / gauge data are not put in the name of the real
+ * BPBD DIY ("Tim siaga DIY"). A kabupaten pack gets the template untouched.
+ */
+function own(t: Bi): Bi {
+  const ty = currentRegion()?.type
+  if (ty === 'kota') return { id: t.id.replace(/Pemkab/g, 'Pemkot').replace(/pemkab/g, 'pemkot'), en: t.en }
+  if (ty !== 'provinsi') return t
+  // a real agency is named only as a unit, never as the source of simulated data or warnings (contract §5)
+  return {
+    id: t.id.replace(/Pemkab/g, 'Pemda').replace(/pemkab/g, 'pemda').replace(/Kec\. /g, 'wilayah ').replace(/BPBD \{r\}/g, 'Tim siaga {r}'),
+    en: t.en.replace(/(\{\w+\}) district/g, 'the $1 area').replace(/\{r\} disaster agency/g, '{r} standby crews'),
+  }
+}
 
 /* ------------------------------------------------------------------ tahap 2: Satu Daerah scenario texts */
 
@@ -17,7 +35,7 @@ export const HOAX_SCENARIO = {
   rumor: 'waduk-jebol',
   topic: 'hoaks-bendungan',
   claim: { id: '{dam} jebol, air bah menuju permukiman', en: '{dam} has burst, flood water heading for homes' },
-  accounts: ['@kabar.kilat.88', '@info.darurat.jatim', '@warga.siaga.id', '@berita.viral.now'],
+  accounts: ['@kabar.kilat.88', '@info.darurat.24', '@warga.siaga.id', '@berita.viral.now'],
   posts: [
     { id: 'BREAKING!! {dam} JEBOL pagi ini, warga {k} segera mengungsi!!!', en: 'BREAKING!! {dam} BURST this morning, residents of {k} evacuate now!!!' },
     { id: 'Katanya {dam} retak dan airnya sudah keluar, benar ga sih? Sebarkan ke keluarga', en: 'They say {dam} cracked and water is coming out, is it true? Share with family' },
@@ -32,15 +50,19 @@ export const HOAX_SCENARIO = {
     id: 'Tinggi muka air {dam} {level} m, di bawah batas siaga {siaga} m (pos pantau Siaga Wilayah, data simulasi). Tidak ada laporan kerusakan.',
     en: '{dam} water level {level} m, below the alert level {siaga} m (Siaga Wilayah gauge, simulated data). No damage reported.',
   },
-  /** positive / neutral mentions after a clarification (sentiment recovery) */
-  recovery: [
+  /** positive / neutral mentions after a clarification (sentiment recovery), in the running region's words */
+  get recovery(): { s: number; t: Bi }[] {
+    return RECOVERY.map((r) => ({ s: r.s, t: own(r.t) }))
+  },
+}
+
+const RECOVERY: { s: number; t: Bi }[] = [
     { s: 0.55, t: { id: 'Pemkab {r} pastikan {dam} aman, kabar jebol adalah hoaks', en: '{r} government confirms {dam} is safe, the burst story is a hoax' } },
     { s: 0.4, t: { id: 'Alhamdulillah, ternyata {dam} aman. Jangan asal sebar ya', en: 'Thank God, {dam} is safe after all. Do not share blindly' } },
     { s: 0.35, t: { id: 'BPBD {r} rilis data tinggi muka air {dam}: normal', en: '{r} disaster agency releases {dam} water level data: normal' } },
     { s: 0.25, t: { id: 'Klarifikasi resmi soal {dam} sudah keluar, cek akun resmi pemkab', en: 'Official clarification on {dam} is out, check the government account' } },
     { s: 0.45, t: { id: 'Warga {k} kembali tenang setelah klarifikasi {dam}', en: 'Residents of {k} calm again after the {dam} clarification' } },
-  ] as { s: number; t: Bi }[],
-}
+]
 
 /** phone messages (Sapa Warga "HP Warga") */
 export const NOTIFY_TEXT = {
@@ -48,9 +70,11 @@ export const NOTIFY_TEXT = {
     id: 'Tiket {code}: status kini "{status}". {opd}',
     en: 'Ticket {code}: status is now "{status}". {opd}',
   },
-  alert: {
-    id: 'PERINGATAN DINI BANJIR level {level} untuk Kec. {kec}. Amankan dokumen penting, siapkan tas siaga, ikuti arahan petugas. Darurat: 112.',
-    en: 'EARLY FLOOD WARNING level {level} for {kec} district. Secure important documents, prepare a go-bag, follow officials. Emergency: 112.',
+  get alert(): Bi {
+    return own({
+      id: 'PERINGATAN DINI BANJIR level {level} untuk Kec. {kec}. Amankan dokumen penting, siapkan tas siaga, ikuti arahan petugas. Darurat: 112.',
+      en: 'EARLY FLOOD WARNING level {level} for {kec} district. Secure important documents, prepare a go-bag, follow officials. Emergency: 112.',
+    })
   },
   booking: {
     id: 'Antrean {code} untuk {service}, pukul {time} di {place}. Tunjukkan QR ini di loket.',
@@ -60,9 +84,13 @@ export const NOTIFY_TEXT = {
 
 /** Radar Isu topics raised by Satu Daerah events (fictional outlets; {k} kecamatan, {d} desa, {r} region) */
 export const EVENT_MENTION_TEXT = {
-  flood: { s: -0.35, t: { id: 'BPBD {r} keluarkan peringatan banjir untuk Kec. {k}', en: '{r} disaster agency issues a flood warning for {k} district' } },
+  get flood() {
+    return { s: -0.35, t: own({ id: 'BPBD {r} keluarkan peringatan banjir untuk Kec. {k}', en: '{r} disaster agency issues a flood warning for {k} district' }) }
+  },
   floodSocial: { s: -0.55, t: { id: 'Air sungai naik terus, warga {k} mulai angkut barang ke tempat tinggi', en: 'The river keeps rising, residents of {k} move belongings to higher ground' } },
-  cluster: { s: -0.6, t: { id: 'Warga {d} ramai-ramai lapor banjir ke kanal aduan pemkab', en: 'Residents of {d} flood the government complaint channel with flood reports' } },
+  get cluster() {
+    return { s: -0.6, t: own({ id: 'Warga {d} ramai-ramai lapor banjir ke kanal aduan pemkab', en: 'Residents of {d} flood the government complaint channel with flood reports' }) }
+  },
 }
 
 /** minutes after the start of the burst at which each HOAX_SCENARIO post appears */

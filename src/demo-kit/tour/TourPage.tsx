@@ -8,7 +8,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../lib/i18n'
 import { isEnabled } from '../../lib/motion'
 import { PRODUCT_BY_SLUG } from '../../content/products'
-import { TOUR_CHAPTERS } from '../../content/tour'
+import { TOUR_CHAPTERS, chapterTitle } from '../../content/tour'
 import { DEFAULT_REGION_ID, isRegionId, loadRegion } from '../region/loader'
 import { preloadDemo } from '../../demos/registry'
 import { intentProps } from '../shell/intent'
@@ -17,7 +17,7 @@ import { Icon } from '../ui/icons'
 import { CHAPTERS, SUMMARY_N, chapterOf, totalSeconds } from './chapters'
 import { ChapterDrawer } from './ChapterDrawer'
 import { Opener, type RegionDots } from './Opener'
-import { fillText, useNarration } from './narration-load'
+import { fillText, useChapterTitles, useNarration } from './narration-load'
 import { readResume, tourStore, useTour } from './store'
 import { TOUR_STRINGS, fill } from './strings'
 import type { Lang } from './types'
@@ -28,6 +28,16 @@ const Player = lazy(loadPlayer)
 const loadEngine = () => import('./engine')
 
 const q = () => new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '')
+
+/** Tahap 14: the opener's region picker writes ?region= (none for the default region) without a navigation */
+function setRegionParam(id: string): void {
+  if (typeof window === 'undefined') return
+  const p = q()
+  if (id === DEFAULT_REGION_ID) p.delete('region')
+  else p.set('region', id)
+  const s = p.toString()
+  window.history.replaceState(window.history.state, '', `${window.location.pathname}${s ? `?${s}` : ''}${window.location.hash}`)
+}
 
 function regionOf(): { regionId: string; seed: number } {
   const p = q()
@@ -59,6 +69,8 @@ function TourMain({ bab }: { bab: number | null }) {
   const t = TOUR_STRINGS[lang]
   const st = useTour()
   const [region, setRegion] = useState<RegionDots | null>(null)
+  const [regionId, setRegionId] = useState(() => regionOf().regionId)
+  const own = useChapterTitles(lang, regionId)
   const [starting, setStarting] = useState(false)
   const [drawer, setDrawer] = useState(false)
   const pickRef = useRef<HTMLButtonElement>(null)
@@ -67,7 +79,7 @@ function TourMain({ bab }: { bab: number | null }) {
   // the region (name + desa dot cloud) for the opener and the titles
   useEffect(() => {
     let alive = true
-    void loadRegion(regionOf().regionId).then((p) => {
+    void loadRegion(regionId).then((p) => {
       if (!alive) return
       const [w, s, e, n] = p.bbox
       const sx = 92 / Math.max(e - w, n - s)
@@ -83,7 +95,7 @@ function TourMain({ bab }: { bab: number | null }) {
     return () => {
       alive = false
     }
-  }, [])
+  }, [regionId])
 
   // first mount: opener (/tur), poster (/tur/:bab) or resume (?resume=1)
   useEffect(() => {
@@ -132,7 +144,7 @@ function TourMain({ bab }: { bab: number | null }) {
 
   const name = region?.name ?? ''
   const minutes = Math.round(totalSeconds() / 60)
-  const chTitle = st.n < SUMMARY_N ? TOUR_CHAPTERS.find((c) => c.n === st.n)?.title[lang] : t.summary
+  const chTitle = st.n < SUMMARY_N ? chapterTitle(st.n, lang, own) : t.summary
   const docTitle = st.phase === 'opener' ? fill(t.docTitle, { region: name }) : fill(t.docTitleChapter, { n: st.n, title: chTitle ?? '' })
 
   return (
@@ -141,10 +153,27 @@ function TourMain({ bab }: { bab: number | null }) {
       <main className="dk-tour-main" id="main">
         {st.phase === 'opener' ? (
           <>
-            <Opener lang={lang} region={region} minutes={minutes} cinematic={cinematic} busy={starting} onStart={() => void start(1, true)} onPick={() => setDrawer(true)} pickRef={pickRef} />
+            <Opener
+              lang={lang}
+              region={region}
+              minutes={minutes}
+              cinematic={cinematic}
+              busy={starting}
+              onStart={() => void start(1, true)}
+              onPick={() => setDrawer(true)}
+              pickRef={pickRef}
+              regionId={regionId}
+              onRegion={(id) => {
+                if (id === regionId || !isRegionId(id)) return
+                setRegionParam(id)
+                setRegion(null)
+                setRegionId(id)
+              }}
+            />
             <ChapterDrawer
               open={drawer}
               lang={lang}
+              titles={own}
               onClose={() => {
                 setDrawer(false)
                 pickRef.current?.focus()
@@ -175,6 +204,7 @@ function ChapterPoster({ lang, n, region, busy, onPlay, onFromStart, onExit }: {
   const entry = narr?.[n]
   const ch = chapterOf(n)
   const idx = TOUR_CHAPTERS.find((c) => c.n === n)
+  const own = useChapterTitles(lang)
   const fills = { region }
   const slug = ch?.product
   const pre = () => {
@@ -196,7 +226,7 @@ function ChapterPoster({ lang, n, region, busy, onPlay, onFromStart, onExit }: {
             {idx?.time ? ` · ${idx.time.replace(':', lang === 'id' ? '.' : ':')}` : ''}
           </p>
           <h1 id="dk-tour-poster-h" className="dk-tour-op-title dk-tour-op-title--sm">
-            {entry ? fillText(entry.title, fills) : idx?.title[lang]}
+            {entry ? fillText(entry.title, fills) : chapterTitle(n, lang, own)}
           </h1>
           <p className="dk-tour-body">{entry ? fillText(entry.body, fills) : ''}</p>
           <p className="dk-tour-fine">{t.posterNote}</p>

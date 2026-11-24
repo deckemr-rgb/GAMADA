@@ -20,6 +20,10 @@ export const LANDMARK_STYLE: Record<LandmarkKind, { icon: IconName; label: Bi; t
   mpp: { icon: 'building', label: { id: 'Mal Pelayanan Publik', en: 'Public service mall' }, tone: 'neutral' },
   pelabuhan: { icon: 'truck', label: { id: 'Pelabuhan', en: 'Port' }, tone: 'neutral' },
   pengungsian: { icon: 'home', label: { id: 'Titik pengungsian', en: 'Evacuation point' }, tone: 'warn' },
+  gunung: { icon: 'alert', label: { id: 'Gunung', en: 'Mountain' }, tone: 'warn' },
+  bandara: { icon: 'send', label: { id: 'Bandara', en: 'Airport' }, tone: 'neutral' },
+  pantai: { icon: 'sun', label: { id: 'Pantai', en: 'Beach' }, tone: 'neutral' },
+  wisata: { icon: 'pin', label: { id: 'Landmark wisata', en: 'Tourist landmark' }, tone: 'neutral' },
 }
 
 /** Real landmarks of the pack as markers (optionally filtered by kind). */

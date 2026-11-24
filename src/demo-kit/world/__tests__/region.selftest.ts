@@ -90,3 +90,56 @@ export async function runRegionSwitchSelftest(ok: Ok, section: (n: string) => vo
   await loadWorld(real, 7, { scope: 'default', fresh: true })
   ok(world.get().regionId === real.id, `switch back: ${real.id}`)
 }
+
+/**
+ * Tahap 14 · region/gov.ts (docs/build/tahap14-contract.md §3): government names, the head role, the summary desk and the
+ * unit words, for every pack of the run plus a synthetic provinsi (two kabupaten with a colliding kecamatan name).
+ * Honesty guard: only leaderDesk / sentToDesk may carry the Governor's title.
+ */
+export async function runGovSelftest(ok: Ok, section: (n: string) => void, packs: { label: string; pack: RegionPack }[]): Promise<void> {
+  const g = await import('../../region/gov')
+  section(`tahap-14 · gov helpers (${packs.map((p) => p.label).join(', ')}, synthetic provinsi)`)
+  const kab = { type: 'kabupaten', shortName: 'Bojonegoro', name: 'Kabupaten Bojonegoro' }
+  const kota = { type: 'kota', shortName: 'Bandung', name: 'Kota Bandung' }
+  const prov = { type: 'provinsi', shortName: 'DIY', name: 'Daerah Istimewa Yogyakarta', nameEn: 'Special Region of Yogyakarta' }
+  ok(g.govShort(kab).id === 'Pemkab Bojonegoro' && g.govShort(kota).id === 'Pemkot Bandung' && g.govShort(prov).id === 'Pemda DIY', 'govShort: Pemkab / Pemkot / Pemda DIY')
+  ok(g.govLong(kab).id === 'Pemerintah Kabupaten Bojonegoro' && g.govLong(prov).id === 'Pemerintah Daerah Daerah Istimewa Yogyakarta', 'govLong: letterhead forms')
+  ok(g.headTitle(kab).id === 'Bupati' && g.headTitle(kota).en === 'Mayor' && g.headTitle(prov).id === 'Sekda DIY', 'headTitle: Bupati / Wali Kota / Sekda DIY')
+  ok(g.leaderDesk(prov).id === 'meja Gubernur' && g.sentToDesk(prov).id === 'Dikirim ke meja Gubernur' && g.sentToDesk(prov).en === "Sent to the Governor's desk", 'provinsi summary: "dikirim ke meja Gubernur"')
+  for (const r of [kab, kota, prov]) {
+    const txt = JSON.stringify([g.govShort(r), g.govLong(r), g.headTitle(r), g.OPD_HEAD])
+    ok(!/Gubernur|Governor|Sultan/.test(txt), `${r.shortName}: no role helper but the desk names the Governor`)
+  }
+
+  const synth = {
+    type: 'provinsi',
+    shortName: 'Uji',
+    name: 'Provinsi Uji',
+    kabupaten: [
+      { id: 'a', name: 'Kabupaten A', shortName: 'A', kind: 'kabupaten' as const, kemendagri: '34.01', terms: { kecamatan: 'kapanewon' as const, desa: 'kalurahan' as const } },
+      { id: 'b', name: 'Kota B', shortName: 'B', kind: 'kota' as const, kemendagri: '34.71', terms: { kecamatan: 'kemantren' as const, desa: 'desa' as const } },
+    ],
+    kecamatan: [{ id: 'a-jetis', kabupatenId: 'a' }, { id: 'b-jetis', kabupatenId: 'b' }],
+  }
+  ok(g.kabupatenOf(synth, 'a-jetis')?.id === 'a' && g.kabupatenOf(synth, 'b-jetis')?.id === 'b', 'same kecamatan name in two kabupaten: each id resolves to its own kabupaten')
+  ok(g.kecamatanWord(synth, 'a-jetis').id === 'Kapanewon' && g.kecamatanHead(synth, 'a-jetis').id === 'Panewu', 'kabupaten: Kapanewon / Panewu')
+  ok(g.kecamatanWord(synth, 'b-jetis').id === 'Kemantren' && g.kecamatanHead(synth, 'b-jetis').id === 'Mantri Pamong Praja', 'kota: Kemantren / Mantri Pamong Praja')
+  ok(g.desaWord(synth, 'a-jetis', 'desa').id === 'Kalurahan' && g.desaHead(synth, 'a-jetis', 'desa').id === 'Lurah', 'kabupaten desa: Kalurahan / Lurah')
+  ok(g.desaWord(synth, 'b-jetis', 'kelurahan').id === 'Kelurahan' && g.desaHead(synth, 'b-jetis', 'kelurahan').id === 'Lurah', 'kota: Kelurahan / Lurah')
+  const ar = g.areaOf(synth, 'b-jetis')
+  ok(ar.name === 'Kota B' && ar.type === 'kota' && g.govShort(ar).id === 'Pemkot B' && g.headTitle(ar).id === 'Wali Kota', 'areaOf: the unit\'s kabupaten/kota issues local documents (Pemkot B, Wali Kota)')
+
+  for (const { label, pack: p } of packs) {
+    const k0 = p.kecamatan[0]!
+    if (p.type === 'provinsi') {
+      ok(!!p.kabupaten?.length && p.kecamatan.every((k) => !!g.kabupatenOf(p, k.id)), `${label}: every kecamatan has its kabupaten/kota`)
+      ok(p.kecamatan.every((k) => g.kecamatanWord(p, k.id).id !== 'Kecamatan'), `${label}: no unit is called "Kecamatan" in DIY`)
+      ok(p.kecamatan.every((k) => k.desa.every((d) => g.desaWord(p, k.id, d.kind).id !== 'Desa')), `${label}: no unit is called "Desa" in DIY`)
+      ok(g.areaOf(p, k0.id).name === g.kabupatenOf(p, k0.id)!.name, `${label}: areaOf = the unit's kabupaten/kota`)
+    } else {
+      ok(g.kecamatanWord(p, k0.id).id === 'Kecamatan' && g.kecamatanHead(p, k0.id).id === 'Camat', `${label}: Kecamatan / Camat`)
+      ok(k0.desa.every((d) => g.desaWord(p, k0.id, d.kind).id === (d.kind === 'kelurahan' ? 'Kelurahan' : 'Desa')), `${label}: Desa / Kelurahan from the desa kind`)
+      ok(g.areaOf(p, k0.id).name === p.name, `${label}: areaOf = the pack`)
+    }
+  }
+}

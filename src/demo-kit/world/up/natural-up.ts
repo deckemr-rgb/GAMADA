@@ -73,7 +73,7 @@ function naturalTender(s: WorldState, minute: number): FollowUp<'tender.created'
   const hps = items.reduce((a, i) => a + i.qty * i.hpsPrice, 0)
   const pupr = s.region.opd.find((o) => /pupr|pekerjaan umum/i.test(`${o.id} ${o.name}`))?.id ?? s.region.opd[0]?.id ?? 'opd'
   return {
-    key: NATURAL_TENDER.key, title: kotaTitle(NATURAL_TENDER.t, s.region.name.startsWith('Kota ')), opdId: pupr, kbli: SHOP_KBLI[0]!, value: hps, hps, kecamatanId: far.id, publishedAt: minute, deadlineAt: minute + 9 * DAY_MIN + 5 * 60,
+    key: NATURAL_TENDER.key, title: kotaTitle(NATURAL_TENDER.t, s.region.name.startsWith('Kota '), s.region.name.startsWith('Daerah ')), opdId: pupr, kbli: SHOP_KBLI[0]!, value: hps, hps, kecamatanId: far.id, publishedAt: minute, deadlineAt: minute + 9 * DAY_MIN + 5 * 60,
     emergency: false, competitors: 7, method: hps < 200_000_000 ? 'pengadaan-langsung' : 'tender', requirements: [...EMERGENCY_TENDER.requirements], items, needId: null, procurementId: null,
   }
 }

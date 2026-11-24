@@ -9,6 +9,7 @@ import type { CatalogNeed } from '../../demo-kit/world'
 import type { CatalogCard } from '../../demo-kit/world/usaha-pintar'
 import { Icon } from '../../demo-kit/ui'
 import { STR, type Lang } from './strings'
+import { kecLabel } from '../../demo-kit/docs/units'
 
 export interface CatalogPreviewProps {
   lang: Lang
@@ -65,7 +66,7 @@ export function CatalogPreview({ lang, needs, suppliers, highlightId, match, kec
               <span className="dk-km-sup-body">
                 <b>{c.business.name}</b>
                 <span className="dk-km-sup-meta dk-num">
-                  {t.km(c.distanceKm.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US'))} · Kec. {kecName(c.business.kecamatanId)}
+                  {t.km(c.distanceKm.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US'))} · {kecLabel(kecName(c.business.kecamatanId), c.business.kecamatanId)}
                 </span>
                 <span className="dk-km-badges">
                   <span key={isHi ? `v${flip}` : 'v'} className={`dk-km-badge ${c.badges.verified ? 'is-ok' : 'is-no'}${isHi && flip ? ' is-flip' : ''}`} data-badge="verified">

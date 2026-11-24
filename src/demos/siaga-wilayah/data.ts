@@ -2,7 +2,7 @@
  * siaga-wilayah/data.ts — memoised world reads of this product (pure; safe inside useWorld) and the small scenario
  * helpers the eager screen needs. Everything numeric here is SIMULATED (seeded world) and labelled so in the UI.
  */
-import { emit, ref, rows, world, type Alert, type Complaint, type DemoSession, type Facility, type WorldState, type WaterGauge } from '../../demo-kit/world'
+import { currentRegion, emit, ref, rows, world, type Alert, type Complaint, type DemoSession, type Facility, type WorldState, type WaterGauge } from '../../demo-kit/world'
 import type { FloodImpact } from '../../demo-kit/map'
 import { rainScenario } from '../../demo-kit/world/satu-daerah'
 import { demoHref } from '../../demo-kit/shell'
@@ -248,6 +248,12 @@ export function forecastRain(s: WorldState): ReturnType<typeof rainScenario> {
     const speedKmh = Math.round(Math.max(8, Math.min(28, ((center[0] - startX) * kx) / (3 * sin))) * 10) / 10
     return { ...c, center, speedKmh }
   })
+  // Tahap 14 (a pack with lahar rivers, DIY): the heavy rain also sits on the volcano's south slope from dawn (spec
+  // §9.3 "hujan di lereng Merapi"), a slow cell the lahar card reads; the cells over the flood units stay as they were
+  const p = currentRegion()
+  const lh = p?.scenario.lahar
+  const v = lh ? p.landmarks.find((l) => l.id === lh.volcanoLandmarkId) : undefined
+  if (v) cells.push({ center: [v.coord[0], v.coord[1] - 6 / 110.57], radiusKm: 7, intensity: 44, heading: 170, speedKmh: 3 })
   return { ...base, cells }
 }
 

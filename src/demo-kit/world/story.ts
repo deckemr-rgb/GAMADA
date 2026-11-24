@@ -14,6 +14,16 @@ import { activeFloodAlert, ensureFloodScenario } from './flood-scenario'
 import { neighbourComplaintPayload, sitiComplaintPayload } from './sd/persona'
 import { DAY_MIN, WORLD, distanceKm, ref, rows } from './util'
 
+/** Tahap 14: the DIY scenario parts (lahar warnings, unit words), fetched only for a pack with `scenario.lahar` */
+type Diy = typeof import('./diy')
+let diy: Diy | null = null
+async function regional(): Promise<Diy | null> {
+  if (!world.pack()?.scenario.lahar) return null
+  diy ??= await import('./diy')
+  diy.installDiy()
+  return diy
+}
+
 export type StoryKey = 'flood' | 'siti' | 'neighbours' | 'instruction' | 'recommend'
 export const DAY_STORY: readonly { key: StoryKey; product: ProductSlug; label: Bi }[] = [
   { key: 'flood', product: 'siaga-wilayah', label: { id: 'Peringatan banjir', en: 'Flood warning' } },
@@ -44,7 +54,9 @@ export function storyDone(s: WorldState, now = clock.get().minutes): Record<Stor
 
 function runStep(key: StoryKey, s: WorldState, now: number, src: 'clock' | 'tour' = 'clock'): boolean {
   const origin = DAY_STORY.find((x) => x.key === key)!.product
-  if (key === 'flood') return !!ensureFloodScenario(s, now)
+  const pack = world.pack()
+  const d = pack?.scenario.lahar ? diy : null
+  if (key === 'flood') return !!ensureFloodScenario(s, now, d && pack ? d.diyFloodTitle(s, pack, 3) : undefined)
   if (key === 'siti') {
     const p = sitiComplaintPayload(s, world.pack())
     if (p) emit('complaint.created', p, src, { at: now, origin })
@@ -71,8 +83,9 @@ function runStep(key: StoryKey, s: WorldState, now: number, src: 'clock' | 'tour
     if (!cl) return false
     const kec = s.region.kecamatan.find((k) => k.id === cl.kecamatanId)?.name ?? cl.kecamatanId
     const opd = (re: RegExp, fb: string) => s.region.opd.find((o) => re.test(`${o.id} ${o.short} ${o.name}`))?.id ?? fb
+    const unit = d && pack ? d.unitList(pack, [cl.kecamatanId], 'id') : `Kec. ${kec}`
     emit('instruction.issued', {
-      text: { id: `Tangani banjir Kec. ${kec}: evakuasi warga, pasang pompa darurat, salurkan bantuan hari ini`, en: `Handle the ${kec} flood: evacuate residents, deploy emergency pumps, deliver aid today` },
+      text: { id: `Tangani banjir ${unit}: evakuasi warga, pasang pompa darurat, salurkan bantuan hari ini`, en: `Handle the ${kec} flood: evacuate residents, deploy emergency pumps, deliver aid today` },
       opdIds: [opd(/bpbd/i, s.region.categoryOpd.banjir), opd(/dinsos|sosial/i, 'dinsos')], dueAt: now + 6 * 60, refs: [ref('clusters', cl.id), ...(alert ? [ref('alerts', alert.id)] : [])],
     }, src, { at: now, origin })
     return true
@@ -97,10 +110,12 @@ export async function playDayStory(
   opts: { gapMs?: number; onStep?: (key: StoryKey, r: 'done' | 'skip' | 'fail') => void; source?: 'clock' | 'tour'; until?: StoryKey } = {},
 ): Promise<StoryKey[]> {
   const ran: StoryKey[] = []
+  const d = await regional()
   for (const step of DAY_STORY) {
     if (world.status() !== 'ready') break
     const now = clock.get().minutes
     if (storyDone(world.get(), now)[step.key]) {
+      if (step.key === 'flood') d?.issueLahar()
       opts.onStep?.(step.key, 'skip')
       if (step.key === opts.until) break
       continue
@@ -112,6 +127,8 @@ export async function playDayStory(
       if (!storyDone(world.get(), now)[step.key]) await sleep(25)
     }
     const done = storyDone(world.get(), now)[step.key]
+    // Tahap 14 (DIY): the lahar-dingin warnings go out with the flood warning (world/diy, a data patch)
+    if (done && step.key === 'flood') d?.issueLahar()
     opts.onStep?.(step.key, done ? 'done' : 'fail')
     if (done) ran.push(step.key)
     if (step.key === opts.until) break

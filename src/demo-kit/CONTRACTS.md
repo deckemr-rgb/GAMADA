@@ -1288,3 +1288,52 @@ Tailwind arbitrary variant matched in `tests/e2e/tahap7/inp.spec.ts`, not from t
     `[role="dialog"]` (`findHook` prefixes it), never the dialog itself or an ancestor class; a story whose chain
     attaches the Usaha Pintar / Pasar Daerah module leaves that module's seeded tables in the visitor's world after the
     restore (no story event leaks; specs `__gamada.ensure()` both modules before their "before" signature).
+
+## Tahap 14 (2026-11-23): Provinsi DIY region pack (plan `docs/build/tahap14-plan.md`, lane contract `docs/build/tahap14-contract.md`)
+
+- **Region schema** (`region/types.ts`, enforced by `tools/region/validate.mjs`): `type: 'kabupaten' | 'kota' |
+  'provinsi'`; a provinsi pack (only `diy`) carries `kabupaten[]` (id, name, shortName, kind, Kemendagri code, local
+  `terms`), `kecamatan[].kabupatenId`, `opd[].level`, `scenario.lahar {riverIds, volcanoLandmarkId}`,
+  `RegionGeo.kabupaten`, `hazards.lahar` (derived, "bukan peta resmi"), optional `hazards.drought`, `nameEn`. New
+  landmark kinds `gunung`, `bandara`, `pantai` (map landmarks, never world facilities). Kecamatan ids in a provinsi pack
+  are `${kabupatenId}-${slug}` (two DIY units are called Jetis). Old packs are unchanged and stay valid. Validator size
+  limits are raised for `provinsi` only (pack.min 17.5 / geo.min 18 / desa.min 40 KB gz), with a warning above the
+  largest kabupaten/kota pack; the 180 KB per demo first load (Radar Isu 175) applies in DIY too.
+- **Registry**: `REGIONS` (`region/regions.ts`) has 4 rows; `DEFAULT_REGION_ID` stays `bojonegoro`. `regionLabel(entry,
+  lang)` (`demo-kit/i18n`) shows DIY as "Daerah Istimewa Yogyakarta" / "Special Region of Yogyakarta", sub-line
+  "Provinsi · DIY". `regionText` moved to `region/text.ts` (lab only; never import it from demo code). Build: the
+  registry and the pack URL strings are one `regions` chunk (vite.config.ts group).
+- **Government words** — `region/gov.ts` (reference API, titles only): `govShort`/`govLong` (Pemkab / Pemkot / Pemda
+  DIY), `headTitle` (Bupati / Wali Kota / Sekda DIY), `OPD_HEAD` (Kepala OPD), `leaderDesk`/`sentToDesk` ("Dikirim ke
+  meja Gubernur": the ONLY use of the Governor's title), `areaOf`/`kabupatenOf` (the kabupaten/kota that issues a DIY
+  unit's local documents), `kecamatanWord/Head` (Kecamatan/Kapanewon/Kemantren; Camat/Panewu/Mantri Pamong Praja),
+  `desaWord/Head` (Desa/Kalurahan/Kelurahan; Kepala Desa/Lurah), `unitTerms`, `isProvince`. `runGovSelftest`
+  (region.selftest) guards that no role helper ever returns Gubernur / Governor / Sultan.
+  - Compact equivalents for first-load modules (gov.ts is a ~0.8 KB shared chunk): `docs/words.ts` (`wordsOf`,
+    `areaIn`, `headOf`, read from the pack passed in). Labels that follow the running world's region:
+    `docs/units.ts` (`kecLabel`, `kecLabelEn`, `kecWord`, `desaLabel`, `desaIn`, `placeWords`; pass the unit id when
+    known). Specimen swap for documents (KTP/KK/letters/KYC) of the active region: `docs/regional.ts` (`swapFor`,
+    `swapText`, `regionalDoc`, `regionalExtract`). `docs/nik.ts` reads Kemendagri codes from the pack (DIY 34.xx).
+  - Never hardcode a DIY Kemendagri code; read `pack.kecamatan[].kemendagri`.
+- **World**: `Alert.variant?: 'lahar'` — a lahar-dingin warning is a FLOOD VARIANT (kind `'banjir'`), decision #35;
+  the `flood.alert` event payload accepts `variant` and the reducer keeps it (old alerts unchanged). The DIY day
+  scenario lives in `world/diy/**` (lazy, loaded by `world/story.ts` only for a pack with `scenario.lahar`):
+  `installDiy()`, `issueLahar()` (idempotent data patch, world extension `diy-lahar`, does not re-run the flood chain),
+  `laharAlerts`, `diyFloodTitle`, `unitList`. In a provinsi pack the post-flood supply signal (`harvest→supply-signal`)
+  is the share of the affected units' own kabupaten/kota supply. Siaga recipients use Panewu / Mantri Pamong Praja /
+  Lurah in DIY.
+- **Map** (`map/types.ts`, drawn in `map/engine.ts`, inside the MapLibre chunk): new layer kinds `kabupaten`
+  `{focusId?, padLeft?}` (outlines; focus raises one and veils the rest, the camera frames it), `lahar`
+  `{activeRiverIds?}` (corridors; under an active lahar alert drawn stronger) and `drought`. A pack without that
+  geometry draws nothing.
+- **Products**: Meja Pimpinan loads `province.tsx` (5 kabupaten/kota aggregate + drill-down) only when
+  `isProvince(pack)`; Siaga Wilayah loads `lahar.tsx` (Gendol, Boyong, Code card, Basa Jawa krama/ngoko samples
+  labelled "contoh") only when `pack.scenario.lahar`. Tour: region picker in the opener (`?region=`), DIY narration and
+  chapter titles lazy (`tour/narration.diy.*.ts`), the summary is "Dikirim ke meja Gubernur"; a separate "Satu Hari di
+  DIY" card on /ekosistem (not on home).
+- **Live AI**: `groupBy: 'kabupaten'` in `query_world` (client `ai/live.ts` and proxy `schemas.ts`, kept in parity):
+  complaints per kabupaten/kota in a provinsi pack (Meja `query.ts`); any other metric or pack reads it as `'none'`.
+  Radar Live has no DIY collector (server `RegionId` and client `live/index.ts` list 3 regions): DIY falls back to
+  Simulasi without errors. `tools/radar-regions.mjs` writes `regions.gen.ts` only for the server's `RegionId` regions.
+- **Tests**: `REGION=diy` world selftest; region matrix `tests/e2e/tahap7/regions.spec.ts` and
+  `tahap2/region-lang.spec.ts` run 18 demos × 4 regions; specs in `tests/e2e/tahap14/`.
