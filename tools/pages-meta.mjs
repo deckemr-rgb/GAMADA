@@ -47,6 +47,10 @@ for (const path of [...new Set(paths)]) {
   writeFileSync(join(dest, 'index.html'), html)
 }
 
+// Serve the catalog alias as a static page too, with /lab/ as its canonical URL.
+mkdirSync(join(out, 'demo'), { recursive: true })
+copyFileSync(join(out, 'lab', 'index.html'), join(out, 'demo', 'index.html'))
+
 writeFileSync(join(out, '404.html'), template.replace('<!-- GAMADA_META -->', '<meta name="robots" content="noindex" />').replaceAll('https://gamada.id/', url('/')))
 writeFileSync(join(out, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + paths.map((p) => `  <url><loc>${esc(url(p === '/' ? '/' : `${p}/`))}</loc></url>`).join('\n') + '\n</urlset>\n')
 writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${url('/sitemap.xml')}\n`)

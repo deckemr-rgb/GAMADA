@@ -33,6 +33,9 @@ try {
   }
   const sitemap = await (await fetch(origin + prefix + 'sitemap.xml')).text()
   assert.ok(sitemap.includes(`<loc>${canonical}produk/radar-isu/</loc>`))
+  const alias = await fetch(origin + prefix + 'demo?lang=en&eco=usaha-pintar')
+  assert.equal(alias.status, 200)
+  assert.ok((await alias.text()).includes(`<link rel="canonical" href="${canonical}lab/"`))
   const fallback = await fetch(origin + prefix + 'tur/6?region=diy')
   assert.equal(fallback.status, 404)
   assert.ok((await fallback.text()).includes('name="robots" content="noindex"'))
