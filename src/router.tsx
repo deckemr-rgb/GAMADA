@@ -59,6 +59,7 @@ export const router = createBrowserRouter([
       { path: 'ekosistem', lazy: page(LOADERS.ekosistem) },
       { path: 'ekosistem/:eco', lazy: page(LOADERS.ekosistemDetail) },
       { path: 'produk/:slug', lazy: page(LOADERS.produk) },
+      { path: 'demo', loader: moved('/lab') },
       { path: 'demo/:slug', handle: sandbox, lazy: page(LOADERS.demo) },
       { path: 'tur', handle: tourScreen, lazy: page(LOADERS.tur) },
       { path: 'tur/:bab', handle: tourScreen, lazy: page(LOADERS.tur) },

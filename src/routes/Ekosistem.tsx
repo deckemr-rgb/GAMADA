@@ -74,6 +74,15 @@ export default function Ekosistem() {
             </CtaBand>
           </Section>
           <EcoFaq F={P.hub.faq} />
+          <Section tone="ink" id="data-pdp" labelledBy="data-pdp-title">
+            <SectionHeader titleId="data-pdp-title" title={lang === 'id' ? 'Data & pelindungan data pribadi' : 'Data & privacy'} />
+            <p>{lang === 'id'
+              ? 'Aduan, identitas, dan angka dalam demo adalah simulasi. Peta memakai data publik dengan atribusi pada panel sumber.'
+              : 'Reports, identities and figures in the demos are simulated. Maps use public data and show attribution in their sources panel.'}</p>
+            <p>{lang === 'id'
+              ? 'Mode Simulasi menyimpan sesi di browser. Jika layanan Live aktif, prompt dan konteks yang relevan dapat dikirim ke layanan AI. Gunakan data contoh saat mencoba demo.'
+              : 'Simulation stores your session in the browser. When Live is available, prompts and relevant context may be sent to the AI service. Use sample data when trying a demo.'}</p>
+          </Section>
           <Section tone="ink" className="es-band-sec">
             <CtaBand id="eco-contact" title={h.contactTitle} lead={h.contactLead}>
               <ContactButton text={h.waPrefill} />

@@ -10,8 +10,8 @@ export const SITE = {
   name: 'GAMADA',
   /** TODO: nama badan usaha resmi (mis. "PT ..."), dipakai di JSON-LD dan copyright. */
   legalName: 'GAMADA',
-  /** TODO: domain produksi (canonical, sitemap, Open Graph). */
-  url: 'https://gamada.id',
+  /** URL publik saat ini. Ganti setelah domain GAMADA dikonfirmasi. */
+  url: 'https://deckemr-rgb.github.io/GAMADA',
   /** TODO: email kontak asli. Kosong = baris email disembunyikan. */
   email: '',
   /** TODO: nomor WhatsApp format internasional tanpa "+" / spasi, mis. "62812xxxxxxx". */

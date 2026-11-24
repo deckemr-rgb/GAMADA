@@ -6,8 +6,8 @@ const id = {
   hero: {
     name: 'Jelajah',
     badge: 'Ekosistem produk AI untuk pemerintah daerah dan bisnis',
-    title: 'Ide jadi nyata.',
-    body: 'GAMADA Inti dan 17 produk AI dalam tiga ekosistem membantu pemerintah daerah dan pelaku usaha bekerja dari data wilayah yang sama, dari ide pertama sampai benar-benar dipakai.',
+    title: 'Satu data untuk daerah.',
+    body: 'Pemerintah daerah dan pelaku usaha bisa mencoba 18 demo yang menghubungkan aduan warga, kegiatan usaha, dan harga pasar.',
     ctaPrimary: 'Konsultasi via WhatsApp',
     ctaSecondary: 'Lihat demo ekosistem',
     demoNote: 'Demo interaktif · coba langsung di browser',

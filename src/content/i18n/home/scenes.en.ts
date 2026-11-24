@@ -5,8 +5,8 @@ export const scenes: typeof idCopy = {
   hero: {
     name: 'Explore',
     badge: 'An AI product ecosystem for local governments and businesses',
-    title: 'Ideas, made real.',
-    body: 'GAMADA Inti and 17 AI products in three ecosystems help local governments and businesses work from the same regional data, from the first idea to everyday use.',
+    title: 'Shared data for regions.',
+    body: 'Local governments and businesses can try 18 demos that connect citizen reports, business activity, and market prices.',
     ctaPrimary: 'Consult on WhatsApp',
     ctaSecondary: 'See the ecosystem demos',
     demoNote: 'Interactive demos · try them right in your browser',

@@ -43,10 +43,8 @@ jobs:
 
       # SPA deep links: Pages answers an unknown path (/GAMADA/demo/sapa-warga?region=…) with 404.html, which is the
       # app itself; react-router then renders the route (or the app's own 404 page). .nojekyll: serve files as is.
-      - name: SPA fallback
-        run: |
-          cp dist/index.html dist/404.html
-          touch dist/.nojekyll
+      - name: Metadata and SPA fallback
+        run: node tools/pages-meta.mjs dist https://deckemr-rgb.github.io/GAMADA/
 
       - uses: actions/upload-pages-artifact@v5
         with:
