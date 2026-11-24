@@ -3,14 +3,14 @@
  * Item bubbles expand to their detail; quick replies read the briefing aloud, open "Beri instruksi" or compose the
  * briefing when there is none yet.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../lib/i18n'
 import { PRODUCT_BY_SLUG } from '../../content/products'
 import { PhoneFrame } from '../../demo-kit/frames'
 import { Icon, Modal, animatePose, motionMode, type IconName } from '../../demo-kit/ui'
-import { cancel, speak } from '../../demo-kit/media'
 import { hhmm, rows, useClock, useWorld, world, type WorldState } from '../../demo-kit/world'
 import { dayPart, mpBriefingItems } from './data'
+import BriefingPlayer from './BriefingPlayer'
 
 /** the greeting follows the world time of the briefing (never "Selamat pagi" at 20.00) */
 const GREET = { pagi: { id: 'pagi', en: 'morning' }, siang: { id: 'siang', en: 'afternoon' }, sore: { id: 'sore', en: 'afternoon' }, malam: { id: 'malam', en: 'evening' } } as const
@@ -53,19 +53,7 @@ export default function PhoneBriefing({ open, onClose, onCompose, onInstruct, le
     const tw = animatePose(Array.from(el.children), { y: 8, opacity: 0 }, { y: 0, opacity: 1 }, { duration: 0.28, stagger: 0.12, ease: 'power2.out' })
     return () => tw.kill()
   }, [b?.id])
-  useEffect(() => () => cancel(), [])
-
-  const listen = () => {
-    if (!b) return
-    if (talking) {
-      cancel()
-      setTalking(false)
-      return
-    }
-    const text = [H.hello[lang].replace('{g}', GREET[dayPart(b.at)][lang]).replace('{l}', leader[lang]).replace('{t}', at).replace('{n}', String(b.items.length)).replace('{p}', String(sources)), ...b.items.map((it, i) => `${i + 1}. ${it.title[lang]}.`)].join(' ')
-    setTalking(true)
-    void speak(text, lang === 'id' ? 'id-ID' : 'en-GB').done.then(() => setTalking(false))
-  }
+  const items = b?.items.map((item) => ({ title: item.title, detail: cur.find((c) => c.title.id === item.title.id)?.detail ?? null }))
 
   return (
     <Modal open={open} onClose={onClose} title={H.title[lang]} description={H.desc[lang]} size="sm">
@@ -125,7 +113,7 @@ export default function PhoneBriefing({ open, onClose, onCompose, onInstruct, le
                 </button>
               )}
               {b && (
-                <button type="button" onClick={listen} aria-pressed={talking}>
+                <button type="button" onClick={() => setTalking(!talking)} aria-pressed={talking}>
                   <Icon name={talking ? 'pause' : 'play'} size={12} />
                   {talking ? H.stop[lang] : H.listen[lang]}
                 </button>
@@ -136,6 +124,7 @@ export default function PhoneBriefing({ open, onClose, onCompose, onInstruct, le
                 </button>
               )}
             </div>
+            {talking && items && <BriefingPlayer items={items} at={at} leader={leader[lang]} onActive={(i) => setOpenItem(i >= 0 ? i : null)} onListened={() => undefined} onEnd={() => setTalking(false)} />}
           </div>
         </PhoneFrame>
       </div>

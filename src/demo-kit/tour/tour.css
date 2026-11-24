@@ -1018,3 +1018,12 @@ html.dk-cursor-idle .dk-tour-player.is-presenter {
   padding-left: 1.2em;
   line-height: 1.6;
 }
+.dk-tour-voice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-block: 8px;
+}
+.dk-tour-voice input { inline-size: min(6rem, 100%); }
+.dk-tour-voice button[aria-pressed='true'] { border-color: currentColor; }

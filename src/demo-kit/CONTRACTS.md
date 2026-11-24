@@ -1241,12 +1241,13 @@ Tailwind arbitrary variant matched in `tests/e2e/tahap7/inp.spec.ts`, not from t
   demo in a production build (chunk cycle: `WORLD` undefined in `demo-gen`); importing product modules splits the
   product's own first-load chunk. Read the world with `ctx.world.get()` / `ctx.world.settled()`; run-time selectors go
   through `ctx.click(sel)` / `ctx.focus(sel)`; `ctx.phone()` is true on the < 640 px tab layout. `StoryScript` also has
-  `audioLangs?: Lang[]` (only those languages fetch recorded audio) and `fallbackArt?(scene, label)`; `PhotoStep.asset`
+  `fallbackArt?(scene, label)`; `PhotoStep.asset`
   may contain `{region}`. `STORY.rates` = `[1, 1.5]`; the replay button is "Ulangi" / "Replay"; under `?e2e=1`
   `runner.setRate` accepts any rate > 0 (tests use 3). `await {event}` also catches an event emitted by the step just
   before it (each await consumes one).
-- **Voice**: `story/voice.ts`, speechSynthesis OFF by default (player toggle, localStorage `gamada:story:voice`);
-  `say.audio` is the Tahap 15 slot (`audioUrl(slug, lang, id)` = `/audio/demo/<slug>/<lang>/<id>.opus`, not fetched yet).
+- **Voice**: `story/voice.ts` plays recordings from the dubbing catalog when the visitor enables voice (localStorage
+  `gamada:story:voice`). `say.audio` identifies the slot under `/audio/demo/<slug>/id/<region>/<id>`. The player
+  falls back to AAC if Opus fails and keeps the transcript if the recording is missing or unavailable.
 - **Photos (`media/photo-types.ts`, `media/SimPhoto.tsx`, lazy `media/manifest.ts`)**: `MediaAsset` (id, group, kind
   photo|scan, region?, widths, formats avif|webp, aspect, alt Bi, label ilustrasi-ai|ilustrasi|foto-stok, credit,
   bytes?); files `public/media/<group>/<id>-<w>.<fmt>` via `mediaUrl` (`withBase`). `SimPhoto {id, fallback, …}`:

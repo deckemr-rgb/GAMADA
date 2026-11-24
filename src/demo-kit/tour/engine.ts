@@ -6,6 +6,7 @@
  * eats chapter time: the chapter timer starts when the stage reports ready.
  */
 import { gsap } from 'gsap'
+import { clearTourDub, remainingTourDub, selectTourDub, syncTourDub } from './dub'
 import type { ProductSlug } from '../../content/products'
 import { DEMO_READY, preloadDemo } from '../../demos/registry'
 import { CHAPTERS, SUMMARY_N, SUMMARY_SECONDS, chapterOf } from './chapters'
@@ -50,6 +51,7 @@ function tick(_t: number, dt: number) {
     vt += d * st.rate
     if (dwellSlug) dwellAcc += d
   }
+  if (st.voiceType) syncTourDub(vt - chapterT0, !st.busy)
   if (waiters.length) {
     const due = waiters.filter((w) => w.at <= vt)
     if (due.length) {
@@ -69,6 +71,7 @@ function flushDwell() {
 }
 function sync() {
   const want = tourStore.get().playing && (typeof document === 'undefined' || document.visibilityState !== 'hidden')
+  if (tourStore.get().voiceType) syncTourDub(vt - chapterT0, want && !tourStore.get().busy)
   if (want && !attached) {
     gsap.ticker.add(tick)
     attached = true
@@ -109,7 +112,15 @@ let booted = false
 
 export const setEngineLang = (l: Lang): void => {
   lang = l
+  const { phase, busy } = tourStore.get()
+  if (booted && !busy && (phase === 'player' || phase === 'summary')) refreshDub()
   void refreshFills()
+}
+
+function refreshDub(): void {
+  const { regionId, seed } = wWorld.get()
+  selectTourDub(regionId, seed, lang, tourStore.get().n, chapterMs)
+  sync()
 }
 
 /** the Stage calls this once its product rendered (module loaded, world + eco ready, no busy skeleton) */
@@ -192,6 +203,11 @@ async function runStep(step: Step, ch: ChapterScript, alive: () => boolean, ws: 
       await ws.runKey(step.key)
       break
     case 'await': {
+      if (step.until === 'voice') {
+        const remaining = Math.min(remainingTourDub(vt - chapterT0), step.timeout ?? chapterMs)
+        if (remaining > 0) await delay(remaining)
+        break
+      }
       const t0 = vt
       while (!ws.awaitOf(step.until) && vt - t0 < (step.timeout ?? 4000)) {
         await delay(150)
@@ -277,7 +293,8 @@ async function playChapter(n: number, my: number): Promise<void> {
   if (!alive()) return
   if (!ch) return showSummary(my)
   const poster = degraded(ch.product)
-  tourStore.set({ phase: 'player', n, step: 0, cap: null, spot: null, busy: true, poster, posterSlug: poster ? ch.product : null, stage: null, curtain: true, interrupted: false })
+  clearTourDub()
+  tourStore.set({ phase: 'player', n, step: 0, cap: null, spot: null, busy: true, poster, posterSlug: poster ? ch.product : null, stage: null, curtain: true, interrupted: false, fills: {} })
   syncUrl(n)
   // world first (instant, no UI): earlier chapters' keys + this chapter's time, with no product mounted
   await locked(() => ws.prepareThrough(n))
@@ -297,6 +314,7 @@ async function playChapter(n: number, my: number): Promise<void> {
   tourStore.set({ busy: false, curtain: false })
   chapterT0 = vt
   chapterMs = ch.duration * 1000
+  refreshDub()
   try {
     for (let i = 0; i < ch.steps.length; i++) {
       tourStore.set({ step: i })
@@ -314,6 +332,7 @@ async function playChapter(n: number, my: number): Promise<void> {
     tourStore.set({ fills: ws.chapterFacts(n, lang), spot: null })
     doneLog[n] = ws.chapterDone(n)
     fillsLog[n] = tourStore.get().fills
+    await runStep({ k: 'await', until: 'voice' }, ch, alive, ws)
     const rest = chapterT0 + chapterMs - vt
     if (rest > 0) await delay(rest)
   } catch (e) {
@@ -327,6 +346,7 @@ async function playChapter(n: number, my: number): Promise<void> {
 async function showSummary(my: number): Promise<void> {
   const ws = await loadWorldSteps()
   if (my !== token) return
+  clearTourDub()
   flushDwell()
   dwellSlug = null
   // the whole day (clock jumps included: a cold /tur/20 needs the 10:00 rumour, the afternoon prices …), idempotent
@@ -340,6 +360,7 @@ async function showSummary(my: number): Promise<void> {
   fillsLog[SUMMARY_N] = tourStore.get().fills
   chapterT0 = vt
   chapterMs = SUMMARY_SECONDS * 1000
+  refreshDub()
 }
 
 /** resolves after the next paint (rAF → task); a hidden tab (no rAF) falls back to a short timer */
@@ -375,6 +396,7 @@ export const engine = {
   /** start chapter n (1–20) and play */
   async start(n: number, opts: { reset?: boolean; regionId: string; seed: number; resume?: boolean }): Promise<void> {
     const my = ++token
+    clearTourDub()
     tourStore.set({ phase: 'player', n: Math.min(n, SUMMARY_N), busy: true, playing: true, stage: null, curtain: true, interrupted: false })
     sync()
     await bootWorld({ reset: !!opts.reset, regionId: opts.regionId, seed: opts.seed })
@@ -385,6 +407,7 @@ export const engine = {
   /** jump to chapter n inside a running tour (drawer, ←/→): forward in world time only */
   go(n: number): void {
     const my = ++token
+    clearTourDub()
     waiters = []
     // INP (Tahap 7): paint the curtain first; the old product's unmount + world preparation run after that frame
     tourStore.set({ playing: true, interrupted: false, drawer: false, curtain: true })
@@ -419,6 +442,11 @@ export const engine = {
   },
   setRate(rate: number): void {
     tourStore.set({ rate })
+    sync()
+  },
+  setVoice(enabled: boolean, volume = tourStore.get().voiceVolume): void {
+    tourStore.set({ voiceEnabled: enabled, voiceVolume: volume })
+    sync()
   },
   /** the visitor touched the stage while playing ⇒ pause + "Lanjutkan tur" chip */
   interrupt(): void {
@@ -429,6 +457,7 @@ export const engine = {
   /** stop everything (exit to the opener, leaving the page) */
   stop(): void {
     token++
+    clearTourDub()
     waiters = []
     flushDwell()
     dwellSlug = null

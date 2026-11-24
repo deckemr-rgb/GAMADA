@@ -5,7 +5,8 @@ import { createPlayback, type ClipSegment, type Playback, type PlaybackOptions, 
 export function usePlayback(segments: ClipSegment[], lang: string, opts: PlaybackOptions = {}): { pb: Playback; state: PlaybackState } {
   const tts = opts.tts ?? true
   const rate = opts.rate
-  const pb = useMemo(() => createPlayback(segments, lang, { tts, ...(rate ? { rate } : {}) }), [segments, lang, tts, rate])
+  const recording = opts.recording
+  const pb = useMemo(() => createPlayback(segments, lang, { tts, rate, recording }), [segments, lang, tts, rate, recording])
   useEffect(() => () => pb.destroy(), [pb])
   const state = useSyncExternalStore(pb.subscribe, pb.getState, pb.getState)
   return { pb, state }

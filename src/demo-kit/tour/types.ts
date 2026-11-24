@@ -47,7 +47,7 @@ export type FocusKey =
   | 'brandAlert'
 
 /** a world state a step waits for */
-export type AwaitKey = 'reply' | 'opRunning' | 'aiAnswer'
+export type AwaitKey = 'reply' | 'opRunning' | 'aiAnswer' | 'voice'
 
 export type Step =
   | { k: 'setClock'; t: string }

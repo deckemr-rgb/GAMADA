@@ -23,7 +23,8 @@ import { worldReady } from './snapshot'
 import { exposeStoryForTests, runner, setStoryLang } from './runner'
 import { storyStore, useStory } from './state'
 import { STORY_STRINGS } from './strings'
-import { voiceLevel, voiceSupported, setVoicePref } from './voice'
+import { voiceLevel, setVoicePref } from './voice'
+import { dubFor, storyDubKey } from '../media/dub'
 import type { StoryPlayerProps, StoryTranscriptProps, StoryWaveProps } from './types'
 import './story.css'
 
@@ -243,9 +244,12 @@ export default function Player({ script, onClose }: StoryPlayerProps) {
   const ended = st.phase === 'done' || st.phase === 'error'
   const status =
     st.phase === 'preparing' ? t.preparing : st.phase === 'restoring' ? t.restoring : st.phase === 'done' ? t.done : st.phase === 'error' ? t.error : st.interrupted ? t.interrupted : null
-  const recorded = !!script.audioLangs?.includes(lang)
-  const voiceOk = voiceSupported() || recorded
-  const speaking = playing && st.voice && st.current != null
+  const session = getSession()
+  const track = lang === 'id' && session.seed === 2026
+    ? script.steps.flatMap((step) => step.k === 'say' && step.audio ? [dubFor(storyDubKey(script.product, session.regionId, step.audio))] : []).find(Boolean)
+    : undefined
+  const voiceOk = !!track
+  const speaking = voiceOk && playing && st.voice && st.current != null
   const rates = STORY.rates as readonly number[]
   const nextRate = rates[(rates.indexOf(st.rate) + 1) % rates.length] ?? 1
   const progress = st.total ? (st.step + (st.phase === 'done' ? 1 : 0)) / st.total : 0
@@ -285,7 +289,7 @@ export default function Player({ script, onClose }: StoryPlayerProps) {
       <StoryTranscript lines={st.lines} speakers={script.speakers} current={st.current} lang={lang} />
       <div className="dk-story-voice">
         <StoryWave active={speaking} level={speaking ? voiceLevel : undefined} label={t.wave} />
-        <span className="dk-story-voice-note">{st.voice ? (speaking ? t.speaking : t.voiceHint) : t.silent}</span>
+        <span className="dk-story-voice-note">{!voiceOk ? t.voiceNone : st.voice ? (speaking ? t.speaking : t.voiceHint) : t.silent}{track?.voice === 'ai' ? ` · ${lang === 'id' ? 'Suara AI' : 'AI voice'}` : ''}</span>
       </div>
       </div>
       {status && (

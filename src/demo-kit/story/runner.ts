@@ -15,7 +15,8 @@ import { clickHook, findHook, isDisabled, realDelay, reveal, setFieldValue, setS
 import type { AwaitKey } from '../tour/types'
 import { storyStore } from './state'
 import { enterStoryWorld, restoreSnapshot, takeSnapshot, type StorySnapshot } from './snapshot'
-import { speakLine, stopVoice, voicePref } from './voice'
+import { speakLine, stopVoice, syncVoice, voicePref } from './voice'
+import { dubFor, storyDubKey } from '../media/dub'
 import { prefetchMedia } from '../media/SimPhoto'
 import type { Lang, StoryCtx, StoryScript, StoryStep } from './types'
 
@@ -38,6 +39,7 @@ function tick(_t: number, dt: number) {
 }
 function sync() {
   const want = storyStore.get().phase === 'playing' && (typeof document === 'undefined' || document.visibilityState !== 'hidden')
+  syncVoice(want, storyStore.get().rate)
   if (want && !attached) {
     gsap.ticker.add(tick)
     attached = true
@@ -219,9 +221,11 @@ async function runStep(step: StoryStep, i: number, ctx: StoryCtx): Promise<void>
       const id = String(i)
       storyStore.set((s) => ({ lines: [...s.lines, { id, speaker: step.speaker, text: step.text, ...(step.audio ? { audio: step.audio } : {}) }], current: id }))
       const hold = step.hold ?? readMs(step.text[lang])
-      const recorded = !!step.audio && !!script?.audioLangs?.includes(lang)
-      const voiced = storyStore.get().voice
-        ? speakLine({ text: step.text[lang], lang, rate: storyStore.get().rate, ...(recorded ? { audio: { slug: ctx.slug, id: step.audio! } } : {}) })
+      const session = getSession()
+      const key = step.audio ? storyDubKey(ctx.slug, session.regionId, step.audio) : ''
+      const track = lang === 'id' && session.seed === 2026 && storyStore.get().voice ? dubFor(key) : undefined
+      const voiced = track
+        ? speakLine(key, storyStore.get().rate, delay(track.durationMs + 1800))
         : Promise.resolve('error' as const)
       const done = voiced.then((r) => (r === 'end' ? undefined : delay(hold)))
       if (step.block !== false) await done
@@ -441,7 +445,6 @@ export const runner = {
   pause(): void {
     if (storyStore.get().phase !== 'playing') return
     storyStore.set({ phase: 'paused' })
-    stopVoice()
     sync()
   },
   resume(): void {
@@ -471,7 +474,10 @@ export const runner = {
   },
   /** the player offers STORY.rates; e2e may pass any positive rate */
   setRate(rate: number): void {
-    if (rate > 0) storyStore.set({ rate })
+    if (rate > 0) {
+      storyStore.set({ rate })
+      sync()
+    }
   },
   setVoice(on: boolean): void {
     storyStore.set({ voice: on })

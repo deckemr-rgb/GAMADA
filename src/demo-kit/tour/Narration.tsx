@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DEMO_MOTION } from '../../lib/motion'
 import { enterPanel } from '../ui/motion'
 import { useClock, formatTime } from '../world'
-import { fillText } from './narration-load'
+import { fillText, hasFacts } from './narration-load'
 import { TOUR_STRINGS, fill } from './strings'
 import type { Fills, Lang, NarrationEntry } from './types'
 
@@ -26,11 +26,13 @@ export function BigClock({ lang }: { lang: Lang }) {
   )
 }
 
-export function NarrationText({ entry, fills, cap, lang, n, total, compact = false }: { entry: NarrationEntry | undefined; fills: Fills; cap: number | null; lang: Lang; n: number; total: number; compact?: boolean }) {
+export function NarrationText({ entry, fills, cap, lang, n, total, compact = false, subtitle, fallbackTitle = '' }: { entry: NarrationEntry | undefined; fills: Fills; cap: number | null; lang: Lang; n: number; total: number; compact?: boolean; subtitle?: string | null; fallbackTitle?: string }) {
   const t = TOUR_STRINGS[lang]
-  const title = entry ? fillText(entry.title, fills) : ''
-  const body = entry ? fillText(entry.body, fills) : ''
-  const caption = entry && cap != null && entry.caps[cap] ? fillText(entry.caps[cap]!, fills) : null
+  const title = entry && hasFacts(entry.title, fills) ? fillText(entry.title, fills) : fallbackTitle
+  const body = entry && hasFacts(entry.body, fills) ? fillText(entry.body, fills) : ''
+  const stepCaption = cap != null ? entry?.caps[cap] : undefined
+  const caption = subtitle !== undefined ? subtitle : stepCaption && hasFacts(stepCaption, fills) ? fillText(stepCaption, fills) : null
+  const happened = entry?.happened.filter((item) => hasFacts(item, fills)) ?? []
   // live region: title + first sentence on chapter change, captions throttled to one per 5 s
   const [live, setLive] = useState('')
   const lastCap = useRef(0)
@@ -57,7 +59,7 @@ export function NarrationText({ entry, fills, cap, lang, n, total, compact = fal
   }, [caption])
   // Tahap 14: announced once the chapter's facts are in (never "… butir dari … produk" while the world prepares)
   const lead = body.split(/(?<=[.!?])\s/)[0] ?? ''
-  const ready = !!entry && !lead.includes('…') && !title.includes('…')
+  const ready = !!entry && !!title && !!body
   useEffect(() => {
     if (!ready) return
     setLive(`${fill(t.chapterOf, { n, total })}. ${title}. ${lead}`)
@@ -72,17 +74,17 @@ export function NarrationText({ entry, fills, cap, lang, n, total, compact = fal
   return (
     <div className="dk-tour-narr" ref={block}>
       <h1 className="dk-tour-title">{title}</h1>
-      {!compact ? <p className="dk-tour-body">{body}</p> : null}
+      {!compact ? <p className="dk-tour-body">{body || t.waitFacts}</p> : null}
       {caption ? (
         <p className="dk-tour-caption" data-tour="caption" ref={capEl}>
           {caption}
         </p>
       ) : null}
-      {!compact && entry && entry.happened.length ? (
+      {!compact && happened.length ? (
         <section className="dk-tour-happened" aria-label={t.happened}>
           <h2 className="dk-tour-eyebrow">{t.happened}</h2>
           <ul>
-            {entry.happened.map((h, i) => (
+            {happened.map((h, i) => (
               <li key={i}>{fillText(h, fills)}</li>
             ))}
           </ul>

@@ -48,7 +48,7 @@ export interface SpeechClip {
   peaks?: number[]
 }
 
-export type PlaybackMode = 'tts' | 'text'
+export type PlaybackMode = 'tts' | 'text' | 'audio'
 
 export interface PlaybackState {
   /** seconds */
@@ -60,6 +60,7 @@ export interface PlaybackState {
   playing: boolean
   ended: boolean
   mode: PlaybackMode
+  voiceType?: 'ai' | 'human'
 }
 
 export interface Playback {
@@ -79,6 +80,8 @@ export interface PlaybackOptions {
   /** try speechSynthesis first (default true) */
   tts?: boolean
   rate?: number
+  /** Catalog key for a recorded clip. Resolved on Play and checked against the displayed transcript. */
+  recording?: string
 }
 
 export const PLAYBACK = {
@@ -125,6 +128,8 @@ export function createPlayback(segments: ClipSegment[], lang: string, opts: Play
   /** TTS: char-based anchor of the current word (so time never runs ahead of the voice) */
   let ttsCap = 0
   let token = 0
+  let recording: { player: ReturnType<typeof import('./dub').openDub>; lines: { startMs: number; endMs: number }[] } | undefined
+  let triedRecording = false
 
   const set = (patch: Partial<PlaybackState>) => {
     const next = { ...state, ...patch }
@@ -141,6 +146,17 @@ export function createPlayback(segments: ClipSegment[], lang: string, opts: Play
 
   const tick = (_t: number, deltaMs: number) => {
     if (!state.playing) return
+    if (recording) {
+      const played = recording.player.media.currentTime * 1000
+      const next = recording.lines.findIndex((line) => line.startMs > played)
+      const index = next < 0 ? recording.lines.length - 1 : Math.max(0, next - 1)
+      const cue = recording.lines[index]!
+      const seg = segs[index]!
+      const pct = Math.max(0, Math.min(1, (played - cue.startMs) / (cue.endMs - cue.startMs)))
+      const time = seg.start + pct * (seg.end - seg.start)
+      set({ time, seg: index, word: wordAt(words[index] ?? [], pct * seg.text.length) })
+      return
+    }
     const dt = Math.min(PLAYBACK.maxStep, deltaMs / 1000)
     let t = state.time + dt
     if (state.mode === 'text') {
@@ -220,6 +236,42 @@ export function createPlayback(segments: ClipSegment[], lang: string, opts: Play
     }
   }
 
+  const startFrom = async (i: number) => {
+    if (!opts.recording || triedRecording || typeof Audio === 'undefined') {
+      startTicker()
+      void speakFrom(i)
+      return
+    }
+    const my = ++token
+    const module = await import('./dub').catch(() => null)
+    if (my !== token) return
+    triedRecording = true
+    const track = module?.dubFor(opts.recording, segs.map((line) => line.text))
+    const lines = segs.map((_line, index) => {
+      const cues = track?.cues.filter((cue) => cue.line === index)
+      return cues?.length ? { startMs: cues[0]!.startMs, endMs: cues.at(-1)!.endMs } : undefined
+    })
+    if (!module || !track || !lines.length || !lines.every((line) => line !== undefined)) {
+      startTicker()
+      void speakFrom(i)
+      return
+    }
+    const finish = () => {
+      stopTicker()
+      set({ time: duration, seg: segs.length - 1, playing: false, ended: true, word: -1 })
+    }
+    const fallBack = () => {
+      recording?.player.dispose()
+      recording = undefined
+      set({ mode: 'text', voiceType: undefined })
+      if (state.playing) void speakFrom(Math.max(0, state.seg))
+    }
+    recording = { player: module.openDub(opts.recording, finish, fallBack), lines }
+    set({ mode: 'audio', voiceType: track.voice, seg: i, time: segs[i]?.start ?? 0 })
+    recording.player.update({ playing: true, rate: opts.rate ?? 1, timeMs: lines[i]?.startMs ?? 0 })
+    startTicker()
+  }
+
   const api: Playback = {
     duration,
     getState: () => state,
@@ -230,15 +282,19 @@ export function createPlayback(segments: ClipSegment[], lang: string, opts: Play
     play() {
       if (state.playing) return
       const from = state.ended ? 0 : Math.max(0, segmentAt(segs, state.time))
+      const restart = state.ended
       set({ playing: true, ended: false })
-      startTicker()
-      void speakFrom(from)
+      if (recording) {
+        recording.player.update({ playing: true, rate: opts.rate ?? 1, ...(restart ? { timeMs: 0 } : {}) })
+        startTicker()
+      } else void startFrom(from)
     },
     pause() {
       if (!state.playing) return
       token++
       utter?.cancel()
       utter = null
+      recording?.player.update({ playing: false, rate: opts.rate ?? 1 })
       stopTicker()
       set({ playing: false })
     },
@@ -259,10 +315,14 @@ export function createPlayback(segments: ClipSegment[], lang: string, opts: Play
       utter = null
       state.time = s.start
       set({ seg: idx, word: -1, ended: false })
-      if (state.playing) void speakFrom(idx)
+      if (recording) recording.player.update({ playing: state.playing, rate: opts.rate ?? 1, timeMs: recording.lines[idx]?.startMs ?? 0 })
+      else if (state.playing) void startFrom(idx)
     },
     destroy() {
       token++
+      recording?.player.dispose()
+      recording = undefined
+      triedRecording = false
       utter?.cancel()
       stopTicker()
       subs.clear()

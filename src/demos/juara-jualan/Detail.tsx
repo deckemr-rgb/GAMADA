@@ -10,7 +10,7 @@ import { Link } from 'react-router'
 import { Badge, Button, Chip, Icon, Score, Skeleton } from '../../demo-kit/ui'
 import { usePlayback, mmss } from '../../demo-kit/media'
 import { demoHref, useShell } from '../../demo-kit/shell'
-import { emit, fmtRp, hashString, hhmm, rows, useClock, useSession, useWorld, world, type Criteria, type CriterionKey } from '../../demo-kit/world'
+import { DEFAULT_SEED, emit, fmtRp, hashString, hhmm, rows, useClock, useSession, useWorld, world, type Criteria, type CriterionKey } from '../../demo-kit/world'
 import { CALL_CRITERIA, CALL_FLAG, CALL_WEIGHTS, CRITERIA_KEYS, PRAPESAN_CLIP, callScore, weakest } from '../../demo-kit/world/usaha-pintar'
 import { DEMO_READY } from '../registry'
 import { DEMO_MOTION } from '../../lib/motion'
@@ -46,7 +46,8 @@ export default function Detail({ callId, supervisor, sm, seekDanger = 0, onAssig
   const lib = useClipLib(call?.industry ?? 'toko-bangunan')
   const clip = useMemo(() => (call && lib ? buildClip(world.get(), call, lib) : null), [callId, call?.transcript, call?.customer, po, lib]) // eslint-disable-line react-hooks/exhaustive-deps
   const [voice, setVoice] = useState(false)
-  const { pb, state } = usePlayback(clip?.segments ?? EMPTY, 'id-ID', { tts: voice })
+  const recording = voice && lang === 'id' && clip && session.seed === DEFAULT_SEED ? `demo/juara-jualan/id/${session.regionId}/call-${clip.key}` : undefined
+  const { pb, state } = usePlayback(clip?.segments ?? EMPTY, 'id-ID', { tts: false, recording })
   const resume = useRef<{ seg: number; play: boolean } | null>(null)
   const [scoring, setScoring] = useState(false)
   const [fresh, setFresh] = useState(false)

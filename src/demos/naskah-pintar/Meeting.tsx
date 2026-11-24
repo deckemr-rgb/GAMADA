@@ -41,8 +41,8 @@ interface PbSnap {
   ended: boolean
   mode: PlaybackMode
 }
-function usePlaybackSegs(segments: ClipSegment[], lang: string, tts: boolean): { pb: Playback; state: PbSnap } {
-  const pb = useMemo(() => createPlayback(segments, lang, { tts }), [segments, lang, tts])
+function usePlaybackSegs(segments: ClipSegment[], lang: string, recording?: string): { pb: Playback; state: PbSnap } {
+  const pb = useMemo(() => createPlayback(segments, lang, { tts: false, recording }), [segments, lang, recording])
   useEffect(() => () => pb.destroy(), [pb])
   const last = useRef<{ pb: Playback; snap: PbSnap } | null>(null)
   const get = useCallback(() => {
@@ -76,7 +76,8 @@ export function Meeting({ nav }: { nav: NpNav }) {
   const clip = useMemo(() => segmentsWith(facts), [facts])
   const topics = useMemo(() => topicsWith(facts), [facts])
   const segs = speed === 'fast' ? clip.fast : clip.voice
-  const { pb, state } = usePlaybackSegs(segs, CLIP.lang, speed === 'voice')
+  const recording = speed === 'voice' && lang === 'id' && session.seed === 2026 ? `demo/naskah-pintar/id/${session.regionId}/rapat-banjir` : undefined
+  const { pb, state } = usePlaybackSegs(segs, CLIP.lang, recording)
   const [run, setRun] = useState<Run>(() => (meeting?.transcribed ? 'done' : 'idle'))
   const [reached, setReached] = useState(() => (meeting?.transcribed ? LAST : -1))
   const [recorder, setRecorder] = useState(false)
@@ -345,8 +346,8 @@ export function Meeting({ nav }: { nav: NpNav }) {
           <span ref={timeRef}>00:00</span> / {mmss(dur)}
         </span>
         <span className="dk-np-mode">
-          <Icon name={state.mode === 'tts' && speed === 'voice' ? 'mic' : 'doc'} size={12} />
-          {speed === 'voice' && state.mode === 'tts' ? S.mModeTts : S.mModeText}
+          <Icon name={state.mode === 'audio' ? 'mic' : 'doc'} size={12} />
+          {state.mode === 'audio' ? pb.getState().voiceType === 'ai' ? S.mModeTts : S.mVoice : S.mModeText}
         </span>
         {!recorder && (
           <Button variant="quiet" icon="mic" onClick={() => setRecorder(true)} onPointerEnter={preloadRecorder} onFocus={preloadRecorder} className="dk-np-rec" data-np="record">

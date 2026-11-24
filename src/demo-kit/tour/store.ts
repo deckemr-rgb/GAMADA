@@ -32,6 +32,12 @@ export interface TourState {
   busy: boolean
   /** index into the narration caps, or null */
   cap: number | null
+  voiceEnabled: boolean
+  voiceVolume: number
+  voiceType: 'ai' | 'human' | null
+  voiceError: boolean
+  voiceCue: string | null
+  captions: boolean
   stage: StageSpec | null
   /** spotlighted selector inside the stage */
   spot: string | null
@@ -54,6 +60,7 @@ export interface TourState {
 let state: TourState = {
   phase: 'opener', n: 1, step: 0, playing: false, rate: 1, busy: false, cap: null, stage: null, spot: null, seen: {}, poster: false, posterSlug: null,
   interrupted: false, fills: {}, presenter: false, black: false, drawer: false, curtain: false,
+  voiceEnabled: true, voiceVolume: 1, voiceType: null, voiceError: false, voiceCue: null, captions: true,
 }
 const subs = new Set<() => void>()
 

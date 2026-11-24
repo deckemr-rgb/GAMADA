@@ -17,7 +17,7 @@ import { Icon } from '../ui/icons'
 import { CHAPTERS, SUMMARY_N, chapterOf, totalSeconds } from './chapters'
 import { ChapterDrawer } from './ChapterDrawer'
 import { Opener, type RegionDots } from './Opener'
-import { fillText, useChapterTitles, useNarration } from './narration-load'
+import { fillText, hasFacts, useChapterTitles, useNarration } from './narration-load'
 import { readResume, tourStore, useTour } from './store'
 import { TOUR_STRINGS, fill } from './strings'
 import type { Lang } from './types'
@@ -25,7 +25,8 @@ import './tour.css'
 
 const loadPlayer = () => import('./Player')
 const Player = lazy(loadPlayer)
-const loadEngine = () => import('./engine')
+let engineChunk: Promise<typeof import('./engine')> | undefined
+const loadEngine = () => (engineChunk ??= import('./engine'))
 
 const q = () => new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '')
 
@@ -113,10 +114,10 @@ function TourMain({ bab }: { bab: number | null }) {
       if (rate > 0 && rate <= 16) tourStore.set({ rate })
       tourStore.set({ phase: 'opener', n: 1, stage: null, playing: false })
     }
-    void loadEngine().then((m) => m.exposeForTests())
+    if (p.get('e2e') === '1') void loadEngine().then((m) => m.exposeForTests())
     if (p.get('present') === '1') tourStore.set({ presenter: true })
     return () => {
-      void loadEngine().then((m) => m.engine.stop())
+      void engineChunk?.then((m) => m.engine.stop())
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -206,6 +207,7 @@ function ChapterPoster({ lang, n, region, busy, onPlay, onFromStart, onExit }: {
   const idx = TOUR_CHAPTERS.find((c) => c.n === n)
   const own = useChapterTitles(lang)
   const fills = { region }
+  const title = entry && hasFacts(entry.title, fills) ? fillText(entry.title, fills) : chapterTitle(n, lang, own)
   const slug = ch?.product
   const pre = () => {
     void loadPlayer()
@@ -226,9 +228,9 @@ function ChapterPoster({ lang, n, region, busy, onPlay, onFromStart, onExit }: {
             {idx?.time ? ` · ${idx.time.replace(':', lang === 'id' ? '.' : ':')}` : ''}
           </p>
           <h1 id="dk-tour-poster-h" className="dk-tour-op-title dk-tour-op-title--sm">
-            {entry ? fillText(entry.title, fills) : chapterTitle(n, lang, own)}
+            {title}
           </h1>
-          <p className="dk-tour-body">{entry ? fillText(entry.body, fills) : ''}</p>
+          {entry && hasFacts(entry.body, fills) && <p className="dk-tour-body">{fillText(entry.body, fills)}</p>}
           <p className="dk-tour-fine">{t.posterNote}</p>
           <div className="dk-tour-op-ctas">
             <button type="button" className="dk-tour-btn dk-tour-btn--accent dk-tour-btn--lg" onClick={onPlay} disabled={busy} aria-busy={busy || undefined} {...intentProps(pre)} data-tour-ctl="play-chapter">

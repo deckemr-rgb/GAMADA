@@ -69,7 +69,7 @@ export function WaveMoments({ peaks, duration, moments, state, progress, onToggl
         <Button size="sm" variant={voice ? 'secondary' : 'ghost'} icon={voice ? 'mic' : 'play'} aria-pressed={voice} onClick={onVoice}>
           {voice ? t.voiceOff : t.voice}
         </Button>
-        <span className="dk-jj-faint">{t.silent}</span>
+        <span className="dk-jj-faint">{state.mode === 'audio' ? (state.voiceType === 'ai' ? (lang === 'id' ? 'Suara AI' : 'AI voice') : (lang === 'id' ? 'Rekaman suara' : 'Voice recording')) : t.silent}</span>
       </div>
       {chips && (
         <div className="dk-jj-chips" role="group" aria-label={t.moments}>

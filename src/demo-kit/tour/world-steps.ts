@@ -363,15 +363,17 @@ export function chapterFacts(n: number, lang: Lang, s: WorldState = world.get())
       break
     case 3: {
       const b = rows(s.briefings).filter((x) => x.at >= DAY0).sort((x, y) => y.at - x.at)[0]
-      f.items = b?.items.length ?? 0
-      f.products = b ? new Set(b.items.map((i) => i.source)).size : 0
+      if (!b) break
+      f.items = b.items.length
+      f.products = new Set(b.items.map((i) => i.source)).size
       break
     }
     case 4: {
       const c = sitiComplaint(s, now)
+      if (!c) break
       const cl = c?.clusterId ? s.clusters.byId[c.clusterId] : undefined
-      f.code = c?.code ?? '—'
-      f.k = cl?.complaintIds.length ?? 0
+      f.code = c.code
+      if (cl) f.k = cl.complaintIds.length
       f.desa = s.region.kecamatan.find((k) => k.id === c?.kecamatanId)?.desa.find((d) => d.id === c?.desaId)?.name ?? ''
       f.photos = cl ? cl.complaintIds.filter((id) => !!s.complaints.byId[id]?.photo).length : 0
       if (pack && c) f.dw = desaWord(pack, c.kecamatanId, pack.kecamatan.find((k) => k.id === c.kecamatanId)?.desa.find((d) => d.id === c.desaId)?.kind === 'kelurahan' ? 'kelurahan' : 'desa')[lang]
@@ -392,9 +394,9 @@ export function chapterFacts(n: number, lang: Lang, s: WorldState = world.get())
     }
     case 6: {
       const h = hoaxOf(s)
-      f.m = h?.clarification ? Math.max(1, h.clarification.at - h.at) : 0
-      f.posts = rows(s.mentions).filter((x) => x.rumor && x.at >= DAY0).length
       f.dam = s.meta.facts.hoax.damName
+      if (h) f.posts = rows(s.mentions).filter((x) => x.rumor && x.at >= DAY0).length
+      if (h?.clarification) f.m = Math.max(1, h.clarification.at - h.at)
       break
     }
     case 7: {
@@ -449,12 +451,13 @@ export function chapterFacts(n: number, lang: Lang, s: WorldState = world.get())
       break
     }
     case 14: {
-      const r = raporOf(s, shop(s))
-      f.score = r?.score ?? 0
-      f.band = r ? SCORE_BANDS[bandOf(r.score)]?.label[lang] ?? '' : ''
       const l = loanToday(s)
-      f.plafon = juta(l?.amount ?? loanOffer(s, shop(s), now).plafon, lang)
-      f.lender = LENDERS[0]
+      if (l?.status !== 'disetujui') break
+      const r = raporOf(s, shop(s))
+      if (r) f.score = r.score
+      f.band = r ? SCORE_BANDS[bandOf(r.score)]?.label[lang] ?? '' : ''
+      f.plafon = juta(l.amount, lang)
+      f.lender = l.lender
       break
     }
     case 15: {

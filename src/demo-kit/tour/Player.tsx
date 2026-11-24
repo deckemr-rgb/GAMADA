@@ -6,7 +6,7 @@
  */
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { TOUR_CHAPTERS } from '../../content/tour'
+import { TOUR_CHAPTERS, chapterTitle } from '../../content/tour'
 import { useFullscreen, useIdleCursor, useMediaQuery } from '../shell/hooks'
 import { Icon } from '../ui/icons'
 import { chapterOf, SUMMARY_N } from './chapters'
@@ -46,6 +46,8 @@ export default function Player({ lang, onExit }: { lang: Lang; onExit: () => voi
   const entry = narr?.[st.n]
   const summary = st.phase === 'summary'
   const seenK = seenCount(st.seen)
+  const voiceActive = !!st.voiceType && st.voiceEnabled && !st.voiceError
+  const subtitle = st.captions ? (voiceActive ? st.voiceCue : undefined) : null
 
   // during autoplay the sheet stays in peek; on pause it rises to half
   useEffect(() => {
@@ -136,6 +138,28 @@ export default function Player({ lang, onExit }: { lang: Lang; onExit: () => voi
     setSnap(best)
   }
 
+  const voiceControls = (
+    <div className="dk-tour-voice" role="group" aria-label={lang === 'id' ? 'Suara dan subtitel' : 'Audio and subtitles'}>
+      {st.voiceType && !st.voiceError ? (
+        <>
+          <button className="dk-tour-btn" type="button" aria-pressed={st.voiceEnabled} onClick={() => engine.setVoice(!st.voiceEnabled)}>
+            {st.voiceType === 'ai' ? (lang === 'id' ? 'Suara AI' : 'AI voice') : (lang === 'id' ? 'Suara' : 'Voice')}
+          </button>
+          <input type="range" min={0} max={1} step={0.05} value={st.voiceVolume} aria-label={lang === 'id' ? 'Volume narasi' : 'Narration volume'} onChange={(event) => engine.setVoice(st.voiceEnabled, Number(event.target.value))} />
+        </>
+      ) : (
+        <small role={st.voiceError ? 'status' : undefined}>
+          {st.voiceError
+            ? (lang === 'id' ? 'Suara tidak tersedia. Narasi teks aktif.' : 'Audio unavailable. Text narration is active.')
+            : (lang === 'id' ? 'Narasi teks' : 'Text narration')}
+        </small>
+      )}
+      <button className="dk-tour-btn" type="button" aria-pressed={st.captions} onClick={() => tourStore.set({ captions: !st.captions })}>
+        {lang === 'id' ? 'Subtitel' : 'Subtitles'}
+      </button>
+    </div>
+  )
+
   const controls = (
     <div className="dk-tour-controls" role="group" aria-label={t.chapters}>
       <button type="button" className="dk-tour-icon" onClick={() => engine.prev()} aria-label={t.prev} disabled={st.n <= 1} data-tour-ctl="prev">
@@ -200,7 +224,8 @@ export default function Player({ lang, onExit }: { lang: Lang; onExit: () => voi
   const narration = (
     <>
       {head}
-      <NarrationText entry={entry} fills={st.fills} cap={st.cap} lang={lang} n={st.n} total={TOTAL} />
+      <NarrationText entry={entry} fills={st.fills} cap={st.cap} lang={lang} n={st.n} total={TOTAL} subtitle={subtitle} fallbackTitle={chapterTitle(st.n, lang, titles)} />
+      {voiceControls}
       {phone || st.poster ? takeover : null}
     </>
   )
@@ -219,7 +244,7 @@ export default function Player({ lang, onExit }: { lang: Lang; onExit: () => voi
       </a>
       {summary ? (
         <Suspense fallback={<p className="dk-tour-loading">{t.loading}</p>}>
-          <Summary lang={lang} controls={<div id="dk-tour-controls">{controls}</div>} titles={titles} />
+          <Summary lang={lang} controls={<div id="dk-tour-controls">{controls}{st.voiceType && voiceControls}{subtitle && <p className="dk-tour-caption">{subtitle}</p>}</div>} titles={titles} />
         </Suspense>
       ) : phone ? (
         <>

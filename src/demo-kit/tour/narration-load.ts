@@ -58,3 +58,6 @@ export function useChapterTitles(lang: Lang, region?: string): Record<number, st
 
 /** fill {placeholders}; unknown ones (world not loaded yet, a cold poster) become "…" */
 export const fillText = (s: string, f: Fills): string => s.replace(/\{(\w+)\}/g, (_m, k: string) => (f[k] != null && f[k] !== '' ? String(f[k]) : '…'))
+
+export const hasFacts = (text: string, fills: Fills): boolean =>
+  [...text.matchAll(/\{(\w+)\}/g)].every(([, key]) => key !== undefined && fills[key] != null && fills[key] !== '')

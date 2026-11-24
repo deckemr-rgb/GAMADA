@@ -121,11 +121,6 @@ export interface StoryScript {
    */
   storageKeys?: string[]
   /**
-   * languages that have recorded audio for the `say.audio` slots (Tahap 15). Only these are ever fetched; any other
-   * language uses the temporary browser voice (when the visitor turned the voice on) or stays silent.
-   */
-  audioLangs?: Lang[]
-  /**
    * the SVG art shown in the photo card while the photo loads, offline, on error, or for an id the manifest lacks
    * (`photo.fallback` is the scene name, `label` the accessible caption). Absent: a plain tile.
    */

@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { chapterOf, SUMMARY_N } from './chapters'
 import { chapterTitle } from '../../content/tour'
-import { fillText, useChapterTitles, useNarration } from './narration-load'
+import { fillText, hasFacts, useChapterTitles, useNarration } from './narration-load'
 import type { TourState } from './store'
 import { TOUR_STRINGS, fill } from './strings'
 import type { Fills, Lang } from './types'
@@ -38,6 +38,7 @@ interface NotesMsg {
   rate: number
   lang: Lang
   fills: Fills
+  cue: string | null
   /** chapter time already played (ms, wall clock) when this message was sent */
   elapsed: number
 }
@@ -75,12 +76,12 @@ export function useNotesBridge(st: TourState, lang: Lang): void {
     k.playing = st.playing
     const send = () => {
       const t = performance.now()
-      const msg: NotesMsg = { type: 'state', n: st.n, phase: st.phase, playing: st.playing, rate: st.rate, lang, fills: st.fills, elapsed: k.acc + (k.playing ? t - k.since : 0) }
+      const msg: NotesMsg = { type: 'state', n: st.n, phase: st.phase, playing: st.playing, rate: st.rate, lang, fills: st.fills, cue: st.captions ? st.voiceCue : null, elapsed: k.acc + (k.playing ? t - k.since : 0) }
       ch.current?.postMessage(msg)
     }
     last.current = send
     send()
-  }, [st.n, st.phase, st.playing, st.rate, st.fills, lang])
+  }, [st.n, st.phase, st.playing, st.rate, st.fills, st.voiceCue, st.captions, lang])
 }
 
 const mmss = (ms: number): string => {
@@ -120,6 +121,8 @@ export default function Notes({ lang: pageLang }: { lang: Lang }) {
   const summary = msg?.phase === 'summary' || n >= SUMMARY_N
   const entry = msg && narr ? narr[n] : undefined
   const fills = msg?.fills ?? {}
+  const title = entry && hasFacts(entry.title, fills) ? fillText(entry.title, fills) : chapterTitle(n, lang, own)
+  const happened = entry?.happened.filter((item) => hasFacts(item, fills)) ?? []
   const elapsed = msg ? msg.elapsed + (msg.playing ? performance.now() - at : 0) : 0
   const dur = ((chapterOf(n)?.duration ?? 0) * 1000) / (msg?.rate || 1)
   const nextTitle = !summary ? (n + 1 >= SUMMARY_N ? t.summary : chapterTitle(n + 1, lang, own)) : null
@@ -133,18 +136,19 @@ export default function Notes({ lang: pageLang }: { lang: Lang }) {
       ) : (
         <>
           <h1 className="dk-tour-op-title dk-tour-op-title--sm" aria-live="polite">
-            {summary ? t.summary : `${fill(t.chapterOf, { n, total: SUMMARY_N })} · ${entry ? fillText(entry.title, fills) : ''}`}
+            {summary ? t.summary : `${fill(t.chapterOf, { n, total: SUMMARY_N })} · ${title}`}
           </h1>
           <p className="dk-tour-notes-timer" data-playing={msg.playing ? '' : undefined}>
             {mmss(elapsed)}
             {dur ? ` / ${mmss(dur)}` : ''} · {msg.playing ? t.play : t.paused}
           </p>
-          {entry ? <p className="dk-tour-body">{fillText(entry.body, fills)}</p> : null}
-          {entry?.happened.length ? (
+          {entry && hasFacts(entry.body, fills) && <p className="dk-tour-body">{fillText(entry.body, fills)}</p>}
+          {msg.cue && <p className="dk-tour-caption">{msg.cue}</p>}
+          {happened.length ? (
             <>
               <h2 className="dk-tour-eyebrow">{t.happened}</h2>
               <ul className="dk-tour-notes-list">
-                {entry.happened.map((h, i) => (
+                {happened.map((h, i) => (
                   <li key={i}>{fillText(h, fills)}</li>
                 ))}
               </ul>
