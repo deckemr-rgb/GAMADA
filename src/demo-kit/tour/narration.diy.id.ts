@@ -65,7 +65,7 @@ const N: Narration = {
   6: {
     title: 'Hoaks "{dam} jebol"',
     body: 'Pukul sepuluh, kabar "{dam} jebol" menyebar: {posts} unggahan dalam beberapa menit. Radar Isu menandainya sebagai dugaan hoaks, data tinggi muka air {dam} di Siaga Wilayah (simulasi) membantahnya, Humas memastikannya, dan klarifikasi terbit {m} menit setelah isu terdeteksi.',
-    happened: ['{posts} unggahan isu terdeteksi', 'Klarifikasi terbit dalam {m} menit'],
+    happened: ['{posts} unggahan isu terdeteksi', 'Klarifikasi terbit dalam {m} menit', 'Kabar "Merapi erupsi besar" dibantah status dan sensor (simulasi)'],
     caps: ['Lonjakan unggahan "{dam} jebol"', 'Klarifikasi Humas terbit', 'Sentimen mulai pulih'],
   },
   7: {

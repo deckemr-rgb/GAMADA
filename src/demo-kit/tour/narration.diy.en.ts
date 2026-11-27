@@ -65,7 +65,7 @@ const N: Narration = {
   6: {
     title: 'The "{dam} burst" hoax',
     body: 'At ten, a "{dam} burst" story spreads: {posts} posts within minutes. Radar Isu flags it as a suspected hoax, the {dam} water level in Siaga Wilayah (simulated) contradicts it, the Comms Office confirms it, and the clarification goes out {m} minutes after the rumour was detected.',
-    happened: ['{posts} rumour posts detected', 'Clarification out within {m} minutes'],
+    happened: ['{posts} rumour posts detected', 'Clarification out within {m} minutes', 'The "Merapi erupted big" rumour rebutted by status and sensors (simulated)'],
     caps: ['A burst of "{dam} burst" posts', 'Comms Office clarification published', 'Sentiment starts to recover'],
   },
   7: {

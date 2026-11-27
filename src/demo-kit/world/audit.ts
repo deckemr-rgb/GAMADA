@@ -6,6 +6,7 @@ import type { AnyWorldEvent, Bi, EntityRef, WorldState } from './types'
 import { CATEGORY_LABEL } from './texts'
 import { fmtRp, hhmm, ref } from './util'
 import { bizName, commodity, describeCore, kecName, marketName } from './audit-core'
+import { kecLabel } from '../docs/units'
 import { describeKatalog } from './reducers-katalog'
 
 const opdShort = (s: WorldState, id: string) => s.region.opd.find((o) => o.id === id)?.short ?? id
@@ -123,7 +124,7 @@ export function describe(e: AnyWorldEvent, s: WorldState): { summary: Bi; refs: 
       const names = e.payload.kecamatanIds.map((k) => kecName(s, k)).join(', ')
       const summary = e.payload.variant === 'lahar'
         ? e.payload.title ?? { id: `Peringatan lahar dingin level ${e.payload.level}: ${names}`, en: `Cold lahar warning level ${e.payload.level}: ${names}` }
-        : { id: `Peringatan banjir level ${e.payload.level}: Kec. ${names}`, en: `Flood warning level ${e.payload.level}: ${names}` }
+        : { id: `Peringatan banjir level ${e.payload.level}: ${kecLabel(names, e.payload.kecamatanIds[0])}`, en: `Flood warning level ${e.payload.level}: ${names}` }
       return { summary, refs: [ref('alerts', e.payload.id ?? '')] }
     }
     case 'alert.broadcast': {
@@ -133,15 +134,15 @@ export function describe(e: AnyWorldEvent, s: WorldState): { summary: Bi; refs: 
     case 'flood.confirmed': {
       const n = e.payload.complaintIds.length
       return {
-        summary: { id: `${n} aduan warga mengonfirmasi genangan di Kec. ${kecName(s, e.payload.kecamatanId)}`, en: `${n} citizen report${n === 1 ? '' : 's'} confirm flooding in ${kecName(s, e.payload.kecamatanId)}` },
+        summary: { id: `${n} aduan warga mengonfirmasi genangan di ${kecLabel(kecName(s, e.payload.kecamatanId), e.payload.kecamatanId)}`, en: `${n} citizen report${n === 1 ? '' : 's'} confirm flooding in ${kecName(s, e.payload.kecamatanId)}` },
         refs: [ref('clusters', e.payload.clusterId), ...(e.payload.alertId ? [ref('alerts', e.payload.alertId)] : [])],
       }
     }
     case 'harvest.updated': {
       const names = e.payload.kecamatanIds.map((k) => kecName(s, k)).join(', ')
       return e.payload.scenario === 'pasca-banjir'
-        ? { summary: { id: `Estimasi panen pascabanjir: Kec. ${names}`, en: `Post-flood harvest estimate: ${names}` }, refs: e.payload.kecamatanIds.map((k) => `kecamatan:${k}`) }
-        : { summary: { id: `Estimasi panen normal: Kec. ${names}`, en: `Normal harvest estimate: ${names}` }, refs: e.payload.kecamatanIds.map((k) => `kecamatan:${k}`) }
+        ? { summary: { id: `Estimasi panen pascabanjir: ${kecLabel(names, e.payload.kecamatanIds[0])}`, en: `Post-flood harvest estimate: ${names}` }, refs: e.payload.kecamatanIds.map((k) => `kecamatan:${k}`) }
+        : { summary: { id: `Estimasi panen normal: ${kecLabel(names, e.payload.kecamatanIds[0])}`, en: `Normal harvest estimate: ${names}` }, refs: e.payload.kecamatanIds.map((k) => `kecamatan:${k}`) }
     }
     case 'supply.signal': {
       const c = commodity(s, e.payload.commodityId)
@@ -207,7 +208,7 @@ export function describe(e: AnyWorldEvent, s: WorldState): { summary: Bi; refs: 
     case 'loan.approved':
       return { summary: { id: `Pengajuan modal ${e.payload.loanId} disetujui`, en: `Loan ${e.payload.loanId} approved` }, refs: [ref('loanApps', e.payload.loanId)] }
     case 'econ.updated':
-      return { summary: { id: `Indeks ekonomi Kec. ${kecName(s, e.payload.kecamatanId)}: ${indexBi(e.payload.index, e.payload.delta).id}`, en: `Economic index ${kecName(s, e.payload.kecamatanId)}: ${indexBi(e.payload.index, e.payload.delta).en}` }, refs: [ref('econIndex', `${e.payload.kecamatanId}:${e.payload.month}`), ...(e.payload.cause ? [e.payload.cause] : [])] }
+      return { summary: { id: `Indeks ekonomi ${kecLabel(kecName(s, e.payload.kecamatanId), e.payload.kecamatanId)}: ${indexBi(e.payload.index, e.payload.delta).id}`, en: `Economic index ${kecName(s, e.payload.kecamatanId)}: ${indexBi(e.payload.index, e.payload.delta).en}` }, refs: [ref('econIndex', `${e.payload.kecamatanId}:${e.payload.month}`), ...(e.payload.cause ? [e.payload.cause] : [])] }
     case 'price.anomaly': {
       const c = commodity(s, e.payload.commodityId)
       return { summary: { id: `Anomali harga ${c.id} di ${marketName(s, e.payload.marketId)} ${pct(e.payload.deltaPct)}`, en: `${c.en} price anomaly at ${marketName(s, e.payload.marketId)} ${pct(e.payload.deltaPct)}` }, refs: [ref('prices', `${e.payload.marketId}:${e.payload.commodityId}`)] }

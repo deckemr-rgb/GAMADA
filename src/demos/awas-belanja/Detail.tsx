@@ -73,6 +73,8 @@ export default function Detail({ id, tab, onTab, onBack, onSwitch, roleKey, memo
   const panelRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const runningRef = useRef(false)
+  // a press shows the header's busy state in its own frame; the 7-detector analysis and the tab swap follow (INP)
+  const [arming, setArming] = useState(false)
   // the header paints first; the tab body (tables, chart) renders right after (keeps opening a package under INP)
   const shownTab = useDeferredValue<TabId | null>(tab, null)
   const stepSec = motionMode() === 'full' ? AB.scanStep : motionMode() === 'reduced' ? AB.scanStepReduced : 0
@@ -111,17 +113,24 @@ export default function Detail({ id, tab, onTab, onBack, onSwitch, roleKey, memo
 
   const analyse = useCallback(() => {
     if (runningRef.current) return
-    const r = analyseOf(world.get(), id)
-    setScan({ pid: id, step: 0, findings: r.findings, riskScore: r.riskScore, token: ++tokens.current })
-    onTab('patterns')
-    // the button that started the scan may unmount (Pola / Peserta / Laporan empty states): keep focus on the
-    // header's analyse button, and on phones bring the scan (the wow moment) into view
+    runningRef.current = true
+    setArming(true)
     requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const a = document.activeElement
-        if (!a || a === document.body || !a.isConnected) rootRef.current?.querySelector<HTMLElement>('[data-ab="analyse"]')?.focus({ preventScroll: true })
-        revealPanel(panelRef.current)
-      }),
+      setTimeout(() => {
+        setArming(false)
+        const r = analyseOf(world.get(), id)
+        setScan({ pid: id, step: 0, findings: r.findings, riskScore: r.riskScore, token: ++tokens.current })
+        onTab('patterns')
+        // the button that started the scan may unmount (Pola / Peserta / Laporan empty states): keep focus on the
+        // header's analyse button, and on phones bring the scan (the wow moment) into view
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            const a = document.activeElement
+            if (!a || a === document.body || !a.isConnected) rootRef.current?.querySelector<HTMLElement>('[data-ab="analyse"]')?.focus({ preventScroll: true })
+            revealPanel(panelRef.current)
+          }),
+        )
+      }, 0),
     )
   }, [id, onTab])
 
@@ -198,7 +207,7 @@ export default function Detail({ id, tab, onTab, onBack, onSwitch, roleKey, memo
   }
 
   const running = scan?.pid === id
-  runningRef.current = running
+  runningRef.current = running || arming
   const analysed = isAnalysed(p)
   // the rail only when the main column still gets ≥ 760 px (tables stay tables)
   const wide = size !== 'sm' && rootW >= 1000
@@ -223,7 +232,7 @@ export default function Detail({ id, tab, onTab, onBack, onSwitch, roleKey, memo
           t={t}
           lang={lang}
           roleKey={roleKey}
-          running={running}
+          running={running || arming}
           analysed={analysed}
           arrived={arrived}
           onBack={onBack}

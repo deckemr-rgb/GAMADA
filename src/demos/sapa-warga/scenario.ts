@@ -158,7 +158,7 @@ const MIN_CAT: Partial<Record<ComplaintCategory, string>> = {
   banjir: 'banjia', 'jalan-rusak': 'jalan rusak', sampah: 'sampah', pju: 'lampu jalan mati', 'air-bersih': 'aia barasiah', 'pohon-tumbang': 'batang kayu tumbang', pungli: 'pungli', kesehatan: 'layanan kasehatan', sekolah: 'sakolah rusak',
 }
 const JV_CAT: Partial<Record<ComplaintCategory, string>> = {
-  banjir: 'banjir', 'jalan-rusak': 'dalan rusak', sampah: 'uwuh', pju: 'lampu dalan mati', 'air-bersih': 'toya resik', 'pohon-tumbang': 'wit ambruk', pungli: 'pungli', kesehatan: 'layanan kesehatan', sekolah: 'sekolah rusak',
+  banjir: 'banjir', 'jalan-rusak': 'dalan rusak', sampah: 'uwuh', pju: 'lampu dalan mati', 'air-bersih': 'toya resik', 'pohon-tumbang': 'wit ambruk', pungli: 'pungli', kesehatan: 'layanan kesehatan', sekolah: 'sekolah rusak', bansos: 'bantuan sosial',
 }
 
 function report(ctx: Ctx, matched: ComplaintCategory): SimResponse {
@@ -397,6 +397,9 @@ const intents: Intent<SwContext>[] = [
     'Aia alah masuak rumah, tingginyo alah sapinggang, tolong kirim parahu karet', 'Urang gaek jo anak-anak harus diungsian kini',
     'Banyune munggah tekan omah, dalane kebanjiran', 'Tanggule kali bocor, banyune mrembes terus', 'Kampung kula kebanjiran wiwit wingi', 'Toya kali sampun minggah',
     'Cai walungan geus naek, imah abdi kakeueum', 'Lembur abdi kabanjiran ti kamari', 'Aia batang alah naiak, rumah ambo tagenang', 'Kampuang ambo kabanjiran dari kapatang',
+    // Tahap 16: lahar dingin on a volcano river (DIY samples, "contoh") is a flood report, not a road one
+    'Kali banjir lahar, wedhi lan watu kegawa nganti cedhak dalan', 'Banjir lahar dingin, pasir dan batu terbawa sampai jalan', 'A cold lahar flood washed sand and rocks onto the road',
+    'Toya kali buthek saha banter, kreteg alit meh kebanjiran', 'Kali mundhak banter, banyune wis tekan talud, warga bantaran njaluk tulung ngungsi',
   ]),
   rep('lapor-jalan-rusak', 'jalan-rusak', [
     'Jalan di desa kami rusak parah dan berlubang', 'Ada lubang besar di jalan dekat sekolah', 'Aspal jalan kabupaten mengelupas', 'Jalan cor ambles di pinggir kali',
@@ -417,6 +420,7 @@ const intents: Intent<SwContext>[] = [
     'Air PDAM tidak mengalir tiga hari', 'Air keran keruh dan bau', 'Tidak ada air bersih di kampung kami',
     'There has been no tap water for three days', 'The water supply is muddy',
     'Banyu PDAM ora mili wis telung dina', 'Toya ledeng butheg', 'Cai PDAM teu ngocor tilu dinten', 'Aia PDAM indak mangalia tigo hari',
+    'Sumur asat, warga butuh kiriman banyu resik', 'Sumur kering, warga butuh kiriman air bersih', 'The wells have run dry, we need clean-water deliveries',
   ]),
   rep('lapor-pohon-tumbang', 'pohon-tumbang', [
     'Pohon tumbang menutup jalan', 'Ada pohon besar roboh kena angin, kabel putus', 'Batang pohon menimpa rumah warga',
@@ -437,6 +441,12 @@ const intents: Intent<SwContext>[] = [
     'Atap kelas SD bocor dan hampir roboh', 'Bangunan sekolah rusak berat', 'Kelas sekolah anak saya tidak layak',
     'The school roof is leaking and may collapse', 'The classroom building is badly damaged',
     'Atap kelas SD bocor lan kayune growong',
+  ]),
+  // Tahap 16: aid that did not arrive is a complaint to Dinsos (the DIY "contoh" sample), not a status question
+  rep('lapor-bansos', 'bansos', [
+    'Jatah sembako bulan ini belum saya terima', 'Nenek saya belum menerima paket sembako', 'Jatah sembako keluarga kami tidak datang',
+    'My grandmother has not received this month’s food parcel', 'Our food parcel did not arrive this month',
+    'Simbah dereng nampi sembako wulan punika', 'Jatah sembako durung teka sasi iki',
   ]),
   /* -------- tickets & queue */
   {

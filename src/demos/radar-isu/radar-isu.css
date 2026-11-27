@@ -1928,3 +1928,113 @@ body:has(.dk-ri-hoax:not(.is-idle)) .dk-hotspot-label {
     animation-duration: var(--dur-fade, 150ms);
   }
 }
+
+/* ---------------------------------------------------------------- Tahap 16 · second DIY hoax (merapi.tsx, lazy) */
+.dk-ri-merapi {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin-top: 12px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--dk-line-2);
+  border-radius: var(--dk-r-card);
+  background: var(--dk-s1);
+  box-shadow: var(--dk-e2);
+}
+.dk-ri-merapi-h,
+.dk-ri-merapi-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dk-ri-merapi-act {
+  justify-content: flex-start;
+}
+.dk-ri-merapi-posts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--dk-muted);
+}
+.dk-ri-merapi-posts b {
+  font-weight: 600;
+  color: var(--dk-text);
+}
+.dk-ri-merapi-data {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--dk-r-input);
+  background: var(--dk-s2);
+}
+.dk-ri-merapi-data dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.dk-ri-merapi-data dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.dk-ri-merapi-data dt {
+  color: var(--dk-muted);
+}
+.dk-ri-merapi-data dd {
+  margin: 0;
+  color: var(--dk-text);
+}
+.dk-ri-merapi-verdict {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--dk-pos);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dk-text);
+}
+.dk-ri-merapi-pv {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.dk-ri-merapi-post {
+  position: relative;
+  overflow: hidden;
+  padding: 12px;
+  border: 1px solid var(--dk-line);
+  border-radius: var(--dk-r-input);
+  background: var(--dk-s2);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dk-text);
+}
+.dk-ri-merapi-post p {
+  position: relative;
+  margin: 0;
+}
+.dk-ri-merapi-au {
+  margin-bottom: 6px !important;
+  font-weight: 600;
+}
+.dk-ri-merapi-wm {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 34px/1 var(--dk-font);
+  letter-spacing: 0.12em;
+  color: var(--dk-text);
+  opacity: 0.1;
+  transform: rotate(-18deg);
+  pointer-events: none;
+  user-select: none;
+}

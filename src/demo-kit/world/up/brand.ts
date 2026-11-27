@@ -9,6 +9,7 @@ import { DAY_MIN, rows } from '../util'
 import { BRAND_BURST } from './config'
 import { desaName, kecName, unitOf } from './base'
 import { reputationAt } from './reputation'
+import { kecLabel } from '../../docs/units'
 
 export { reputationAt, mentionValue, REPUTATION } from './reputation'
 
@@ -116,7 +117,7 @@ export function complaintClusters(s: WorldState, now: number, alertId: string): 
   const item = (l: BrandMention[]) => l[0]?.item ?? ''
   const total = list.length || 1
   const out: Cluster[] = [
-    { key: 'telat', label: { id: `Telat ${lo}–${hi} hari ke Kec. ${kecs.join('/')}`, en: `${lo}–${hi} days late to ${kecs.join('/')}` }, count: telat.length, share: 0, sampleIds: telat.slice(0, 3).map((m) => m.id) },
+    { key: 'telat', label: { id: `Telat ${lo}–${hi} hari ke ${kecLabel(kecs.join('/'), telat.find((m) => m.kecamatanId)?.kecamatanId)}`, en: `${lo}–${hi} days late to ${kecs.join('/')}` }, count: telat.length, share: 0, sampleIds: telat.slice(0, 3).map((m) => m.id) },
     { key: 'eta', label: { id: 'Tidak ada kabar/ETA', en: 'No news / ETA' }, count: noEta.length, share: 0, sampleIds: noEta.slice(0, 3).map((m) => m.id) },
     { key: 'stok', label: { id: `${item(stok) || 'Barang'} kosong`, en: `${item(stok) || 'Item'} out of stock` }, count: stok.length, share: 0, sampleIds: stok.slice(0, 3).map((m) => m.id) },
     { key: 'harga', label: { id: `Harga ${item(harga) || 'barang'} naik`, en: `${item(harga) || 'Item'} price up` }, count: harga.length, share: 0, sampleIds: harga.slice(0, 3).map((m) => m.id) },

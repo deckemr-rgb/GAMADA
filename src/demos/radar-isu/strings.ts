@@ -25,7 +25,6 @@ const ID = {
   // header
   liveTitle: 'Isu dan hoaks terbaca sebelum viral',
   liveLead: 'Berita dan media sosial fiktif tentang {r}, dinilai sentimennya dan diperiksa silang dengan data produk lain.',
-  clockPaused: 'Jam dunia dijeda',
   clockPlay: 'Jalankan pantauan · {t}',
   clockRunning: 'Pantauan berjalan · {t} · ×{x}',
   clockPauseAria: 'Jeda pantauan (jam dunia {t}, ×{x})',
@@ -66,9 +65,7 @@ const ID = {
   fNeg: 'Negatif',
   streamEmpty: 'Belum ada mention untuk saringan ini.',
   streamEmptyCta: 'Tampilkan semua',
-  kindBerita: 'Berita',
   kindSosmed: 'Medsos',
-  kindForum: 'Forum',
   reach: 'jangkauan {n}',
   byAuthor: 'oleh {a}',
   showMore: 'Tampilkan {n} lagi',
@@ -98,7 +95,6 @@ const ID = {
   sentSeries: 'Indeks sentimen',
   markHoax: 'Dugaan hoaks',
   markClar: 'Klarifikasi terbit',
-  markNow: 'Sekarang',
 
   // hoax card
   hoaxTitle: 'Peringatan Hoaks',
@@ -185,7 +181,6 @@ const ID = {
   // topic drawer
   topicEyebrow: 'Klaster topik',
   topicStats: '{n} mention 24 jam · jangkauan {r} · sentimen {s}',
-  topicMentions: 'Mention dalam klaster',
   topicDeep: 'Analisis mendalam topik ini',
   topicAsk: 'Tanya AI tentang topik ini',
   topicBiggest: 'Klaster terbesar hari ini',
@@ -193,7 +188,6 @@ const ID = {
   // misc
   simulated: 'Data simulasi',
   simNote: 'Semua media, akun, dan angka di layar ini fiktif (simulasi).',
-  liveNews: 'Mention baru',
 
   // data badge in the frame bar (Tahap 12): which data this screen shows, and the Simulasi / Live switch
   dataSim: 'Data simulasi',
@@ -230,7 +224,6 @@ const EN: Strings = {
 
   liveTitle: 'Issues and hoaxes caught before they go viral',
   liveLead: 'Fictional news and social posts about {r}, scored for sentiment and cross-checked against other products’ data.',
-  clockPaused: 'World clock paused',
   clockPlay: 'Run the monitor · {t}',
   clockRunning: 'Monitor running · {t} · ×{x}',
   clockPauseAria: 'Pause the monitor (world clock {t}, ×{x})',
@@ -269,9 +262,7 @@ const EN: Strings = {
   fNeg: 'Negative',
   streamEmpty: 'No mentions for this filter yet.',
   streamEmptyCta: 'Show all',
-  kindBerita: 'News',
   kindSosmed: 'Social',
-  kindForum: 'Forum',
   reach: 'reach {n}',
   byAuthor: 'by {a}',
   showMore: 'Show {n} more',
@@ -299,7 +290,6 @@ const EN: Strings = {
   sentSeries: 'Sentiment index',
   markHoax: 'Suspected hoax',
   markClar: 'Clarification out',
-  markNow: 'Now',
 
   hoaxTitle: 'Hoax Alert',
   idleTitle: 'No false narrative detected yet',
@@ -383,14 +373,12 @@ const EN: Strings = {
 
   topicEyebrow: 'Topic cluster',
   topicStats: '{n} mentions in 24 h · reach {r} · sentiment {s}',
-  topicMentions: 'Mentions in the cluster',
   topicDeep: 'Deep-analyse this topic',
   topicAsk: 'Ask the AI about this topic',
   topicBiggest: 'Biggest cluster today',
 
   simulated: 'Simulated data',
   simNote: 'Every outlet, account and number on this screen is fictional (simulated).',
-  liveNews: 'New mentions',
 
   dataSim: 'Simulated data',
   dataSimTab: 'Simulated data · live data on the Live tab',

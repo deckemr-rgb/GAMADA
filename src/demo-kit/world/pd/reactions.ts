@@ -10,6 +10,7 @@ import { PD } from './config'
 import { newMatchesFor } from './match'
 import { opSimulate, priceOutlook } from './forecast'
 import { fill } from './texts'
+import { kecLabel } from '../../docs/units'
 import { ALERT_ADVICE, ALERT_TEXT } from './texts-chains'
 
 export interface PdReaction { id: string; on: EventType; run(e: WorldEvent, s: WorldState): AnyFollowUp[] }
@@ -106,7 +107,7 @@ export const PD_CHAIN_REACTIONS: readonly PdReaction[] = [
       const cell = s.econIndex.byId[`${k}:${month}`]
       if (!cell || (cell.events ?? []).some((x) => x.cause === cause)) return []
       const kn = s.region.kecamatan.find((x) => x.id === k)?.name ?? k
-      return [fu('econ.updated', { kecamatanId: k, month, index: round(cell.index + up, 1), delta: up, kind: 'program', cause, reason: { id: `Operasi pasar ${c.id.toLowerCase()} menahan harga di Kec. ${kn}`, en: `The ${c.en.toLowerCase()} market operation holds prices in ${kn}` } }, 'indeks-ekonomi')]
+      return [fu('econ.updated', { kecamatanId: k, month, index: round(cell.index + up, 1), delta: up, kind: 'program', cause, reason: { id: `Operasi pasar ${c.id.toLowerCase()} menahan harga di ${kecLabel(kn, k)}`, en: `The ${c.en.toLowerCase()} market operation holds prices in ${kn}` } }, 'indeks-ekonomi')]
     })
   }),
   /* C35 a flood alert (level ≥ 2) → this month's index of each alert kecamatan drops by its flood risk (once per alert × kecamatan) */
@@ -119,7 +120,7 @@ export const PD_CHAIN_REACTIONS: readonly PdReaction[] = [
       const kec = s.region.kecamatan.find((x) => x.id === k)
       if (!cell || !kec || (cell.events ?? []).some((x) => x.cause === cause)) return []
       const index = round(cell.index * (1 - (0.04 + 0.05 * kec.riskFlood)), 1)
-      return [fu('econ.updated', { kecamatanId: k, month, index, delta: round(index - cell.index, 1), kind: 'banjir', cause, reason: { id: `Peringatan banjir: aktivitas usaha Kec. ${kec.name} diperkirakan turun`, en: `Flood warning: business activity in ${kec.name} expected to drop` } }, 'indeks-ekonomi')]
+      return [fu('econ.updated', { kecamatanId: k, month, index, delta: round(index - cell.index, 1), kind: 'banjir', cause, reason: { id: `Peringatan banjir: aktivitas usaha ${kecLabel(kec.name, k)} diperkirakan turun`, en: `Flood warning: business activity in ${kec.name} expected to drop` } }, 'indeks-ekonomi')]
     })
   }),
   /* C36 a need (not a natural one: those carry their matches) → up to 6 verified businesses with matchScore ≥ 0.45 */

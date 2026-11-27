@@ -266,7 +266,7 @@ export const ACTION_TPL_BY_OPD: Record<string, Bi[]> = {
   inspektorat: [{ id: 'Reviu pengadaan barang darurat', en: 'Review the emergency purchases' }],
   ukpbj: [{ id: 'Siapkan dokumen pengadaan pompa darurat', en: 'Prepare the emergency pump procurement documents' }],
   satpolpp: [{ id: 'Tertibkan lapak yang menutup saluran air', en: 'Clear stalls that block drainage channels' }],
-  'perumda-am': [{ id: 'Pulihkan pasokan air bersih di desa terdampak', en: 'Restore clean water supply in affected villages' }],
+  'perumda-am': [{ id: 'Pulihkan pasokan air bersih di wilayah terdampak', en: 'Restore clean water supply in affected areas' }],
   kecamatan: [{ id: 'Rekap laporan kerusakan dari kepala desa', en: 'Compile damage reports from village heads' }],
 }
 export const ACTION_TPL_GENERAL: Bi[] = [
@@ -275,13 +275,13 @@ export const ACTION_TPL_GENERAL: Bi[] = [
 ]
 
 export const PROCUREMENT_TPL: { n: Bi; hint: string[]; base: number; items: [string, string, number, string][] }[] = [
-  { n: { id: 'Rehabilitasi Jalan Poros Desa', en: 'Village Main Road Rehabilitation' }, hint: ['pupr', 'pekerjaan umum'], base: 1_850_000_000, items: [['Aspal hotmix', 'Hotmix asphalt', 420, 'ton'], ['Agregat kelas A', 'Class A aggregate', 900, 'm3']] },
+  { n: { id: 'Rehabilitasi Jalan Lingkungan', en: 'Neighbourhood Road Rehabilitation' }, hint: ['pupr', 'pekerjaan umum'], base: 1_850_000_000, items: [['Aspal hotmix', 'Hotmix asphalt', 420, 'ton'], ['Agregat kelas A', 'Class A aggregate', 900, 'm3']] },
   { n: { id: 'Pengadaan Alat Kesehatan Puskesmas', en: 'Health Centre Medical Equipment' }, hint: ['dinkes', 'kesehatan'], base: 920_000_000, items: [['Tensimeter digital', 'Digital blood-pressure monitor', 60, 'unit'], ['Timbangan bayi', 'Baby scale', 40, 'unit']] },
   { n: { id: 'Pengadaan Seragam Sekolah Gratis', en: 'Free School Uniforms' }, hint: ['disdik', 'pendidikan'], base: 1_250_000_000, items: [['Seragam SD', 'Primary uniform', 8000, 'stel'], ['Seragam SMP', 'Junior-high uniform', 5000, 'stel']] },
   { n: { id: 'Belanja Bibit Padi Unggul', en: 'High-Yield Rice Seed Purchase' }, hint: ['pertanian', 'ketahanan pangan'], base: 640_000_000, items: [['Benih padi bersertifikat', 'Certified rice seed', 32000, 'kg']] },
   { n: { id: 'Pengadaan Perahu Karet BPBD', en: 'Rubber Boats for BPBD' }, hint: ['bpbd'], base: 480_000_000, items: [['Perahu karet + mesin', 'Rubber boat + engine', 6, 'unit'], ['Pelampung', 'Life jacket', 120, 'pcs']] },
   { n: { id: 'Pemeliharaan Lampu Penerangan Jalan', en: 'Street-Light Maintenance' }, hint: ['dishub', 'perhubungan', 'perkim'], base: 560_000_000, items: [['Lampu PJU LED 60 W', '60 W LED street light', 400, 'unit']] },
-  { n: { id: 'Pengadaan Komputer Layanan Kecamatan', en: 'District Service Computers' }, hint: ['kominfo', 'sekretariat'], base: 780_000_000, items: [['Komputer desktop', 'Desktop computer', 90, 'unit'], ['Printer', 'Printer', 30, 'unit']] },
+  { n: { id: 'Pengadaan Komputer Layanan Wilayah', en: 'District Service Computers' }, hint: ['kominfo', 'sekretariat'], base: 780_000_000, items: [['Komputer desktop', 'Desktop computer', 90, 'unit'], ['Printer', 'Printer', 30, 'unit']] },
   { n: { id: 'Normalisasi Saluran Drainase Kota', en: 'Town Drainage Normalisation' }, hint: ['pupr', 'pekerjaan umum'], base: 1_420_000_000, items: [['Galian sedimen', 'Sediment excavation', 6000, 'm3'], ['U-ditch beton', 'Concrete U-ditch', 800, 'm']] },
   { n: { id: 'Penyediaan Makan Minum Rapat', en: 'Meeting Catering' }, hint: ['sekretariat'], base: 185_000_000, items: [['Nasi kotak', 'Boxed meal', 6000, 'kotak']] },
   { n: { id: 'Pengadaan Tempat Sampah Terpilah', en: 'Sorted Waste Bins' }, hint: ['dlh', 'lingkungan hidup'], base: 320_000_000, items: [['Tempat sampah 3 warna', '3-colour waste bin', 500, 'set']] },

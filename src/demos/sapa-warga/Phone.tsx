@@ -200,7 +200,7 @@ export interface PhoneProps {
 
 /* ------------------------------------------------------------------ quick chips per persona */
 
-type Quick = { label: Bi; text?: Bi | string; act?: 'voice' | 'photo' | 'queue' | 'ktp-rl' }
+type Quick = { label: Bi; text?: Bi | string; act?: 'voice' | 'photo' | 'queue' | 'ktp-rl' | 'tpl' }
 const QUICK: Record<PersonaKey, Quick[]> = {
   siti: [
     { label: { id: 'Voice note contoh', en: 'Sample voice note' }, act: 'voice' },
@@ -219,6 +219,7 @@ const QUICK: Record<PersonaKey, Quick[]> = {
     { label: { id: 'KTP-el rusak', en: 'Damaged e-ID' }, act: 'ktp-rl' },
     { label: { id: 'Ambil antrean MPP', en: 'Book a service-mall slot' }, act: 'queue' },
     { label: { id: 'Cek status bansos', en: 'Check social-aid status' }, text: { id: 'Cek status penerima bansos', en: 'Check my social assistance status' } },
+    { label: { id: 'Contoh aduan', en: 'Sample complaint' }, act: 'tpl' },
   ],
 }
 /** Pak Darmo's damaged e-ID question in the region's own language (samples, "contoh"); no chip without one */
@@ -227,13 +228,19 @@ const KTP_RL: Record<string, string> = {
   su: 'KTP-el abdi ruksak, kumaha carana ngurus nu enggal?',
   min: 'KTP-el ambo rusak, baa caronyo mangurus nan baru?',
 }
-function quickFor(persona: PersonaKey, code: string | undefined): Quick[] {
+function quickFor(persona: PersonaKey, code: string | undefined, tpl: boolean): Quick[] {
   return QUICK[persona].flatMap((q): Quick[] => {
-    if (q.act !== 'ktp-rl') return [q]
-    const text = code ? KTP_RL[code] : undefined
-    return text ? [{ label: { id: `${q.label.id} (${languageLabel(code!, 'id')})`, en: `${q.label.en} (${languageLabel(code!, 'en')})` }, text }] : []
+    if (q.act !== 'ktp-rl' && q.act !== 'tpl') return [q]
+    if (!code) return []
+    const label = { id: `${q.label.id} (${languageLabel(code, 'id')})`, en: `${q.label.en} (${languageLabel(code, 'en')})` }
+    // Tahap 16 (DIY): the pack's other complaint samples ("contoh") in the regional language, one per tap, each a ticket
+    if (q.act === 'tpl') return tpl ? [{ label, act: 'tpl' }] : []
+    const text = KTP_RL[code]
+    return text ? [{ label, text }] : []
   })
 }
+/** which pack sample the next "Contoh aduan" tap sends */
+let tplN = 0
 const STORY: Record<PersonaKey, 'personaSiti' | 'personaRaka' | 'personaDarmo'> = { siti: 'personaSiti', raka: 'personaRaka', darmo: 'personaDarmo' }
 
 /* ------------------------------------------------------------------ chat (one per persona) */
@@ -386,9 +393,11 @@ function Chat({ persona, convs, onCreated, openSheet, staged, setStaged, voiceRe
           const said = typeof d.text === 'string' ? d.text : (prevUser?.content ?? String(d.summary ?? ''))
           const jv = !!looksRegional(said)
           const urg = String(d.urgency ?? '')
+          // a pack sample ("contoh", the quick chip) brings its own translation for the officer
+          const tp = pack?.languages.samples.complaintTemplates.find((x) => x.text === said)
           const r = createComplaint(s, {
-            citizen: c, category: cat, channel: 'wa', text: said, lang: jv ? c.lang : 'id',
-            summary: summaryOf(s, cat, said, kecId, desaId, jv && typeof d.translationId === 'string' && d.translationId ? { id: d.translationId, en: String(d.summary ?? said) } : null),
+            citizen: c, category: cat, channel: 'wa', text: said, lang: jv ? c.lang : 'id', ...(tp ? { templateId: tp.id } : {}),
+            summary: summaryOf(s, cat, said, kecId, desaId, tp ? tp.translation : jv && typeof d.translationId === 'string' && d.translationId ? { id: d.translationId, en: String(d.summary ?? said) } : null),
             kecamatanId: kecId, desaId, coord: kecId === c.kecamatanId && desaId === c.desaId ? reportCoord(s, c, 2) : centre,
             urgency: urg === 'tinggi' || urg === 'kritis' ? 'tinggi' : urg === 'rendah' ? 'rendah' : urgencyOf(cat, said),
           })
@@ -539,7 +548,8 @@ function Chat({ persona, convs, onCreated, openSheet, staged, setStaged, voiceRe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [persona, t, rlName])
   const rlCode = pack?.languages.regional[0]
-  const quick = useMemo(() => quickFor(persona, rlCode), [persona, rlCode])
+  const tplOn = pack?.type === 'provinsi'
+  const quick = useMemo(() => quickFor(persona, rlCode, tplOn), [persona, rlCode, tplOn])
   const quickChips = useMemo(() => quick.flatMap((q) => [q.label[lang], ...(q.text ? [typeof q.text === 'string' ? q.text : q.text[lang]] : [])]), [quick, lang])
   const onQuick = (q: Quick) => {
     // the visitor has started: the "start here" ring retires (its per-frame placement would otherwise weigh on every
@@ -554,7 +564,12 @@ function Chat({ persona, convs, onCreated, openSheet, staged, setStaged, voiceRe
         setText(PHOTO_META.genangan.caption[lang])
       })
     } else if (q.act === 'queue') openSheet({ k: 'slots', serviceId: persona === 'raka' ? 'nib-oss' : 'ktp-el' })
-    else if (q.text) void ask(typeof q.text === 'string' ? q.text : q.text[lang])
+    else if (q.act === 'tpl') {
+      // flood has its own chips; adminduk samples are service questions (answered, no ticket)
+      const ts = (pack?.languages.samples.complaintTemplates ?? []).filter((x) => x.category !== 'banjir' && x.category !== 'adminduk')
+      const x = ts[tplN++ % ts.length]
+      if (x) void ask(x.text)
+    } else if (q.text) void ask(typeof q.text === 'string' ? q.text : q.text[lang])
   }
   const hasStaged = !!staged.photo || !!staged.loc
   // one object per change, so the memoised thread skips composer-only renders (typing, staging a photo)

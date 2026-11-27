@@ -261,7 +261,7 @@ export const REACTIONS: Reaction[] = [
       const drop = (e.payload.dropPctByKecamatan?.[k] ?? e.payload.dropPct ?? WORLD.harvestFloodDropPct) / 100
       const index = Math.round(x.index * (1 - drop * 0.22) * 10) / 10
       if (index === x.index) return []
-      return [fu('econ.updated', { kecamatanId: k, month, index, delta: Math.round((index - x.index) * 10) / 10, reason: { id: `Estimasi panen Kec. ${kecName(s, k)} turun pascabanjir`, en: `Harvest estimate in ${kecName(s, k)} down after the flood` } }, 'indeks-ekonomi')]
+      return [fu('econ.updated', { kecamatanId: k, month, index, delta: Math.round((index - x.index) * 10) / 10, reason: { id: `Estimasi panen ${kecLabel(kecName(s, k), k)} turun pascabanjir`, en: `Harvest estimate in ${kecName(s, k)} down after the flood` } }, 'indeks-ekonomi')]
     })
   }),
   react('harvest→supply-signal', 'harvest.updated', (e, s) => {
@@ -290,7 +290,7 @@ export const REACTIONS: Reaction[] = [
       const n = String(Math.abs(pct)).replace('.', ',')
       out.push(fu('supply.signal', {
         commodityId, kecamatanIds: e.payload.kecamatanIds, direction: 'turun', pct, horizonDays: 14, cause: e.payload.cause ?? null,
-        reason: { id: `Pasokan ${c.id.toLowerCase()} dari Kec. ${names} diperkirakan turun ${n}% (estimasi panen pascabanjir)`, en: `${c.en} supply from ${names} expected ${Math.abs(pct)}% lower (post-flood harvest estimate)` },
+        reason: { id: `Pasokan ${c.id.toLowerCase()} dari ${kecLabel(names, e.payload.kecamatanIds[0])} diperkirakan turun ${n}% (estimasi panen pascabanjir)`, en: `${c.en} supply from ${names} expected ${Math.abs(pct)}% lower (post-flood harvest estimate)` },
       }, 'sinyal-pasar'))
     }
     return out

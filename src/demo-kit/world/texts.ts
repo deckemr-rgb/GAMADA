@@ -37,7 +37,7 @@ export const COMPLAINT_TEXT: Record<ComplaintCategory, Bi[]> = {
     { id: 'Lubang di jalan {rt} {d} tertutup genangan, tidak kelihatan kalau malam.', en: 'A pothole on the road in {rt}, {d} is hidden under a puddle and invisible at night.' },
     { id: 'Papan jembatan kecil di {d} sudah lapuk, motor harus jalan pelan sekali.', en: 'The planks of the small bridge in {d} are rotten, motorbikes have to crawl across.' },
     { id: 'Sudah {dur} jalan depan {l} {d} rusak dan belum ada perbaikan.', en: 'The road in front of {l} in {d} has been broken for {dur} with no repair yet.' },
-    { id: 'Truk material lewat terus, jalan desa {d} jadi bergelombang.', en: 'Material trucks keep passing and the {d} village road has become rutted.' },
+    { id: 'Truk material lewat terus, jalan kampung {d} jadi bergelombang.', en: 'Material trucks keep passing and the {d} village road has become rutted.' },
     { id: 'Bahu jalan di {d} longsor sebagian, rawan untuk pengendara.', en: 'Part of the road shoulder in {d} has slid away, dangerous for riders.' },
     { id: 'Mohon lubang di jalan {rt} {d} ditambal, anak-anak sering jatuh naik sepeda.', en: 'Please patch the pothole on the road in {rt}, {d}; children keep falling off their bikes.' },
     { id: 'Jalan makadam ke {l} {d} berlumpur kalau hujan, ambulans susah masuk.', en: 'The gravel road to {l} in {d} turns to mud when it rains; ambulances struggle to get in.' },
@@ -67,7 +67,7 @@ export const COMPLAINT_TEXT: Record<ComplaintCategory, Bi[]> = {
     { id: 'Lampu jalan di {d} malah menyala siang hari dan mati waktu malam.', en: 'The street lights in {d} are on during the day and off at night.' },
     { id: 'Mohon tambah lampu di tikungan dekat {l} {d}, sering hampir tabrakan.', en: 'Please add a light at the bend near {l} in {d}; there are near-misses all the time.' },
     { id: 'PJU di jembatan {d} padam, padahal jalurnya ramai.', en: 'The lights on the {d} bridge are out, though the route is busy.' },
-    { id: 'Sudah lapor ke desa soal lampu mati di {rt} {d}, belum ada tindakan.', en: 'I told the village office about the dead light in {rt}, {d}, but nothing has happened.' },
+    { id: 'Sudah lapor ke RW soal lampu mati di {rt} {d}, belum ada tindakan.', en: 'I told the neighbourhood head about the dead light in {rt}, {d}, but nothing has happened.' },
   ],
   'air-bersih': [
     { id: 'Air PDAM di {d} keruh sejak kemarin.', en: 'Tap water in {d} has been murky since yesterday.' },
@@ -95,7 +95,7 @@ export const COMPLAINT_TEXT: Record<ComplaintCategory, Bi[]> = {
   ],
   pungli: [
     { id: 'Ada yang minta uang tambahan saat urus surat di {d}.', en: 'Someone asked for an extra payment when processing a letter in {d}.' },
-    { id: 'Saat urus KK di kantor desa {d} diminta "uang administrasi" tanpa kuitansi.', en: 'When updating my family card at the {d} village office I was asked for an "admin fee" with no receipt.' },
+    { id: 'Saat urus KK di {d} diminta "uang administrasi" tanpa kuitansi.', en: 'When updating my family card in {d} I was asked for an "admin fee" with no receipt.' },
     { id: 'Juru parkir di {l} {d} menarik tarif dua kali lipat tanpa karcis.', en: 'The parking attendant at {l} in {d} charges double with no ticket.' },
     { id: 'Untuk dapat giliran bantuan di {d} warga diminta setor Rp 50 ribu.', en: 'Residents of {d} were told to pay Rp 50,000 to get their turn for aid.' },
     { id: 'Katanya surat pindah di {d} bisa cepat kalau bayar lebih.', en: 'In {d} we were told a moving certificate is faster if we pay extra.' },
@@ -108,10 +108,10 @@ export const COMPLAINT_TEXT: Record<ComplaintCategory, Bi[]> = {
   kesehatan: [
     { id: 'Antrean puskesmas dekat {d} sangat panjang, obat habis.', en: 'The health-centre queue near {d} is very long and medicine has run out.' },
     { id: 'Posyandu di {rt} {d} sudah {dur} tidak buka.', en: 'The child-health post in {rt}, {d} has been closed for {dur}.' },
-    { id: 'Ambulans desa {d} rusak, warga kesulitan ke rumah sakit.', en: 'The {d} village ambulance is broken; residents struggle to reach hospital.' },
+    { id: 'Ambulans siaga {d} rusak, warga kesulitan ke rumah sakit.', en: 'The {d} standby ambulance is broken; residents struggle to reach hospital.' },
     { id: 'Banyak warga {rt} {d} diare setelah banjir, mohon ada pemeriksaan.', en: 'Many residents of {rt}, {d} have diarrhoea after the flood; please send a check-up team.' },
     { id: 'Jam layanan pustu {d} tidak sesuai papan pengumuman.', en: 'The {d} health post is not open at the hours on its notice board.' },
-    { id: 'Bidan desa {d} sudah pindah, belum ada penggantinya.', en: 'The {d} village midwife has moved away and there is no replacement yet.' },
+    { id: 'Bidan di {d} sudah pindah, belum ada penggantinya.', en: 'The midwife in {d} has moved away and there is no replacement yet.' },
     { id: 'Ada kasus DBD di {rt} {d} tapi belum ada fogging.', en: 'There is a dengue case in {rt}, {d} but no fogging yet.' },
     { id: 'Stok vaksin di puskesmas dekat {d} kosong saat jadwal imunisasi.', en: 'The health centre near {d} ran out of vaccine on immunisation day.' },
     { id: 'Mohon cek jentik nyamuk di sekitar {l} {d}, banyak genangan.', en: 'Please check for mosquito larvae around {l} in {d}; there are many puddles.' },
@@ -132,7 +132,7 @@ export const COMPLAINT_TEXT: Record<ComplaintCategory, Bi[]> = {
   adminduk: [
     { id: 'KTP-el saya rusak, bagaimana cara ganti? Saya di {d}.', en: 'My e-ID card is damaged, how do I replace it? I live in {d}.' },
     { id: 'Akta kelahiran anak saya di {d} belum jadi sejak sebulan lalu.', en: "My child's birth certificate in {d} is still not issued after a month." },
-    { id: 'Blanko KTP-el di kecamatan habis, warga {d} disuruh kembali minggu depan.', en: 'The district office has run out of e-ID blanks; {d} residents were told to come back next week.' },
+    { id: 'Blanko KTP-el habis, warga {d} disuruh kembali minggu depan.', en: 'The e-ID blanks have run out; {d} residents were told to come back next week.' },
     { id: 'Nama di KK saya salah ketik, mohon dibantu perbaikannya. Warga {rt} {d}.', en: 'My name is misspelt on the family card, please help me correct it. Resident of {rt}, {d}.' },
     { id: 'Sudah {dur} menunggu KIA anak, belum ada kabar. Warga {d}.', en: 'I have waited {dur} for my child\'s ID card with no news. Resident of {d}.' },
     { id: 'Apakah perekaman KTP-el untuk lansia di {d} bisa jemput bola?', en: 'Can e-ID registration for the elderly in {d} be done at home?' },
@@ -162,15 +162,15 @@ export const COMPLAINT_TEXT: Record<ComplaintCategory, Bi[]> = {
     { id: 'Mohon info jadwal layanan keliling di {d}.', en: 'Please share the mobile-service schedule for {d}.' },
     { id: 'Bangunan kosong di {rt} {d} jadi tempat nongkrong sampai pagi.', en: 'An empty building in {rt}, {d} has become an all-night hangout.' },
     { id: 'Sungai di {d} berbau limbah, warna airnya berubah.', en: 'The river in {d} smells of waste and its colour has changed.' },
-    { id: 'Taman desa {d} tidak terawat, mainan anak rusak.', en: 'The {d} village park is neglected and the play equipment is broken.' },
+    { id: 'Taman warga {d} tidak terawat, mainan anak rusak.', en: 'The {d} community park is neglected and the play equipment is broken.' },
     { id: 'Saluran irigasi di {d} dipenuhi eceng gondok.', en: 'The irrigation channel in {d} is choked with water hyacinth.' },
   ],
 }
 
 const LANDMARKS: Bi[] = [
-  { id: 'masjid', en: 'the mosque' }, { id: 'balai desa', en: 'the village hall' }, { id: 'SDN 2', en: 'primary school no. 2' }, { id: 'pasar desa', en: 'the village market' },
+  { id: 'masjid', en: 'the mosque' }, { id: 'balai warga', en: 'the community hall' }, { id: 'SDN 2', en: 'primary school no. 2' }, { id: 'pasar pagi', en: 'the morning market' },
   { id: 'makam umum', en: 'the public cemetery' }, { id: 'pos kamling', en: 'the night-watch post' }, { id: 'lapangan', en: 'the sports field' }, { id: 'musala', en: 'the prayer house' },
-  { id: 'kantor desa', en: 'the village office' }, { id: 'pertigaan', en: 'the T-junction' },
+  { id: 'balai RW', en: 'the neighbourhood hall' }, { id: 'pertigaan', en: 'the T-junction' },
 ]
 const DURATIONS: Bi[] = [
   { id: 'tiga hari', en: 'three days' }, { id: 'seminggu', en: 'a week' }, { id: 'lima hari', en: 'five days' }, { id: 'dua minggu', en: 'two weeks' }, { id: 'lebih dari seminggu', en: 'over a week' },
@@ -228,7 +228,7 @@ export const MENTION_TEXT: { topic: string; s: number; t: Bi; v?: Bi[] }[] = [
     { id: 'Warga Kec. {k} keluhkan sistem antrean yang sering gangguan.', en: 'Residents of {k} complain the queue system keeps breaking down.' },
   ] },
   { topic: 'jalan', s: -0.7, t: { id: 'Warga Kec. {k} keluhkan jalan rusak yang tak kunjung diperbaiki.', en: 'Residents of {k} complain about a road that never gets fixed.' }, v: [
-    { id: 'Jalan penghubung desa di Kec. {k} makin parah, warga tanam pisang di lubang.', en: 'A village link road in {k} keeps getting worse; residents planted banana trees in the potholes.' },
+    { id: 'Jalan antarkampung di Kec. {k} makin parah, warga tanam pisang di lubang.', en: 'A village link road in {k} keeps getting worse; residents planted banana trees in the potholes.' },
     { id: 'Lagi-lagi jalan di Kec. {k} berlubang, kapan diperbaiki?', en: 'Potholes again on the {k} road, when will it be fixed?' },
     { id: 'Pengendara di Kec. {k} terpaksa zig-zag hindari lubang jalan.', en: 'Riders in {k} have to zig-zag around potholes.' },
   ] },
@@ -273,7 +273,7 @@ export const MENTION_TEXT: { topic: string; s: number; t: Bi; v?: Bi[] }[] = [
   ] },
   { topic: 'pendidikan', s: 0.5, t: { id: 'Sekolah di Kec. {k} raih juara lomba sains tingkat provinsi.', en: 'A school in {k} wins a provincial science contest.' }, v: [
     { id: 'Siswa dari Kec. {k} lolos ke final olimpiade matematika provinsi.', en: 'A pupil from {k} reached the provincial maths olympiad final.' },
-    { id: 'Perpustakaan desa di Kec. {k} ramai dikunjungi anak sepulang sekolah.', en: 'The village library in {k} is busy with children after school.' },
+    { id: 'Perpustakaan warga di Kec. {k} ramai dikunjungi anak sepulang sekolah.', en: 'The community library in {k} is busy with children after school.' },
   ] },
   { topic: 'bansos', s: -0.3, t: { id: 'Sebagian warga Kec. {k} tanyakan jadwal pencairan bansos.', en: 'Some residents of {k} ask about the social-aid payment schedule.' }, v: [
     { id: 'Warga Kec. {k} bingung, nama hilang dari daftar penerima bantuan.', en: 'Residents of {k} are confused after names disappeared from the aid list.' },

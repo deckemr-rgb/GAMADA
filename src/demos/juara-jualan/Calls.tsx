@@ -134,10 +134,19 @@ export function Calls({ industry, agentId, supervisor, sm, selected, onSelect, d
                       className="dk-jj-mchip is-danger dk-jj-rowchip"
                       data-hotspot="jj-marker-danger"
                       data-hotspot-label={t.dangerChip}
-                      onClick={() => {
-                        startTransition(() => onSelect(c.id))
-                        onSeekDanger()
-                        onDrawer(true)
+                      onClick={(e) => {
+                        // the chip paints a pressed look in this frame; the drawer with the whole conversation
+                        // (transcript, waveform, criteria) mounts after that paint (INP)
+                        const el = e.currentTarget
+                        el.setAttribute('data-pressing', '')
+                        requestAnimationFrame(() =>
+                          setTimeout(() => {
+                            el.removeAttribute('data-pressing')
+                            startTransition(() => onSelect(c.id))
+                            onSeekDanger()
+                            onDrawer(true)
+                          }, 0),
+                        )
                       }}
                     >
                       <Icon name="alert" size={14} /> {t.moments}

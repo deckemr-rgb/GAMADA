@@ -11,6 +11,7 @@ import { distanceKm, offsetKm, rows } from '../util'
 import { cvFit, type CvCriteria } from '../../docs/samples/cv-data'
 import { desaName, kecName } from './base'
 import { vendorProfile } from './shop'
+import { kecLabel, placeWords } from '../../docs/units'
 
 export { cvFit, type CvCriteria }
 
@@ -90,8 +91,8 @@ export const kybCase = createParamSelector((s) => [s.businesses, s.documents, s.
     photo = offsetKm(b.coord, 0.1 + h * 0.5, 0.05)
   }
   const km = Math.round(distanceKm(b.coord, photo) * 10) / 10
-  const addr = `Desa ${desaName(st, b.kecamatanId, b.desaId)}, Kec. ${kecName(st, b.kecamatanId)}`
-  const photoAddr = mm ? `Kec. ${kecName(st, photoKec)} (GPS foto)` : addr
+  const addr = placeWords(`Desa ${desaName(st, b.kecamatanId, b.desaId)}, Kec. ${kecName(st, b.kecamatanId)}`)
+  const photoAddr = mm ? `${kecLabel(kecName(st, photoKec), photoKec)} (GPS foto)` : addr
   const npwpName = mm ? b.name.replace(/\s+\S+$/, '').toUpperCase() : b.name.toUpperCase()
   const kb = prof?.kbli.map((k) => k.code).join(', ') ?? ''
   const matrix: KybCase['matrix'] = [

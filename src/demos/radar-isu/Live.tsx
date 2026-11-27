@@ -52,6 +52,8 @@ const Assistant = lazy(loadAssistant)
 const warmAssistant = () => void loadAssistant().catch(() => undefined)
 const loadSources = () => import('./SourceDetail')
 const SourceDetail = lazy(loadSources)
+/** Tahap 16: the second DIY hoax ("Merapi erupsi besar"), a pack with lahar rivers only, once the day's hoax is in play */
+const MerapiHoax = lazy(() => import('./merapi'))
 /** fetch the source panels when the visitor reaches for a control that opens them (hover / focus) */
 const warmSources = () => void loadSources().catch(() => undefined)
 
@@ -550,6 +552,11 @@ export default function Live({ onDeep, focus, onFocusDone }: LiveProps) {
         compactIdle={!sm && !wide && !hoaxActive}
         rowIdle={sm && !hoaxActive}
       />
+      {hoaxActive && world.pack()?.scenario.lahar && (
+        <Suspense fallback={null}>
+          <MerapiHoax />
+        </Suspense>
+      )}
     </div>
   )
 

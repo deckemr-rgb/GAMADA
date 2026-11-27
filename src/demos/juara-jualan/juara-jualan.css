@@ -448,6 +448,11 @@
 .dk-jj-rowchip {
   justify-self: start;
 }
+/* pressed look (a painted change): the click frame is presented before the drawer mounts (INP) */
+.dk-jj-mchip[data-pressing] {
+  outline: 2px solid var(--dk-danger);
+  outline-offset: 2px;
+}
 .dk-jj-drawer .dk-jj-player {
   position: sticky;
   top: -1px;

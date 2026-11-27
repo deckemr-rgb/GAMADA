@@ -14,7 +14,7 @@ import { ChapterDrawer } from './ChapterDrawer'
 import { Constellation, RING_TOTAL, seenCount } from './Constellation'
 import { bindProgress, engine, setEngineLang } from './engine'
 import { BigClock, NarrationText } from './Narration'
-import { fillText, useChapterTitles, useNarration } from './narration-load'
+import { fillText, hasFacts, useChapterTitles, useNarration } from './narration-load'
 import { NOTES_STRINGS, useNotesBridge } from './Notes'
 import Stage, { AmbilAlih } from './Stage'
 import { tourStore, useTour } from './store'
@@ -219,7 +219,8 @@ export default function Player({ lang, onExit }: { lang: Lang; onExit: () => voi
   )
 
   const takeover = st.poster ? <AmbilAlih lang={lang} disabledReason={t.posterOnly} /> : st.stage ? <AmbilAlih lang={lang} /> : null
-  const happenedNums = st.poster && entry ? entry.happened : null
+  // Tahap 16: only the result lines whose numbers the world has produced (never "… UMKM cocok" on a poster)
+  const happenedNums = st.poster && entry ? entry.happened.filter((h) => hasFacts(h, st.fills)) : null
 
   const narration = (
     <>
@@ -252,7 +253,7 @@ export default function Player({ lang, onExit }: { lang: Lang; onExit: () => voi
             <Stage lang={lang} phone />
             <Curtain on={st.curtain} />
             {resumeChip}
-            {happenedNums ? <PosterNums items={happenedNums} fills={st.fills} /> : null}
+            {happenedNums?.length ? <PosterNums items={happenedNums} fills={st.fills} /> : null}
           </div>
           <div ref={sheet} className={`dk-tour-sheet is-${snap}`} aria-label={t.sheet}>
             <div className="dk-tour-sheet-handle" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
@@ -265,7 +266,7 @@ export default function Player({ lang, onExit }: { lang: Lang; onExit: () => voi
                 {st.n}/{TOTAL}
               </span>
               <BigClock lang={lang} />
-              <span className="dk-tour-peek-title">{entry ? fillText(entry.title, st.fills) : ''}</span>
+              <span className="dk-tour-peek-title">{entry && hasFacts(entry.title, st.fills) ? fillText(entry.title, st.fills) : chapterTitle(st.n, lang, titles)}</span>
               <button type="button" className="dk-tour-icon dk-tour-icon--main" onClick={() => engine.toggle()} aria-label={st.playing ? t.pause : t.play} data-tour-ctl="play-peek">
                 <Icon name={st.playing ? 'pause' : 'play'} size={20} />
               </button>
@@ -308,7 +309,7 @@ export default function Player({ lang, onExit }: { lang: Lang; onExit: () => voi
             <Stage lang={lang} phone={false} />
             <Curtain on={st.curtain} />
             {resumeChip}
-            {happenedNums ? <PosterNums items={happenedNums} fills={st.fills} /> : null}
+            {happenedNums?.length ? <PosterNums items={happenedNums} fills={st.fills} /> : null}
           </div>
         </div>
       )}

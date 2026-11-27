@@ -375,7 +375,7 @@ export function chapterFacts(n: number, lang: Lang, s: WorldState = world.get())
       f.code = c.code
       if (cl) f.k = cl.complaintIds.length
       f.desa = s.region.kecamatan.find((k) => k.id === c?.kecamatanId)?.desa.find((d) => d.id === c?.desaId)?.name ?? ''
-      f.photos = cl ? cl.complaintIds.filter((id) => !!s.complaints.byId[id]?.photo).length : 0
+      if (cl) f.photos = cl.complaintIds.filter((id) => !!s.complaints.byId[id]?.photo).length
       if (pack && c) f.dw = desaWord(pack, c.kecamatanId, pack.kecamatan.find((k) => k.id === c.kecamatanId)?.desa.find((d) => d.id === c.desaId)?.kind === 'kelurahan' ? 'kelurahan' : 'desa')[lang]
       break
     }
@@ -410,11 +410,14 @@ export function chapterFacts(n: number, lang: Lang, s: WorldState = world.get())
     }
     case 8: {
       const nd = floodNeed(s)
-      f.bags = nf(nd?.items[0]?.qty ?? 0, lang)
-      f.tarps = nf(nd?.items[1]?.qty ?? 0, lang)
-      f.matches = nd ? rows(s.matches).filter((m) => m.needId === nd.id).length : 0
-      const o = nd ? rows(s.orders).find((x) => x.needId === nd.id) : undefined
-      f.biz = o ? s.businesses.byId[o.businessId]?.name ?? '' : nd ? catalogShortlist(s, nd.id).top[0]?.business.name ?? '' : ''
+      if (!nd) break
+      f.bags = nf(nd.items[0]?.qty ?? 0, lang)
+      f.tarps = nf(nd.items[1]?.qty ?? 0, lang)
+      const o = rows(s.orders).find((x) => x.needId === nd.id)
+      // Tahap 16: a count the stage has not produced yet stays unknown (the narration waits), never "0 kecocokan"
+      const mc = rows(s.matches).filter((m) => m.needId === nd.id).length
+      if (mc || o) f.matches = mc
+      f.biz = o ? s.businesses.byId[o.businessId]?.name ?? '' : catalogShortlist(s, nd.id).top[0]?.business.name ?? ''
       break
     }
     case 9: {
@@ -426,13 +429,14 @@ export function chapterFacts(n: number, lang: Lang, s: WorldState = world.get())
     }
     case 10: {
       const t = emergencyTender(s)
-      f.p = t ? Math.round((t.matches[shop(s)] ?? 0) * 100) : 0
-      f.hps = t ? rp(t.hps ?? t.value, lang) : ''
+      if (!t) break
+      f.p = Math.round((t.matches[shop(s)] ?? 0) * 100)
+      f.hps = rp(t.hps ?? t.value, lang)
       break
     }
     case 11: {
       const fb = floodBanner(s)
-      f.x = fb?.pct ?? 0
+      if (fb) f.x = fb.pct
       const pid = fb?.productIds[0]
       f.item = pid ? s.products.byId[pid]?.name ?? '' : ''
       const po = shopPoToday(s)
@@ -462,37 +466,39 @@ export function chapterFacts(n: number, lang: Lang, s: WorldState = world.get())
     }
     case 15: {
       const ba = brandAlertOf(s)
-      f.x = ba ? Math.round(ba.deltaPct) : 0
+      if (ba) f.x = Math.round(ba.deltaPct)
       f.n = 5
       break
     }
     case 16: {
       const b = bansosBatch(s)
+      if (!b.summary.total) break
       f.n = b.summary.total
       f.d = b.summary.gandaPairs
       break
     }
     case 17: {
       const w = warningOf(s)
+      if (!w) break
       const com = s.region.commodities.find((c) => c.id === w?.commodityId)
       f.komoditas = com ? com.name[lang].toLowerCase() : ''
       f.pasar = w ? (s.markets.byId[w.marketIds[0] ?? '']?.name ?? '') : ''
-      f.days = w?.peakInDays ?? 0
-      f.y = w ? nf(Math.abs(opSimulate(s, { commodityId: w.commodityId, marketIds: w.marketIds, volumeTon: 10, days: 3 }, now).damp) * 100, lang) : 0
+      f.days = w.peakInDays
+      f.y = nf(Math.abs(opSimulate(s, { commodityId: w.commodityId, marketIds: w.marketIds, volumeTon: 10, days: 3 }, now).damp) * 100, lang)
       break
     }
     case 18: {
       const cell = rows(s.econIndex).filter((e) => e.kecamatanId === kec0).flatMap((e) => e.events ?? [])
       const flood = cell.filter((e) => e.kind === 'banjir').sort((x, y) => y.at - x.at)[0]
       const prog = rows(s.econIndex).flatMap((e) => e.events ?? []).filter((e) => e.kind === 'program').sort((x, y) => y.at - x.at)[0]
-      f.d = flood ? nf(Math.abs(flood.delta), lang) : 0
-      f.p = prog ? nf(Math.abs(prog.delta), lang) : 0
+      if (flood) f.d = nf(Math.abs(flood.delta), lang)
+      if (prog) f.p = nf(Math.abs(prog.delta), lang)
       break
     }
     case 19: {
       const c = sitiComplaint(s, now)
       const t = c ? dataTrail(s, ref('complaints', c.id)) : null
-      f.lanes = t ? t.spine.filter((x) => !!x.auditId).length : 0
+      if (t) f.lanes = t.spine.filter((x) => !!x.auditId).length
       f.events = nf(platformPulse(s, now).todayCount, lang)
       break
     }
